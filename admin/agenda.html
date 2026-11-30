@@ -90,12 +90,11 @@
     .sheet { --s: 1; width: 210mm; height: 297mm; background: #fff; color: #161616; font-family: Inter, Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     /* Header on the body's columns: the logo centred over the sidebar, the club's name and tagline centred
        on the program column. Decoration: a soft glow behind the logo, the globe from the badges as a faint
-       watermark on the right, thin gold lines framing the text and a gold hairline above the maroon band. */
+       watermark on the right, translucent diamonds and gold corner bands (HEAD_DECO). */
     .sh-head { position: relative; overflow: hidden; flex: 0 0 auto; height: 31mm; background: radial-gradient(circle at 25mm 50%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 24mm), linear-gradient(115deg, #00324f 0%, #004a73 50%, #0b6896 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
     /* translucent rounded diamonds and gold corner bands (inline SVG, so the PNG export draws it too) */
     .sh-head .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .sh-head::before { content: ''; position: absolute; right: -16mm; top: 50%; width: 64mm; height: 64mm; margin-top: -32mm; background: url(/Images/badge-globe.png) center / contain no-repeat; opacity: .14; }
-    .sh-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .7mm; background: linear-gradient(90deg, rgba(242,223,116,0), #F2DF74 20%, #F2DF74 80%, rgba(242,223,116,0)); }
     .sh-head .hc, .sh-head .hl { position: relative; z-index: 1; }
     .sh-head .hl { padding-left: 7mm; text-align: center; text-transform: uppercase; line-height: 1.2; }
     .sh-head .hl > span { display: block; font-size: 19pt; font-weight: 800; letter-spacing: .03em; text-shadow: 0 .4mm 1.2mm rgba(0,0,0,.3); }
