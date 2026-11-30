@@ -103,8 +103,10 @@
     .sh-side .qr { margin-top: auto; }
     .sh-side .ico { display: flex; justify-content: center; margin-bottom: .8mm; }
     .sh-side .ico svg { width: calc(6.5mm * var(--s)); height: calc(6.5mm * var(--s)); }
-    .sh-side h4 { margin: 0 0 .6mm; font-size: calc(9pt * var(--s)); font-weight: 800; color: #111; }
+    .sh-side h4 { margin: 0 0 .6mm; font-size: calc(9pt * var(--s)); font-weight: 800; color: #003a5c; }
     .sh-side .role { color: #8b949a; }
+    .sh-side .nm { font-weight: 500; color: #161616; }
+    .sh-side .when { color: #772432; font-weight: 600; }
     .sh-side .mission { font-size: calc(7.2pt * var(--s)); line-height: 1.25; }
     .sh-side .qr-box { position: relative; width: calc(36mm * var(--s)); height: calc(36mm * var(--s)); margin: 1mm auto 0; }
     .sh-side .qr-code { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
@@ -114,19 +116,31 @@
     .sh-main { padding: calc(5mm * var(--s)) 6mm 4mm 7mm; font-size: calc(9.4pt * var(--s)); line-height: 1.28; overflow: hidden; }
     /* Title row on the program's grid: the title centred on the column (kept clear of the names column on
        both sides, so a long title never runs into the date), the date in the names column */
-    .sh-title { display: grid; grid-template-columns: 12mm minmax(0, 1fr) 36mm; column-gap: 2.5mm; align-items: baseline; margin: 0 0 calc(1.2mm * var(--s)); }
+    .sh-title { display: grid; grid-template-columns: 12mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; align-items: baseline; margin: 0 0 calc(1.2mm * var(--s)); }
     /* Centred on the page's middle, under the logo: the program content starts 57 mm from the page edge
        (50 mm sidebar + 7 mm padding) and is 147 mm wide, so the page centre (105 mm) is 48 mm into it;
        a 0–96 mm box centred there also stays clear of the date column (from 111 mm). */
     .sh-title .ti, .sh-title .th { grid-column: 1 / -1; text-align: center; padding: 0 51mm 0 0; }
     .sh-title .ti { grid-row: 1; font-weight: 800; font-size: calc(11.5pt * var(--s)); }
-    .sh-title .dt { grid-column: 3; grid-row: 1; font-weight: 800; font-size: calc(10pt * var(--s)); color: #161616; }
+    .sh-title .dt { grid-column: 3; grid-row: 1; font-weight: 800; font-size: calc(10pt * var(--s)); color: #161616; position: relative; }
+    /* calendar icon just left of the date, in the free space between the title and the names column */
+    .sh-title .dt svg { position: absolute; left: calc(-5.4mm * var(--s)); top: -.1em; width: calc(4.2mm * var(--s)); height: calc(4.2mm * var(--s)); }
     .sh-title .th { grid-row: 2; font-size: calc(8.6pt * var(--s)); color: #444; margin-top: calc(.8mm * var(--s)); }
     .sh-title .th b { color: #772432; }
-    .sh-rows { margin-top: calc(6.5mm * var(--s)); }
-    .r { display: grid; grid-template-columns: 12mm minmax(0, 1fr) 36mm; column-gap: 2.5mm; margin-top: calc(5.8mm * var(--s)); align-items: start; }
+    .sh-rows { margin-top: calc(6.5mm * var(--s)); position: relative; }
+    .r { display: grid; grid-template-columns: 12mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; margin-top: calc(5.8mm * var(--s)); align-items: start; }
     .r:first-child { margin-top: 0; }
     .r .t { font-weight: 800; }
+    /* Timeline: each time in a cream pill, a maroon line down the gap with a dot at every section.
+       The line's top and height are set from the first and last pill (placeLine). */
+    .r .tm { position: relative; display: block; margin-top: -.45mm; padding: .45mm 0; border-radius: 99px; background: #f6ead0; color: #161616; text-align: center; font-size: calc(9pt * var(--s)); }
+    .r .tm::after { content: ''; position: absolute; left: calc(100% + 2.25mm); top: 50%; width: 1.7mm; height: 1.7mm; margin: -.85mm 0 0 -.85mm; border-radius: 50%; background: #772432; z-index: 1; }
+    .tl-line { position: absolute; z-index: 0; left: calc(12mm + 2.25mm - .2mm); width: .4mm; background: #772432; opacity: .85; }
+    /* small maroon icons in front of the speeches and the evaluation roles */
+    .r .x.ic { display: flex; align-items: flex-start; gap: 1.8mm; }
+    .r .x.ic > div { min-width: 0; }
+    .r .si { flex: 0 0 auto; display: flex; margin-top: -.1mm; }
+    .r .si svg { width: calc(3.8mm * var(--s)); height: calc(3.8mm * var(--s)); }
     .r .x { font-weight: 700; }
     .r .p { font-weight: 500; }
     .r.sub { margin-top: calc(1.3mm * var(--s)); }
@@ -135,7 +149,7 @@
     .r.sp .x { font-weight: 400; padding-left: 3mm; }
     .r.sp .x i { font-style: italic; }
     .r.sp .x b { font-weight: 700; }
-    .r.sp .x .meta { display: block; font-style: italic; font-size: calc(7.8pt * var(--s)); padding-left: 3mm; margin-top: .4mm; color: #222; }
+    .r.sp .x .meta { display: block; font-style: italic; font-size: calc(7.8pt * var(--s)); padding-left: 1mm; margin-top: .4mm; color: #222; }
     /* 'Socializare la [place]' sits just under 'Închiderea evenimentului', the place on the same line */
     .r .soc { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.2mm; margin-top: calc(1.3mm * var(--s)); }
     .r .soc svg { width: 3.6mm; height: 3.6mm; flex: 0 0 auto; }
@@ -516,9 +530,25 @@
     pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>',
     target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M22 2l-8 8"/>'
   };
-  var icon = function (k) { return '<div class="ico"><svg fill="none" stroke="#2a2f33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">' + ICONS[k] + '</svg></div>'; };
+  // Icons in front of the program's sub-rows
+  var ROW_ICONS = {
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4M8 22h8"/>',
+    chat: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>',
+    star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+    book: '<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>',
+    timer: '<circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2M10 2h4M12 2v4M19 6l1.5-1.5"/>',
+    clip: '<path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+    vote: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'
+  };
+  var svgIcon = function (paths, w) { return '<svg fill="none" stroke="#772432" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>'; };
+  var icon = function (k) { return '<div class="ico">' + svgIcon(ICONS[k], 1.6) + '</div>'; };
   var who = function (n) { return n && n.trim() ? esc(n) : '<span class="blank">—</span>'; };
-  var row = function (cls, t, x, p) { return '<div class="r ' + cls + '"><div class="t">' + (t || '') + '</div><div class="x">' + x + '</div><div class="p">' + (p == null ? '' : p) + '</div></div>'; };
+  // t: time (shown in a pill on the timeline); ic: optional icon key for the text column
+  var row = function (cls, t, x, p, ic) {
+    return '<div class="r ' + cls + '"><div class="t">' + (t ? '<span class="tm">' + t + '</span>' : '') + '</div>' +
+      (ic ? '<div class="x ic"><span class="si">' + svgIcon(ROW_ICONS[ic]) + '</span><div>' + x + '</div></div>' : '<div class="x">' + x + '</div>') +
+      '<div class="p">' + (p == null ? '' : p) + '</div></div>';
+  };
 
   // QR with the Toastmasters emblem in the middle. Error correction "H" (30%) keeps the code
   // readable with the centre covered; the emblem covers well under that.
@@ -535,9 +565,9 @@
     var a = state, l = L[a.lang] || L.ro, tl = timeline(a), T = tl.T, c = a.club;
     var side = '';
     side += '<div>' + icon('users') + '<h4>' + l.officers + '</h4>' + OFFICERS.map(function (k) {
-      return '<div class="role">' + l.roles[k] + '</div><div>' + who(c.officers[k]) + '</div>';
+      return '<div class="role">' + l.roles[k] + '</div><div class="nm">' + who(c.officers[k]) + '</div>';
     }).join('') + '</div>';
-    side += '<div>' + icon('cal') + '<h4>' + l.weekly + '</h4><div>' + l.wed + ', ' + fmt(toMin(a.start)) + ' - ' + fmt(T.end) + '</div></div>';
+    side += '<div>' + icon('cal') + '<h4>' + l.weekly + '</h4><div class="when">' + l.wed + ', ' + fmt(toMin(a.start)) + ' - ' + fmt(T.end) + '</div></div>';
     side += '<div>' + icon('pin') + '<h4>' + l.location + '</h4><div>' + esc(c.venue) + '</div><div>' + esc(c.address) + '</div></div>';
     side += '<div>' + icon('target') + '<h4>' + l.missionH + '</h4><div class="mission"><b>Timișoara Toastmasters</b> ' + l.mission + '</div></div>';
     if (c.qr) side += '<div class="qr"><h4>' + l.social + '</h4>' + qrImg(c.qr) + '</div>';
@@ -552,19 +582,19 @@
         var meta = [s.path, s.path || s.project ? (l.level + ' ' + (s.level || 1)) : '', s.project].filter(Boolean).join(', ');
         if (s.note) meta += (meta ? ' ' : '') + '(' + s.note + ')';
         rows += row('sp', '', '<i>' + l.titleLbl + '</i> <b>"' + (s.title ? esc(s.title) : '…') + '"</b> (' + num(s.min, 0) + '\')' +
-          (meta ? '<span class="meta">' + esc(meta) + '</span>' : ''), who(s.speaker));
+          (meta ? '<span class="meta">' + esc(meta) + '</span>' : ''), who(s.speaker), 'mic');
       });
     }
     rows += row('', fmt(T.tt), l.tt, who(a.roles.ttm));
     rows += row('', fmt(T.ge), l.ge, who(a.roles.ge));
     // numbered after the speech it evaluates: "Evaluator discurs 1", "2", ...
-    a.speeches.forEach(function (s, i) { rows += row('sub', '', '(' + EV.evaluator + '\') ' + l.evaluator + ' ' + (i + 1), who(s.evaluator)); });
-    rows += row('sub', '', '(' + EV.ah + '\') ' + l.ah, who(a.roles.ah));
-    rows += row('sub', '', '(' + EV.gram + '\') ' + l.gram, who(a.roles.gram));
-    rows += row('sub', '', '(' + EV.timer + '\') ' + l.timer, who(a.roles.timer));
-    rows += row('sub', '', '(' + EV.ge + '\') ' + l.geEval, who(a.roles.ge));
+    a.speeches.forEach(function (s, i) { rows += row('sub', '', '(' + EV.evaluator + '\') ' + l.evaluator + ' ' + (i + 1), who(s.evaluator), 'chat'); });
+    rows += row('sub', '', '(' + EV.ah + '\') ' + l.ah, who(a.roles.ah), 'star');
+    rows += row('sub', '', '(' + EV.gram + '\') ' + l.gram, who(a.roles.gram), 'book');
+    rows += row('sub', '', '(' + EV.timer + '\') ' + l.timer, who(a.roles.timer), 'timer');
+    rows += row('sub', '', '(' + EV.ge + '\') ' + l.geEval, who(a.roles.ge), 'clip');
     rows += row('', fmt(T.close), l.close1 + '<br>' + l.close2, who(a.roles.tme));   // the Toastmaster hands over
-    if (a.vote.on) rows += row('sub', '', l.vote, who(a.vote.name));
+    if (a.vote.on) rows += row('sub', '', l.vote, who(a.vote.name), 'vote');
     // e.g. 'Socializare la [pin] Czech In - Iulius Gardens' right under the closing line
     var pin = '<svg fill="#161616" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>';
     rows += row('', fmt(T.end), l.end1 + '<div class="soc"><span>' + l.end2 + (a.social ? ' ' + l.at + '</span>' + pin + '<span>' + esc(a.social) : '') + '</span></div>', who(a.roles.president));
@@ -578,9 +608,9 @@
       '<div class="hc"><img src="/logo.webp" alt="Toastmasters International" /></div><div class="hr">Where Leaders<br>Are Made</div></div>' +
       '<div class="sh-date"></div>' +
       '<div class="sh-body"><div class="sh-side">' + side + '</div><div class="sh-main">' +
-      '<div class="sh-title"><div class="ti">' + esc(a.title || l.title) + '</div><div class="dt">' + esc(dateLabel(a.date, a.lang)) + '</div>' +
+      '<div class="sh-title"><div class="ti">' + esc(a.title || l.title) + '</div><div class="dt">' + svgIcon(ICONS.cal, 1.7) + esc(dateLabel(a.date, a.lang)) + '</div>' +
       (extra.length ? '<div class="th">' + extra.join(' · ') + '</div>' : '') + '</div>' +
-      '<div class="sh-rows">' + rows + '</div></div></div>';
+      '<div class="sh-rows">' + rows + '<div class="tl-line"></div></div></div></div>';
 
     // Auto-placeholders for durations
     $('dur-sp').placeholder = String(tl.autoSp); $('dur-ev').placeholder = String(tl.autoEv);
@@ -593,6 +623,16 @@
     var over = function () { return [].some.call(sheet.querySelectorAll('.sh-main, .sh-side'), function (el) { return el.scrollHeight > el.clientHeight + 1; }); };
     sheet.style.setProperty('--s', 1);
     while (over() && s > 0.7) { s -= 0.03; sheet.style.setProperty('--s', s.toFixed(2)); }
+    placeLine();
+  }
+  // The timeline runs from the centre of the first time pill to the centre of the last one.
+  // offsetTop is unaffected by the preview's scale() transform.
+  function placeLine() {
+    var line = document.querySelector('#sheet .tl-line'), pills = document.querySelectorAll('#sheet .r .tm');
+    if (!line || pills.length < 2) { if (line) line.style.height = '0'; return; }
+    var mid = function (el) { var y = el.offsetHeight / 2; for (var n = el; n && n !== line.parentNode; n = n.offsetParent) y += n.offsetTop; return y; };
+    var top = mid(pills[0]), bottom = mid(pills[pills.length - 1]);
+    line.style.top = top + 'px'; line.style.height = Math.max(0, bottom - top) + 'px';
   }
   function scalePreview() {
     var stage = $('stage'), wrap = $('sheet-wrap'), sheet = $('sheet');
