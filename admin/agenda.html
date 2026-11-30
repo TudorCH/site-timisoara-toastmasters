@@ -88,14 +88,19 @@
 
     /* ═════════ The printed agenda (A4) ═════════ */
     .sheet { --s: 1; width: 210mm; height: 297mm; background: #fff; color: #161616; font-family: Inter, Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    /* Header on the body's columns: the logo centred over the sidebar, the club's name lined up with the
-       program's left edge, the tagline with its right edge (the names column) */
-    .sh-head { flex: 0 0 auto; height: 31mm; background: linear-gradient(180deg, #004a73 0%, #003a5c 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
+    /* Header on the body's columns: the logo centred over the sidebar, the club's name and tagline centred
+       on the program column. Decoration: a soft glow behind the logo, the globe from the badges as a faint
+       watermark on the right, thin gold lines framing the text and a gold hairline above the maroon band. */
+    .sh-head { position: relative; overflow: hidden; flex: 0 0 auto; height: 31mm; background: radial-gradient(circle at 25mm 50%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 24mm), linear-gradient(180deg, #004a73 0%, #003a5c 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
+    .sh-head::before { content: ''; position: absolute; right: -16mm; top: 50%; width: 64mm; height: 64mm; margin-top: -32mm; background: url(/Images/badge-globe.png) center / contain no-repeat; opacity: .14; }
+    .sh-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .7mm; background: linear-gradient(90deg, rgba(242,223,116,0), #F2DF74 20%, #F2DF74 80%, rgba(242,223,116,0)); }
+    .sh-head .hc, .sh-head .hl { position: relative; z-index: 1; }
     .sh-head .hl { padding-left: 7mm; text-align: center; text-transform: uppercase; line-height: 1.2; }
-    .sh-head .hl span { display: block; font-size: 16pt; font-weight: 800; letter-spacing: .03em; }
-    /* one quiet line under the name: "CLUB #01269633 • WHERE LEADERS ARE MADE" */
-    .sh-head .hl small { display: block; font-size: 9pt; font-weight: 600; letter-spacing: .08em; margin-top: 1.6mm; color: #fff; }
-    .sh-head .hl small i { font-style: normal; color: #F2DF74; margin: 0 1.6mm; }
+    .sh-head .hl > span { display: block; font-size: 19pt; font-weight: 800; letter-spacing: .03em; text-shadow: 0 .4mm 1.2mm rgba(0,0,0,.3); }
+    /* gold rules either side of "CLUB #01269633 • WHERE LEADERS ARE MADE" */
+    .sh-head .hl small { display: flex; align-items: center; justify-content: center; gap: 3mm; font-size: 10.5pt; font-weight: 600; letter-spacing: .08em; margin-top: 2mm; color: #fff; }
+    .sh-head .hl small::before, .sh-head .hl small::after { content: ''; flex: 0 0 10mm; height: .35mm; background: rgba(242,223,116,.75); }
+    .sh-head .hl small i { font-style: normal; color: #F2DF74; margin: 0 .4mm; }
     .sh-head .hc { display: flex; justify-content: center; }
     .sh-head .hc img { width: 27mm; height: 27mm; object-fit: contain; filter: drop-shadow(0 1mm 1.5mm rgba(0,0,0,.35)); }
     .sh-date { flex: 0 0 auto; height: 2.4mm; background: #772432; }
@@ -601,7 +606,7 @@
 
     $('sheet').innerHTML =
       '<div class="sh-head"><div class="hc"><img src="/logo.webp" alt="Toastmasters International" /></div>' +
-      '<div class="hl"><span>Timișoara Toastmasters</span><small>Club #01269633<i>•</i>Where Leaders Are Made</small></div></div>' +
+      '<div class="hl"><span>Timișoara Toastmasters</span><small><span>Club #01269633</span><i>•</i><span>Where Leaders Are Made</span></small></div></div>' +
       '<div class="sh-date"></div>' +
       '<div class="sh-body"><div class="sh-side">' + side + '</div><div class="sh-main">' +
       '<div class="sh-title"><div class="ti">' + esc(a.title || l.title) + '</div><div class="dt">' + esc(dateLabel(a.date, a.lang)) + '</div>' +
