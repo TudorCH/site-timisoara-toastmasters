@@ -109,53 +109,53 @@
     .sh-date { flex: 0 0 auto; height: 2.4mm; background: #772432; }
     .sh-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 50mm minmax(0, 1fr); }
     /* Sidebar: sections stacked with roomy gaps; the QR sits at the foot of the column */
-    .sh-side { border-right: .6mm solid #a3abb0; padding: calc(7mm * var(--s)) 3mm calc(22mm * var(--s)); text-align: center; font-size: calc(8.2pt * var(--s)); line-height: 1.3; display: flex; flex-direction: column; gap: calc(11.1mm * var(--s)); overflow: hidden; }
+    .sh-side { border-right: .6mm solid #a3abb0; padding: calc(7mm * var(--s)) 3mm calc(22mm * var(--s)); text-align: center; font-size: calc(11.2pt * var(--s)); line-height: 1.3; display: flex; flex-direction: column; gap: calc(11.1mm * var(--s)); overflow: hidden; }
     .sh-side .qr { margin-top: auto; }
     .sh-side .ico { display: flex; justify-content: center; margin-bottom: .8mm; }
-    .sh-side .ico svg { width: calc(6.5mm * var(--s)); height: calc(6.5mm * var(--s)); }
-    .sh-side h4 { margin: 0 0 .6mm; font-size: calc(9pt * var(--s)); font-weight: 800; color: #111; }
+    .sh-side .ico svg { width: calc(8mm * var(--s)); height: calc(8mm * var(--s)); }
+    .sh-side h4 { margin: 0 0 .6mm; font-size: calc(12pt * var(--s)); font-weight: 800; color: #111; }
     .sh-side .role { color: #8b949a; }
-    .sh-side .mission { font-size: calc(7.2pt * var(--s)); line-height: 1.25; }
+    .sh-side .mission { font-size: calc(10.2pt * var(--s)); line-height: 1.25; }
     .sh-side .qr-box { position: relative; width: calc(36mm * var(--s)); height: calc(36mm * var(--s)); margin: 1mm auto 0; }
     .sh-side .qr-code { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
     .sh-side .qr-logo { position: absolute; left: 50%; top: 50%; width: 26%; height: 26%; transform: translate(-50%, -50%); background: #fff; border-radius: 50%; padding: 1.5%; box-sizing: border-box; display: flex; }
     .sh-side .qr-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .sh-side .qr small { display: block; font-size: 6.5pt; color: #8b949a; margin-top: .6mm; }
-    .sh-main { padding: calc(5mm * var(--s)) 6mm 4mm 7mm; font-size: calc(16pt * var(--s)); line-height: 1.25; overflow: hidden; }
+    .sh-side .qr small { display: block; font-size: 9.5pt; color: #8b949a; margin-top: .6mm; }
+    .sh-main { padding: calc(5mm * var(--s)) 6mm 4mm 7mm; font-size: calc(14pt * var(--s)); line-height: 1.25; overflow: hidden; }
     /* Title block (title, date, theme / word) centred on the program column */
-    .sh-title { display: grid; grid-template-columns: 17mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; align-items: baseline; margin: 0 0 calc(1.2mm * var(--s)); }
+    .sh-title { display: grid; grid-template-columns: 15mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; align-items: baseline; margin: 0 0 calc(1.2mm * var(--s)); }
     .sh-title .ti, .sh-title .dt, .sh-title .th { grid-column: 1 / -1; text-align: center; }
-    .sh-title .ti { grid-row: 1; font-weight: 800; font-size: calc(18pt * var(--s)); }
+    .sh-title .ti { grid-row: 1; font-weight: 800; font-size: calc(16pt * var(--s)); }
     /* the date right under the title, centred with it */
-    .sh-title .dt { grid-row: 2; margin-top: calc(1.2mm * var(--s)); font-weight: 700; font-size: calc(14pt * var(--s)); color: #161616; }
-    .sh-title .th { grid-row: 3; font-size: calc(12pt * var(--s)); color: #444; margin-top: calc(.8mm * var(--s)); }
+    .sh-title .dt { grid-row: 2; margin-top: calc(1.2mm * var(--s)); font-weight: 700; font-size: calc(13pt * var(--s)); color: #161616; }
+    .sh-title .th { grid-row: 3; font-size: calc(11pt * var(--s)); color: #444; margin-top: calc(.8mm * var(--s)); }
     .sh-title .th b { color: #772432; }
     .sh-rows { margin-top: calc(6.5mm * var(--s)); position: relative; }
-    .r { display: grid; grid-template-columns: 17mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; margin-top: calc(5.8mm * var(--s)); align-items: start; }
+    .r { display: grid; grid-template-columns: 15mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; margin-top: calc(5.8mm * var(--s)); align-items: start; }
     .r:first-child { margin-top: 0; }
     .r .t { font-weight: 800; }
     /* Timeline: each time in a cream pill, a maroon line down the gap with a dot at every section.
        The line's top and height are set from the first and last pill (placeLine). */
-    .r .tm { position: relative; display: block; margin-top: -.45mm; padding: .45mm 0; border-radius: 99px; background: #f6ead0; color: #161616; text-align: center; font-size: calc(14pt * var(--s)); }
+    .r .tm { position: relative; display: block; margin-top: -.45mm; padding: .45mm 0; border-radius: 99px; background: #f6ead0; color: #161616; text-align: center; font-size: calc(12pt * var(--s)); }
     .r .tm::after { content: ''; position: absolute; left: calc(100% + 2.25mm); top: 50%; width: 1.7mm; height: 1.7mm; margin: -.85mm 0 0 -.85mm; border-radius: 50%; background: #772432; z-index: 1; }
     .tl-line { position: absolute; z-index: 0; left: calc(12mm + 2.25mm - .2mm); width: .4mm; background: #772432; opacity: .85; }
     /* small maroon icons in front of the speeches and the evaluation roles */
     .r .x.ic { display: flex; align-items: flex-start; gap: 1.8mm; }
     .r .x.ic > div { min-width: 0; }
     .r .si { flex: 0 0 auto; display: flex; margin-top: -.1mm; }
-    .r .si svg { width: calc(5mm * var(--s)); height: calc(5mm * var(--s)); }
+    .r .si svg { width: calc(4.5mm * var(--s)); height: calc(4.5mm * var(--s)); }
     .r .x { font-weight: 700; }
     .r .p { font-weight: 500; }
-    .r.sub { margin-top: calc(1.3mm * var(--s)); font-size: calc(14pt * var(--s)); }
+    .r.sub { margin-top: calc(1.3mm * var(--s)); font-size: calc(12pt * var(--s)); }
     .r.sub .x { font-weight: 400; padding-left: 3mm; }
-    .r.sp { margin-top: calc(2.6mm * var(--s)); font-size: calc(14pt * var(--s)); }
+    .r.sp { margin-top: calc(2.6mm * var(--s)); font-size: calc(12pt * var(--s)); }
     .r.sp .x { font-weight: 400; padding-left: 3mm; }
     .r.sp .x i { font-style: italic; }
     .r.sp .x b { font-weight: 700; }
-    .r.sp .x .meta { display: block; font-style: italic; font-size: calc(12pt * var(--s)); padding-left: 1mm; margin-top: .4mm; color: #222; }
+    .r.sp .x .meta { display: block; font-style: italic; font-size: calc(10.5pt * var(--s)); padding-left: 1mm; margin-top: .4mm; color: #222; }
     /* 'Socializare la [place]' sits just under 'Închiderea evenimentului', the place on the same line */
     .r .soc { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.2mm; margin-top: calc(1.3mm * var(--s)); }
-    .r .soc svg { width: calc(5mm * var(--s)); height: calc(5mm * var(--s)); flex: 0 0 auto; }
+    .r .soc svg { width: calc(4.5mm * var(--s)); height: calc(4.5mm * var(--s)); flex: 0 0 auto; }
     .blank { color: #c4c9cc; }
 
     /* ═════════ Toasty (fills the agenda from text, pasted Excel cells or screenshots) ═════════ */
