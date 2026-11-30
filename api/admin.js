@@ -133,6 +133,7 @@ function namesIn(a) {
   Object.values(a.roles || {}).forEach(add);
   (a.speeches || []).forEach(s => { if (s) { add(s.speaker); add(s.evaluator); } });
   if (a.vote) add(a.vote.name);
+  (a.extras || []).forEach(x => { if (x) add(x.name); });
   Object.values((a.club && a.club.officers) || {}).forEach(add);
   return [...new Set(out)];
 }
