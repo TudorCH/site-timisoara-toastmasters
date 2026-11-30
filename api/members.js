@@ -61,7 +61,9 @@ function rolesIn(a) {
   Object.entries(a.roles || {}).forEach(([role, n]) => { if (n) out.push([n, { role }]); });
   (a.speeches || []).forEach((s, i) => {
     if (!s) return;
-    if (s.speaker) out.push([s.speaker, { role: 'speaker', title: str(s.title), path: str(s.path), level: +s.level || null, project: str(s.project) }]);
+    if (s.speaker) out.push([s.speaker, s.free
+      ? { role: 'speaker', title: str(s.title), free: true, path: '', level: null, project: '' }   // free speech, outside Pathways
+      : { role: 'speaker', title: str(s.title), path: str(s.path), level: +s.level || null, project: str(s.project) }]);
     if (s.evaluator) out.push([s.evaluator, { role: 'evaluator', n: i + 1, of: str(s.speaker, 60) }]);
   });
   if (a.vote && a.vote.on && a.vote.name) out.push([a.vote.name, { role: 'vote' }]);

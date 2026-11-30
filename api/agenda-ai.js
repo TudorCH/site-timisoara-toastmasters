@@ -32,7 +32,7 @@ CE COMPLETEZI (câmpurile din "changes"):
 - lang: "en" doar dacă se spune explicit că ședința e în engleză; altfel null (editorul pune singur engleza la ultima miercuri din lună).
 - title, theme (tema serii), word (cuvântul zilei), start (ora de început, HH:MM).
 - roles: president (deschide și închide ședința), tme (Toastmaster-ul serii / TME / Toastmaster of the Evening), ttm (maestrul discursurilor improvizate / Table Topics Master), ge (evaluator general / General Evaluator), ah (numărătorul de Ă-uri / Ah-Counter), gram (gramatician / Grammarian), timer (cronometru / Timer).
-- speeches: lista COMPLETĂ a discursurilor pregătite, în ordinea din agendă. Fiecare: speaker, evaluator (evaluatorul acelui discurs), title, min (durata maximă în minute: Ice Breaker 6, celelalte proiecte de nivel 1-2 de obicei 7; dacă e dată, folosește-o), path, level (1-5), project, note (ex. "moment educațional"; altfel "").
+- speeches: lista COMPLETĂ a discursurilor pregătite, în ordinea din agendă. Fiecare: speaker, evaluator (evaluatorul acelui discurs), title, min (durata maximă în minute: Ice Breaker 6, celelalte proiecte de nivel 1-2 de obicei 7; dacă e dată, folosește-o), free (true pentru un discurs liber, în afara Pathways: atunci path și project sunt "" și level 1; altfel false), path, level (1-5), project, note (ex. "moment educațional"; altfel "").
 - vote_on / vote_name: votare membru nou și cine o conduce. social: locul de socializare de după ședință.
 
 REGULI:
@@ -72,9 +72,9 @@ const SCHEMA = {
             type: 'array',
             items: {
               type: 'object', additionalProperties: false,
-              required: ['speaker', 'evaluator', 'title', 'min', 'path', 'level', 'project', 'note'],
+              required: ['speaker', 'evaluator', 'title', 'min', 'free', 'path', 'level', 'project', 'note'],
               properties: {
-                speaker: { type: 'string' }, evaluator: { type: 'string' }, title: { type: 'string' }, min: { type: 'integer' },
+                speaker: { type: 'string' }, evaluator: { type: 'string' }, title: { type: 'string' }, min: { type: 'integer' }, free: { type: 'boolean' },
                 path: { type: 'string' }, level: { type: 'integer' }, project: { type: 'string' }, note: { type: 'string' },
               },
             },

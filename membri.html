@@ -403,7 +403,7 @@
 
   // ── Profile ──
   function itemText(it) {
-    if (it.role === 'speaker') return { r: 'Discurs' + (it.title ? ': „' + it.title + '”' : ''), x: [it.path, it.level ? 'Nivel ' + it.level : '', it.project].filter(Boolean).join(', ') };
+    if (it.role === 'speaker') return { r: 'Discurs' + (it.title ? ': „' + it.title + '”' : ''), x: it.free ? 'Discurs liber' : [it.path, it.level ? 'Nivel ' + it.level : '', it.project].filter(Boolean).join(', ') };
     if (it.role === 'evaluator') return { r: 'Evaluator discurs ' + it.n, x: it.of ? 'pentru ' + it.of : '' };
     return { r: ROLE[it.role] || it.role, x: '' };
   }

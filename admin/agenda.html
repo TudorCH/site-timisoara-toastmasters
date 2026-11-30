@@ -68,6 +68,10 @@
     .pick { display: grid; gap: 6px; }
     .row2, .row3 { align-items: start; }
     .row-path { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, .8fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+    /* free speech (outside Pathways): no path, level or project */
+    .speech.free .pw { display: none; }
+    .speech.free .row-path { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .speech .check { margin: 2px 0 10px; }
     textarea.input { resize: vertical; line-height: 1.5; font-size: 13px; }
     .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
     .check input { width: 16px; height: 16px; accent-color: var(--gold); }
@@ -394,7 +398,7 @@
       mission: 'este de a oferi un mediu de învățare pozitiv și de suport reciproc prin intermediul căruia fiecare membru are oportunitatea să-și dezvolte abilitățile de comunicare și de conducere, toate acestea ducând la creșterea încrederii în sine și la dezvoltarea sa personală.',
       roles: { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Fost Președinte' },
       open: 'Președintele deschide ședința', intro: 'Toastmaster-ul face remarci introductive', speakers: 'Toastmaster-ul prezintă vorbitorii',
-      titleLbl: 'Titlu:', level: 'Nivel', tt: 'Toastmaster-ul prezintă discursurile improvizate', ge: 'Toastmaster-ul prezintă evaluatorul general',
+      titleLbl: 'Titlu:', free: 'Discurs liber', level: 'Nivel', tt: 'Toastmaster-ul prezintă discursurile improvizate', ge: 'Toastmaster-ul prezintă evaluatorul general',
       evaluator: 'Evaluator discurs', ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', geEval: 'Oferă o evaluare generală a întâlnirii',
       close1: 'Toastmaster-ul redă președintelui', close2: 'Președintele închide întâlnirea', vote: 'Votare membru nou',
       end1: 'Închiderea evenimentului', end2: 'Socializare', at: 'la', theme: 'Tema serii', word: 'Cuvântul zilei'
@@ -405,7 +409,7 @@
       mission: 'provides a supportive and positive learning experience in which members are empowered to develop communication and leadership skills, resulting in greater self-confidence and personal growth.',
       roles: { pres: 'President', vpe: 'VP Education', vpm: 'VP Membership', vppr: 'VP Public Relations', treas: 'Treasurer', saa: 'Sergeant at Arms', sec: 'Secretary', ipp: 'Immediate Past President' },
       open: 'The President opens the meeting', intro: 'The Toastmaster makes opening remarks', speakers: 'The Toastmaster introduces the speakers',
-      titleLbl: 'Title:', level: 'Level', tt: 'The Toastmaster introduces the Table Topics Master', ge: 'The Toastmaster introduces the General Evaluator',
+      titleLbl: 'Title:', free: 'Free speech', level: 'Level', tt: 'The Toastmaster introduces the Table Topics Master', ge: 'The Toastmaster introduces the General Evaluator',
       evaluator: 'Speech evaluator', ah: 'Ah-Counter', gram: 'Grammarian', timer: 'Timer', geEval: 'General evaluation of the meeting',
       close1: 'The Toastmaster hands over to the President', close2: 'The President closes the meeting', vote: 'New member vote',
       end1: 'End of the meeting', end2: 'Networking', at: 'at', theme: 'Theme', word: 'Word of the day'
@@ -469,7 +473,7 @@
   var num = function (v, d) { return (v === '' || v == null || isNaN(+v)) ? d : +v; };
 
   // ── Model ──
-  function blankSpeech() { return { speaker: '', title: '', min: 7, path: '', level: 1, project: '', note: '', evaluator: '' }; }
+  function blankSpeech() { return { speaker: '', title: '', min: 7, free: false, path: '', level: 1, project: '', note: '', evaluator: '' }; }
   function clubDefaults() { return clone((settings && settings.club) || DEFAULT_CLUB); }
   // Word of the evening chosen for that meeting in the members' dashboard, if any
   var words = {};
@@ -581,7 +585,8 @@
       rows += row('', fmt(T.speakers), l.speakers, '');
       a.speeches.forEach(function (s) {
         // e.g. "Persuasive Influence, Nivel 1, Writing a Speech with Purpose (moment educațional)"
-        var meta = [s.path, s.path || s.project ? (l.level + ' ' + (s.level || 1)) : '', s.project].filter(Boolean).join(', ');
+        // a free speech (outside Pathways) shows just 'Discurs liber' instead of path, level and project
+        var meta = s.free ? l.free : [s.path, s.path || s.project ? (l.level + ' ' + (s.level || 1)) : '', s.project].filter(Boolean).join(', ');
         if (s.note) meta += (meta ? ' ' : '') + '(' + s.note + ')';
         rows += row('sp', '', '<i>' + l.titleLbl + '</i> <b>"' + (s.title ? esc(s.title) : '…') + '"</b> (' + num(s.min, 0) + '\')' +
           (meta ? '<span class="meta">' + esc(meta) + '</span>' : ''), who(s.speaker), 'mic');
@@ -727,17 +732,18 @@
     var box = $('speeches'), n = state.speeches.length;
     box.innerHTML = state.speeches.map(function (s, i) {
       var p = 'speeches.' + i + '.';
-      return '<div class="speech"><div class="speech-head"><b>Discursul ' + (i + 1) + '</b>' +
+      return '<div class="speech' + (s.free ? ' free' : '') + '" data-sp="' + i + '"><div class="speech-head"><b>Discursul ' + (i + 1) + '</b>' +
         '<button type="button" class="mini" data-move="' + i + ':-1" aria-label="Mută mai sus"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
         '<button type="button" class="mini" data-move="' + i + ':1" aria-label="Mută mai jos"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
         '<button type="button" class="mini bad" data-remove="' + i + '" aria-label="Șterge discursul">✕</button></div>' +
         '<div class="row2"><label class="f">Vorbitor<input class="input" data-k="' + p + 'speaker" list="names" value="' + esc(s.speaker) + '" /></label>' +
         '<label class="f">Evaluator<input class="input" data-k="' + p + 'evaluator" list="names" value="' + esc(s.evaluator) + '" /></label></div>' +
         '<label class="f">Titlul discursului<input class="input" data-k="' + p + 'title" value="' + esc(s.title) + '" /></label>' +
-        '<div class="row-path"><label class="f">Traseu Pathways<input class="input" data-k="' + p + 'path" data-choice="paths" value="' + esc(s.path) + '" /></label>' +
-        '<label class="f">Nivel<select class="input" data-k="' + p + 'level" data-num>' + [1, 2, 3, 4, 5].map(function (v) { return '<option' + (+s.level === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' +
+        '<label class="check"><input type="checkbox" data-k="' + p + 'free"' + (s.free ? ' checked' : '') + ' /> Discurs liber (în afara Pathways)</label>' +
+        '<div class="row-path"><label class="f pw">Traseu Pathways<input class="input" data-k="' + p + 'path" data-choice="paths" value="' + esc(s.path) + '" /></label>' +
+        '<label class="f pw">Nivel<select class="input" data-k="' + p + 'level" data-num>' + [1, 2, 3, 4, 5].map(function (v) { return '<option' + (+s.level === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' +
         '<label class="f">Minute (max)<input class="input" type="number" min="1" max="45" data-k="' + p + 'min" data-num value="' + esc(s.min) + '" /></label></div>' +
-        '<div class="proj-slot" data-i="' + i + '">' + projectField(s, i) + '</div>' +
+        '<div class="proj-slot pw" data-i="' + i + '">' + projectField(s, i) + '</div>' +
         '<label class="f">Notă (opțional)<input class="input" data-k="' + p + 'note" placeholder="ex. moment educațional" value="' + esc(s.note) + '" /></label></div>';
     }).join('');
     enhancePeople(box);
@@ -766,6 +772,9 @@
         if (slot) { slot.innerHTML = projectField(sp, +pl[1]); enhancePeople(slot); }
       }
     }
+    // "Discurs liber" ticked: hide the Pathways fields of that speech
+    var fr = /^speeches\.(\d+)\.free$/.exec(k);
+    if (fr) { var box = document.querySelector('.speech[data-sp="' + fr[1] + '"]'); if (box) box.classList.toggle('free', !!v); }
     if (k === 'date') {
       state.lang = isLastWednesday(state.date) ? 'en' : 'ro';
       document.querySelector('[data-k="lang"]').value = state.lang;
