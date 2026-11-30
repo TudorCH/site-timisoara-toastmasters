@@ -88,11 +88,14 @@
 
     /* ═════════ The printed agenda (A4) ═════════ */
     .sheet { --s: 1; width: 210mm; height: 297mm; background: #fff; color: #161616; font-family: Inter, Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .sh-head { flex: 0 0 auto; height: 31mm; background: linear-gradient(180deg, #004a73 0%, #003a5c 100%); display: grid; grid-template-columns: 1fr 34mm 1fr; align-items: center; padding: 0 10mm; color: #F2DF74; }
-    .sh-head .hl, .sh-head .hr { text-align: center; font-weight: 800; text-transform: uppercase; line-height: 1.2; }
-    .sh-head .hl small { display: block; font-size: 8.5pt; letter-spacing: .02em; }
-    .sh-head .hl span { display: block; font-size: 12.5pt; letter-spacing: .02em; }
-    .sh-head .hr { font-size: 11.5pt; letter-spacing: .01em; }
+    /* Header on the body's columns: the logo centred over the sidebar, the club's name lined up with the
+       program's left edge, the tagline with its right edge (the names column) */
+    .sh-head { flex: 0 0 auto; height: 31mm; background: linear-gradient(180deg, #004a73 0%, #003a5c 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr) auto; align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
+    .sh-head .hl, .sh-head .hr { font-weight: 800; text-transform: uppercase; line-height: 1.2; }
+    .sh-head .hl { padding-left: 7mm; }
+    .sh-head .hl span { display: block; font-size: 15pt; letter-spacing: .02em; }
+    .sh-head .hl small { display: block; font-size: 9.5pt; letter-spacing: .06em; margin-top: 1mm; color: rgba(242,223,116,.8); }
+    .sh-head .hr { text-align: right; font-size: 10.5pt; letter-spacing: .03em; padding-left: 5mm; border-left: .4mm solid rgba(242,223,116,.45); }
     .sh-head .hc { display: flex; justify-content: center; }
     .sh-head .hc img { width: 27mm; height: 27mm; object-fit: contain; filter: drop-shadow(0 1mm 1.5mm rgba(0,0,0,.35)); }
     /* The date moved next to the title; the maroon band stays as a thin accent */
@@ -114,13 +117,9 @@
     .sh-side .qr-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .sh-side .qr small { display: block; font-size: 6.5pt; color: #8b949a; margin-top: .6mm; }
     .sh-main { padding: calc(5mm * var(--s)) 6mm 4mm 7mm; font-size: calc(9.4pt * var(--s)); line-height: 1.28; overflow: hidden; }
-    /* Title row on the program's grid: the title centred on the column (kept clear of the names column on
-       both sides, so a long title never runs into the date), the date in the names column */
+    /* Title block (title, date, theme / word) centred on the program column */
     .sh-title { display: grid; grid-template-columns: 12mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; align-items: baseline; margin: 0 0 calc(1.2mm * var(--s)); }
-    /* Centred on the page's middle, under the logo: the program content starts 57 mm from the page edge
-       (50 mm sidebar + 7 mm padding) and is 147 mm wide, so the page centre (105 mm) is 48 mm into it;
-       a 0–96 mm box centred there also stays clear of the date column (from 111 mm). */
-    .sh-title .ti, .sh-title .dt, .sh-title .th { grid-column: 1 / -1; text-align: center; padding: 0 51mm 0 0; }
+    .sh-title .ti, .sh-title .dt, .sh-title .th { grid-column: 1 / -1; text-align: center; }
     .sh-title .ti { grid-row: 1; font-weight: 800; font-size: calc(11.5pt * var(--s)); }
     /* the date right under the title, centred with it */
     .sh-title .dt { grid-row: 2; margin-top: calc(1.2mm * var(--s)); font-weight: 700; font-size: calc(9.6pt * var(--s)); color: #161616; }
@@ -603,8 +602,8 @@
     if (a.word) extra.push(l.word + ': <b>' + esc(a.word) + '</b>');
 
     $('sheet').innerHTML =
-      '<div class="sh-head"><div class="hl"><small>Timișoara Toastmasters</small><span>Club #01269633</span></div>' +
-      '<div class="hc"><img src="/logo.webp" alt="Toastmasters International" /></div><div class="hr">Where Leaders<br>Are Made</div></div>' +
+      '<div class="sh-head"><div class="hc"><img src="/logo.webp" alt="Toastmasters International" /></div>' +
+      '<div class="hl"><span>Timișoara Toastmasters</span><small>Club #01269633</small></div><div class="hr">Where Leaders<br>Are Made</div></div>' +
       '<div class="sh-date"></div>' +
       '<div class="sh-body"><div class="sh-side">' + side + '</div><div class="sh-main">' +
       '<div class="sh-title"><div class="ti">' + esc(a.title || l.title) + '</div><div class="dt">' + esc(dateLabel(a.date, a.lang)) + '</div>' +
