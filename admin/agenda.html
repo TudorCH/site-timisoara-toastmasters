@@ -230,6 +230,10 @@
       <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
       PNG
     </button>
+    <button id="btn-canva" class="btn" type="button" title="Descarcă imaginea agendei și deschide Canva; acolo tragi fișierul în pagină sau îl încarci din Uploads">
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+      Canva
+    </button>
     <button id="btn-del" class="btn ghost-bad" type="button">Șterge</button>
     <span id="status" class="status" role="status"></span>
   </div>
@@ -944,8 +948,15 @@
     var t = document.title; document.title = 'Agenda ' + state.date;
     window.print(); document.title = t;
   });
-  $('btn-png').addEventListener('click', function () {
-    var btn = this; btn.disabled = true; setStatus('Se pregătește imaginea…');
+  $('btn-png').addEventListener('click', function () { exportPng(this); });
+  // Canva: opens Canva in a new tab right away (inside the click, so the browser does not block it)
+  // and downloads the agenda image here; the image is then dragged into Canva or added from Uploads.
+  $('btn-canva').addEventListener('click', function () {
+    window.open('https://www.canva.com/', '_blank', 'noopener');
+    exportPng(this, 'Imagine descărcată. În Canva, trage fișierul în pagină sau încarcă-l din Uploads.');
+  });
+  function exportPng(btn, doneMsg) {
+    btn.disabled = true; setStatus('Se pregătește imaginea…');
     loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(function () {
       // High quality: 4x the A4 sheet (3176 x 4492 px, about 385 dpi). The QR is redrawn with large
       // modules in the copy, since html2canvas smooths small images when it scales them up.
@@ -961,10 +972,11 @@
       canvas.toBlob(function (blob) {
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'agenda-' + state.date + '.png';
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        setStatus(dirty ? 'Imagine descărcată (agenda nu e salvată)' : 'Imagine descărcată', dirty ? 'dirty' : '');
+        var msg = doneMsg || 'Imagine descărcată';
+        setStatus(dirty ? msg + ' (agenda nu e salvată)' : msg, dirty ? 'dirty' : '');
       }, 'image/png');
     }).catch(function () { setStatus('Nu am putut crea imaginea.', 'err'); }).then(function () { btn.disabled = false; });
-  });
+  }
   function loadScript(src) {
     return new Promise(function (ok, fail) {
       if (document.querySelector('script[src="' + src + '"]')) return ok();
