@@ -8,7 +8,7 @@
   <link rel="icon" type="image/webp" href="/logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="/admin/club-data.js"></script>
   <style>
@@ -90,19 +90,18 @@
     .sheet { --s: 1; width: 210mm; height: 297mm; background: #fff; color: #161616; font-family: Inter, Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     /* Header on the body's columns: the logo centred over the sidebar, the club's name lined up with the
        program's left edge, the tagline with its right edge (the names column) */
-    .sh-head { flex: 0 0 auto; height: 31mm; background: linear-gradient(180deg, #004a73 0%, #003a5c 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr) auto; align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
-    .sh-head .hl, .sh-head .hr { font-weight: 800; text-transform: uppercase; line-height: 1.2; }
-    .sh-head .hl { padding-left: 7mm; }
+    .sh-head { flex: 0 0 auto; height: 29mm; background: linear-gradient(180deg, #004a73 0%, #003a5c 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
+    .sh-head .hl { padding-left: 7mm; font-weight: 800; text-transform: uppercase; line-height: 1.2; }
     .sh-head .hl span { display: block; font-size: 15pt; letter-spacing: .02em; }
-    .sh-head .hl small { display: block; font-size: 9.5pt; letter-spacing: .06em; margin-top: 1mm; color: rgba(242,223,116,.8); }
-    .sh-head .hr { text-align: right; font-size: 10.5pt; letter-spacing: .03em; padding-left: 5mm; border-left: .4mm solid rgba(242,223,116,.45); }
+    .sh-head .hl small { display: block; font-size: 10pt; letter-spacing: .06em; margin-top: 1.2mm; color: rgba(242,223,116,.85); }
     .sh-head .hc { display: flex; justify-content: center; }
-    .sh-head .hc img { width: 27mm; height: 27mm; object-fit: contain; filter: drop-shadow(0 1mm 1.5mm rgba(0,0,0,.35)); }
-    /* The date moved next to the title; the maroon band stays as a thin accent */
-    .sh-date { flex: 0 0 auto; height: 2.4mm; background: #772432; }
+    .sh-head .hc img { width: 25.5mm; height: 25.5mm; object-fit: contain; filter: drop-shadow(0 1mm 1.5mm rgba(0,0,0,.35)); }
+    /* The maroon band carries the club number, thin, under the logo */
+    .sh-date { flex: 0 0 auto; height: 6.5mm; background: #772432; display: grid; grid-template-columns: 50mm 1fr; align-items: center; }
+    .sh-date .cn { text-align: center; color: #fff; font-weight: 300; font-size: 8.4pt; letter-spacing: .16em; text-transform: uppercase; }
     .sh-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 50mm minmax(0, 1fr); }
     /* Sidebar: sections stacked with roomy gaps; the QR sits at the foot of the column */
-    .sh-side { border-right: .6mm solid #a3abb0; padding: calc(7mm * var(--s)) 3mm calc(22mm * var(--s)); text-align: center; font-size: calc(8.2pt * var(--s)); line-height: 1.3; display: flex; flex-direction: column; gap: calc(11.1mm * var(--s)); overflow: hidden; }
+    .sh-side { border-right: .6mm solid #a3abb0; padding: calc(7mm * var(--s)) 3mm calc(22mm * var(--s)); text-align: center; font-size: calc(8.2pt * var(--s)); line-height: 1.3; display: flex; flex-direction: column; gap: calc(10.6mm * var(--s)); overflow: hidden; }
     .sh-side .qr { margin-top: auto; }
     .sh-side .ico { display: flex; justify-content: center; margin-bottom: .8mm; }
     .sh-side .ico svg { width: calc(6.5mm * var(--s)); height: calc(6.5mm * var(--s)); }
@@ -603,8 +602,8 @@
 
     $('sheet').innerHTML =
       '<div class="sh-head"><div class="hc"><img src="/logo.webp" alt="Toastmasters International" /></div>' +
-      '<div class="hl"><span>Timișoara Toastmasters</span><small>Club #01269633</small></div><div class="hr">Where Leaders<br>Are Made</div></div>' +
-      '<div class="sh-date"></div>' +
+      '<div class="hl"><span>Timișoara Toastmasters</span><small>Where Leaders Are Made</small></div></div>' +
+      '<div class="sh-date"><div class="cn">Club #01269633</div></div>' +
       '<div class="sh-body"><div class="sh-side">' + side + '</div><div class="sh-main">' +
       '<div class="sh-title"><div class="ti">' + esc(a.title || l.title) + '</div><div class="dt">' + esc(dateLabel(a.date, a.lang)) + '</div>' +
       (extra.length ? '<div class="th">' + extra.join(' · ') + '</div>' : '') + '</div>' +
