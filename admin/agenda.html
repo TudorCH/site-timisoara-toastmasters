@@ -95,7 +95,7 @@
     /* Header on the body's columns: the logo centred over the sidebar, the club's name and tagline centred
        on the program column. Decoration: a soft glow behind the logo, the globe from the badges as a faint
        watermark on the right, translucent diamonds and gold corner bands (HEAD_DECO). */
-    .sh-head { position: relative; overflow: hidden; flex: 0 0 auto; height: 31mm; background: radial-gradient(circle at 25mm 50%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 24mm), linear-gradient(115deg, #00324f 0%, #004a73 50%, #0b6896 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
+    .sh-head { position: relative; overflow: hidden; flex: 0 0 auto; height: 31mm; background: linear-gradient(115deg, #00324f 0%, #004a73 50%, #0b6896 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
     /* translucent rounded diamonds and gold corner bands (inline SVG, so the PNG export draws it too) */
     .sh-head .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .sh-head::before { content: ''; position: absolute; right: -16mm; top: 50%; width: 64mm; height: 64mm; margin-top: -32mm; background: url(/Images/badge-globe.png) center / contain no-repeat; opacity: .14; }
@@ -554,7 +554,7 @@
       '<div class="p">' + (p == null ? '' : p) + '</div></div>';
   };
 
-  var HEAD_DECO = '<svg class="deco" viewBox="0 0 210 31" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F2DF74"/><stop offset="1" stop-color="#e8a823"/></linearGradient></defs><rect x="47" y="-13" width="30" height="30" rx="6" transform="rotate(45 62 2)" fill="#ffffff" fill-opacity=".07"/><rect x="87" y="19" width="34" height="34" rx="7" transform="rotate(45 104 36)" fill="#3b9ad6" fill-opacity=".22"/><rect x="136" y="-22" width="28" height="28" rx="6" transform="rotate(45 150 -8)" fill="#ffffff" fill-opacity=".06"/><rect x="37" y="25" width="18" height="18" rx="4" transform="rotate(45 46 34)" fill="#3b9ad6" fill-opacity=".18"/><rect x="-23" y="27.25" width="50" height="3.5" rx="1.75" transform="rotate(45 2 29)" fill="#F2DF74" fill-opacity=".5"/><rect x="-22" y="19.75" width="60" height="6.5" rx="3.25" transform="rotate(45 8 23)" fill="url(#hg)" fill-opacity="1"/><rect x="178" y="3.75" width="50" height="6.5" rx="3.25" transform="rotate(45 203 7)" fill="url(#hg)" fill-opacity="1"/><rect x="188" y="0.25" width="40" height="3.5" rx="1.75" transform="rotate(45 208 2)" fill="#F2DF74" fill-opacity=".5"/></svg>';
+  var HEAD_DECO = '<svg class="deco" viewBox="0 0 210 31" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="hglow"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="hg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F2DF74"/><stop offset="1" stop-color="#e8a823"/></linearGradient></defs><ellipse cx="25" cy="15.5" rx="24" ry="24" fill="url(#hglow)"/><rect x="47" y="-13" width="30" height="30" rx="6" transform="rotate(45 62 2)" fill="#ffffff" fill-opacity=".07"/><rect x="87" y="19" width="34" height="34" rx="7" transform="rotate(45 104 36)" fill="#3b9ad6" fill-opacity=".22"/><rect x="136" y="-22" width="28" height="28" rx="6" transform="rotate(45 150 -8)" fill="#ffffff" fill-opacity=".06"/><rect x="37" y="25" width="18" height="18" rx="4" transform="rotate(45 46 34)" fill="#3b9ad6" fill-opacity=".18"/><rect x="-23" y="27.25" width="50" height="3.5" rx="1.75" transform="rotate(45 2 29)" fill="#F2DF74" fill-opacity=".5"/><rect x="-22" y="19.75" width="60" height="6.5" rx="3.25" transform="rotate(45 8 23)" fill="url(#hg)" fill-opacity="1"/><rect x="178" y="3.75" width="50" height="6.5" rx="3.25" transform="rotate(45 203 7)" fill="url(#hg)" fill-opacity="1"/><rect x="188" y="0.25" width="40" height="3.5" rx="1.75" transform="rotate(45 208 2)" fill="#F2DF74" fill-opacity=".5"/></svg>';
 
   // QR with the Toastmasters emblem in the middle. Error correction "H" (30%) keeps the code
   // readable with the centre covered; the emblem covers well under that.
@@ -887,8 +887,16 @@
   $('btn-png').addEventListener('click', function () {
     var btn = this; btn.disabled = true; setStatus('Se pregătește imaginea…');
     loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(function () {
-      return window.html2canvas($('sheet'), { scale: 2, backgroundColor: '#ffffff', useCORS: true,
-        onclone: function (doc) { doc.getElementById('sheet-wrap').style.transform = 'none'; } });
+      // High quality: 4x the A4 sheet (3176 x 4492 px, about 385 dpi). The QR is redrawn with large
+      // modules in the copy, since html2canvas smooths small images when it scales them up.
+      return window.html2canvas($('sheet'), { scale: 4, backgroundColor: '#ffffff', useCORS: true,
+        onclone: function (doc) {
+          doc.getElementById('sheet-wrap').style.transform = 'none';
+          var url = state.club && state.club.qr, qr = doc.querySelector('#sheet .qr-code');
+          if (url && qr && typeof qrcode === 'function') {
+            try { var q = qrcode(0, 'H'); q.addData(url); q.make(); qr.src = q.createDataURL(24, 0); } catch (e) {}
+          }
+        } });
     }).then(function (canvas) {
       canvas.toBlob(function (blob) {
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'agenda-' + state.date + '.png';
