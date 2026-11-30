@@ -92,7 +92,7 @@
        on the program column. Decoration: a soft glow behind the logo, the globe from the badges as a faint
        watermark on the right, thin gold lines framing the text and a gold hairline above the maroon band. */
     .sh-head { position: relative; overflow: hidden; flex: 0 0 auto; height: 31mm; background: radial-gradient(circle at 25mm 50%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 24mm), linear-gradient(115deg, #00324f 0%, #004a73 50%, #0b6896 100%); display: grid; grid-template-columns: 50mm minmax(0, 1fr); align-items: center; padding: 0 6mm 0 0; color: #F2DF74; }
-    /* diagonal light lines and soft dark streaks (inline SVG, so the PNG export draws it too) */
+    /* diagonal light lines on the left half, clear of the globe (inline SVG, so the PNG export draws it too) */
     .sh-head .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .sh-head::before { content: ''; position: absolute; right: -16mm; top: 50%; width: 64mm; height: 64mm; margin-top: -32mm; background: url(/Images/badge-globe.png) center / contain no-repeat; opacity: .14; }
     .sh-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .7mm; background: linear-gradient(90deg, rgba(242,223,116,0), #F2DF74 20%, #F2DF74 80%, rgba(242,223,116,0)); }
@@ -551,7 +551,7 @@
       '<div class="p">' + (p == null ? '' : p) + '</div></div>';
   };
 
-  var HEAD_DECO = '<svg class="deco" viewBox="0 0 210 31" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><g filter="url(#hb)" fill="#00121f" opacity=".85"><ellipse cx="64" cy="21" rx="11" ry="1.3" transform="rotate(-34.6 64 21)"/><ellipse cx="122" cy="30" rx="10" ry="1.3" transform="rotate(-34.6 122 30)"/><ellipse cx="197" cy="13" rx="12" ry="1.3" transform="rotate(-34.6 197 13)"/></g><g stroke="#fff" stroke-width=".26" stroke-linecap="round"><line x1="56" y1="31" x2="88.9" y2="8.3" stroke-opacity=".15"/><line x1="84" y1="27" x2="103.8" y2="13.4" stroke-opacity=".33"/><line x1="64" y1="9" x2="73.9" y2="2.2" stroke-opacity=".27"/><line x1="112" y1="31" x2="141.6" y2="10.6" stroke-opacity=".21"/><line x1="132" y1="19" x2="150.1" y2="6.5" stroke-opacity=".36"/><line x1="150" y1="31" x2="164.8" y2="20.8" stroke-opacity=".24"/><line x1="162" y1="29" x2="194.9" y2="6.3" stroke-opacity=".18"/><line x1="182" y1="13" x2="198.5" y2="1.7" stroke-opacity=".36"/><line x1="196" y1="31" x2="209.2" y2="21.9" stroke-opacity=".27"/></g></svg>';
+  var HEAD_DECO = '<svg class="deco" viewBox="0 0 210 31" preserveAspectRatio="none" aria-hidden="true"><g stroke="#fff" stroke-width=".26" stroke-linecap="round"><line x1="52" y1="31" x2="81.6" y2="10.6" stroke-opacity=".15"/><line x1="70" y1="24" x2="86.5" y2="12.7" stroke-opacity=".33"/><line x1="60" y1="11" x2="70.7" y2="3.6" stroke-opacity=".27"/><line x1="92" y1="31" x2="116.7" y2="14.0" stroke-opacity=".21"/><line x1="106" y1="18" x2="122.5" y2="6.7" stroke-opacity=".36"/><line x1="96" y1="7" x2="103.4" y2="1.9" stroke-opacity=".24"/><line x1="122" y1="31" x2="141.8" y2="17.4" stroke-opacity=".24"/><line x1="128" y1="12" x2="139.5" y2="4.1" stroke-opacity=".30"/></g></svg>';
 
   // QR with the Toastmasters emblem in the middle. Error correction "H" (30%) keeps the code
   // readable with the centre covered; the emblem covers well under that.
