@@ -403,17 +403,18 @@
   var teaserCss = document.createElement('style');
   teaserCss.textContent = [
     '#ty-teaser{position:fixed;right:16px;bottom:76px;z-index:2147483646;max-width:200px;',
-    'background:#fff;color:#1f2937;border-radius:14px 14px 4px 14px;padding:9px 28px 9px 12px;cursor:pointer;border:1px solid #e5e7eb;',
+    'background:#fff;color:#1f2937;border-radius:14px 14px 4px 14px;padding:9px 36px 9px 12px;cursor:pointer;border:1px solid #e5e7eb;',
     'box-shadow:0 10px 30px rgba(0,20,35,.18);font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;',
     'opacity:0;transform:translateY(8px) scale(.97);transform-origin:bottom right;pointer-events:none;transition:opacity .25s,transform .25s;}',
     '#ty-teaser.on{opacity:1;transform:none;pointer-events:auto;}',
     '#ty-teaser b{display:block;font-size:13px;margin-bottom:1px;color:#004165;}',
     '#ty-teaser span{display:block;font-size:12px;line-height:1.4;color:#6b7280;}',
-    '#ty-teaser-x{all:unset;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;cursor:pointer;',
+    '#ty-teaser-x{all:unset;position:absolute;top:2px;right:2px;width:32px;height:32px;border-radius:50%;cursor:pointer;',
     'display:flex;align-items:center;justify-content:center;color:#7a93a8;}',
+    '#ty-teaser-x::before{content:"";position:absolute;inset:-6px;}',
     '#ty-teaser-x:hover{background:#eef4f8;color:#004165;}',
     '#ty-teaser-x:focus-visible{outline:2px solid #004165;outline-offset:1px;}',
-    '@media(min-width:640px){#ty-teaser{right:28px;bottom:90px;max-width:250px;padding:12px 34px 12px 14px;border-radius:16px 16px 4px 16px;}#ty-teaser b{font-size:14px;}#ty-teaser span{font-size:13px;}}',
+    '@media(min-width:640px){#ty-teaser{right:28px;bottom:90px;max-width:250px;padding:12px 40px 12px 14px;border-radius:16px 16px 4px 16px;}#ty-teaser b{font-size:14px;}#ty-teaser span{font-size:13px;}}',
     '@media(prefers-reduced-motion:reduce){#ty-teaser{transition:none;}}',
   ].join('');
   document.head.appendChild(teaserCss);
@@ -422,7 +423,7 @@
   teaser.id = 'ty-teaser';
   teaser.setAttribute('role', 'status');
   teaser.innerHTML = '<b></b><span></span><button id="ty-teaser-x" type="button">' +
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
   document.body.appendChild(teaser);
   var teaserX = document.getElementById('ty-teaser-x');
 
@@ -463,12 +464,17 @@
       var on = teaser.classList.contains('on');
       if (!fabVisible()) { if (on) teaser.classList.remove('on'); return; }
       if (on) {
-        if (++shownFor >= 15) hideTeaser();
+        if (++shownFor >= 8) hideTeaser();
       } else if (++visibleFor >= 4) {
         teaser.classList.add('on');
       }
     }, 1000);
   }
+
+  /* the bubble steps aside as soon as the visitor scrolls to read (it would cover the text); it counts as seen */
+  window.addEventListener('scroll', function () {
+    if (teaser.classList.contains('on') && shownFor >= 1) hideTeaser();
+  }, { passive: true });
 
   /* ── Send ── */
   window.toastySendInput = function () {

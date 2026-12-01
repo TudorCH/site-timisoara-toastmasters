@@ -43,8 +43,12 @@
       const anchor = '#' + sec.id;
       const url    = page + anchor;
       if (idx.some(i => i.url === url)) return;
+      // only real page sections: not the menu, forms, dialogs or helper boxes (their ids, like
+      // 'mobile-menu' or 'form-success', mean nothing to a visitor)
+      if (sec.closest('nav, #navbar, footer, form, [role="dialog"], #search-modal')) return;
       const heading = sec.querySelector('h1,h2,h3');
-      const label   = labelMap[sec.id] || (heading ? heading.textContent.trim() : sec.id);
+      const label   = labelMap[sec.id] || (heading ? heading.textContent.trim() : '');
+      if (!label) return;
       // Cap at 400 chars — enough for keyword matching, avoids multi-KB includes() on every search
       const text    = (sec.textContent || '').toLowerCase().replace(/\s+/g, ' ').slice(0, 400);
       if (text.length > 10) idx.push({ label, url, ll: label.toLowerCase(), text });

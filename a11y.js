@@ -11,6 +11,9 @@
   var state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  // the device asks for reduced motion and nothing was chosen here yet: the switch starts on
+  var deviceStill = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (state.motion === undefined && deviceStill) state.motion = true;
 
   // ── applying settings ──
   function loadFont() {
@@ -137,7 +140,13 @@
     panel.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-a11y-close')) return close(true);
-      if (t.hasAttribute('data-a11y-reset')) { state = {}; save(); apply(); setTheme(false); return; }
+      if (t.hasAttribute('data-a11y-reset')) {
+        // back to the defaults: text size and aids off, the theme and motion follow the device again
+        state = {}; try { localStorage.removeItem(KEY); localStorage.removeItem('tm-theme'); } catch (e) {}
+        if (deviceStill) state.motion = true;
+        root.classList.toggle('theme-dark', !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+        apply(); return;
+      }
       if (t.hasAttribute('data-a11y-tts')) return close();   // tts.js handles the click itself
       if (t.hasAttribute('data-text')) { state.text = Number(t.getAttribute('data-text')) || 0; save(); return apply(); }
       var k = t.getAttribute('data-a11y'); if (!k) return;
@@ -155,5 +164,26 @@
   }
 
   apply();
+
+  // Phones: while you scroll down to read, the accessibility tab and 'back to top' step aside
+  // (html.tm-reading, see src/input.css); they come back when you scroll up or reach the top or the end.
+  // Toasty's button always stays.
+  (function () {
+    var last = window.scrollY, ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var y = window.scrollY;
+        var atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 8;
+        if (y < 120 || atEnd) root.classList.remove('tm-reading');
+        else if (y > last + 6) root.classList.add('tm-reading');
+        else if (y < last - 6) root.classList.remove('tm-reading');
+        last = y;
+      });
+    }, { passive: true });
+  })();
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

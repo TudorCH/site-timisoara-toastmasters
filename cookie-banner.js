@@ -66,6 +66,12 @@
     /* Toasty's FAB rides above the sheet instead of being covered by it */
     'body.tm-consent-open #ty-fab{bottom:calc(var(--tm-bar-h,0px) + 12px)!important;}' +
     '#ty-fab{transition:transform .2s,box-shadow .2s,opacity .2s,visibility .2s,bottom .35s ease!important;}' +
+    /* compact sheet (it covered about a quarter of a phone screen): no icon, tighter spacing */
+    '#tm-bar{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));}' +
+    '#tm-inner{gap:9px;}' +
+    '#tm-icon{display:none;}' +
+    '#tm-text-short{font-size:12.5px;line-height:1.4;}' +
+    '#tm-more,#tm-ess,#tm-ok{min-height:38px;padding:7px 8px;box-sizing:border-box;}' +
     '}' +
     '@media(min-width:701px){#tm-head{display:contents;}}' +
     '@media(prefers-reduced-motion:reduce){#tm-bar{transition:none;}}';

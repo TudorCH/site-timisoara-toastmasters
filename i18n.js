@@ -715,3 +715,24 @@
   }
 
 })();
+
+// Form fields: the browser's own "please fill out this field" messages are replaced with ones in the
+// site's language (Romanian or English). They are cleared as soon as the visitor types.
+(function () {
+  var msg = function (el) {
+    var v = el.validity, t = window.tmtStr || function (ro) { return ro; };
+    if (v.valueMissing) return el.type === 'checkbox' ? t('Bifează această căsuță ca să continui.', 'Please tick this box to continue.') : t('Completează acest câmp, te rog.', 'Please fill in this field.');
+    if (v.typeMismatch && el.type === 'email') return t('Scrie o adresă de e-mail validă (de exemplu nume@exemplu.ro).', 'Please enter a valid e-mail address (for example name@example.com).');
+    if (v.typeMismatch || v.patternMismatch) return t('Verifică ce ai scris aici.', 'Please check what you wrote here.');
+    if (v.tooShort) return t('Scrie puțin mai mult aici.', 'Please write a little more here.');
+    return '';
+  };
+  document.addEventListener('invalid', function (e) {
+    var el = e.target;
+    if (!el || !el.setCustomValidity) return;
+    el.setCustomValidity('');
+    if (!el.validity.valid) el.setCustomValidity(msg(el));
+  }, true);
+  document.addEventListener('input', function (e) { if (e.target && e.target.setCustomValidity) e.target.setCustomValidity(''); }, true);
+  document.addEventListener('change', function (e) { if (e.target && e.target.setCustomValidity) e.target.setCustomValidity(''); }, true);
+})();

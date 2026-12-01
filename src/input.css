@@ -104,3 +104,50 @@ html.a11y-spacing :is(p, li, dd, td, blockquote, label) { line-height: 1.9 !impo
 html.a11y-links :is(main, section, footer, [data-td]) a:not([class*="rounded"]):not([role]) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px; }
 html.a11y-motion, html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { .tm-glide, .tm-glide-knob, #a11y-tab { transition: none; } }
+
+/* ── Phone test fixes (mobile-agent-testers, 2 Dec 2026) ──────────────────────────────────── */
+/* Header on narrow phones: the club name no longer pushes the search / menu buttons off the screen */
+@media (max-width: 419px) {
+  #navbar > div > div > a:first-child { gap: .5rem; min-width: 0; flex-shrink: 1; }
+  #navbar > div > div > a:first-child .uppercase { font-size: 13px; letter-spacing: 0; }
+  #navbar > div > div > div.lg\:hidden { flex-shrink: 0; margin-left: .5rem; }
+}
+@media (max-width: 345px) {
+  #navbar > div > div > a:first-child img { height: 28px; }
+  #navbar > div > div > a:first-child .uppercase { font-size: 12px; }
+  #navbar > div > div > a:first-child .text-gold { font-size: 9.5px; }
+}
+
+/* Phones: the accessibility button sits in the bottom-left corner, opposite Toasty, instead of
+   over the text in the middle of the left edge; with "back to top" it steps aside while you scroll
+   down to read (html.tm-reading, a11y.js). Toasty's button always stays. */
+@media (max-width: 640px) {
+  #a11y-tab { top: auto; bottom: 20px; left: 16px; transform: none; width: 46px; height: 46px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px;
+    transition: opacity .25s, transform .25s, visibility .25s; }
+  #a11y-tab:hover, html.a11y-open #a11y-tab { width: 46px; }
+  body:has(#tts-float) #a11y-tab { bottom: 84px; }
+  html.tm-reading:not(.a11y-open) #a11y-tab,
+  html.tm-reading #btt-btn { opacity: 0 !important; visibility: hidden; transform: translateY(14px); pointer-events: none !important; }
+  /* the end of every page clears the corner buttons */
+  footer { padding-bottom: 84px !important; }
+}
+
+/* Small touch targets: carousel dots get an invisible larger hit area, transit line buttons are taller */
+[id^="rev-dots-"] > button, #teaser-dots > *, .hero-dot { position: relative; }
+[id^="rev-dots-"] > button::after, #teaser-dots > *::after, .hero-dot::after { content: ''; position: absolute; inset: -12px -4px; }
+.transport-pill-sm { min-height: 32px; }
+
+/* Footer: links easier to read and to tap */
+footer .footer-link, footer a.text-white\/50 { display: inline-block; padding-block: 5px; color: rgba(255,255,255,.72); }
+footer .footer-link:hover { color: #fff; }
+footer .text-white\/35 { color: rgba(255,255,255,.58); }
+
+/* Cards that open on tap (meeting format, Pathways, leadership): on touch screens a clear "+" in a circle
+   instead of the faint corner arrow, so it is obvious they hold more */
+@media (hover: none) {
+  html .leader-card::after { width: 28px; height: 28px; right: 12px; bottom: 12px; border-radius: 50%; border: 1px solid #d9dee3; opacity: 1;
+    background: #f3f5f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23004165' stroke-width='2.2' stroke-linecap='round' viewBox='0 0 16 16'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") center / 14px no-repeat; }
+  html .leader-card.leader-open::after { opacity: 0; }
+  html.theme-dark .leader-card::after { background-color: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23F2DF74' stroke-width='2.2' stroke-linecap='round' viewBox='0 0 16 16'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E"); }
+}

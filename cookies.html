@@ -97,11 +97,15 @@
     (function () {
       var root = document.documentElement, a = {};
       try {
-        if (localStorage.getItem('tm-theme') === 'dark') root.classList.add('theme-dark');
+        var th = localStorage.getItem('tm-theme');
+        // no choice made on the site yet: follow the device (dark mode on the phone / computer)
+        if (th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('theme-dark');
         a = JSON.parse(localStorage.getItem('tm-a11y') || '{}') || {};
       } catch (e) {}
       if (a.text) root.classList.add('a11y-text-' + a.text);
       ['contrast', 'font', 'spacing', 'links', 'motion'].forEach(function (k) { if (a[k]) root.classList.add('a11y-' + k); });
+      // "stop animations" not chosen on the site: follow the device's reduced-motion setting
+      if (a.motion === undefined && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('a11y-motion');
       if (a.font) {
         var l = document.createElement('link');
         l.id = 'a11y-font-css'; l.rel = 'stylesheet';
@@ -590,7 +594,7 @@
       <nav class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs" aria-label="Legal">
         <a href="cookies#politica-cookies" class="text-gold font-semibold" data-i18n="footer-legal-cookies">Politică cookies</a>
         <span class="w-1 h-1 rounded-full bg-white/20" aria-hidden="true"></span>
-        <a href="cookies#confidentialitate" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-privacy">Confidențialitate</a>
+        <a href="cookies#stocare" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-privacy">Confidențialitate</a>
         <span class="w-1 h-1 rounded-full bg-white/20" aria-hidden="true"></span>
         <a href="cookies#gdpr" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-gdpr">GDPR</a>
       </nav>
