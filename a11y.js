@@ -64,7 +64,9 @@
       '<span class="a11y-txt"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + glide(key) + '</button>';
   };
 
-  var tab, panel;
+  // the panel opens from a button in the navbar (desktop: next to language and search; phones: next to
+  // search and the menu); pages without that navbar get the old tab on the left edge
+  var tab, tabs = [], panel;
   function render() {
     panel.innerHTML =
       '<div class="a11y-head"><h2 id="a11y-title">' + T('Accesibilitate', 'Accessibility') + '</h2>' +
@@ -89,8 +91,7 @@
         sw('motion', 'motion', T('Oprește animațiile', 'Stop animations'), T('Fără slider automat și efecte', 'No auto slider or effects')) +
       '</div>' +
       '<div class="a11y-foot"><button type="button" class="a11y-reset" data-a11y-reset>' + svg('reset') + T('Resetează setările', 'Reset settings') + '</button></div>';
-    tab.setAttribute('aria-label', T('Accesibilitate', 'Accessibility'));
-    tab.title = T('Accesibilitate', 'Accessibility');
+    tabs.forEach(function (b) { b.setAttribute('aria-label', T('Accesibilitate', 'Accessibility')); b.title = T('Accesibilitate', 'Accessibility'); });
     sync();
   }
 
@@ -108,35 +109,61 @@
 
   function open() {
     panel.hidden = false;
-    tab.setAttribute('aria-expanded', 'true');
+    tabs.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
     root.classList.add('a11y-open');
     setTimeout(function () { panel.focus(); }, 0);   // the dialog itself, so no button looks pressed
   }
   function close(focusTab) {
     panel.hidden = true;
-    tab.setAttribute('aria-expanded', 'false');
+    tabs.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
     root.classList.remove('a11y-open');
-    if (focusTab) tab.focus();
+    // back to the button the visitor can see (desktop or phone)
+    var shown = tabs.filter(function (b) { return b.offsetParent !== null; })[0];
+    if (focusTab && shown) shown.focus();
   }
 
   function build() {
-    tab = document.createElement('button');
-    tab.type = 'button';
-    tab.id = 'a11y-tab';
-    tab.setAttribute('aria-expanded', 'false');
-    tab.setAttribute('aria-controls', 'a11y-panel');
-    tab.innerHTML = svg('a11y');
+    var makeBtn = function (cls) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.setAttribute('aria-expanded', 'false');
+      b.setAttribute('aria-controls', 'a11y-panel');
+      b.innerHTML = svg('a11y', 'tm-a11y-ic');
+      return b;
+    };
+    var divider = function () { var d = document.createElement('span'); d.className = 'w-px h-5 bg-white/15'; d.setAttribute('aria-hidden', 'true'); return d; };
+    var desk = document.querySelector('#navbar div.hidden.lg\\:flex.justify-self-end > div');
+    var mob = document.querySelector('#navbar div.flex.lg\\:hidden.items-center.rounded-lg');
+    if (desk) {
+      var bd = makeBtn('tm-a11y-nav w-9 h-9 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors');
+      desk.appendChild(divider());
+      desk.appendChild(bd);
+      tabs.push(bd);
+    }
+    if (mob) {
+      var bm = makeBtn('tm-a11y-nav w-9 h-9 flex items-center justify-center rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors');
+      mob.insertBefore(divider(), mob.firstChild);
+      mob.insertBefore(bm, mob.firstChild);
+      tabs.push(bm);
+    }
+    if (!tabs.length) {
+      tab = makeBtn('');
+      tab.id = 'a11y-tab';
+      document.body.appendChild(tab);
+      tabs.push(tab);
+    }
     panel = document.createElement('div');
     panel.id = 'a11y-panel';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-labelledby', 'a11y-title');
     panel.tabIndex = -1;
     panel.hidden = true;
-    document.body.appendChild(tab);
+    if (tabs[0].id !== 'a11y-tab') panel.classList.add('a11y-in-nav');
     document.body.appendChild(panel);
     render();
 
-    tab.addEventListener('click', function () { panel.hidden ? open() : close(); });
+    tabs.forEach(function (b) { b.addEventListener('click', function () { panel.hidden ? open() : close(); }); });
     panel.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-a11y-close')) return close(true);
@@ -155,7 +182,7 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) close(true); });
     document.addEventListener('click', function (e) {
-      if (!panel.hidden && !panel.contains(e.target) && !tab.contains(e.target)) close();
+      if (!panel.hidden && !panel.contains(e.target) && !tabs.some(function (b) { return b.contains(e.target); })) close();
     });
 
     // relabel when the language changes
