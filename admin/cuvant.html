@@ -92,6 +92,10 @@
     <label>Cuvântul<input id="word" class="input" maxlength="60" /></label>
     <label>Definiția<textarea id="def" class="input" maxlength="400"></textarea></label>
     <label>Exemplu<textarea id="ex" class="input" maxlength="400"></textarea></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label>Numele clubului<input id="club" class="input" maxlength="60" placeholder="Timișoara Toastmasters" /></label>
+      <label>Rândul de sub nume<input id="tag" class="input" maxlength="60" placeholder="Where Leaders Are Made" /></label>
+    </div>
     <label>Orientare
       <span class="seg" role="group"><button type="button" data-o="landscape" aria-pressed="true">Orizontal</button><button type="button" data-o="portrait" aria-pressed="false">Vertical</button></span>
     </label>
@@ -114,6 +118,18 @@
   var nextWed = function (from) { var d = parse(from); return addDays(from, (3 - d.getUTCDay() + 7) % 7); };
   var isEn = function (s) { return parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth(); };
   var words = {}, orient = 'landscape';
+  // Club name and the line under it: editable, remembered in this browser
+  var CLUB_KEY = 'tm_word_sheet_club', DEF_CLUB = 'Timișoara Toastmasters', DEF_TAG = 'Where Leaders Are Made';
+  try {
+    var saved = JSON.parse(localStorage.getItem(CLUB_KEY) || '{}');
+    $('club').value = saved.club || DEF_CLUB; $('tag').value = saved.tag != null ? saved.tag : DEF_TAG;
+  } catch (e) { $('club').value = DEF_CLUB; $('tag').value = DEF_TAG; }
+  ['club', 'tag'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      try { localStorage.setItem(CLUB_KEY, JSON.stringify({ club: $('club').value, tag: $('tag').value })); } catch (e) {}
+      render();
+    });
+  });
 
   function render() {
     var d = $('date').value, en = isEn(d), p = parse(d), w = $('word').value.trim();
@@ -123,7 +139,7 @@
     var size = Math.min(orient === 'portrait' ? 80 : 110, Math.round(base / len * 2.6));
     $('sheet').className = 'sheet' + (orient === 'portrait' ? ' portrait' : '');
     $('sheet').innerHTML =
-      '<div class="top"><div class="id"><img src="/logo.webp" alt="" /><div><b>Timișoara Toastmasters</b><span>Where Leaders Are Made</span></div></div><div class="dt">' + esc(date) + '</div></div>' +
+      '<div class="top"><div class="id"><img src="/logo.webp" alt="" /><div><b>' + esc($('club').value.trim() || DEF_CLUB) + '</b>' + ($('tag').value.trim() ? '<span>' + esc($('tag').value.trim()) + '</span>' : '') + '</div></div><div class="dt">' + esc(date) + '</div></div>' +
       '<div class="mid"><div class="word" style="font-size:' + size + 'pt">' + esc(w || '…') + '</div>' +
       ($('def').value.trim() || $('ex').value.trim() ? '<div class="rule"></div>' : '') +
       ($('def').value.trim() ? '<div class="def">' + esc($('def').value.trim()) + '</div>' : '') +
