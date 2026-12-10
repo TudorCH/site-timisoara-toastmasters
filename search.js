@@ -15,7 +15,7 @@
     { label: 'Beneficii membre',       url: 'despre-noi.html',             q: 'beneficii ce castig ce invat vorbire incredere feedback pathways leadership networking competitii crestere personala' },
     { label: 'O seară tipică',         url: 'despre-noi.html#section-eve', q: 'sedinta seara discursuri improvizate table topics feedback roluri toastmaster cum arata structura' },
     { label: 'Conducere & Echipă',     url: 'despre-noi.html#conducere',   q: 'conducere echipa board presedinte secretar vice lider trezorier sergent robert olga ionut tudor mihaela lavinia sergiu adriana' },
-    { label: 'Contact',                url: 'contact.html',                q: 'contact adresa harta locatie directii zbor hub vasile alecsandri timisoara' },
+    { label: 'Contact',                url: 'contact.html',                q: 'contact adresa harta locatie directii asirom piata consiliul europei calea aradului timisoara' },
     { label: 'Vino ca invitat',        url: 'contact.html',                q: 'vino invitat gratuit prima sedinta inscriere vizita cum ajung rezervare' },
     { label: 'WhatsApp grup',          url: 'https://chat.whatsapp.com/B7t3hyfuaZFIu7dw23QIRH', q: 'whatsapp grup chat mesaj comunitate' },
     { label: 'Facebook',               url: 'https://www.facebook.com/timisoara.toastmasters', q: 'facebook social media pagina urmareste' },

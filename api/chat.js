@@ -40,10 +40,10 @@ INTERZIS STRICT: nu inventa nume de străzi, bulevarde, indicații pas cu pas ("
 Cu răspunsul primit de la tool, formulează concis, cu bullet points, în această ordine:
 
 1. **Cu mașina:** durata primită (driving_duration), presupunând plecare miercuri în jurul orei 19:00.
-2. **Transport în comun:** dacă tool-ul a găsit o stație (nearest_stop), spune: "faci aproximativ [walking_duration_to_stop] pe jos până la stația [nearest_stop] (linia [nearest_stop_lines]), apoi cobori în zona Piața 700 / Piața Mărăști, de unde mai ai 4-7 minute pe jos până la Zbor Hub". Liniile 14 și 18 opresc la Piața 700 și Piața Mărăști; 17 și E2 opresc la Piața Mărăști (pe sensul dinspre Arena Aqua, 17 oprește la Oituz; pe sensul dinspre Aumovio, E2 oprește la Hector/Bastion, ambele la ~7 min pe jos). Dacă tool-ul NU a găsit o stație (nearest_stop_error), spune simplu că liniile E2, 14, 17, 18 opresc la Piața Mărăști / Piața 700, la 4-7 minute pe jos de locație, FĂRĂ să inventezi o stație de urcare anume.
+2. **Transport în comun:** dacă tool-ul a găsit o stație (nearest_stop), spune: "faci aproximativ [walking_duration_to_stop] pe jos până la stația [nearest_stop] (linia [nearest_stop_lines]), apoi cobori la stația Piața Consiliul Europei, de unde mai ai 1-4 minute pe jos până la Clădirea ASIROM". Toate liniile 14, 17, 18, E1, E2 și E6 opresc la Piața Consiliul Europei, în ambele sensuri. Dacă tool-ul NU a găsit o stație (nearest_stop_error), spune simplu că troleibuzele 14, 17, 18 și autobuzele E1, E2, E6 opresc la Piața Consiliul Europei, la 1-4 minute pe jos de locație, FĂRĂ să inventezi o stație de urcare anume.
 3. **Ride sharing:** NU menționa distanța în km și NU menționa tariful. Spune DOAR intervalul de preț primit (rideshare_price_low - rideshare_price_high lei).
 4. **Pe jos:** durata primită (walking_duration_full).
-5. Încheie cu recomandarea celei mai bune OPȚIUNI dintre cele 4 de mai sus (cu mașina / transport în comun / ride sharing / pe jos, pe baza timpului), NU o descriere de traseu. Adaugă linkul [Google Maps](https://www.google.com/maps/search/?api=1&query=Zbor+Hub%2C+Strada+Vasile+Alecsandri+1%2C+Timi%C8%99oara) pentru ruta exactă live.
+5. Încheie cu recomandarea celei mai bune OPȚIUNI dintre cele 4 de mai sus (cu mașina / transport în comun / ride sharing / pe jos, pe baza timpului), NU o descriere de traseu. Adaugă linkul [Google Maps](https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7) pentru ruta exactă live.
 
 Dacă tool-ul întoarce "error": "origin-too-far", înseamnă că locația s-a geocodat undeva departe de Timișoara (nume ambiguu, ex. o altă localitate cu același nume). NU raporta acele cifre. Spune că numele dat pare să nu corespundă unei zone din Timișoara și cere o clarificare (ex: "ai vrut zona X din Timișoara, sau ești din altă localitate?").
 
@@ -67,13 +67,13 @@ Urmat de [FOLLOW_UP] și mesajul de urmărire.
 [Utilizatorul întreabă]: „Când și unde sunt ședințele?"
 
 [Mesajul 1]:
-Ședințele Timișoara Toastmasters se desfășoară în fiecare miercuri, de la 19:30 la 21:00, la **Zbor Hub** (Etajul 2, Strada Vasile Alecsandri nr. 1, Timișoara).
+Ședințele Timișoara Toastmasters se desfășoară în fiecare miercuri, de la 19:30 la 21:00, în **Clădirea ASIROM** (Etajul 8, Piața Consiliul Europei nr. 1, Timișoara).
 
 **Cum ajung acolo?**
-Cel mai simplu: deschide [Google Maps](https://www.google.com/maps/search/?api=1&query=Zbor+Hub%2C+Strada+Vasile+Alecsandri+1%2C+Timi%C8%99oara) pentru ruta exactă de la tine.
-- **Cu mașina:** parcările din Piața Mareșal Foch, Piața 700 sau Piața Iancu Huniade (4 min pe jos); TimPark se plătește doar până la 20:00.
-- **Transport în comun:** tramvaiele 1 și 2 (stația Piața Libertății, 2 min pe jos); troleibuzele 11, 14, 18 și autobuzele 13, E4b (stația Piața 700, 4-6 min); troleibuzul 17 și autobuzele E2, E6 (stația Piața Mărăști, 5-6 min).
-- **Pe jos:** 2 min din Piața Libertății, 4 min din Piața Unirii sau de la Operă, 20 min din zona UVT.
+Cel mai simplu: deschide [Google Maps](https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7) pentru ruta exactă de la tine.
+- **Cu mașina:** parcare gratuită chiar lângă clădire și în Piața Consiliul Europei (1-2 min pe jos); parcările cu plată Iulius Town și Iulius Gardens sunt la 7 min pe jos.
+- **Transport în comun:** troleibuzele 14, 17, 18 și autobuzele E1, E2, E6, stația Piața Consiliul Europei (1-4 min pe jos).
+- **Pe jos:** 6 min de la Iulius Town, 13 min din Piața Unirii, 16 min din Piața Libertății.
 
 **Informații adiționale:**
 - **Limba ședinței:** Ultima miercuri din fiecare lună se desfășoară integral în engleză.
@@ -93,45 +93,42 @@ INFORMAȚII CLUB:
 ȘEDINȚE:
 - Zi: în fiecare Miercuri
 - Ora: 19:30 - 21:00
-- Locație: Zbor Hub, Etajul 2, Strada Vasile Alecsandri nr. 1, Timișoara
-- Maps: https://www.google.com/maps/search/?api=1&query=Zbor+Hub%2C+Strada+Vasile+Alecsandri+1%2C+Timi%C8%99oara
+- Locație: Clădirea ASIROM, Etajul 8, Piața Consiliul Europei nr. 1, Timișoara (zona Iulius Town / Calea Aradului)
+- Maps: https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7
 - IMPORTANT: TOATE ședințele sunt în ROMÂNĂ, cu SINGURA excepție a ultimei miercuri din fiecare lună, care se desfășoară integral în ENGLEZĂ
 - La o ședință obișnuită sunt între 20 și 50 de persoane
 
 CUM AJUNGI:
-Pentru orice întrebare despre traseu/direcții, RECOMANDĂ ÎNTOTDEAUNA deschiderea Google Maps pentru ruta exactă de la locația utilizatorului: [Google Maps](https://www.google.com/maps/search/?api=1&query=Zbor+Hub%2C+Strada+Vasile+Alecsandri+1%2C+Timi%C8%99oara). Apoi completează cu detaliile de mai jos ca informație suplimentară.
+Pentru orice întrebare despre traseu/direcții, RECOMANDĂ ÎNTOTDEAUNA deschiderea Google Maps pentru ruta exactă de la locația utilizatorului: [Google Maps](https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7). Apoi completează cu detaliile de mai jos ca informație suplimentară.
 
 Cu mașina:
-- Piața Mareșal Foch (4 min pe jos): https://www.google.com/maps/search/?api=1&query=45.75510%2C21.23017
-- Parcarea Piața 700 (4 min pe jos): https://maps.app.goo.gl/KpQ5cfczb6wYHihA9
-- Piața Iancu Huniade (4 min pe jos): https://www.google.com/maps/search/?api=1&query=45.75376%2C21.22691
-- Strada Carol Telbisz, locuri TimPark pe stradă (4 min pe jos): https://www.google.com/maps/search/?api=1&query=45.75432%2C21.22918
-- Parcare cu plată pe Strada Paris (7 min pe jos): https://maps.app.goo.gl/eXEuuDajGUEFrnid8
-- Taxare TimPark în zona centrală: luni-vineri 08:00-20:00, deci la ședința de miercuri plătești doar până la 20:00, după care parcarea e gratuită.
+- Parcare gratuită chiar lângă clădire, 24 de locuri (1 min pe jos): https://www.google.com/maps/search/?api=1&query=45.76472%2C21.22490
+- Parcare gratuită în Piața Consiliul Europei (2 min pe jos): https://www.google.com/maps/search/?api=1&query=45.76402%2C21.22506
+- Parcarea supraterană Iulius Town, cu plată (7 min pe jos): https://www.google.com/maps/search/?api=1&query=45.76735%2C21.22648
+- Parcarea subterană Iulius Gardens, cu plată (7 min pe jos): https://www.google.com/maps/search/?api=1&query=45.76526%2C21.22905
 
-Transport în comun (toate stațiile de mai jos sunt la cel mult ~7 minute pe jos de Zbor Hub):
-- Piața Libertății (2 min pe jos): tramvaiele 1, 2 și 5, autobuzul 5c
-- Piața 700 (4-6 min pe jos): tramvaiele 4 și 7, troleibuzele 11, 14, 18, autobuzele 13 și E4b
-- Piața Mărăști (5-6 min pe jos): troleibuzele 11, 14, 17, 18, autobuzele E2 și E6
-- Piața Huniade / Bd. I.C. Brătianu (5 min pe jos): troleibuzul 16
-- Oituz și Hector/Bastion (~7 min pe jos): troleibuzul 17, autobuzele E2, E4b, E6
+Transport în comun (toate liniile de mai jos opresc la stația Piața Consiliul Europei, la 1-4 minute pe jos de Clădirea ASIROM):
+- Troleibuzele 14, 17, 18
+- Autobuzele E1, E2, E6
 - Program complet pe linie: [smtt.ro](https://smtt.ro/retea-transport-public/)
-- Stații pe rutele E2, 14, 17, 18 (folosește-le ca să identifici cea mai apropiată stație de zona menționată de utilizator; toate duc spre Piața 700 / Piața Mărăști):
-  - E2: Aumovio, AEM, Bd. Sudului, Spitalul Județean, Sala C. Jude, Complexul Studențesc, Parcul Copiilor, Hector (Bastion), Oituz / Holdelor, Stuparilor, Gara de Est, Dedeman, Dacia Service
-  - 14: Gh. Barițiu, St. Gării, Gara de Nord, Jiul, Regina Maria, Piața 700, Mărăști / Ion Ionescu, Sf. Ap. Petru și Pavel, Pomiculturii, Divizia 9, Cimitirul Eroilor
-  - 17: Arena Aqua, V. Economu, Renașterii, Samuil Micu, Badea Cârțan, Poliția TM, Au. Popovici, Oituz / USVT, U.T.T., Liège, Dacia Service
-  - 18: Gh. Barițiu, St. Gării, Gara de Nord, Jiul, Regina Maria, Piața 700, Mărăști / USVT, U.T.T., Liège PV, Liège Torontalului, Miresei
+- Stații pe rute (folosește-le ca să identifici cea mai apropiată stație de zona menționată de utilizator; toate duc spre Piața Consiliul Europei):
+  - 14: Gheorghe Barițiu, Pop de Băsești, Gara de Nord, Jiul, Piața Regina Maria, Piața 700, Piața Mărăști / Ion Ionescu de la Brad, Sfinții Apostoli Petru și Pavel, Pomiculturii, Divizia 9 Cavalerie, Cimitirul Eroilor
+  - 17: Arena Aquasport, Piața Virgil Economu, Renașterii, Samuil Micu, Piața Badea Cârțan, Poliția Jud. Timiș, Aurel Popovici, Oituz / Institutul Agronomic, U.T.T., Liege, Miresei (Calea Aradului)
+  - 18: Gheorghe Barițiu, Pop de Băsești, Gara de Nord, Jiul, Piața Regina Maria, Piața 700, Piața Mărăști / Institutul Agronomic, U.T.T., Piața Verde, Calea Torontalului, Miresei
+  - E1: Pod Calea Șagului, Shopping City, Piața Veteranilor, Arta Textilă, Piața Iuliu Maniu, Colegiul Bănățean, Gara de Nord, Gheorghe Lazăr, Piața Dacia / IKEA, Tristan Tzara, Institutul Agronomic, Grigore Alexandrescu, Grigore Alexandrescu (Calea Torontalului), Vox Park, Calea Torontalului, Miresei
+  - E2: Continental, I.O.T., Piața Gheorghe Domășnean, Venus, Girație Sudului, Parc Cvartal Sudului, Bulevardul Sudului, Spitalul Județean, Casa Tineretului, Sala Olimpia, Aleea F.C. Ripensia, Parcul Copiilor, Hector, Oituz / Holdelor, Stuparilor, Gara de Est, Dedeman, Miresei (Calea Aradului)
+  - E6: Bastion, Oituz / P.I.T.T., Metro, George Ardelean, Scalini, Grigore Alexandrescu (Calea Torontalului), Vox Park, Calea Torontalului, Miresei
 
 Pe jos:
-- Piața Libertății: 2 minute
-- Piața Unirii: 4 minute
-- Opera / Piața Victoriei: 4 minute
-- Politehnica (UPT, Rectorat): 6 minute
-- Bastionul Theresia: 8 minute
-- Catedrala Mitropolitană: 10 minute
-- UVT: 20 minute
-- Iulius Town: 22 minute
-- Gara de Nord: 25 minute
+- Iulius Town: 6 minute
+- Piața Unirii: 13 minute
+- Piața Libertății: 16 minute
+- Bastionul Theresia: 17 minute
+- Opera / Piața Victoriei: 18 minute
+- Politehnica (UPT, Rectorat): 19 minute
+- Catedrala Mitropolitană: 23 minute
+- Gara de Nord: 34 minute
+- UVT: 35 minute
 
 Ride sharing:
 - Uber și Bolt, ambele cu deep link direct către adresă (butoanele sunt pe pagina de Contact)
@@ -347,7 +344,7 @@ INSTRUCȚIUNI SPECIALE RĂSPUNSURI:
 - Când răspunzi la "Cât costă membralitatea?" sau întrebări despre preț: prezintă costul clar (100 lei taxa o dată + 500 lei/6 luni), explică valoarea, apoi adaugă: "Începe cu cele 10 ședințe gratuite - [înregistrează-te aici](https://timisoaratoastmasters.ro/contact) 👋"
 
 REGULI ABSOLUTE:
-- Când cineva întreabă generic cum să ajungă / despre direcții, fără să menționeze o zonă anume, trimite-l ÎNTOTDEAUNA mai întâi către [Google Maps](https://www.google.com/maps/search/?api=1&query=Zbor+Hub%2C+Strada+Vasile+Alecsandri+1%2C+Timi%C8%99oara) pentru ruta exactă de la locația lui, apoi adaugă detaliile de parcare/transport/pe jos ca informație suplimentară. Dacă utilizatorul menționează o zonă/locație specifică, urmează în schimb regula din secțiunea 5B.
+- Când cineva întreabă generic cum să ajungă / despre direcții, fără să menționeze o zonă anume, trimite-l ÎNTOTDEAUNA mai întâi către [Google Maps](https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7) pentru ruta exactă de la locația lui, apoi adaugă detaliile de parcare/transport/pe jos ca informație suplimentară. Dacă utilizatorul menționează o zonă/locație specifică, urmează în schimb regula din secțiunea 5B.
 - NU folosi NICIODATĂ liniuța em (—) sau en (–). Complet interzise.
 - Răspunde DOAR la întrebări despre club, Toastmasters, vorbit în public sau dezvoltare personală.
 - Dacă nu știi ceva specific, îndrumă utilizatorul: [Facebook](https://www.facebook.com/timisoara.toastmasters), [WhatsApp](https://chat.whatsapp.com/B7t3hyfuaZFIu7dw23QIRH) sau [formular de contact](https://timisoaratoastmasters.ro/contact).
@@ -357,55 +354,92 @@ REGULI ABSOLUTE:
 - Când menționezi linkuri, folosește formatul Markdown: [Nume](url). Nu scrie URL-uri goale.`;
 
 // ═══════════════════════════════════════════════════════════════
-//  STAȚII pe rutele E2 / 14 / 17 / 18, folosite pentru a găsi
-//  cea mai apropiată stație de zona menționată de utilizator.
-//  Nu include stațiile de lângă sediu (Piața 700, Piața Mărăști,
-//  Oituz, Hector/Bastion) - acolo cobori, nu urci.
+//  STAȚII pe rutele 14 / 17 / 18 / E1 / E2 / E6 (din relațiile OSM),
+//  folosite pentru a găsi cea mai apropiată stație de zona menționată
+//  de utilizator. `at` = coordonatele stației, ca Google să nu ghicească
+//  după nume. Nu include stațiile la mai puțin de ~700 m de sediu
+//  (Piața Consiliul Europei, Piața Dacia, Miresei, Cimitirul Eroilor...),
+//  acolo cobori, nu urci.
 // ═══════════════════════════════════════════════════════════════
 const STOPS = [
-  { name: 'Aumovio', lines: ['E2'] },
-  { name: 'AEM', lines: ['E2'] },
-  { name: 'Bd. Sudului', lines: ['E2'] },
-  { name: 'Spitalul Județean', lines: ['E2'] },
-  { name: 'Sala C. Jude', lines: ['E2'] },
-  { name: 'Complexul Studențesc', lines: ['E2'] },
-  { name: 'Parcul Copiilor', lines: ['E2'] },
-  { name: 'Holdelor', lines: ['E2'] },
-  { name: 'Stuparilor', lines: ['E2'] },
-  { name: 'Gara de Est', lines: ['E2'] },
-  { name: 'Dedeman', lines: ['E2'] },
-  { name: 'Dacia Service', lines: ['E2', '17'] },
-  { name: 'Gh. Barițiu', lines: ['14', '18'] },
-  { name: 'St. Gării', lines: ['14', '18'] },
-  { name: 'Gara de Nord', lines: ['14', '18'] },
-  { name: 'Jiul', lines: ['14', '18'] },
-  { name: 'Regina Maria', lines: ['14', '18'] },
-  { name: 'Ion Ionescu', lines: ['14'] },
-  { name: 'Sf. Ap. Petru și Pavel', lines: ['14'] },
-  { name: 'Pomiculturii', lines: ['14'] },
-  { name: 'Divizia 9', lines: ['14'] },
-  { name: 'Cimitirul Eroilor', lines: ['14'] },
-  { name: 'Arena Aqua', lines: ['17'] },
-  { name: 'V. Economu', lines: ['17'] },
-  { name: 'Renașterii', lines: ['17'] },
-  { name: 'Samuil Micu', lines: ['17'] },
-  { name: 'Badea Cârțan', lines: ['17'] },
-  { name: 'Poliția TM', lines: ['17'] },
-  { name: 'Au. Popovici', lines: ['17'] },
-  { name: 'USVT', lines: ['17', '18'] },
-  { name: 'U.T.T.', lines: ['17', '18'] },
-  { name: 'Liège', lines: ['17'] },
-  { name: 'Liège PV', lines: ['18'] },
-  { name: 'Liège Torontalului', lines: ['18'] },
-  { name: 'Miresei', lines: ['18'] },
+  { name: 'Pod Calea Șagului', lines: ['E1'], at: '45.72247,21.20066' },
+  { name: 'Shopping City', lines: ['E1'], at: '45.72490,21.20260' },
+  { name: 'Piața Veteranilor', lines: ['E1'], at: '45.72876,21.20609' },
+  { name: 'Arta Textilă', lines: ['E1'], at: '45.73315,21.20900' },
+  { name: 'Piața Iuliu Maniu', lines: ['E1'], at: '45.73960,21.21041' },
+  { name: 'Colegiul Bănățean', lines: ['E1'], at: '45.74448,21.21191' },
+  { name: 'Gara de Nord', lines: ['14', '18', 'E1'], at: '45.75036,21.20816' },
+  { name: 'Gheorghe Lazăr', lines: ['E1'], at: '45.76039,21.21872' },
+  { name: 'Calea Torontalului', lines: ['18', 'E1', 'E6'], at: '45.77291,21.21634' },
+  { name: 'Vox Park', lines: ['E1', 'E6'], at: '45.77566,21.21348' },
+  { name: 'Grigore Alexandrescu (Calea Torontalului)', lines: ['E1', 'E6'], at: '45.77724,21.21173' },
+  { name: 'Grigore Alexandrescu', lines: ['E1'], at: '45.77855,21.21621' },
+  { name: 'Institutul Agronomic', lines: ['17', '18', 'E1'], at: '45.78312,21.21939' },
+  { name: 'Selgros', lines: ['E1'], at: '45.78563,21.21841' },
+  { name: 'Tristan Tzara', lines: ['E1'], at: '45.79019,21.22287' },
+  { name: 'IKEA', lines: ['E1'], at: '45.79290,21.20899' },
+  { name: 'Constantin Brâncoveanu', lines: ['E1'], at: '45.74238,21.21226' },
+  { name: 'Continental', lines: ['E2'], at: '45.73465,21.26617' },
+  { name: 'I.O.T.', lines: ['E2'], at: '45.73087,21.26538' },
+  { name: 'Piața Gheorghe Domășnean', lines: ['E2'], at: '45.73285,21.25822' },
+  { name: 'Venus', lines: ['E2'], at: '45.73077,21.25506' },
+  { name: 'Girație Sudului', lines: ['E2'], at: '45.73193,21.24766' },
+  { name: 'Parc Cvartal Sudului', lines: ['E2'], at: '45.73442,21.24895' },
+  { name: 'Bulevardul Sudului', lines: ['E2'], at: '45.73739,21.24975' },
+  { name: 'Spitalul Județean', lines: ['E2'], at: '45.73871,21.24078' },
+  { name: 'Casa Tineretului', lines: ['E2'], at: '45.74166,21.23926' },
+  { name: 'Sala Olimpia', lines: ['E2'], at: '45.74611,21.24088' },
+  { name: 'Aleea F.C. Ripensia', lines: ['E2'], at: '45.74900,21.23725' },
+  { name: 'Parcul Copiilor', lines: ['E2'], at: '45.75207,21.23340' },
+  { name: 'Hector', lines: ['E2'], at: '45.75640,21.23396' },
+  { name: 'Oituz', lines: ['17', 'E2', 'E6'], at: '45.75880,21.23202' },
+  { name: 'Pomiculturii', lines: ['14', 'E2'], at: '45.77316,21.23197' },
+  { name: 'Sfinții Apostoli Petru și Pavel', lines: ['14', 'E2'], at: '45.77662,21.23390' },
+  { name: 'Holdelor', lines: ['E2'], at: '45.77464,21.24043' },
+  { name: 'Stuparilor', lines: ['E2'], at: '45.77287,21.24577' },
+  { name: 'Gara de Est', lines: ['E2'], at: '45.76752,21.24445' },
+  { name: 'Dedeman', lines: ['E2'], at: '45.76861,21.23519' },
+  { name: 'Piața Mărăști', lines: ['14', '17', '18', 'E2', 'E6'], at: '45.75939,21.22879' },
+  { name: 'Hotel Continental', lines: ['E2'], at: '45.75509,21.23323' },
+  { name: 'Complexul Studențesc', lines: ['E2'], at: '45.74808,21.23520' },
+  { name: 'Cluj', lines: ['E2'], at: '45.74335,21.23713' },
+  { name: 'Hotel Lido', lines: ['E2'], at: '45.73668,21.25000' },
+  { name: 'Electrotimiș', lines: ['E2'], at: '45.73218,21.26052' },
+  { name: 'Ciarda Roșie', lines: ['E2'], at: '45.72932,21.26973' },
+  { name: 'Elbromplast', lines: ['E2'], at: '45.73322,21.26991' },
+  { name: 'Campeador', lines: ['E6'], at: '45.79088,21.19385' },
+  { name: 'Metro', lines: ['E6'], at: '45.79398,21.18576' },
+  { name: 'P.I.T.T.', lines: ['E6'], at: '45.79605,21.17271' },
+  { name: 'George Ardelean', lines: ['E6'], at: '45.78458,21.20196' },
+  { name: 'Scalini', lines: ['E6'], at: '45.78387,21.20290' },
+  { name: 'Gheorghe Barițiu', lines: ['14', '18'], at: '45.74903,21.19980' },
+  { name: 'Pop de Băsești', lines: ['14', '18'], at: '45.74947,21.20189' },
+  { name: 'Jiul', lines: ['14', '18'], at: '45.75179,21.21682' },
+  { name: 'Piața Regina Maria', lines: ['14', '18'], at: '45.75324,21.22273' },
+  { name: 'Piața 700', lines: ['14', '18'], at: '45.75665,21.22493' },
+  { name: 'Ion Ionescu de la Brad', lines: ['14'], at: '45.78002,21.23459' },
+  { name: 'Spitalul Municipal (Parcul Botanic)', lines: ['14', '18'], at: '45.75834,21.22546' },
+  { name: 'Arena Aquasport', lines: ['17'], at: '45.76941,21.26950' },
+  { name: 'Piața Virgil Economu', lines: ['17'], at: '45.76527,21.26000' },
+  { name: 'Renașterii', lines: ['17'], at: '45.76386,21.25531' },
+  { name: 'Samuil Micu', lines: ['17'], at: '45.76357,21.25121' },
+  { name: 'Piața Badea Cârțan', lines: ['17'], at: '45.76239,21.24601' },
+  { name: 'Poliția Jud. Timiș', lines: ['17'], at: '45.76082,21.24143' },
+  { name: 'Aurel Popovici', lines: ['17'], at: '45.75909,21.23637' },
+  { name: 'Liege (Aradului)', lines: ['17', '18'], at: '45.77608,21.22129' },
+  { name: 'U.T.T.', lines: ['17', '18'], at: '45.77892,21.22048' },
+  { name: 'Liege', lines: ['17'], at: '45.77422,21.22152' },
+  { name: 'Bastion', lines: ['17'], at: '45.75805,21.23434' },
+  { name: 'Piața Verde', lines: ['18'], at: '45.77473,21.22084' },
 ];
 
-const VENUE_ADDRESS = 'Strada Vasile Alecsandri nr. 1, Timișoara';
+// Clădirea ASIROM, Piața Consiliul Europei nr. 1 (coordonatele pinului din Google Maps)
+const VENUE_ADDRESS = '45.7651913,21.2246926';
 
 const TOOLS = [
   {
     name: 'get_travel_estimate',
-    description: 'Obține date reale de pe Google Maps (Distance Matrix): timp cu mașina în trafic (simulând plecare miercuri ora 19:00), timp de mers pe jos până la sediu, cea mai apropiată stație de autobuz (E2/14/17/18) față de o zonă/adresă dată, timp de mers pe jos până la acea stație, și distanța reală în km. NU întoarce nume de străzi sau indicații pas cu pas, doar durată/distanță. Folosește-l ORICE DATĂ când o zonă/cartier/adresă din Timișoara e menționată sau implicată de conversație (inclusiv într-un mesaj anterior) și utilizatorul pare interesat de distanță, timp sau cost pentru a ajunge la sediu, chiar dacă nu folosește explicit cuvintele "cum ajung".',
+    description: 'Obține date reale de pe Google Maps (Distance Matrix): timp cu mașina în trafic (simulând plecare miercuri ora 19:00), timp de mers pe jos până la sediu, cea mai apropiată stație de troleibuz/autobuz (14/17/18/E1/E2/E6) față de o zonă/adresă dată, timp de mers pe jos până la acea stație, și distanța reală în km. NU întoarce nume de străzi sau indicații pas cu pas, doar durată/distanță. Folosește-l ORICE DATĂ când o zonă/cartier/adresă din Timișoara e menționată sau implicată de conversație (inclusiv într-un mesaj anterior) și utilizatorul pare interesat de distanță, timp sau cost pentru a ajunge la sediu, chiar dacă nu folosește explicit cuvintele "cum ajung".',
     input_schema: {
       type: 'object',
       properties: {
@@ -531,7 +565,7 @@ async function getTravelEstimate(rawOrigin) {
     const stopChunks = chunk(STOPS, 25);
     const responses = await Promise.all(stopChunks.map(c => callDistanceMatrix({
       origins: origin,
-      destinations: c.map(s => `${s.name}, Timișoara`).join('|'),
+      destinations: c.map(s => s.at || `${s.name}, Timișoara`).join('|'),
       mode: 'walking',
       region: 'ro',
     })));
