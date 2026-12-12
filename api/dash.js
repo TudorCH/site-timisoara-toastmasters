@@ -7,6 +7,7 @@
 //   GET  ?action=me                           who is signed in (or 401)
 //   GET  ?action=dev&t=TOKEN                  preview deployments only: signs in as admin without a password
 //   GET  ?action=devlink                      admin only, preview only: the link above, to copy
+//   GET  ?action=seed&t=TOKEN                 preview only: imports the member list from DASH_SEED_ROSTER
 //   The board password (tm_admin cookie from /admin) also counts as an admin session.
 // Roles: admin (President, VP Education, or an email in ADMIN_EMAILS), ofiter (any club position), membru.
 //
@@ -183,6 +184,51 @@ function devLogin(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Location', '/dashboard');
   return res.status(302).end();
+}
+
+// One-time import of the club's member list on preview deployments: the list sits in the secret
+// DASH_SEED_ROSTER variable (base64 JSON, Preview only, set in Vercel; never in the public repo) and is
+// merged into the roster when this is called with the dev token. Phone numbers are never part of it.
+const slugOf = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+async function seedRoster(req, res) {
+  if (ENV === 'production') return res.status(404).json({ error: 'Not found' });
+  const t = String(req.query.t || '');
+  if (!t || !(safeEqual(t, devToken()) || safeEqual(sha256(t), DEV_TOKEN_SHA256))) return res.status(403).json({ error: 'Link invalid.' });
+  let list = null;
+  try { list = JSON.parse(Buffer.from(process.env.DASH_SEED_ROSTER || '', 'base64').toString('utf8')); } catch (e) { list = null; }
+  if (!Array.isArray(list) || !list.length) return res.status(400).json({ error: 'DASH_SEED_ROSTER lipsește sau e gol.' });
+  const [raw, rawSettings] = await pipeline([['GET', k('members:roster')], ['GET', k('agenda:settings')]]);
+  const ro = parseJson(raw) || { members: [], leftOut: [] };
+  const cur = Array.isArray(ro.members) ? ro.members : [];
+  const byKey = {};
+  cur.forEach((m) => { byKey[nameKey(m.name)] = m; if (m.fullName) byKey[nameKey(m.fullName)] = m; });
+  let added = 0, updated = 0;
+  list.slice(0, 200).forEach((x) => {
+    const name = str(x.name, 60);
+    if (!name) return;
+    const emails = (Array.isArray(x.emails) ? x.emails : []).map((e) => str(e, 120).toLowerCase()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    const fields = { birthday: /^\d{2}\.\d{2}$/.test(x.birthday || '') ? x.birthday : '', memberSince: isDate(x.memberSince) ? x.memberSince : '', mentor: str(x.mentor, 60), enrolled: str(x.enrolled, 200) };
+    const m = byKey[nameKey(name)];
+    if (m) {
+      m.emails = [...new Set((m.emails || []).concat(emails))].slice(0, 4);
+      Object.keys(fields).forEach((f) => { if (fields[f]) m[f] = fields[f]; });
+      updated++;
+    } else {
+      const n = Object.assign({ id: slugOf(name), name, fullName: '', emails, credentials: '', position: '', futurePosition: '', joined: '', paidUntil: '', status: '' }, fields);
+      cur.push(n); byKey[nameKey(name)] = n; added++;
+    }
+  });
+  const seen = {};
+  cur.forEach((m) => { m.id = m.id || slugOf(m.name); seen[m.id] = (seen[m.id] || 0) + 1; if (seen[m.id] > 1) m.id += '-' + seen[m.id]; });
+  cur.sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+  const settings = parseJson(rawSettings) || {};
+  const club = Object.assign({}, settings.club || {});
+  club.officers = Object.assign({}, DEFAULT_OFFICERS, club.officers || {});
+  await pipeline([
+    ['SET', k('members:roster'), JSON.stringify({ updated: Date.now(), members: cur, leftOut: ro.leftOut || [] })],
+    ['SET', k('agenda:settings'), JSON.stringify(Object.assign({}, settings, { members: cur.map((m) => m.name), club }))],
+  ]);
+  return res.status(200).json({ ok: true, added, updated, total: cur.length, withEmail: cur.filter((m) => (m.emails || []).length).length });
 }
 
 // ── Meetings and role sign-up (written into the agenda) ────────────────────────────────────
@@ -393,6 +439,7 @@ module.exports = async function handler(req, res) {
   const action = String(req.query.action || '');
   try {
     if (action === 'dev' && req.method === 'GET') return devLogin(req, res);
+    if (action === 'seed' && req.method === 'GET') return await seedRoster(req, res);
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
     if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
     if (action === 'verify' && req.method === 'POST') return await verifyCode(req, res);
