@@ -218,3 +218,13 @@ p, li, blockquote { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .tm-press, .tm-press:active, .nav-cta:active { transition: none; transform: none !important; }
 }
+
+/* ── Scroll reveal: elements marked data-rv rise in once, staggered by --i ───────────────
+   Hidden only when JS has marked <html class="js-rv">, so the content is always there without JS. */
+html.js-rv [data-rv] { opacity: 0; transform: translateY(18px);
+  transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--i, 0) * 70ms); }
+html.js-rv [data-rv].rv-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.js-rv [data-rv] { opacity: 1; transform: none; transition: none; }
+}

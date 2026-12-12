@@ -133,6 +133,12 @@
 
     /* ─ Index: Reviews ─ */
     'idx-rev-badge':   'Reviews',
+    /* ─ Home: redesign ─ */
+    'idx-hero-eyebrow': 'The first Toastmasters club in Romania',
+    'idx-dece-intro': "Here you practise every week, with people who tell you honestly what worked and what you can do better.",
+    'idx-stat-years': "years of meetings in Timișoara",
+    'idx-stat-free': "free meetings as a guest",
+    'idx-stat-world': "Toastmasters members worldwide",
     /* ─ Home: întrebări frecvente ─ */
     'idx-qa-h2':      'Before you come',
     'idx-qa-intro':   'Answers to what almost every guest asks us before their first meeting.',

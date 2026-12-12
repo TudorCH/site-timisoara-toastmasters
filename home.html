@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';if ('IntersectionObserver' in window) document.documentElement.classList.add('js-rv');</script>
   <link rel="preload" as="image" href="Images/background-hero.webp" fetchpriority="high" type="image/webp" />
   <title data-i18n="home-title">Vorbit în Public Timișoara | Timișoara Toastmasters</title>
   <meta name="description" content="Primul club Toastmasters din România, activ de 17 ani. Ședințe miercuri seară în Timișoara pentru vorbit în public, leadership și feedback. Intrare gratuită ca invitat." data-i18n-content="home-desc" />
@@ -141,6 +141,93 @@
     .scrollbar-hide { -ms-overflow-style:none; scrollbar-width:none; }
     .scrollbar-hide::-webkit-scrollbar { display:none; }
 
+
+
+
+    /* ── Hero: buton principal plin, cu săgeata în propriul cerc ── */
+    .hero-cta { display:inline-flex; align-items:center; gap:.9rem; padding:.45rem .45rem .45rem 1.1rem; border-radius:999px; font-weight:700;
+      color:#002d47; background: linear-gradient(180deg,#f8ea9a 0%,#F2DF74 55%,#e9d25a 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 10px 30px -10px rgba(242,223,116,.55); }
+    .hero-cta:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 0 0 5px rgba(242,223,116,.16), 0 14px 34px -10px rgba(242,223,116,.65); }
+    .hero-cta-ic { width:2.6rem; height:2.6rem; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+      background:#002d47; color:#F2DF74; transition: transform .25s cubic-bezier(.22,1,.36,1); }
+    @media (hover:hover) { .hero-cta:hover .hero-cta-ic { transform: translateX(2px) scale(1.05); } }
+    .hero-ghost { display:inline-flex; align-items:center; gap:.5rem; border-radius:999px; color:#fff; font-weight:600;
+      border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.05); }
+    .hero-ghost:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.45); }
+    .hero-eyebrow { display:inline-flex; align-items:center; gap:.55rem; margin-bottom:1.1rem; padding:.4rem .9rem; border-radius:999px;
+      font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.85);
+      background:rgba(0,28,45,.45); border:1px solid rgba(242,223,116,.3); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+
+    /* ── De ce: bento ── */
+    .dc-hero { box-shadow: 0 30px 60px -30px rgba(0,45,71,.55); }
+    .dc-glow { position:absolute; width:520px; height:520px; right:-180px; top:-220px; border-radius:50%;
+      background: radial-gradient(circle, rgba(242,223,116,.22), rgba(242,223,116,0) 65%); pointer-events:none; }
+    .dc-hero::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+    .dc-stat { display:flex; flex-direction:column; gap:.35rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,.14); }
+    .dc-shell { padding:6px; border-radius:1.75rem; background:rgba(0,65,101,.04); box-shadow: inset 0 0 0 1px rgba(0,65,101,.07); }
+    .dc-core { border-radius: calc(1.75rem - 6px); box-shadow: 0 1px 2px rgba(0,45,71,.06), 0 12px 32px -18px rgba(0,45,71,.22); }
+    .dc-gold { background: linear-gradient(150deg, #f7ea99 0%, #F2DF74 55%, #e9d25a 100%); box-shadow: 0 24px 48px -28px rgba(156,132,24,.6); }
+    html.theme-dark .dc-shell { background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+    html.theme-dark .dc-core { box-shadow: none; }
+    html.theme-dark .dc-hero { background:#0b3552 !important; }
+    html.theme-dark section .dc-gold .text-primary { color:#002d47 !important; }
+    html.theme-dark section .dc-gold .text-primary\/80 { color:rgba(0,45,71,.8) !important; }
+
+
+    /* ── Galerie: cel mai recent album mare, celelalte două stivuite ── */
+    @media (min-width:1024px) {
+      #teaser-grid { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); grid-template-rows: repeat(2,minmax(0,1fr)); gap:1.25rem; }
+      #teaser-grid > a { aspect-ratio:auto !important; height:100%; border-radius:1.5rem; }
+      #teaser-grid > a:first-child { grid-row: span 2; aspect-ratio: 1.22 !important; }
+      #teaser-grid > a:first-child h3 { font-size:1.6rem; }
+    }
+
+    /* ── Recenzii: pe desktop, un perete cu toate recenziile în loc de carusel ── */
+    @media (min-width:1024px) {
+      [id^="rev-track-"] { display:block !important; columns:3; column-gap:1.5rem; transform:none !important; }
+      [id^="rev-track-"] .rev-card { max-width:none !important; width:100%; margin-bottom:1.5rem; break-inside:avoid; display:block; border-radius:1.5rem;
+        border-color:transparent !important; box-shadow: 0 0 0 1px rgba(0,65,101,.06), 0 18px 40px -26px rgba(0,45,71,.35) !important; }
+      [id^="rev-track-"] .rev-card p[data-i18n^="testi-"] { -webkit-line-clamp:9 !important; line-clamp:9 !important; }
+      [id^="rev-prev-"], [id^="rev-next-"], [id^="rev-dots-"] { display:none !important; }
+      [id^="rev-track-"] .rev-card:first-child { background:#004165 !important; }
+      [id^="rev-track-"] .rev-card:first-child p, [id^="rev-track-"] .rev-card:first-child .text-gray-600 { color:rgba(255,255,255,.82) !important; font-size:1.0625rem; line-height:1.7; }
+      [id^="rev-track-"] .rev-card:first-child p * { color:#fff !important; }
+      [id^="rev-track-"] .rev-card:first-child .text-primary, [id^="rev-track-"] .rev-card:first-child .testi-more { color:#F2DF74 !important; }
+      [id^="rev-track-"] .rev-card:first-child svg[style*="color:#004165"] { color:#fff !important; }
+      [id^="rev-track-"] .rev-card:first-child > span[aria-hidden="true"] { color:rgba(255,255,255,.08) !important; }
+      html.theme-dark [id^="rev-track-"] .rev-card:first-child { background:#0b3552 !important; }
+    }
+
+    /* ── Formular și calendar: carcasă dublă, câmpuri cu focus clar ── */
+    #idx-cal-card, #idx-form-card, #idx-map-card, #idx-transport-card { border-radius:1.5rem; border-color:transparent !important;
+      box-shadow: 0 0 0 6px rgba(0,65,101,.035), 0 0 0 7px rgba(0,65,101,.07), 0 24px 48px -30px rgba(0,45,71,.35) !important; }
+    #idx-form-card input:not([type=hidden]):not(#idx-website), #idx-form-card textarea, #idx-form-card select {
+      transition: border-color .2s, box-shadow .2s, background-color .2s; }
+    #idx-form-card input:focus, #idx-form-card textarea:focus, #idx-form-card select:focus {
+      outline:none; border-color:#004165 !important; box-shadow: 0 0 0 4px rgba(0,65,101,.12) !important; background-color:#fff; }
+    html.theme-dark #idx-cal-card, html.theme-dark #idx-form-card, html.theme-dark #idx-map-card, html.theme-dark #idx-transport-card {
+      box-shadow: 0 0 0 6px rgba(255,255,255,.03), 0 0 0 7px rgba(255,255,255,.08) !important; }
+    html.theme-dark #idx-form-card input:focus, html.theme-dark #idx-form-card textarea:focus { border-color:#F2DF74 !important; box-shadow:0 0 0 4px rgba(242,223,116,.15) !important; background-color:transparent; }
+
+    /* ── Drumul tău: un traseu cu cinci opriri ── */
+    .jr-line { position:absolute; left:17px; top:18px; bottom:64px; width:2px; background:rgba(0,65,101,.12); border-radius:2px; overflow:hidden; }
+    .jr-line-fill { position:absolute; inset:0; background:linear-gradient(to bottom,#772432,#F2DF74); transform-origin:top; transform:scaleY(0);
+      transition: transform 1.4s cubic-bezier(.22,1,.36,1) .15s; }
+    .jr-track.rv-in .jr-line-fill, html:not(.js-rv) .jr-line-fill { transform:none; }
+    .jr-node { position:absolute; left:0; top:0; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font: 700 12px/1 'Plus Jakarta Sans', sans-serif; color:#004165; background:#fff; box-shadow: 0 0 0 1px rgba(0,65,101,.14), 0 6px 14px -6px rgba(0,45,71,.3); }
+    .jr-node-on { background:#004165; color:#F2DF74; box-shadow: 0 0 0 4px rgba(0,65,101,.12), 0 8px 18px -6px rgba(0,45,71,.5); }
+    @media (min-width:1024px) {
+      .jr-line { left:18px; right:calc((100% - 6rem) / 5 - 18px); top:17px; bottom:auto; width:auto; height:2px; }
+      .jr-line-fill { background:linear-gradient(to right,#772432,#F2DF74); transform-origin:left; transform:scaleX(0); }
+      .jr-node { width:36px; height:36px; }
+    }
+    html.theme-dark .jr-line { background: rgba(255,255,255,.1); }
+    html.theme-dark .jr-node { background:#0b2a40; color:#fff; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+    html.theme-dark .jr-node-on { background:#F2DF74; color:#002d47; }
+    @media (prefers-reduced-motion: reduce) { .jr-line-fill { transition:none; transform:none !important; } }
 
     /* ── întrebări frecvente: <details> nativ, cu deschidere animată unde browserul o permite ── */
     .faq-item { border-bottom: 1px solid rgba(0,65,101,.1); }
@@ -453,7 +540,8 @@
   </div>
 
   <div class="relative z-10 w-full max-w-xl mx-auto px-5 pb-7 text-center">
-    <h1 class="font-heading font-bold text-white leading-[1.05] mb-4 text-[2.5rem] sm:text-5xl animate-in" style="animation-delay:.1s;text-shadow:0 2px 24px rgba(0,0,0,.35)">
+    <p class="hero-eyebrow animate-in" style="animation-delay:.05s"><span class="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true"></span><span data-i18n="idx-hero-eyebrow">Primul club Toastmasters din România</span></p>
+    <h1 class="font-heading font-bold text-white leading-[1.02] tracking-[-0.025em] mb-4 text-[2.65rem] sm:text-5xl animate-in" style="animation-delay:.1s;text-shadow:0 2px 24px rgba(0,0,0,.35)">
       <span class="block" data-i18n="idx-hero-line1">Vorbit în public</span>
       <span class="block text-gold" data-i18n="idx-hero-line2">în Timișoara</span>
     </h1>
@@ -465,16 +553,16 @@
 
     <!-- CTA + următoarea întâlnire -->
     <div class="animate-in" style="animation-delay:.3s">
-      <a href="#contact" class="tm-press w-full inline-flex items-center justify-center gap-2 rounded-xl border border-gold/60 bg-white/5 hover:bg-white/10 text-white font-bold text-base py-4 transition-colors hover:border-gold shadow-[0_0_24px_rgba(242,223,116,.15)]">
-        <span data-i18n="nav-cta">Hai și tu la o ședință</span>
-        <svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+      <a href="#contact" class="tm-press hero-cta group w-full justify-between text-base">
+        <span class="pl-3" data-i18n="nav-cta">Hai și tu la o ședință</span>
+        <span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span>
       </a>
-      <a href="#journey-section" class="tm-press mt-2.5 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-base py-3.5 transition-colors">
+      <a href="#journey-section" class="tm-press hero-ghost mt-2.5 w-full justify-center text-base py-3.5">
         <span data-i18n="idx-cta2">Vezi cum funcționează</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
       </a>
       <div class="mt-4 flex justify-center">
-        <span class="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 backdrop-blur-sm px-4 py-2 text-sm">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 backdrop-blur-sm px-4 py-2 text-sm">
           <span class="w-2 h-2 rounded-full bg-gold flex-shrink-0" style="animation:livePulse 1.5s ease-in-out infinite"></span>
           <span class="text-gold font-semibold" data-i18n="hero-next-label">Următoarea ședință:</span>
           <span id="meeting-when-short" class="text-white font-semibold"></span>
@@ -496,7 +584,8 @@
 
   <div class="relative z-10 w-full max-w-4xl mx-auto px-8 text-center">
 
-    <h1 class="font-heading font-bold text-white leading-[1.05] mb-5 text-[3.25rem] xl:text-[4rem] animate-in" style="animation-delay:.1s;text-shadow:0 2px 24px rgba(0,0,0,.35)">
+    <p class="hero-eyebrow animate-in" style="animation-delay:.05s"><span class="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true"></span><span data-i18n="idx-hero-eyebrow">Primul club Toastmasters din România</span></p>
+    <h1 class="font-heading font-bold text-white leading-[1] tracking-[-0.03em] mb-6 text-[3.5rem] xl:text-[4.75rem] animate-in" style="animation-delay:.1s;text-shadow:0 2px 24px rgba(0,0,0,.35)">
       <span class="block" data-i18n="idx-hero-line1">Vorbit în public</span>
       <span class="block text-gold" data-i18n="idx-hero-line2">în Timișoara</span>
     </h1>
@@ -509,16 +598,16 @@
     <!-- CTA + următoarea întâlnire -->
     <div class="flex flex-col items-center animate-in" style="animation-delay:.3s">
       <div class="flex items-center justify-center gap-3">
-        <a href="#contact" class="tm-press inline-flex items-center gap-2.5 rounded-xl border border-gold/60 bg-white/5 backdrop-blur-sm hover:bg-white/10 hover:border-gold text-white font-bold text-lg px-10 py-4 transition-colors shadow-[0_0_24px_rgba(242,223,116,.15)]">
-          <span data-i18n="nav-cta">Hai și tu la o ședință</span>
-          <svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+        <a href="#contact" class="tm-press hero-cta group text-lg">
+          <span class="pl-4 pr-1" data-i18n="nav-cta">Hai și tu la o ședință</span>
+          <span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span>
         </a>
-        <a href="#journey-section" class="tm-press inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 backdrop-blur-sm hover:bg-white/10 hover:border-white/40 text-white font-semibold text-lg px-8 py-4 transition-colors">
+        <a href="#journey-section" class="tm-press hero-ghost text-lg px-7 py-[13px]">
           <span data-i18n="idx-cta2">Vezi cum funcționează</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </a>
       </div>
-      <span class="mt-5 inline-flex items-center gap-2.5 rounded-xl border border-white/25 bg-white/5 backdrop-blur-sm px-5 py-2.5 text-[15px]">
+      <span class="mt-6 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-sm px-5 py-2.5 text-[15px]">
         <span class="w-2 h-2 rounded-full bg-gold flex-shrink-0" style="animation:livePulse 1.5s ease-in-out infinite"></span>
         <span class="text-gold font-semibold" data-i18n="hero-next-label">Următoarea ședință:</span>
         <span id="meeting-when-desk" class="text-white font-semibold"></span>
@@ -530,161 +619,123 @@
 
 <!-- ════════════════════ DE CE COMUNICARE ════════════════════ -->
 <div id="main-content" tabindex="-1" style="position:relative;top:-4.5rem;visibility:hidden"></div>
-<section id="de-ce" class="py-14 lg:py-24 bg-white scroll-fade">
+<section id="de-ce" class="py-16 lg:py-28 bg-white">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
-    <div class="text-center mb-8 md:mb-16">
-      <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-0" data-i18n="idx-dece-h2">
-        De ce Timișoara Toastmasters?
-      </h2>
+    <div class="grid lg:grid-cols-12 gap-4 lg:gap-8 items-end mb-8 lg:mb-12">
+      <h2 class="lg:col-span-7 font-heading text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-primary leading-[1.08] tracking-[-0.02em]" data-rv data-i18n="idx-dece-h2">De ce Timișoara Toastmasters?</h2>
+      <p class="lg:col-span-5 text-gray-600 text-base lg:text-lg leading-relaxed max-w-md" data-rv style="--i:1" data-i18n="idx-dece-intro">Aici exersezi în fiecare săptămână, cu oameni care îți spun sincer ce a mers și ce poți face mai bine.</p>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
 
-      <div class="card-hover de-ce-card bg-white rounded-2xl p-5 md:p-7 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
-        <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-5">
-          <div class="w-10 h-10 md:w-12 md:h-12 rounded-full flex-shrink-0 flex items-center justify-center text-maroon" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-            <svg class="w-4 h-4 md:w-6 md:h-6 text-maroon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base md:text-lg leading-snug" data-i18n="idx-card1-title">Comunicare & Impact</h3>
-        </div>
-        <p class="text-gray-500 text-sm leading-relaxed" data-i18n="idx-card1-body">La fiecare ședință susții sau asculți un discurs. Nu citești despre comunicare, o practici.</p>
-      </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-5">
 
-      <div class="card-hover de-ce-card bg-white rounded-2xl p-5 md:p-7 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
-        <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-5">
-          <div class="w-10 h-10 md:w-12 md:h-12 rounded-full flex-shrink-0 flex items-center justify-center text-maroon" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-            <svg class="w-4 h-4 md:w-6 md:h-6 text-maroon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+      <!-- A: comunicare, cardul mare cu cifre -->
+      <article class="dc-hero relative overflow-hidden md:col-span-2 lg:col-span-7 lg:row-span-2 rounded-[1.75rem] bg-primary text-white p-7 md:p-10 flex flex-col" data-rv style="--i:0">
+        <div class="dc-glow" aria-hidden="true"></div>
+        <span class="relative w-12 h-12 rounded-2xl flex items-center justify-center text-gold bg-white/5 ring-1 ring-white/15 mb-6"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span>
+        <h3 class="relative font-heading font-bold text-2xl lg:text-[2rem] leading-tight tracking-[-0.01em] mb-3" data-i18n="idx-card1-title">Comunicare &amp; Impact</h3>
+        <p class="relative text-white/75 text-base lg:text-lg leading-relaxed max-w-md" data-i18n="idx-card1-body">La fiecare ședință susții sau asculți un discurs. Nu citești despre comunicare, o practici.</p>
+        <dl class="relative mt-auto pt-10 grid grid-cols-[1fr_1fr_1.35fr] gap-3 lg:gap-6">
+          <div class="dc-stat">
+            <dt class="text-white/60 text-xs lg:text-sm leading-snug order-2" data-i18n="idx-stat-years">ani de ședințe în Timișoara</dt>
+            <dd class="font-heading font-bold text-gold text-[1.6rem] sm:text-3xl lg:text-5xl tracking-[-0.02em] tabular-nums order-1" data-count="17">17</dd>
           </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base md:text-lg leading-snug" data-i18n="idx-card2-title">Gestionarea emoțiilor</h3>
-        </div>
-        <p class="text-gray-500 text-sm leading-relaxed" data-i18n="idx-card2-body">Vorbitul în fața unui grup se exersează. Membrii care tremurau la primul discurs vorbesc azi relaxat în orice context.</p>
-      </div>
+          <div class="dc-stat">
+            <dt class="text-white/60 text-xs lg:text-sm leading-snug order-2" data-i18n="idx-stat-free">ședințe gratuite ca invitat</dt>
+            <dd class="font-heading font-bold text-gold text-[1.6rem] sm:text-3xl lg:text-5xl tracking-[-0.02em] tabular-nums order-1" data-count="10">10</dd>
+          </div>
+          <div class="dc-stat">
+            <dt class="text-white/60 text-xs lg:text-sm leading-snug order-2" data-i18n="idx-stat-world">membri Toastmasters în lume</dt>
+            <dd class="font-heading font-bold text-gold text-[1.6rem] sm:text-3xl lg:text-5xl tracking-[-0.02em] tabular-nums order-1" data-count="270000" data-suffix="+">270.000+</dd>
+          </div>
+        </dl>
+      </article>
 
-      <div class="card-hover de-ce-card bg-white rounded-2xl p-5 md:p-7 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
-        <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-5">
-          <div class="w-10 h-10 md:w-12 md:h-12 rounded-full flex-shrink-0 flex items-center justify-center text-maroon" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-            <svg class="w-4 h-4 md:w-6 md:h-6 text-maroon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base md:text-lg leading-snug" data-i18n="idx-card3-title">Dezvoltare personală</h3>
+      <!-- B: emoții -->
+      <article class="dc-shell lg:col-span-5" data-rv style="--i:1">
+        <div class="dc-core bg-white h-full p-6 lg:p-8">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center text-maroon bg-maroon/5 mb-5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></span>
+          <h3 class="font-heading font-bold text-gray-900 text-xl leading-snug mb-2" data-i18n="idx-card2-title">Gestionarea emoțiilor</h3>
+          <p class="text-gray-600 leading-relaxed" data-i18n="idx-card2-body">Vorbitul în fața unui grup se exersează. Membrii care tremurau la primul discurs vorbesc azi relaxat în orice context.</p>
         </div>
-        <p class="text-gray-500 text-sm leading-relaxed" data-i18n="idx-card3-body">Preiei roluri mici și roluri mari, în ritmul tău. Fiecare ședință îți adaugă o competență concretă.</p>
-      </div>
+      </article>
 
-      <div class="card-hover de-ce-card bg-white rounded-2xl p-5 md:p-7 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
-        <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-5">
-          <div class="w-10 h-10 md:w-12 md:h-12 rounded-full flex-shrink-0 flex items-center justify-center text-maroon" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-            <svg class="w-4 h-4 md:w-6 md:h-6 text-maroon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <!-- C: dezvoltare -->
+      <article class="dc-gold relative overflow-hidden lg:col-span-5 rounded-[1.75rem] p-6 lg:p-8" data-rv style="--i:2">
+        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-primary bg-white/70 mb-5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></span>
+        <h3 class="font-heading font-bold text-primary text-xl leading-snug mb-2" data-i18n="idx-card3-title">Dezvoltare personală</h3>
+        <p class="text-primary/80 leading-relaxed" data-i18n="idx-card3-body">Preiei roluri mici și roluri mari, în ritmul tău. Fiecare ședință îți adaugă o competență concretă.</p>
+      </article>
+
+      <!-- D: oameni, cu poză -->
+      <article class="dc-shell md:col-span-2 lg:col-span-12" data-rv style="--i:3">
+        <div class="dc-core bg-white h-full grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-stretch">
+          <div class="p-6 lg:p-10 flex flex-col justify-center">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-maroon bg-maroon/5 mb-5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+            <h3 class="font-heading font-bold text-gray-900 text-xl lg:text-2xl leading-snug mb-2" data-i18n="idx-card4-title">Leadership &amp; Networking</h3>
+            <p class="text-gray-600 leading-relaxed max-w-md" data-i18n="idx-card4-body">Cunoști oameni din domenii diferite și îi revezi în fiecare săptămână. Așa se leagă relații care durează, dincolo de o conexiune pe LinkedIn.</p>
           </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base md:text-lg leading-snug" data-i18n="idx-card4-title">Leadership & Networking</h3>
+          <div class="relative min-h-[200px] md:min-h-[260px] m-2 md:m-2.5 md:ml-0 rounded-[1.25rem] overflow-hidden bg-primary/10">
+            <img src="https://res.cloudinary.com/dnxcej0q5/image/upload/w_1100,h_640,c_fill,g_auto:faces,q_auto,f_auto/IMG_9213_en5t2f" alt="Membri Timișoara Toastmasters la ședința din 18 noiembrie 2026" width="1100" height="640" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" />
+          </div>
         </div>
-        <p class="text-gray-500 text-sm leading-relaxed" data-i18n="idx-card4-body">Cunoști oameni din domenii diferite și îi revezi în fiecare săptămână. Așa se leagă relații care durează, dincolo de o conexiune pe LinkedIn.</p>
-      </div>
+      </article>
 
     </div>
   </div>
 </section>
 
 <!-- ════════════════════ PARCURSUL TĂU ════════════════════ -->
-<section id="journey-section" class="py-14 lg:py-24 bg-gray-50 overflow-hidden scroll-fade">
+<section id="journey-section" class="py-16 lg:py-28 bg-gray-50 overflow-hidden">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
-
-    <div class="text-center mb-10 lg:mb-14">
-      <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-0" data-i18n="idx-jrn-h2">
-        Cum arată drumul tău în Toastmasters?
-      </h2>
+    <div class="mb-10 lg:mb-16 max-w-3xl">
+      <h2 class="font-heading text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-primary leading-[1.08] tracking-[-0.02em]" data-rv data-i18n="idx-jrn-h2">Cum arată drumul tău în Toastmasters?</h2>
     </div>
-
-    <ol class="grid gap-6 lg:grid-cols-5 lg:gap-6 pl-3 lg:pl-0">
-      <li class="relative">
-        <div class="relative h-full flex flex-col rounded-2xl bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)] p-5">
-          <span class="absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-sm text-gray-700 text-[11px] font-bold flex items-center justify-center" aria-hidden="true">I</span>
-          <div class="hidden lg:flex justify-center mb-3">
-            <span class="w-10 h-10 rounded-full text-maroon flex items-center justify-center flex-shrink-0" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-            </span>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base leading-snug mb-1.5 lg:text-center"><span class="sr-only" data-i18n="idx-panel0-step">Pasul 1</span> <span data-i18n="idx-panel0-title">Vii ca invitat</span></h3>
-          <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:text-center" data-i18n="idx-jrn-c0">Participi gratuit la o ședință, vezi cum decurge și îi cunoști pe membri.</p>
-          <p class="mt-auto pt-3 border-t border-gray-100 flex items-center lg:justify-center gap-1.5 text-xs font-semibold text-gray-600">
-            <svg class="w-3.5 h-3.5 flex-shrink-0 text-maroon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span data-i18n="idx-jrn-b0">Fără nicio obligație</span>
-          </p>
-        </div>
-        <!-- conector: orizontal între carduri pe desktop, vertical între badge-uri pe mobil -->
-        <span class="hidden lg:block absolute -right-6 top-1/2 -translate-y-1/2 w-6 border-t-2 border-dashed border-gray-300" aria-hidden="true"></span>
-        <span class="lg:hidden absolute left-[3px] -bottom-6 h-6 border-l-2 border-dashed border-gray-300" aria-hidden="true"></span>
+    <ol class="jr-track relative grid gap-9 lg:grid-cols-5 lg:gap-6">
+      <span class="jr-line" aria-hidden="true"><span class="jr-line-fill"></span></span>
+      <li class="jr-step relative pl-14 lg:pl-0 lg:pt-16" data-rv style="--i:0">
+        <span class="jr-node jr-node-on" aria-hidden="true">I</span>
+        <h3 class="font-heading font-bold text-gray-900 text-lg leading-snug mb-1.5"><span class="sr-only" data-i18n="idx-panel0-step">Pasul 1</span> <span data-i18n="idx-panel0-title">Vii ca invitat</span></h3>
+        <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:pr-4" data-i18n="idx-jrn-c0">Participi gratuit la o ședință, vezi cum decurge și îi cunoști pe membri.</p>
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-maroon">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span data-i18n="idx-jrn-b0">Fără nicio obligație</span>
+        </p>
       </li>
-      <li class="relative">
-        <div class="relative h-full flex flex-col rounded-2xl bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)] p-5">
-          <span class="absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-sm text-gray-700 text-[11px] font-bold flex items-center justify-center" aria-hidden="true">II</span>
-          <div class="hidden lg:flex justify-center mb-3">
-            <span class="w-10 h-10 rounded-full text-maroon flex items-center justify-center flex-shrink-0" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base leading-snug mb-1.5 lg:text-center"><span class="sr-only" data-i18n="idx-panel1-step">Pasul 2</span> <span data-i18n="idx-panel1-title">Devii membru</span></h3>
-          <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:text-center" data-i18n="idx-jrn-c1">Te alături clubului și rețelei Toastmasters International, cu acces la programul Pathways.</p>
-          <p class="mt-auto pt-3 border-t border-gray-100 flex items-center lg:justify-center gap-1.5 text-xs font-semibold text-gray-600">
-            <svg class="w-3.5 h-3.5 flex-shrink-0 text-maroon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span data-i18n="idx-jrn-b1">Rețea internațională</span>
-          </p>
-        </div>
-        <!-- conector: orizontal între carduri pe desktop, vertical între badge-uri pe mobil -->
-        <span class="hidden lg:block absolute -right-6 top-1/2 -translate-y-1/2 w-6 border-t-2 border-dashed border-gray-300" aria-hidden="true"></span>
-        <span class="lg:hidden absolute left-[3px] -bottom-6 h-6 border-l-2 border-dashed border-gray-300" aria-hidden="true"></span>
+      <li class="jr-step relative pl-14 lg:pl-0 lg:pt-16" data-rv style="--i:1">
+        <span class="jr-node" aria-hidden="true">II</span>
+        <h3 class="font-heading font-bold text-gray-900 text-lg leading-snug mb-1.5"><span class="sr-only" data-i18n="idx-panel1-step">Pasul 2</span> <span data-i18n="idx-panel1-title">Devii membru</span></h3>
+        <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:pr-4" data-i18n="idx-jrn-c1">Te alături clubului și rețelei Toastmasters International, cu acces la programul Pathways.</p>
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-maroon">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span data-i18n="idx-jrn-b1">Rețea internațională</span>
+        </p>
       </li>
-      <li class="relative">
-        <div class="relative h-full flex flex-col rounded-2xl bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)] p-5">
-          <span class="absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-sm text-gray-700 text-[11px] font-bold flex items-center justify-center" aria-hidden="true">III</span>
-          <div class="hidden lg:flex justify-center mb-3">
-            <span class="w-10 h-10 rounded-full text-maroon flex items-center justify-center flex-shrink-0" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            </span>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base leading-snug mb-1.5 lg:text-center"><span class="sr-only" data-i18n="idx-panel2-step">Pasul 3</span> <span data-i18n="idx-panel2-title">Primele roluri</span></h3>
-          <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:text-center" data-i18n="idx-jrn-c2">Începi cu roluri scurte în ședință: cronometror, gramatician, evaluator.</p>
-          <p class="mt-auto pt-3 border-t border-gray-100 flex items-center lg:justify-center gap-1.5 text-xs font-semibold text-gray-600">
-            <svg class="w-3.5 h-3.5 flex-shrink-0 text-maroon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span data-i18n="idx-jrn-b2">În ritmul tău</span>
-          </p>
-        </div>
-        <!-- conector: orizontal între carduri pe desktop, vertical între badge-uri pe mobil -->
-        <span class="hidden lg:block absolute -right-6 top-1/2 -translate-y-1/2 w-6 border-t-2 border-dashed border-gray-300" aria-hidden="true"></span>
-        <span class="lg:hidden absolute left-[3px] -bottom-6 h-6 border-l-2 border-dashed border-gray-300" aria-hidden="true"></span>
+      <li class="jr-step relative pl-14 lg:pl-0 lg:pt-16" data-rv style="--i:2">
+        <span class="jr-node" aria-hidden="true">III</span>
+        <h3 class="font-heading font-bold text-gray-900 text-lg leading-snug mb-1.5"><span class="sr-only" data-i18n="idx-panel2-step">Pasul 3</span> <span data-i18n="idx-panel2-title">Primele roluri</span></h3>
+        <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:pr-4" data-i18n="idx-jrn-c2">Începi cu roluri scurte în ședință: cronometror, gramatician, evaluator.</p>
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-maroon">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span data-i18n="idx-jrn-b2">În ritmul tău</span>
+        </p>
       </li>
-      <li class="relative">
-        <div class="relative h-full flex flex-col rounded-2xl bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)] p-5">
-          <span class="absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-sm text-gray-700 text-[11px] font-bold flex items-center justify-center" aria-hidden="true">IV</span>
-          <div class="hidden lg:flex justify-center mb-3">
-            <span class="w-10 h-10 rounded-full text-maroon flex items-center justify-center flex-shrink-0" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-            </span>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base leading-snug mb-1.5 lg:text-center"><span class="sr-only" data-i18n="idx-panel3-step">Pasul 4</span> <span data-i18n="idx-panel3-title">Pathways + Mentorat</span></h3>
-          <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:text-center" data-i18n="idx-jrn-c3">Susții discursurile din parcursul ales, cu sprijinul unui mentor din club.</p>
-          <p class="mt-auto pt-3 border-t border-gray-100 flex items-center lg:justify-center gap-1.5 text-xs font-semibold text-gray-600">
-            <svg class="w-3.5 h-3.5 flex-shrink-0 text-maroon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span data-i18n="idx-jrn-b3">Progres vizibil</span>
-          </p>
-        </div>
-        <!-- conector: orizontal între carduri pe desktop, vertical între badge-uri pe mobil -->
-        <span class="hidden lg:block absolute -right-6 top-1/2 -translate-y-1/2 w-6 border-t-2 border-dashed border-gray-300" aria-hidden="true"></span>
-        <span class="lg:hidden absolute left-[3px] -bottom-6 h-6 border-l-2 border-dashed border-gray-300" aria-hidden="true"></span>
+      <li class="jr-step relative pl-14 lg:pl-0 lg:pt-16" data-rv style="--i:3">
+        <span class="jr-node" aria-hidden="true">IV</span>
+        <h3 class="font-heading font-bold text-gray-900 text-lg leading-snug mb-1.5"><span class="sr-only" data-i18n="idx-panel3-step">Pasul 4</span> <span data-i18n="idx-panel3-title">Pathways + Mentorat</span></h3>
+        <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:pr-4" data-i18n="idx-jrn-c3">Susții discursurile din parcursul ales, cu sprijinul unui mentor din club.</p>
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-maroon">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span data-i18n="idx-jrn-b3">Progres vizibil</span>
+        </p>
       </li>
-      <li class="relative">
-        <div class="relative h-full flex flex-col rounded-2xl bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.06)] p-5">
-          <span class="absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-sm text-gray-700 text-[11px] font-bold flex items-center justify-center" aria-hidden="true">V</span>
-          <div class="hidden lg:flex justify-center mb-3">
-            <span class="w-10 h-10 rounded-full text-maroon flex items-center justify-center flex-shrink-0" style="background:#f3f5f5;box-shadow:0 0 0 2px #fff,0 0 0 3px #dce2e1">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-            </span>
-          </div>
-          <h3 class="font-heading font-bold text-gray-900 text-base leading-snug mb-1.5 lg:text-center"><span class="sr-only" data-i18n="idx-panel4-step">Pasul 5</span> <span data-i18n="idx-panel4-title">Lider în club</span></h3>
-          <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:text-center" data-i18n="idx-jrn-c4">Participi la concursuri de discursuri, conduci echipe și ajuți clubul să crească.</p>
-          <p class="mt-auto pt-3 border-t border-gray-100 flex items-center lg:justify-center gap-1.5 text-xs font-semibold text-gray-600">
-            <svg class="w-3.5 h-3.5 flex-shrink-0 text-maroon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span data-i18n="idx-jrn-b4">Exemplu pentru cei noi</span>
-          </p>
-        </div>
+      <li class="jr-step relative pl-14 lg:pl-0 lg:pt-16" data-rv style="--i:4">
+        <span class="jr-node" aria-hidden="true">V</span>
+        <h3 class="font-heading font-bold text-gray-900 text-lg leading-snug mb-1.5"><span class="sr-only" data-i18n="idx-panel4-step">Pasul 5</span> <span data-i18n="idx-panel4-title">Lider în club</span></h3>
+        <p class="text-gray-600 text-sm leading-relaxed mb-3 lg:pr-4" data-i18n="idx-jrn-c4">Participi la concursuri de discursuri, conduci echipe și ajuți clubul să crească.</p>
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-maroon">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span data-i18n="idx-jrn-b4">Exemplu pentru cei noi</span>
+        </p>
       </li>
     </ol>
 
@@ -696,20 +747,18 @@
 </section>
 
 <!-- ════════════════════ GALERIE FOTO, teaser ════════════════════ -->
-<section id="galerie" class="py-14 lg:py-24 bg-white scroll-fade">
+<section id="galerie" class="py-16 lg:py-28 bg-white">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
-
-    <!-- Header -->
-    <div class="mb-8 sm:mb-10">
-      <div class="text-center">
-        <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-0" data-i18n="idx-gal-h2">
+    <!-- Header: titlu la stânga, link spre galerie la dreapta (desktop) -->
+    <div class="mb-8 sm:mb-10 lg:mb-12 flex items-end justify-between gap-8">
+      <h2 class="font-heading text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-primary leading-[1.08] tracking-[-0.02em] max-w-2xl" data-rv data-i18n="idx-gal-h2">
           Unde se ascund cele mai tari amintiri?
         </h2>
-      </div>
+      <a href="galerie" class="group hidden lg:inline-flex items-center gap-2 font-semibold text-primary border-b-2 border-gold pb-1 mb-2 whitespace-nowrap" data-rv style="--i:1"><span data-i18n="idx-gal-cta">Vezi toată galeria</span><svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
     </div>
 
     <!-- Slider mobile / Grid desktop -->
-    <div id="teaser-grid"
+    <div id="teaser-grid" data-rv
          class="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6
                 overflow-x-auto sm:overflow-visible
                 snap-x snap-mandatory sm:snap-none
@@ -720,8 +769,8 @@
     <!-- Scroll indicator mobile (rendered dynamically by JS) -->
     <div class="flex sm:hidden justify-center gap-2 mt-5" id="teaser-dots"></div>
 
-    <!-- CTA: centrat, lat, sub carduri -->
-    <div class="flex justify-center mt-6">
+    <!-- CTA: centrat, lat, sub carduri (pe desktop linkul e în header) -->
+    <div class="flex justify-center mt-6 lg:hidden">
       <a href="galerie"
          class="group inline-flex items-center gap-3 font-semibold px-6 sm:px-12 py-3 sm:py-3.5 rounded-2xl transition-all duration-300 hover:scale-105 shadow-sm text-sm sm:text-base"
          style="background:white;border:2px solid #004165;color:#004165"
@@ -834,11 +883,11 @@
 
 
 <!-- ════════════════════ TESTIMONIALE ════════════════════ -->
-<section class="py-14 lg:py-24 bg-gray-50 scroll-fade">
+<section id="recenzii" class="py-16 lg:py-28 bg-gray-50">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
 
     <!-- Header + platform tabs -->
-    <div id="testimoniale" class="text-center mb-6">
+    <div id="testimoniale" class="text-center mb-6 lg:mb-10" data-rv>
       <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-3" data-i18n="idx-rev-h2">
         Ce spun oamenii care<br class="sm:hidden"> ne-au trecut pragul?
       </h2>
@@ -853,7 +902,7 @@
     </div>
 
     <!-- ── Facebook panel ── -->
-    <div id="panel-fb">
+    <div id="panel-fb" data-rv style="--i:1">
       <div class="relative">
         <!-- Prev -->
         <button onclick="revSlide('fb',-1)" id="rev-prev-fb" aria-label="Recenzie anterioară" data-i18n-aria="rev-prev-aria"
@@ -1131,9 +1180,9 @@
 
 
 <!-- ════════════════════ ÎNTREBĂRI FRECVENTE ════════════════════ -->
-<section id="intrebari" class="py-14 lg:py-24 bg-white scroll-fade" aria-labelledby="faq-h2">
+<section id="intrebari" class="py-16 lg:py-28 bg-white" aria-labelledby="faq-h2">
   <div class="max-w-6xl mx-auto px-5 lg:px-8 grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] gap-8 lg:gap-16 items-start">
-    <div class="lg:sticky lg:top-28">
+    <div class="lg:sticky lg:top-28" data-rv>
       <h2 id="faq-h2" class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-4 text-balance tracking-[-0.01em]" data-i18n="idx-qa-h2">Înainte să vii</h2>
       <p class="text-gray-600 leading-relaxed max-w-sm text-pretty mb-6" data-i18n="idx-qa-intro">Răspunsurile la ce ne întreabă aproape toți invitații înainte de prima ședință.</p>
       <a href="#contact" class="tm-press faq-cta inline-flex items-center gap-2 font-semibold text-maroon">
@@ -1141,7 +1190,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
       </a>
     </div>
-    <div class="faq-list border-t border-primary/10">
+    <div class="faq-list border-t border-primary/10" data-rv style="--i:1">
       <details class="faq-item group" name="faq" open>
         <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
           <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-qa-cost-q">Cât costă să vin?</span>
@@ -1212,12 +1261,12 @@
 <div class="section-divider" aria-hidden="true"></div>
 
 <!-- ════════════════════ PROGRAM & CONTACT ════════════════════ -->
-<section id="contact" class="py-14 lg:py-24 bg-white scroll-fade">
+<section id="contact" class="py-16 lg:py-28 bg-white">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
 
     <!-- Header central -->
-    <div class="text-center mb-10 lg:mb-14">
-      <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-4" data-i18n="idx-ct-h2">
+    <div class="text-center mb-10 lg:mb-14" data-rv>
+      <h2 class="font-heading text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-primary leading-[1.08] tracking-[-0.02em] mb-4" data-i18n="idx-ct-h2">
         Hai la o ședință!
       </h2>
       <p class="text-gray-500 text-lg max-w-xl mx-auto mb-8 leading-relaxed" data-i18n="idx-ct-p">
@@ -1227,7 +1276,7 @@
     </div>
 
     <!-- 2-col: (Dată + Hartă) + Formular, transport dedesubt -->
-    <div id="idx-contact-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8">
+    <div id="idx-contact-grid" data-rv style="--i:1" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8">
 
         <!-- Calendar card -->
         <div id="idx-cal-card" class="order-1 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] flex flex-col p-5">
@@ -2408,6 +2457,40 @@
   window.addEventListener('load', setup);
   var prev = window.setLang;
   if (typeof prev === 'function') window.setLang = function (l) { prev(l); buttons.forEach(function (b) { b.textContent = label(b.getAttribute('aria-expanded') === 'true'); }); };
+})();
+</script>
+<script>
+/* Scroll reveal + count-up for the redesigned home sections */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = function () { return (window.tmtLang && window.tmtLang()) || 'ro'; };
+  function fmt(n, el) { return Math.round(n).toLocaleString(lang() === 'en' ? 'en-US' : 'ro-RO') + (el.dataset.suffix || ''); }
+  function countUp(el) {
+    var end = +el.dataset.count; if (!end || el.dataset.done) return; el.dataset.done = '1';
+    if (reduce) { el.textContent = fmt(end, el); return; }
+    var t0 = null, dur = end > 1000 ? 1400 : 900;
+    function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / dur); var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(end * e, el); if (p < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  var els = document.querySelectorAll('[data-rv], .jr-track, [data-count]');
+  if (!reduce) document.querySelectorAll('[data-count]').forEach(function (el) {
+    if (el.getBoundingClientRect().top > window.innerHeight) el.textContent = fmt(0, el); });
+  if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('rv-in'); if (el.dataset.count) countUp(el); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('rv-in');
+      if (en.target.dataset.count) countUp(en.target);
+      en.target.querySelectorAll && en.target.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  els.forEach(function (el) { io.observe(el); });
+  /* numbers follow the language switch */
+  var prev = window.setLang;
+  window.setLang = function (l) { if (typeof prev === 'function') prev(l);
+    document.querySelectorAll('[data-count]').forEach(function (el) { if (el.dataset.done) el.textContent = fmt(+el.dataset.count, el); }); };
 })();
 </script>
 </body>
