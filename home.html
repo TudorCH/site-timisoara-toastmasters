@@ -141,6 +141,30 @@
     .scrollbar-hide { -ms-overflow-style:none; scrollbar-width:none; }
     .scrollbar-hide::-webkit-scrollbar { display:none; }
 
+
+    /* ── întrebări frecvente: <details> nativ, cu deschidere animată unde browserul o permite ── */
+    .faq-item { border-bottom: 1px solid rgba(0,65,101,.1); }
+    .faq-q::-webkit-details-marker { display:none; }
+    .faq-q:focus-visible { outline: 2px solid #004165; outline-offset: 4px; border-radius: 6px; }
+    .faq-ic { transition: background-color .2s, border-color .2s, color .2s; }
+    .faq-ic svg { transition: transform .2s cubic-bezier(.23,1,.32,1); }
+    .faq-q:hover .faq-ic { border-color: rgba(0,65,101,.35); }
+    .faq-item[open] .faq-ic svg { transform: rotate(45deg); }
+    .faq-item[open] .faq-ic { background:#004165; border-color:#004165; color:#F2DF74; }
+    @supports (interpolate-size: allow-keywords) {
+      .faq-list { interpolate-size: allow-keywords; }
+      .faq-item::details-content { height:0; overflow:clip; transition: height .25s cubic-bezier(.23,1,.32,1), content-visibility .25s allow-discrete; }
+      .faq-item[open]::details-content { height:auto; }
+    }
+    .faq-cta svg { transition: transform .2s cubic-bezier(.23,1,.32,1); }
+    .faq-cta:hover svg { transform: translateX(3px); }
+    @media (prefers-reduced-motion: reduce) {
+      .faq-ic, .faq-ic svg, .faq-cta svg { transition: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .faq-item::details-content { transition: none !important; }
+    }
+
     /* ── scroll-fade sections ── */
     .scroll-fade { opacity:0; transform:translateY(22px); transition:opacity .4s ease, transform .4s ease; }
     .scroll-fade.visible { opacity:1; transform:translateY(0); }
@@ -1105,6 +1129,87 @@
 </script>
 
 
+<!-- ════════════════════ ÎNTREBĂRI FRECVENTE ════════════════════ -->
+<section id="intrebari" class="py-14 lg:py-24 bg-white scroll-fade" aria-labelledby="faq-h2">
+  <div class="max-w-6xl mx-auto px-5 lg:px-8 grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] gap-8 lg:gap-16 items-start">
+    <div class="lg:sticky lg:top-28">
+      <h2 id="faq-h2" class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-4 text-balance tracking-[-0.01em]" data-i18n="idx-faq-h2">Înainte să vii</h2>
+      <p class="text-gray-600 leading-relaxed max-w-sm text-pretty mb-6" data-i18n="idx-faq-intro">Răspunsurile la ce ne întreabă aproape toți invitații înainte de prima ședință.</p>
+      <a href="#contact" class="faq-cta inline-flex items-center gap-2 font-semibold text-maroon">
+        <span data-i18n="idx-faq-cta">Rezervă-ți locul pentru miercuri</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="faq-list border-t border-primary/10">
+      <details class="faq-item group" name="faq" open>
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-cost-q">Cât costă să vin?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-cost-a">Primele 10 ședințe sunt gratuite pentru invitați și nu trebuie să fie consecutive. Dacă decizi să devii membru, plătești o taxă de înscriere de 100 lei (o singură dată) și o cotizație de 500 lei pe semestru, care include programul educațional Pathways.</p>
+      </details>
+      <details class="faq-item group" name="faq">
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-speak-q">Trebuie să vorbesc la prima ședință?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-speak-a">Nu. Poți veni doar să urmărești și să vezi cum decurge seara. Dacă prinzi curaj, la improvizații (Table Topics) poți răspunde la o întrebare scurtă, dar nimeni nu te obligă.</p>
+      </details>
+      <details class="faq-item group" name="faq">
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-lang-q">În ce limbă sunt ședințele?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-lang-a">În română. Singura excepție este ultima miercuri din fiecare lună, când ședința se ține integral în engleză, bună dacă vrei să exersezi și limba.</p>
+      </details>
+      <details class="faq-item group" name="faq">
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-format-q">Cum arată o seară la club?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-format-a">Ne vedem miercurea, între 19:30 și 21:00. Seara are trei părți: improvizații pe teme primite pe loc, discursuri pregătite de membri și evaluări, în care fiecare vorbitor primește feedback concret despre ce a mers și ce poate îmbunătăți.</p>
+      </details>
+      <details class="faq-item group" name="faq">
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-where-q">Unde ne găsești și unde parchezi?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-where-a">În Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1 (zona Iulius Town). Ai parcare gratuită chiar lângă clădire, iar troleibuzele 14, 17, 18 și autobuzele E1, E2, E6 opresc la 1 până la 4 minute de intrare.</p>
+      </details>
+      <details class="faq-item group" name="faq">
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-shy-q">Am emoții mari când vorbesc. E pentru mine?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-shy-a">Da, mai ales atunci. Mulți membri au venit prima dată cu emoții și au rămas ani de zile. Ritmul îl alegi tu, iar feedbackul e gândit să te ajute, nu să te judece.</p>
+      </details>
+      <details class="faq-item group" name="faq">
+        <summary class="faq-q flex items-start justify-between gap-6 cursor-pointer list-none py-5">
+          <span class="font-heading font-semibold text-primary text-[17px] lg:text-lg leading-snug text-pretty" data-i18n="idx-faq-signup-q">Cum mă înscriu ca invitat?</span>
+          <span class="faq-ic mt-0.5 flex-shrink-0 w-7 h-7 rounded-lg border border-primary/15 text-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="faq-a text-gray-600 leading-relaxed pb-6 pr-12 max-w-[62ch] text-pretty" data-i18n="idx-faq-signup-a">Alegi o dată din calendarul de mai jos și completezi formularul. Îți răspundem în cel mult 24 de ore cu toate detaliile. Poți întreba și pe Toasty, asistentul din colțul paginii.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider" aria-hidden="true"></div>
+
 <!-- ════════════════════ PROGRAM & CONTACT ════════════════════ -->
 <section id="contact" class="py-14 lg:py-24 bg-white scroll-fade">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
@@ -1967,7 +2072,10 @@
 [
   {
     "@context": "https://schema.org",
-    "@type": ["EducationalOrganization", "LocalBusiness"],
+    "@type": [
+      "EducationalOrganization",
+      "LocalBusiness"
+    ],
     "name": "Timișoara Toastmasters",
     "alternateName": "Toastmasters Timișoara",
     "description": "Primul club Toastmasters înființat în România. Ședințe săptămânale de vorbit în public și leadership în Timișoara.",
@@ -1995,12 +2103,25 @@
       "https://www.linkedin.com/company/toastmasters-timisoara/",
       "https://www.toastmasters.org/Find-a-Club/01269633"
     ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "bestRating": "5",
-      "worstRating": "1",
-      "reviewCount": "23"
+    "@id": "https://timisoaratoastmasters.ro/#club",
+    "foundingLocation": {
+      "@type": "Place",
+      "name": "Timișoara"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Timișoara"
+    },
+    "email": "toastmasterstimisoara1@gmail.com",
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 45.7651913,
+      "longitude": 21.2246926
+    },
+    "parentOrganization": {
+      "@type": "Organization",
+      "name": "Toastmasters International",
+      "url": "https://www.toastmasters.org/"
     }
   },
   {
@@ -2009,8 +2130,8 @@
     "name": "Ședință Timișoara Toastmasters",
     "description": "Ședință săptămânală de vorbit în public și leadership. Discursuri pregătite, improvizații și feedback constructiv. Intrare liberă ca invitat.",
     "url": "https://timisoaratoastmasters.ro/contact",
-    "startDate": "2026-09-02T19:30:00+03:00",
-    "endDate": "2026-09-02T21:00:00+03:00",
+    "startDate": "2027-01-13T19:30:00+02:00",
+    "endDate": "2027-01-13T21:00:00+02:00",
     "eventSchedule": {
       "@type": "Schedule",
       "byDay": "https://schema.org/Wednesday",
@@ -2021,7 +2142,11 @@
     "location": {
       "@type": "Place",
       "name": "Clădirea ASIROM",
-      "geo": { "@type": "GeoCoordinates", "latitude": 45.7651913, "longitude": 21.2246926 },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 45.7651913,
+        "longitude": 21.2246926
+      },
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Piața Consiliul Europei nr. 1, Etaj 8",
@@ -2031,6 +2156,7 @@
       }
     },
     "organizer": {
+      "@id": "https://timisoaratoastmasters.ro/#club",
       "@type": "Organization",
       "name": "Timișoara Toastmasters",
       "url": "https://timisoaratoastmasters.ro/"
@@ -2038,7 +2164,32 @@
     "isAccessibleForFree": true,
     "inLanguage": "ro",
     "eventStatus": "https://schema.org/EventScheduled",
-    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "image": [
+      "https://timisoaratoastmasters.ro/Images/background-hero.webp"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "RON",
+      "availability": "https://schema.org/InStock",
+      "url": "https://timisoaratoastmasters.ro/#contact",
+      "validFrom": "2026-12-01T00:00:00+02:00"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://timisoaratoastmasters.ro/#website",
+    "url": "https://timisoaratoastmasters.ro/",
+    "name": "Timișoara Toastmasters",
+    "inLanguage": [
+      "ro",
+      "en"
+    ],
+    "publisher": {
+      "@id": "https://timisoaratoastmasters.ro/#club"
+    }
   }
 ]
 </script>
