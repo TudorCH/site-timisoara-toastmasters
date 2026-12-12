@@ -1,0 +1,480 @@
+// Club dashboard (/dashboard): sign-in, the shared home and the modules behind it.
+//
+// Sign-in (cookie tm_dash, 30 days, signed with a key derived from the server secret):
+//   POST ?action=code      { email }          sends a 6-digit code to an email from the club roster (Resend)
+//   POST ?action=verify    { email, code }    checks it, sets the session; officers also get the board cookie
+//   POST ?action=logout
+//   GET  ?action=me                           who is signed in (or 401)
+//   GET  ?action=dev&t=TOKEN                  preview deployments only: signs in as admin without a password
+//   GET  ?action=devlink                      admin only, preview only: the link above, to copy
+//   The board password (tm_admin cookie from /admin) also counts as an admin session.
+// Roles: admin (President, VP Education, or an email in ADMIN_EMAILS), ofiter (any club position), membru.
+//
+// Modules (every action needs a session; "officer" means ofiter or admin):
+//   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
+//   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
+//   POST ?action=signup    { date, slot, speech? }   takes a role, written straight into that date's agenda
+//   POST ?action=unsign    { date, slot }            gives it back (own role; officers can free any)
+//   GET  ?action=events                        club calendar
+//   POST ?action=event-save   { event }         officer
+//   POST ?action=event-delete { id }            officer
+//   GET  ?action=board                          officers' idea board
+//   POST ?action=board-save   { board, v }      officer; v must match the stored version
+//   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words)
+//   POST ?action=forms-save   { forms }         officer
+//   POST ?action=form-submit  { date, role, data }   a filled role form (timer, ah-counter, grammarian, ...)
+//   GET  ?action=form-results&date=YYYY-MM-DD   officer: everything submitted for that meeting
+//   POST ?action=diploma-ai   { brief, template, fields }   AI wording + palette for the diploma maker
+//
+// Storage: Upstash Redis (see _lib/store.js). Agendas use the same keys as /admin/agenda, so a role
+// taken here shows up in the agenda maker at once. Phone numbers are never stored.
+const crypto = require('crypto');
+const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('./_lib/store');
+const { sign: signBoard, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
+
+const COOKIE = 'tm_dash';
+const SESSION_DAYS = 30;
+const BOARD_DAYS = 7;
+const CODE_TTL = 600;          // a code lasts 10 minutes
+const CODE_TRIES = 5;
+const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
+const ROLE_SLOTS = [
+  ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics Master'], ['ge', 'Evaluator general'],
+  ['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
+];
+const POSITIONS = [
+  [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
+  [/treasurer/i, 'treas'], [/secretary/i, 'sec'], [/sergeant/i, 'saa'],
+];
+// The board as published on /despre-noi; used until the roster in the database says otherwise.
+const DEFAULT_OFFICERS = { pres: 'Robert Cernea', vpe: 'Olga Lancea', vpm: 'Ionuț Cornean', vppr: 'Lavinia Borza',
+  treas: 'Mihaela Stroia', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' };
+
+const str = (v, max = 200) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+const text = (v, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const parseJson = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
+const nameKey = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter((w) => w.length > 1).sort().join(' ');
+const id = () => crypto.randomBytes(6).toString('hex');
+
+// ── Sessions ───────────────────────────────────────────────────────────────────────────────
+const key = () => crypto.createHash('sha256').update('tm-dash:' + secret()).digest();
+const b64 = (s) => Buffer.from(s).toString('base64url');
+function signSession(s) {
+  const body = b64(JSON.stringify(s));
+  return body + '.' + hmac(key(), body);
+}
+function readSession(req) {
+  const m = /(?:^|;\s*)tm_dash=([A-Za-z0-9_-]+)\.([a-f0-9]{64})/.exec(req.headers.cookie || '');
+  if (m && safeEqual(hmac(key(), m[1]), m[2])) {
+    const s = parseJson(Buffer.from(m[1], 'base64url').toString());
+    if (s && s.exp > Date.now()) return s;
+  }
+  if (isBoard(req)) return { name: 'Board', role: 'admin', via: 'password' };
+  return null;
+}
+function setSession(res, s, withBoard) {
+  const exp = Date.now() + SESSION_DAYS * 86400000;
+  const cookies = [`${COOKIE}=${signSession(Object.assign({}, s, { exp }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`];
+  // Officers also get the board cookie, so /admin/agenda, /admin/membri and /membri open without the password.
+  if (withBoard) {
+    const bexp = Date.now() + BOARD_DAYS * 86400000;
+    cookies.push(`tm_admin=${signBoard(bexp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`);
+  }
+  res.setHeader('Set-Cookie', cookies);
+}
+const isOfficer = (s) => s && (s.role === 'admin' || s.role === 'ofiter');
+
+// ── Roster and roles ───────────────────────────────────────────────────────────────────────
+async function roster() {
+  const [raw, rawSettings] = await pipeline([['GET', k('members:roster')], ['GET', k('agenda:settings')]]);
+  const r = parseJson(raw) || { members: [] };
+  const settings = parseJson(rawSettings) || {};
+  const officers = Object.assign({}, DEFAULT_OFFICERS, (settings.club && settings.club.officers) || {});
+  return { members: Array.isArray(r.members) ? r.members : [], officers, settings };
+}
+function roleOf(member, officers) {
+  const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  if ((member.emails || []).some((e) => emails.includes(e))) return 'admin';
+  let pos = '';
+  for (const [re, kk] of POSITIONS) if (re.test(member.position || '')) { pos = kk; break; }
+  const mk = nameKey(member.name);
+  for (const [kk, n] of Object.entries(officers)) if (n && nameKey(n) === mk) { pos = pos || kk; }
+  if (pos === 'pres' || pos === 'vpe') return 'admin';
+  return pos ? 'ofiter' : 'membru';
+}
+
+// ── Sign-in ────────────────────────────────────────────────────────────────────────────────
+async function limited(bucket, max, seconds) {
+  if (!configured()) return false;
+  const rl = k('rl:dash:' + bucket);
+  const [, n] = await pipeline([['SET', rl, 0, 'EX', seconds, 'NX'], ['INCR', rl]]);
+  return n > max;
+}
+async function sendCode(email, code, name) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
+  const from = process.env.RESEND_FROM || 'Timișoara Toastmasters <onboarding@resend.dev>';
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from, to: [email], subject: `Codul tău pentru dashboard: ${code}`,
+      text: `Bună${name ? ', ' + name.split(' ')[0] : ''}!\n\nCodul tău pentru dashboard-ul Timișoara Toastmasters este ${code}. Expiră în 10 minute.\n\nDacă nu tu l-ai cerut, ignoră mesajul.`,
+    }),
+  });
+  return r.ok;
+}
+async function requestCode(req, res) {
+  if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+  const email = str(parseBody(req).email, 120).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Scrie o adresă de email validă.' });
+  if (await limited('ip:' + hmac(secret(), clientIp(req)).slice(0, 16), 8, 900)) return res.status(429).json({ error: 'Prea multe cereri. Mai încearcă peste 15 minute.' });
+  if (await limited('em:' + hmac(secret(), email).slice(0, 16), 3, 900)) return res.status(429).json({ error: 'Ți-am trimis deja coduri. Verifică emailul sau încearcă peste 15 minute.' });
+  if (!process.env.RESEND_API_KEY) return res.status(503).json({ error: 'Trimiterea emailurilor nu e configurată încă (lipsește RESEND_API_KEY în Vercel).' });
+  const { members } = await roster();
+  const member = members.find((m) => (m.emails || []).includes(email));
+  // Same answer whether or not the email is in the roster, so the form doesn't reveal who is a member.
+  if (member) {
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+    const ck = k('dash:code:' + hmac(secret(), email).slice(0, 24));
+    await pipeline([['SET', ck, JSON.stringify({ h: hmac(key(), code), id: member.id, tries: 0 }), 'EX', CODE_TTL]]);
+    const sent = await sendCode(email, code, member.name).catch(() => false);
+    if (!sent) return res.status(502).json({ error: 'Emailul nu a putut fi trimis. Mai încearcă o dată.' });
+  }
+  return res.status(200).json({ ok: true });
+}
+async function verifyCode(req, res) {
+  const body = parseBody(req);
+  const email = str(body.email, 120).toLowerCase();
+  const code = String(body.code || '').replace(/\D/g, '');
+  const ck = k('dash:code:' + hmac(secret(), email).slice(0, 24));
+  const [raw] = await pipeline([['GET', ck]]);
+  const c = parseJson(raw);
+  if (!c) return res.status(400).json({ error: 'Codul a expirat. Cere unul nou.' });
+  if (c.tries >= CODE_TRIES) { await pipeline([['DEL', ck]]); return res.status(400).json({ error: 'Prea multe încercări. Cere un cod nou.' }); }
+  if (!safeEqual(hmac(key(), code), c.h)) {
+    c.tries += 1;
+    await pipeline([['SET', ck, JSON.stringify(c), 'KEEPTTL']]);
+    return res.status(401).json({ error: 'Cod greșit.' });
+  }
+  await pipeline([['DEL', ck]]);
+  const { members, officers } = await roster();
+  const m = members.find((x) => x.id === c.id);
+  if (!m) return res.status(401).json({ error: 'Nu te mai găsim în lista clubului.' });
+  const role = roleOf(m, officers);
+  setSession(res, { id: m.id, name: m.name, role }, role !== 'membru');
+  return res.status(200).json({ ok: true, name: m.name, role });
+}
+const devToken = () => process.env.DEV_ACCESS_TOKEN || hmac(secret(), 'tm-dash-dev-link').slice(0, 40);
+function devLogin(req, res) {
+  if (ENV === 'production') return res.status(404).send('Not found');
+  if (!safeEqual(String(req.query.t || ''), devToken())) return res.status(403).send('Link invalid.');
+  // Signs in as the club secretary (whoever opens the link is testing as Tudor), override with DEV_AS.
+  setSession(res, { id: 'dev', name: str(process.env.DEV_AS, 60) || DEFAULT_OFFICERS.sec, role: 'admin', via: 'dev' }, true);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Location', '/dashboard');
+  return res.status(302).end();
+}
+
+// ── Meetings and role sign-up (written into the agenda) ────────────────────────────────────
+function nextMeetings(n) {
+  const out = [];
+  const d = new Date(day() + 'T12:00:00Z');
+  while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1);
+  while (out.length < n) {
+    const ymd = d.toISOString().slice(0, 10);
+    if (!NO_MEETING.includes(ymd)) out.push(ymd);
+    d.setUTCDate(d.getUTCDate() + 7);
+  }
+  return out;
+}
+function isLastWednesday(ymd) {
+  const d = new Date(ymd + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 7);
+  return d.getUTCMonth() !== new Date(ymd + 'T12:00:00Z').getUTCMonth();
+}
+function blankAgenda(date, officers) {
+  return {
+    v: 1, date, lang: isLastWednesday(date) ? 'en' : 'ro', title: '', theme: '', word: '', start: '19:30',
+    roles: { president: officers.pres || '', tme: '', ttm: '', ge: '', ah: '', gram: '', timer: '' },
+    speeches: [{}, {}], dur: { open: 5, intro: 5, speeches: '', tt: 25, eval: '', close: 10 },
+    vote: { on: false, name: officers.vpm || '' }, extras: [], social: '',
+  };
+}
+function slotsOf(a) {
+  const roles = a.roles || {};
+  const out = ROLE_SLOTS.map(([kk, label]) => ({ slot: 'roles.' + kk, label, name: roles[kk] || '' }));
+  const sp = Array.isArray(a.speeches) && a.speeches.length ? a.speeches : [{}, {}];
+  sp.forEach((s, i) => {
+    s = s || {};
+    out.push({ slot: `speeches.${i}.speaker`, label: `Vorbitor ${i + 1}`, name: s.speaker || '', title: s.title || '', path: s.path || '', level: s.level || '', project: s.project || '' });
+    out.push({ slot: `speeches.${i}.evaluator`, label: `Evaluator ${i + 1}`, name: s.evaluator || '' });
+  });
+  return out;
+}
+async function agendasFor(dates) {
+  const [raws] = await pipeline([['MGET', ...dates.map((d) => k('agenda:' + d))]]);
+  return dates.map((d, i) => parseJson((raws || [])[i]));
+}
+async function meetings(s, n = 8) {
+  const dates = nextMeetings(n);
+  const ags = await agendasFor(dates);
+  const mine = nameKey(s.name);
+  return dates.map((date, i) => {
+    const a = ags[i] || {};
+    const slots = slotsOf(a);
+    return { date, lang: a.lang || (isLastWednesday(date) ? 'en' : 'ro'), theme: a.theme || '', word: a.word || '', saved: !!ags[i],
+      president: (a.roles && a.roles.president) || '', slots, open: slots.filter((x) => !x.name).length,
+      mine: slots.filter((x) => x.name && nameKey(x.name) === mine).map((x) => x.label) };
+  });
+}
+function setSlot(a, slot, value, extra) {
+  const m = /^roles\.(tme|ttm|ge|timer|ah|gram)$/.exec(slot) || /^speeches\.(\d{1,2})\.(speaker|evaluator)$/.exec(slot);
+  if (!m) return null;
+  if (slot.startsWith('roles.')) { a.roles = a.roles || {}; const prev = a.roles[m[1]] || ''; a.roles[m[1]] = value; return prev; }
+  const i = +m[1];
+  if (i > 7) return null;
+  a.speeches = Array.isArray(a.speeches) ? a.speeches : [];
+  while (a.speeches.length <= i) a.speeches.push({});
+  a.speeches[i] = a.speeches[i] || {};
+  const prev = a.speeches[i][m[2]] || '';
+  a.speeches[i][m[2]] = value;
+  if (m[2] === 'speaker') {
+    if (value && extra) ['title', 'path', 'project'].forEach((f) => { if (extra[f]) a.speeches[i][f] = str(extra[f], 120); });
+    if (value && extra && extra.level) a.speeches[i].level = Math.min(5, Math.max(1, +extra.level || 1));
+    if (!value) ['title', 'path', 'project', 'level'].forEach((f) => { delete a.speeches[i][f]; });
+  }
+  return prev;
+}
+async function saveAgenda(a) {
+  a.updated = Date.now();
+  const names = [];
+  Object.values(a.roles || {}).forEach((x) => x && names.push(x));
+  (a.speeches || []).forEach((x) => { if (x) { if (x.speaker) names.push(x.speaker); if (x.evaluator) names.push(x.evaluator); } });
+  const cmds = [['SET', k('agenda:' + a.date), JSON.stringify(a)], ['ZADD', k('agenda:index'), Date.parse(a.date), a.date]];
+  if (names.length) cmds.push(['SADD', k('agenda:names'), ...new Set(names)]);
+  await pipeline(cmds);
+}
+async function signup(req, res, s, take) {
+  const { date, slot, speech } = parseBody(req);
+  if (!isDate(date) || !nextMeetings(12).includes(date)) return res.status(400).json({ error: 'Alege una dintre ședințele următoare.' });
+  const [raw] = await pipeline([['GET', k('agenda:' + date)]]);
+  const { officers } = await roster();
+  const a = parseJson(raw) || blankAgenda(date, officers);
+  const current = (slotsOf(a).find((x) => x.slot === slot) || {}).name || '';
+  if (take) {
+    if (current && nameKey(current) !== nameKey(s.name)) return res.status(409).json({ error: `Rolul e deja luat de ${current}.` });
+    if (setSlot(a, slot, s.name, speech) === null) return res.status(400).json({ error: 'Rol necunoscut.' });
+  } else {
+    if (!current) return res.status(200).json({ ok: true });
+    if (nameKey(current) !== nameKey(s.name) && !isOfficer(s)) return res.status(403).json({ error: 'Poți elibera doar rolurile tale.' });
+    setSlot(a, slot, '', null);
+  }
+  await saveAgenda(a);
+  return res.status(200).json({ ok: true, meetings: await meetings(s) });
+}
+
+// ── Home ───────────────────────────────────────────────────────────────────────────────────
+async function home(s) {
+  const [ms, { members, officers }, [rawEvents, rawBoard]] = await Promise.all([
+    meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')]]),
+  ]);
+  const today = day();
+  const events = (parseJson(rawEvents) || []).filter((e) => e.date >= today).sort((a, b) => (a.date + (a.time || '') < b.date + (b.time || '') ? -1 : 1)).slice(0, 5);
+  // Birthdays in the next 30 days: name and day.month only
+  const now = new Date(today + 'T12:00:00Z');
+  const birthdays = [];
+  members.forEach((m) => {
+    if (!/^\d{2}\.\d{2}$/.test(m.birthday || '')) return;
+    const [dd, mm] = m.birthday.split('.').map(Number);
+    let d = new Date(Date.UTC(now.getUTCFullYear(), mm - 1, dd, 12));
+    if (d < now) d = new Date(Date.UTC(now.getUTCFullYear() + 1, mm - 1, dd, 12));
+    const days = Math.round((d - now) / 86400000);
+    if (days <= 30) birthdays.push({ name: m.name, date: d.toISOString().slice(0, 10), days });
+  });
+  birthdays.sort((a, b) => a.days - b.days);
+  const me = members.find((m) => m.id === s.id) || null;
+  const board = parseJson(rawBoard);
+  return {
+    me: { name: s.name, role: s.role, via: s.via || 'email', mentor: me ? me.mentor : '', enrolled: me ? me.enrolled : '', memberSince: me ? me.memberSince : '' },
+    meetings: ms, events, birthdays, officers, members: members.length,
+    board: isOfficer(s) && board ? { open: (board.cards || []).filter((c) => c.col !== 'done').length } : null,
+    pathways: process.env.PATHWAYS_URL || 'https://www.toastmasters.org/pathways-overview',
+    basecamp: 'https://basecamp.toastmasters.org/',
+    env: ENV,
+  };
+}
+
+// ── Events, board, forms ───────────────────────────────────────────────────────────────────
+function cleanEvent(e) {
+  if (!e || !isDate(e.date)) return null;
+  return { id: /^[a-f0-9]{12}$/.test(e.id || '') ? e.id : id(), date: e.date, time: /^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '',
+    title: str(e.title, 100) || 'Eveniment', place: str(e.place, 120), kind: ['sedinta', 'concurs', 'social', 'training', 'altul'].includes(e.kind) ? e.kind : 'altul',
+    desc: text(e.desc, 600), link: /^https:\/\//.test(e.link || '') ? str(e.link, 300) : '' };
+}
+const BOARD_COLS = [['idei', 'Idei'], ['lucru', 'În lucru'], ['review', 'De discutat'], ['done', 'Gata']];
+function cleanBoard(b) {
+  const cols = (Array.isArray(b && b.cols) ? b.cols : BOARD_COLS.map(([i, t]) => ({ id: i, title: t })))
+    .slice(0, 8).map((c) => ({ id: str(c.id, 20).replace(/[^a-z0-9-]/gi, '') || id(), title: str(c.title, 40) || 'Coloană' }));
+  const colIds = new Set(cols.map((c) => c.id));
+  const cards = (Array.isArray(b && b.cards) ? b.cards : []).slice(0, 300).map((c) => ({
+    id: /^[a-f0-9]{12}$/.test(c.id || '') ? c.id : id(), col: colIds.has(c.col) ? c.col : cols[0].id,
+    title: str(c.title, 140) || 'Idee', desc: text(c.desc, 1500), owner: str(c.owner, 60), due: isDate(c.due) ? c.due : '',
+    label: ['eveniment', 'membri', 'pr', 'educatie', 'buget', 'altul'].includes(c.label) ? c.label : '',
+    votes: (Array.isArray(c.votes) ? c.votes : []).slice(0, 40).map((v) => str(v, 60)).filter(Boolean),
+    by: str(c.by, 60), at: Number(c.at) || Date.now(),
+  }));
+  return { cols, cards };
+}
+const DEFAULT_FORMS = {
+  theme: 'navy',
+  roles: { timer: true, ah: true, gram: true, eval: true, tt: true, vote: true, ge: true },
+  timer: { speech: [5, 6, 7], tt: [1, 1.5, 2], eval: [2, 2.5, 3], ice: [4, 5, 6] },
+  fillers: ['ăăă', 'îîî', 'deci', 'practic', 'gen', 'adică', 'și așa', 'like', 'um', 'you know'],
+  vote: ['Cel mai bun vorbitor', 'Cel mai bun evaluator', 'Cel mai bun Table Topic'],
+};
+function cleanForms(f) {
+  f = f || {};
+  const nums = (a, d) => (Array.isArray(a) && a.length === 3 ? a.map((x) => Math.min(30, Math.max(0.25, +x || 0))).sort((x, y) => x - y) : d);
+  const timer = {};
+  Object.entries(Object.assign({}, DEFAULT_FORMS.timer, f.timer || {})).slice(0, 10).forEach(([kk, v]) => {
+    if (/^[a-z0-9]{1,16}$/.test(kk)) timer[kk] = nums(v, DEFAULT_FORMS.timer[kk] || [5, 6, 7]);
+  });
+  const roles = {};
+  Object.keys(DEFAULT_FORMS.roles).forEach((kk) => { roles[kk] = f.roles ? !!f.roles[kk] : true; });
+  return {
+    theme: ['navy', 'maroon', 'gold', 'light', 'contrast'].includes(f.theme) ? f.theme : 'navy',
+    roles, timer,
+    fillers: (Array.isArray(f.fillers) ? f.fillers : DEFAULT_FORMS.fillers).map((x) => str(x, 24)).filter(Boolean).slice(0, 20),
+    vote: (Array.isArray(f.vote) ? f.vote : DEFAULT_FORMS.vote).map((x) => str(x, 60)).filter(Boolean).slice(0, 6),
+  };
+}
+
+// ── Diploma wording with AI ────────────────────────────────────────────────────────────────
+async function diplomaAi(req, res, s) {
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Lipsește ANTHROPIC_API_KEY în Vercel.' });
+  if (await limited('ai:' + (s.id || 'x'), 20, 3600)) return res.status(429).json({ error: 'Ai cerut multe variante în ultima oră. Mai încearcă puțin mai târziu.' });
+  const b = parseBody(req);
+  const brief = text(b.brief, 600);
+  const template = str(b.template, 30);
+  const fields = b.fields && typeof b.fields === 'object' ? b.fields : {};
+  const Anthropic = require('@anthropic-ai/sdk').default;
+  const client = new Anthropic();
+  const msg = await client.messages.create({
+    model: 'claude-opus-5-5', max_tokens: 800,
+    system: 'Scrii textul pentru diplome ale clubului Timișoara Toastmasters și alegi o paletă de culori. Ton cald și sobru, fără superlative goale, fără liniuțe lungi sau medii. Răspunzi DOAR cu JSON valid: {"title": "max 4 cuvinte", "subtitle": "max 8 cuvinte", "body": "1-2 propoziții, max 40 de cuvinte, la persoana a III-a despre destinatar", "palette": {"bg": "#hex", "ink": "#hex", "accent": "#hex", "accent2": "#hex"}, "ornament": "laurel|ribbon|stars|lines|none"}. Culorile trebuie să aibă contrast bun între ink și bg.',
+    messages: [{ role: 'user', content: `Șablon: ${template}\nLimba: ${fields.lang === 'en' ? 'engleză' : 'română'}\nDestinatar: ${str(fields.recipient, 80)}\nMotiv: ${str(fields.reason, 160)}\nCerința: ${brief || 'o diplomă elegantă'}` }],
+  });
+  const raw = (msg.content.find((c) => c.type === 'text') || {}).text || '';
+  const json = parseJson((raw.match(/\{[\s\S]*\}/) || [''])[0]);
+  if (!json) return res.status(502).json({ error: 'Nu am primit o variantă validă. Mai încearcă o dată.' });
+  const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : d);
+  const p = json.palette || {};
+  return res.status(200).json({
+    title: str(json.title, 60), subtitle: str(json.subtitle, 100), body: text(json.body, 400).replace(/[–—]/g, ','),
+    palette: { bg: hex(p.bg, '#fbf8ef'), ink: hex(p.ink, '#002d47'), accent: hex(p.accent, '#772432'), accent2: hex(p.accent2, '#c9a227') },
+    ornament: ['laurel', 'ribbon', 'stars', 'lines', 'none'].includes(json.ornament) ? json.ornament : 'laurel',
+  });
+}
+
+// ── Router ─────────────────────────────────────────────────────────────────────────────────
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  const action = String(req.query.action || '');
+  try {
+    if (action === 'dev' && req.method === 'GET') return devLogin(req, res);
+    if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
+    if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
+    if (action === 'verify' && req.method === 'POST') return await verifyCode(req, res);
+    if (action === 'logout' && req.method === 'POST') {
+      res.setHeader('Set-Cookie', [`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`, 'tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);
+      return res.status(200).json({ ok: true });
+    }
+
+    const s = readSession(req);
+    if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
+    if (action === 'me') return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV });
+    if (action === 'devlink' && req.method === 'GET') {
+      if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
+      if (ENV === 'production') return res.status(404).json({ error: 'Linkul de dev nu există în producție.' });
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      return res.status(200).json({ url: `https://${host}/api/dash?action=dev&t=${devToken()}`, fixed: !!process.env.DEV_ACCESS_TOKEN });
+    }
+    if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+
+    if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
+    if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
+    if (action === 'signup' && req.method === 'POST') return await signup(req, res, s, true);
+    if (action === 'unsign' && req.method === 'POST') return await signup(req, res, s, false);
+
+    if (action === 'events' && req.method === 'GET') {
+      const [raw] = await pipeline([['GET', k('dash:events')]]);
+      return res.status(200).json({ events: parseJson(raw) || [] });
+    }
+    if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
+      const [raw] = await pipeline([['GET', k('dash:events')]]);
+      let list = parseJson(raw) || [];
+      const body = parseBody(req);
+      if (action === 'event-save') {
+        const e = cleanEvent(body.event);
+        if (!e) return res.status(400).json({ error: 'Evenimentul are nevoie de o dată.' });
+        list = list.filter((x) => x.id !== e.id).concat(e).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-300);
+      } else list = list.filter((x) => x.id !== str(body.id, 20));
+      await pipeline([['SET', k('dash:events'), JSON.stringify(list)]]);
+      return res.status(200).json({ events: list });
+    }
+
+    if (action === 'board' || action === 'board-save') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Board-ul e pentru ofițeri.' });
+      const [raw] = await pipeline([['GET', k('dash:board')]]);
+      const stored = parseJson(raw) || Object.assign(cleanBoard(null), { v: 0 });
+      if (action === 'board') return res.status(200).json(stored);
+      const body = parseBody(req);
+      if (Number(body.v) !== Number(stored.v || 0)) return res.status(409).json({ error: 'Altcineva a modificat board-ul între timp. L-am reîncărcat.', board: stored });
+      const next = Object.assign(cleanBoard(body.board), { v: (stored.v || 0) + 1, by: s.name, at: Date.now() });
+      await pipeline([['SET', k('dash:board'), JSON.stringify(next)]]);
+      return res.status(200).json(next);
+    }
+
+    if (action === 'forms' && req.method === 'GET') {
+      const [raw] = await pipeline([['GET', k('dash:forms')]]);
+      return res.status(200).json({ forms: cleanForms(parseJson(raw) || DEFAULT_FORMS) });
+    }
+    if (action === 'forms-save' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot schimba formularele.' });
+      const forms = cleanForms(parseBody(req).forms);
+      await pipeline([['SET', k('dash:forms'), JSON.stringify(forms)]]);
+      return res.status(200).json({ forms });
+    }
+    if (action === 'form-submit' && req.method === 'POST') {
+      const b = parseBody(req);
+      if (!isDate(b.date)) return res.status(400).json({ error: 'Lipsește data ședinței.' });
+      const role = str(b.role, 20).replace(/[^a-z]/g, '');
+      if (!role) return res.status(400).json({ error: 'Lipsește rolul.' });
+      const json = JSON.stringify({ role, by: s.name, at: Date.now(), data: b.data && typeof b.data === 'object' ? b.data : {} });
+      if (json.length > 30000) return res.status(413).json({ error: 'Formularul e prea mare.' });
+      const field = role + ':' + (role === 'vote' ? hmac(secret(), s.id || s.name).slice(0, 12) : nameKey(s.name).replace(/\s/g, '-') || 'x');
+      await pipeline([['HSET', k('dash:sub:' + b.date), field, json], ['EXPIRE', k('dash:sub:' + b.date), 400 * 86400]]);
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'form-results' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar pentru ofițeri.' });
+      const date = String(req.query.date || '');
+      if (!isDate(date)) return res.status(400).json({ error: 'Dată invalidă.' });
+      const [h] = await pipeline([['HGETALL', k('dash:sub:' + date)]]);
+      const out = [];
+      for (let i = 0; Array.isArray(h) && i < h.length; i += 2) { const v = parseJson(h[i + 1]); if (v) out.push(v); }
+      return res.status(200).json({ date, results: out });
+    }
+    if (action === 'diploma-ai' && req.method === 'POST') return await diplomaAi(req, res, s);
+
+    return res.status(404).json({ error: 'Acțiune necunoscută.' });
+  } catch (e) {
+    console.error('dash', action, e);
+    return res.status(500).json({ error: 'Eroare pe server. Mai încearcă o dată.' });
+  }
+};

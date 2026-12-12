@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard | Timișoara Toastmasters</title>
+  <link rel="icon" type="image/webp" href="/logo.webp" />
+  <meta name="theme-color" content="#00151f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/dashboard.css" />
+</head>
+<body>
+  <!-- ═════════ Sign-in ═════════ -->
+  <section id="login" class="login" hidden>
+    <div class="login-card">
+      <div class="brand"><img src="/logo.webp" alt="" width="40" height="40" /><span><b>Timișoara Toastmasters</b><small>Dashboard membri și ofițeri</small></span></div>
+      <h1>Intră în dashboard</h1>
+      <form id="f-email" class="stack">
+        <label class="lbl" for="in-email">Emailul tău din lista clubului</label>
+        <input id="in-email" class="in" type="email" autocomplete="email" required placeholder="nume@exemplu.ro" />
+        <button class="btn btn-gold" type="submit">Trimite-mi un cod</button>
+      </form>
+      <form id="f-code" class="stack" hidden>
+        <p class="muted" id="code-note"></p>
+        <label class="lbl" for="in-code">Codul de 6 cifre din email</label>
+        <input id="in-code" class="in in-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" />
+        <button class="btn btn-gold" type="submit">Intră</button>
+        <button class="btn btn-ghost" type="button" id="b-back">Alt email</button>
+      </form>
+      <p class="err" id="login-err" role="alert"></p>
+      <p class="muted small">Ofițerii pot intra și cu parola de board din <a href="/admin/stats">/admin</a>.</p>
+    </div>
+  </section>
+
+  <!-- ═════════ App ═════════ -->
+  <div id="app" class="app" hidden>
+    <aside class="side" aria-label="Meniu">
+      <a class="side-brand" href="#home"><img src="/logo.webp" alt="" width="34" height="34" /><span><b>Timișoara</b><small>Toastmasters</small></span></a>
+      <nav id="nav" class="nav"></nav>
+      <div class="side-foot">
+        <div class="who"><span class="avatar" id="who-av"></span><span><b id="who-name"></b><small id="who-role"></small></span></div>
+        <button class="btn btn-ghost btn-sm" id="b-logout" type="button">Ieși</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="top">
+        <h1 id="page-title">Acasă</h1>
+        <div class="top-right">
+          <span class="env-pill" id="env-pill" hidden>dev</span>
+          <button class="btn btn-ghost btn-xs mob-only" id="b-logout2" type="button">Ieși</button>
+          <label class="viewas" id="viewas" hidden>Vezi ca
+            <select id="sel-viewas" class="in in-sm"><option value="admin">admin</option><option value="ofiter">ofițer</option><option value="membru">membru</option></select>
+          </label>
+        </div>
+      </header>
+      <div id="view" class="view" tabindex="-1"></div>
+    </main>
+    <nav id="tabbar" class="tabbar" aria-label="Meniu rapid"></nav>
+  </div>
+
+  <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><div id="modal-body"></div></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>
