@@ -321,6 +321,9 @@
     </div>
   </div>
 
+  <!-- BLOG:DATA:START (scripts/build-blog.mjs pune aici lista de articole, ca pagina să apară gata randată, fără salt de layout) -->
+  <script type="application/json" id="blog-data">[{"slug":"dincolo-de-scena","cat":"povesti","date":"2026-11-03","min":2,"cover":"https://i.ytimg.com/vi/ti_1SrL4Y0A/maxresdefault.jpg","featured":true,"author":"Sorin Săliștean","ro":{"t":"Dincolo de scenă: Când lecțiile de la Toastmasters prind viață","x":"Structură, storytelling și vulnerabilitate: cum lecțiile exersate săptămână de săptămână la club au ajuns într-un videoclip personal care a depășit 100.000 de vizualizări în 24 de ore."},"en":{"t":"Beyond the Stage: When Toastmasters Lessons Come to Life","x":"Structure, storytelling and vulnerability: how the lessons practiced week after week at the club shaped a personal video that passed 100,000 views in 24 hours."}}]</script>
+  <!-- BLOG:DATA:END -->
   <script>
   (function () {
     const CLD = 'https://res.cloudinary.com/dnxcej0q5/image/upload/';
@@ -427,7 +430,12 @@
       render();
     };
 
-    fetch('/blog-posts.json', { cache: 'no-cache' })
+    // Lista vine inline (pusă la build), deci prima randare se face înainte de afișare.
+    // Dacă lipsește (de exemplu local, fără build), o cerem de la server ca înainte.
+    let inline = null;
+    try { inline = JSON.parse(document.getElementById('blog-data').textContent); } catch (e) {}
+    if (Array.isArray(inline) && inline.length) { POSTS = inline; render(); }
+    else fetch('/blog-posts.json', { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : [])
       .catch(() => [])
       .then(list => { POSTS = Array.isArray(list) ? list : []; render(); });

@@ -189,6 +189,17 @@ function main() {
   }));
   fs.writeFileSync(path.join(ROOT, 'blog-posts.json'), JSON.stringify(list, null, 1));
 
+  // Lista intră și direct în /blog, ca articolele să fie în HTML de la prima afișare
+  // (prima randare se face înainte de afișare, deci fără salt de layout).
+  const blogPath = path.join(ROOT, 'blog.html');
+  const blogHtml = fs.readFileSync(blogPath, 'utf8');
+  const dataRe = /(<!-- BLOG:DATA:START[^>]*-->\s*<script type="application\/json" id="blog-data">)[\s\S]*?(<\/script>)/;
+  if (dataRe.test(blogHtml)) {
+    const json = JSON.stringify(list).replace(/</g, '\\u003c');
+    const next = blogHtml.replace(dataRe, (m, a, z) => a + json + z);
+    if (next !== blogHtml) fs.writeFileSync(blogPath, next);
+  }
+
   const urls = [`  <url><loc>${SITE}/blog</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`]
     .concat(posts.map(p => `  <url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${isoDate(p.date)}</lastmod><priority>0.6</priority></url>`));
   fs.writeFileSync(path.join(ROOT, 'sitemap-blog.xml'),
