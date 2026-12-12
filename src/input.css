@@ -198,3 +198,23 @@ html[lang="en"] .tm-lang-btn .tm-glide-lang .tm-glide-knob { transform: translat
 /* the tagline stays on one line under the (possibly two-line) name */
 @media (max-width: 389px) { #navbar > div > div > a:first-child .text-gold { white-space: nowrap; } }
 @media (max-width: 345px) { #navbar > div > div > a:first-child .text-gold { font-size: 8.5px; letter-spacing: 0; } }
+
+
+/* ── Global polish ─────────────────────────────────────────────────────────────────────── */
+/* Headings break into balanced lines, paragraphs avoid a lone last word */
+h1, h2, h3 { text-wrap: balance; }
+p, li, blockquote { text-wrap: pretty; }
+/* Dates and countdowns don't jitter as digits change */
+#meeting-when-short, #meeting-when-desk, time { font-variant-numeric: tabular-nums; }
+/* Taps feel physical: a quick press-down on buttons and button-like links */
+.tm-press { transition-property: transform, background-color, border-color, box-shadow, color; transition-duration: .16s; transition-timing-function: cubic-bezier(.23,1,.32,1); }
+.tm-press:active { transform: scale(.97); }
+.nav-cta:active { transform: scale(.97) !important; }
+/* Hover lifts only where there is a real pointer; on phones a tap shouldn't leave a card raised */
+@media (hover: none) {
+  .card-hover:hover { transform: none !important; }
+  .transport-pill-lg:hover, .transport-pill-sm:hover { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-press, .tm-press:active, .nav-cta:active { transition: none; transform: none !important; }
+}

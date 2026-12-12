@@ -74,6 +74,11 @@
     '#tm-more,#tm-ess,#tm-ok{min-height:38px;padding:7px 8px;box-sizing:border-box;}' +
     '}' +
     '@media(min-width:701px){#tm-head{display:contents;}}' +
+    /* Desktop: a compact card, so it doesn't cover the hero buttons on first load */
+    '@media(min-width:701px){#tm-bar{max-width:348px;padding:18px 18px 16px;border-radius:20px;bottom:20px;left:20px;}' +
+    '#tm-icon{display:none;}#tm-inner{gap:12px;}#tm-glow{opacity:.7;}' +
+    '#tm-text-long p:first-child{font-size:13px;line-height:1.55;margin-bottom:6px;}#tm-text-long p+p{font-size:12px;line-height:1.5;}' +
+    '#tm-ess{padding:8px 14px;}#tm-ok{padding:8px 18px;}#tm-actions{padding-top:2px;}}' +
     '@media(prefers-reduced-motion:reduce){#tm-bar{transition:none;}}';
   document.head.appendChild(style);
 
