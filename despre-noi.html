@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';if ('IntersectionObserver' in window) document.documentElement.classList.add('js-rv');</script>
   <title data-i18n="about-title">Despre noi | Timișoara Toastmasters</title>
   <meta name="description" content="Primul club Toastmasters din România: 18 ani, 1.500+ discursuri, 50+ distincții. Valori, echipă și structura unei ședințe. Vino miercuri seară în Timișoara." data-i18n-content="about-desc" />
   <link rel="canonical" href="https://timisoaratoastmasters.ro/despre-noi" />
@@ -354,8 +354,8 @@
     </div>
 
     <div class="grid grid-cols-1 min-[440px]:grid-cols-2 gap-2 w-full">
-      <a href="contact" class="w-full inline-flex justify-center items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-bold py-3.5 px-3 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
-      <a href="contact#main-content" class="w-full inline-flex justify-center items-center gap-2 rounded-xl border border-[#4f7ba3]/35 hover:border-white/40 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-semibold py-3.5 px-3 transition-colors text-sm"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
+      <a href="contact" class="tm-press hero-cta w-full justify-between text-[15px]"><span class="pl-3 pr-1" data-i18n="cta-btn1">Rezervă-ți locul</span><span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span></a>
+      <a href="contact#main-content" class="tm-press hero-ghost w-full justify-center text-sm py-3.5 px-4"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
     </div>
 
     <div class="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 w-full">
@@ -389,8 +389,8 @@
         <h1 class="font-heading text-[2.2rem] xl:text-[2.55rem] font-bold text-white leading-[1.08] mb-5" data-i18n="hero-h1">Primul club Toastmasters<br/><span class="text-gold">din România</span></h1>
           <p class="text-white/75 text-base xl:text-[17px] leading-relaxed mb-7" data-i18n="achiev-p1">Din 2008, aici emoțiile de pe scenă se transformă în încredere, discurs cu discurs.</p>
         <div class="flex flex-wrap gap-3">
-          <a href="contact" class="inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-bold py-4 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors px-5 text-base whitespace-nowrap"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
-          <a href="contact#main-content" class="inline-flex items-center gap-2 rounded-xl border border-[#4f7ba3]/35 hover:border-white/40 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-semibold py-4 transition-colors px-5 text-base whitespace-nowrap"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
+          <a href="contact" class="tm-press hero-cta whitespace-nowrap text-base"><span class="pl-3 pr-1" data-i18n="cta-btn1">Rezervă-ți locul</span><span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span></a>
+          <a href="contact#main-content" class="tm-press hero-ghost text-base whitespace-nowrap py-[13px] px-6"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
         </div>
       </div>
 
@@ -440,7 +440,7 @@
 
 <!-- ════════════════════ MISIUNEA NOASTRĂ ════════════════════ -->
 <div id="main-content" tabindex="-1"></div>
-<section id="mission-section" class="py-10 bg-white scroll-fade lg:hidden">
+<section id="mission-section" class="py-10 bg-white lg:hidden">
   <div class="max-w-6xl mx-auto px-5 lg:px-8">
     <div class="relative overflow-hidden rounded-3xl border px-6 py-10 sm:px-10 lg:px-14 lg:py-14" style="background:#f3f5f5;border-color:#e3e8e8">
       <svg class="absolute -top-4 right-6 lg:right-12 w-32 h-32 lg:w-48 lg:h-48 text-primary/[0.07] pointer-events-none" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.983 3v7.391c0 5.704-3.731 9.57-8.983 10.609l-.995-2.151c2.432-.917 3.995-3.638 3.995-5.849h-4v-10h9.983zm14.017 0v7.391c0 5.704-3.748 9.571-9 10.609l-.996-2.151c2.433-.917 3.996-3.638 3.996-5.849h-3.983v-10h9.983z"/></svg>
@@ -470,7 +470,7 @@
 <div class="section-divider mx-auto max-w-5xl lg:hidden"></div>
 
 <!-- ════════════════════ VALORI ════════════════════ -->
-<section id="val-section" class="py-10 lg:py-16 bg-gray-50 lg:bg-white scroll-fade">
+<section id="val-section" class="py-10 lg:py-16 bg-gray-50 lg:bg-white">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
     <div class="text-center mb-8 lg:mb-14">
       <h2 class="font-heading text-3xl md:text-4xl font-bold text-primary mb-4" data-i18n="val-h2">
@@ -520,7 +520,7 @@
 <div class="section-divider mx-auto max-w-5xl lg:hidden"></div>
 
 <!-- ════════════════════ CUM ARATĂ O SEARĂ ════════════════════ -->
-<section id="section-eve" class="py-10 lg:py-16 bg-gray-50 scroll-fade">
+<section id="section-eve" class="py-10 lg:py-16 bg-gray-50">
   <div class="max-w-6xl mx-auto px-5 lg:px-8">
     <div class="text-center mb-8 lg:mb-12">
       <h2 class="font-heading text-3xl md:text-4xl font-bold text-primary mb-4" data-i18n="eve-h2">
@@ -561,7 +561,7 @@
 </section>
 
 <!-- ════════════════════ BENEFICIILE MEMBRILOR ════════════════════ -->
-<section id="benefits-section" class="py-10 lg:py-16 bg-white scroll-fade">
+<section id="benefits-section" class="py-10 lg:py-16 bg-white">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
     <div class="text-center mb-6 lg:mb-10">
       <h2 class="font-heading text-3xl md:text-4xl font-bold text-primary mb-3" data-i18n="ben-h2">De ce beneficiază membrii noștri?</h2>
@@ -721,7 +721,7 @@
 <div class="section-divider mx-auto max-w-5xl"></div>
 
 <!-- ════════════════════ CONDUCERE ════════════════════ -->
-<section id="conducere" class="py-12 lg:py-24 bg-gray-50 scroll-fade">
+<section id="conducere" class="py-12 lg:py-24 bg-gray-50">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
     <div class="text-center mb-8 lg:mb-16">
       <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-0" data-i18n="team-h2">Cine face parte din conducerea clubului?</h2>
@@ -1308,6 +1308,7 @@
   }).observe(document.body, { childList: true });
 })();
 </script>
+<script src="reveal.js"></script>
 </body>
 </html>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';if ('IntersectionObserver' in window) document.documentElement.classList.add('js-rv');</script>
   <title data-i18n="contact-title">Înscrie-te ca Invitat | Timișoara Toastmasters</title>
   <meta name="description" content="Înscrie-te ca invitat gratuit la Timișoara Toastmasters. Ședințe miercuri 19:30–21:00, Clădirea ASIROM. Alege o dată și te contactăm în 24 de ore." data-i18n-content="contact-desc" />
   <link rel="canonical" href="https://timisoaratoastmasters.ro/contact" />
@@ -1087,6 +1087,7 @@
     document.querySelectorAll('[data-tc-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tcTab === k)); });
   }
 </script>
+<script src="reveal.js"></script>
 </body>
 </html>
 

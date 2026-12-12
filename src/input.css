@@ -228,3 +228,32 @@ html.js-rv [data-rv].rv-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html.js-rv [data-rv] { opacity: 1; transform: none; transition: none; }
 }
+
+/* ── Buttons shared by all pages: gold pill with the arrow in its own circle, quiet ghost pill, eyebrow tag ── */
+.hero-cta { display:inline-flex; align-items:center; gap:.9rem; padding:.45rem .45rem .45rem 1.1rem; border-radius:999px; font-weight:700;
+  color:#002d47; background: linear-gradient(180deg,#f8ea9a 0%,#F2DF74 55%,#e9d25a 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 10px 30px -10px rgba(242,223,116,.55); }
+.hero-cta:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 0 0 5px rgba(242,223,116,.16), 0 14px 34px -10px rgba(242,223,116,.65); }
+.hero-cta-ic { width:2.6rem; height:2.6rem; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  background:#002d47; color:#F2DF74; transition: transform .25s cubic-bezier(.22,1,.36,1); }
+@media (hover:hover) { .hero-cta:hover .hero-cta-ic { transform: translateX(2px) scale(1.05); } }
+.hero-ghost { display:inline-flex; align-items:center; gap:.5rem; border-radius:999px; color:#fff; font-weight:600;
+  border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.05); }
+.hero-ghost:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.45); }
+.hero-eyebrow { display:inline-flex; align-items:center; gap:.55rem; margin-bottom:1.1rem; padding:.4rem .9rem; border-radius:999px;
+  font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.85);
+  background:rgba(0,28,45,.45); border:1px solid rgba(242,223,116,.3); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+
+
+/* ── Type: tighter tracking on big headings, site-wide ── */
+main h1.font-heading { letter-spacing: -0.025em; }
+main section h2.font-heading { letter-spacing: -0.02em; line-height: 1.1; }
+
+/* ── Cards: the standard white card gets a soft double frame instead of a gray border + generic shadow ── */
+main .rounded-2xl.border-gray-100.shadow-\[0_4px_20px_rgba\(0\2c 0\2c 0\2c 0\.06\)\] {
+  border-radius: 1.5rem; border-color: transparent;
+  box-shadow: 0 0 0 1px rgba(0,65,101,.07), 0 1px 2px rgba(0,45,71,.04), 0 18px 40px -24px rgba(0,45,71,.28); }
+main .card-hover.rounded-2xl.border-gray-100:hover {
+  box-shadow: 0 0 0 1px rgba(0,65,101,.12), 0 2px 4px rgba(0,45,71,.05), 0 28px 50px -24px rgba(0,45,71,.38); }
+html.theme-dark main .rounded-2xl.border-gray-100.shadow-\[0_4px_20px_rgba\(0\2c 0\2c 0\2c 0\.06\)\] {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08); }

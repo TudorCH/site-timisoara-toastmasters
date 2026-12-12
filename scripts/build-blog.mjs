@@ -119,10 +119,7 @@ ${p.html}
         <p class="font-heading font-bold text-white text-xl sm:text-2xl" data-i18n="blog-cta-title">Cel mai bine înveți <span class="text-gold">exersând</span></p>
         <p class="text-white/70 text-sm mt-1" data-i18n="blog-cta-text">Vino ca invitat la o ședință, miercuri seara. Participarea e gratuită.</p>
       </div>
-      <a href="/contact" class="relative shrink-0 inline-flex items-center justify-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 text-white font-bold text-sm px-5 py-3 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors whitespace-nowrap">
-        <span data-i18n="blog-cta-btn">Alege o ședință</span>
-        <svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
-      </a>
+      <a href="/contact" class="tm-press hero-cta relative shrink-0 justify-center whitespace-nowrap text-[15px]"><span class="pl-3 pr-1" data-i18n="blog-cta-btn">Alege o ședință</span><span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span></a>
     </div>
   </article>
 </main>

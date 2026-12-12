@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';if ('IntersectionObserver' in window) document.documentElement.classList.add('js-rv');</script>
   <title data-i18n="gallery-title">Galerie Foto Toastmasters Timișoara | Momente din Club</title>
   <meta name="description" content="Imagini din ședințele și evenimentele Timișoara Toastmasters – cel mai vechi club de vorbit în public din România. Vino ca invitat miercuri seară." data-i18n-content="gallery-desc" />
   <link rel="canonical" href="https://timisoaratoastmasters.ro/galerie" />
@@ -480,7 +480,7 @@
 </section>
 
 <!-- ════════════════════ RECENT MOMENTS ════════════════════ -->
-<section id="gal-moments" class="relative pb-12 lg:pb-16 scroll-fade" style="background:linear-gradient(to bottom,rgba(0,37,58,0) 0%,#00253a 100%)">
+<section id="gal-moments" data-rv-off class="relative pb-12 lg:pb-16 scroll-fade" style="background:linear-gradient(to bottom,rgba(0,37,58,0) 0%,#00253a 100%)">
   <div class="max-w-6xl mx-auto px-5 lg:px-8">
     <h2 class="font-heading text-2xl md:text-3xl font-bold text-white text-center mb-8" data-i18n="gal-moments-h2">Momente recente</h2>
     <div id="gal-moments-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4"></div>
@@ -488,7 +488,7 @@
 </section>
 
 <!-- ════════════════════ CTA ════════════════════ -->
-<section class="relative pb-14 lg:pb-20 scroll-fade" style="background:linear-gradient(to bottom,#00253a 0%,#002d47 100%)">
+<section data-rv-off class="relative pb-14 lg:pb-20 scroll-fade" style="background:linear-gradient(to bottom,#00253a 0%,#002d47 100%)">
   <div class="max-w-6xl mx-auto px-5 lg:px-8">
     <div class="relative overflow-hidden rounded-3xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 px-6 py-10 lg:px-12 lg:py-12 flex flex-col lg:flex-row items-center justify-between gap-7 text-center lg:text-left">
       <div class="absolute top-[-120px] right-[-60px] w-80 h-80 rounded-full border border-gold/10 pointer-events-none"></div>
@@ -497,7 +497,7 @@
         <p class="text-white/70 mb-0 max-w-xl" style="text-align:inherit" data-i18n="gal-cta-p">Vino la o ședință, miercuri de la 19:30, în Clădirea ASIROM. Intrarea e liberă, iar pozele le publicăm și pe Facebook și Instagram.</p>
       </div>
       <div class="relative flex items-center gap-3 flex-shrink-0">
-        <a href="contact" class="inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 text-white font-bold py-3 px-5 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm lg:text-base whitespace-nowrap"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
+        <a href="contact" class="tm-press hero-cta whitespace-nowrap text-base"><span class="pl-3 pr-1" data-i18n="cta-btn1">Rezervă-ți locul</span><span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span></a>
         <a href="https://www.facebook.com/timisoara.toastmasters/photos" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-12 h-12 inline-flex items-center justify-center rounded-xl border border-[#4f7ba3]/35 bg-[#123a5e]/35 text-white/80 hover:text-white hover:border-white/40 transition-colors"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
         <a href="https://www.instagram.com/timisoaratoastmasters/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-12 h-12 inline-flex items-center justify-center rounded-xl border border-[#4f7ba3]/35 bg-[#123a5e]/35 text-white/80 hover:text-white hover:border-white/40 transition-colors"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
       </div>
@@ -4053,6 +4053,7 @@ window.setLang = function (l) {
   ]
 }
 </script>
+<script src="reveal.js"></script>
 </body>
 </html>
 

@@ -6,11 +6,11 @@
   <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
   <title data-i18n="404-title">Pagina nu a fost găsită | Timișoara Toastmasters</title>
   <meta name="robots" content="noindex" />
-  <link rel="icon" type="image/webp" href="logo.webp" />
+  <link rel="icon" type="image/webp" href="/logo.webp" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#004165" />
-  <link rel="apple-touch-icon" href="logo.png" />
-  <link rel="stylesheet" href="output.css" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/output.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
@@ -37,10 +37,10 @@
   <div class="fixed top-0 right-0 w-96 h-96 rounded-full border border-white/5 pointer-events-none"></div>
   <div class="fixed bottom-0 left-0 w-64 h-64 rounded-full border border-gold/10 pointer-events-none"></div>
 
-  <div class="max-w-lg w-full fade-up">
+  <main class="max-w-lg w-full fade-up">
     <!-- Logo -->
     <a href="/" class="inline-flex items-center gap-3 mb-10">
-      <img src="logo.webp" alt="Timișoara Toastmasters" class="h-10 w-auto" />
+      <img src="/logo.webp" alt="Timișoara Toastmasters" class="h-10 w-auto" />
       <div class="text-left">
         <div class="text-white font-bold text-sm uppercase tracking-wide leading-tight">Timișoara Toastmasters</div>
         <div class="text-gold text-[10px] font-semibold tracking-wide">Where Leaders Are Made</div>
@@ -52,7 +52,7 @@
          style="font-size: clamp(6rem, 20vw, 9rem); opacity: .9;">404</div>
 
     <!-- Message -->
-    <h1 class="font-heading font-bold text-white text-2xl sm:text-3xl mb-3 fade-up-2" data-i18n="404-h1">
+    <h1 class="font-heading font-bold text-white text-2xl sm:text-3xl mb-3 tracking-[-0.02em] fade-up-2" data-i18n="404-h1">
       Pagina nu a fost găsită
     </h1>
     <p class="text-white/70 text-base leading-relaxed mb-8 fade-up-2">
@@ -62,30 +62,20 @@
 
     <!-- Actions -->
     <div class="flex flex-col sm:flex-row gap-3 justify-center fade-up-3">
-      <a href="/"
-         class="bg-gold hover:bg-gold-light text-primary font-semibold px-8 py-3.5 rounded-xl
-                transition-all duration-200 hover:scale-105 shadow-lg shadow-gold/30"
-         data-i18n="404-btn-home">
-        Înapoi acasă
-      </a>
-      <a href="contact"
-         class="border border-white/30 hover:border-gold text-white hover:text-gold font-semibold
-                px-8 py-3.5 rounded-xl transition-all duration-200"
-         data-i18n="404-btn-guest">
-        Înscrie-te ca invitat
-      </a>
+      <a href="/" class="tm-press hero-cta justify-between text-base"><span class="pl-3 pr-1" data-i18n="404-btn-home">Înapoi acasă</span><span class="hero-cta-ic" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span></a>
+      <a href="/contact" class="tm-press hero-ghost justify-center text-base px-7 py-[13px]" data-i18n="404-btn-guest">Înscrie-te ca invitat</a>
     </div>
-  </div>
+  </main>
 
   <!-- Quick links -->
   <nav class="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-2 text-white/50 text-sm fade-up-3" aria-label="Navigare rapidă" data-i18n-aria="404-quicknav-aria">
     <a href="/"            class="hover:text-gold transition-colors" data-i18n="nav-home">Acasă</a>
-    <a href="despre-noi" class="hover:text-gold transition-colors" data-i18n="nav-about">Despre noi</a>
-    <a href="galerie" class="hover:text-gold transition-colors" data-i18n="nav-gallery">Galerie</a>
-    <a href="contact" class="hover:text-gold transition-colors" data-i18n="nav-contact">Contact</a>
+    <a href="/despre-noi" class="hover:text-gold transition-colors" data-i18n="nav-about">Despre noi</a>
+    <a href="/galerie" class="hover:text-gold transition-colors" data-i18n="nav-gallery">Galerie</a>
+    <a href="/contact" class="hover:text-gold transition-colors" data-i18n="nav-contact">Contact</a>
   </nav>
 
-<script src="i18n.js"></script>
+<script src="/i18n.js"></script>
 <script src="/track.js" defer></script>
 </body>
 </html>

@@ -144,21 +144,6 @@
 
 
 
-    /* ── Hero: buton principal plin, cu săgeata în propriul cerc ── */
-    .hero-cta { display:inline-flex; align-items:center; gap:.9rem; padding:.45rem .45rem .45rem 1.1rem; border-radius:999px; font-weight:700;
-      color:#002d47; background: linear-gradient(180deg,#f8ea9a 0%,#F2DF74 55%,#e9d25a 100%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 10px 30px -10px rgba(242,223,116,.55); }
-    .hero-cta:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 0 0 5px rgba(242,223,116,.16), 0 14px 34px -10px rgba(242,223,116,.65); }
-    .hero-cta-ic { width:2.6rem; height:2.6rem; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
-      background:#002d47; color:#F2DF74; transition: transform .25s cubic-bezier(.22,1,.36,1); }
-    @media (hover:hover) { .hero-cta:hover .hero-cta-ic { transform: translateX(2px) scale(1.05); } }
-    .hero-ghost { display:inline-flex; align-items:center; gap:.5rem; border-radius:999px; color:#fff; font-weight:600;
-      border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.05); }
-    .hero-ghost:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.45); }
-    .hero-eyebrow { display:inline-flex; align-items:center; gap:.55rem; margin-bottom:1.1rem; padding:.4rem .9rem; border-radius:999px;
-      font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.85);
-      background:rgba(0,28,45,.45); border:1px solid rgba(242,223,116,.3); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
-
     /* ── De ce: bento ── */
     .dc-hero { box-shadow: 0 30px 60px -30px rgba(0,45,71,.55); }
     .dc-glow { position:absolute; width:520px; height:520px; right:-180px; top:-220px; border-radius:50%;
@@ -202,13 +187,13 @@
 
     /* ── Formular și calendar: carcasă dublă, câmpuri cu focus clar ── */
     #idx-cal-card, #idx-form-card, #idx-map-card, #idx-transport-card { border-radius:1.5rem; border-color:transparent !important;
-      box-shadow: 0 0 0 6px rgba(0,65,101,.035), 0 0 0 7px rgba(0,65,101,.07), 0 24px 48px -30px rgba(0,45,71,.35) !important; }
+      box-shadow: 0 0 0 1px rgba(0,65,101,.07), 0 1px 2px rgba(0,45,71,.04), 0 18px 40px -24px rgba(0,45,71,.28) !important; }
     #idx-form-card input:not([type=hidden]):not(#idx-website), #idx-form-card textarea, #idx-form-card select {
       transition: border-color .2s, box-shadow .2s, background-color .2s; }
     #idx-form-card input:focus, #idx-form-card textarea:focus, #idx-form-card select:focus {
       outline:none; border-color:#004165 !important; box-shadow: 0 0 0 4px rgba(0,65,101,.12) !important; background-color:#fff; }
     html.theme-dark #idx-cal-card, html.theme-dark #idx-form-card, html.theme-dark #idx-map-card, html.theme-dark #idx-transport-card {
-      box-shadow: 0 0 0 6px rgba(255,255,255,.03), 0 0 0 7px rgba(255,255,255,.08) !important; }
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08) !important; }
     html.theme-dark #idx-form-card input:focus, html.theme-dark #idx-form-card textarea:focus { border-color:#F2DF74 !important; box-shadow:0 0 0 4px rgba(242,223,116,.15) !important; background-color:transparent; }
 
     /* ── Drumul tău: un traseu cu cinci opriri ── */
@@ -2459,40 +2444,7 @@
   if (typeof prev === 'function') window.setLang = function (l) { prev(l); buttons.forEach(function (b) { b.textContent = label(b.getAttribute('aria-expanded') === 'true'); }); };
 })();
 </script>
-<script>
-/* Scroll reveal + count-up for the redesigned home sections */
-(function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lang = function () { return (window.tmtLang && window.tmtLang()) || 'ro'; };
-  function fmt(n, el) { return Math.round(n).toLocaleString(lang() === 'en' ? 'en-US' : 'ro-RO') + (el.dataset.suffix || ''); }
-  function countUp(el) {
-    var end = +el.dataset.count; if (!end || el.dataset.done) return; el.dataset.done = '1';
-    if (reduce) { el.textContent = fmt(end, el); return; }
-    var t0 = null, dur = end > 1000 ? 1400 : 900;
-    function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / dur); var e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(end * e, el); if (p < 1) requestAnimationFrame(step); }
-    requestAnimationFrame(step);
-  }
-  var els = document.querySelectorAll('[data-rv], .jr-track, [data-count]');
-  if (!reduce) document.querySelectorAll('[data-count]').forEach(function (el) {
-    if (el.getBoundingClientRect().top > window.innerHeight) el.textContent = fmt(0, el); });
-  if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('rv-in'); if (el.dataset.count) countUp(el); }); return; }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting) return;
-      en.target.classList.add('rv-in');
-      if (en.target.dataset.count) countUp(en.target);
-      en.target.querySelectorAll && en.target.querySelectorAll('[data-count]').forEach(countUp);
-      io.unobserve(en.target);
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  els.forEach(function (el) { io.observe(el); });
-  /* numbers follow the language switch */
-  var prev = window.setLang;
-  window.setLang = function (l) { if (typeof prev === 'function') prev(l);
-    document.querySelectorAll('[data-count]').forEach(function (el) { if (el.dataset.done) el.textContent = fmt(+el.dataset.count, el); }); };
-})();
-</script>
+<script src="reveal.js"></script>
 </body>
 </html>
 
