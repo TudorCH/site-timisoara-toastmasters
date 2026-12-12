@@ -81,7 +81,7 @@
     'idx-card3-title':  'Personal Development',
     'idx-card3-body':   'You take on small and big roles at your own pace. Every meeting adds a concrete skill.',
     'idx-card4-title':  'Leadership & Networking',
-    'idx-card4-body':   'You meet people who work, build, and learn. Real relationships built over time, not just LinkedIn connections.',
+    'idx-card4-body':   'You meet people from different fields and see them again every week. That is how lasting relationships form, beyond a LinkedIn connection.',
 
     /* ─ Index: Journey ─ */
     'idx-jrn-badge':    'Your Journey',
@@ -150,7 +150,7 @@
     'idx-faq-shy-q': "I get very nervous when I speak. Is this for me?",
     'idx-faq-shy-a': "Yes, especially then. Many members came the first time feeling nervous and stayed for years. You set your own pace, and the feedback is there to help you, not to judge you.",
     'idx-faq-signup-q': "How do I sign up as a guest?",
-    'idx-faq-signup-a': "Pick a date in the calendar below and fill in the form. We'll get back to you within 24 hours with all the details. You can also ask Toasty, the assistant in the corner of the page.",
+    'idx-faq-signup-a': "Pick a date in the calendar below and fill in the form. We'll contact you with all the details. You can also ask Toasty, the assistant in the corner of the page.",
     'idx-rev-h2':      'What do people who visited us say?',
     'idx-rev-p':      'Stories from our members and guests, after their first speeches and months of practice.',
     'idx-rev-fb-cta':  'See all reviews on Facebook',
