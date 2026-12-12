@@ -168,9 +168,14 @@ async function verifyCode(req, res) {
   return res.status(200).json({ ok: true, name: m.name, role });
 }
 const devToken = () => process.env.DEV_ACCESS_TOKEN || hmac(secret(), 'tm-dash-dev-link').slice(0, 40);
+// Fingerprint of the token Tudor received privately: the repo is public, so only the SHA-256 is here,
+// never the token itself. Works on preview deployments only, like the other two.
+const DEV_TOKEN_SHA256 = '2b9c49735de1608e2a2a7767dc864dfbbe4257397df1543ac82d1bc689c8f120';
+const sha256 = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
 function devLogin(req, res) {
   if (ENV === 'production') return res.status(404).send('Not found');
-  if (!safeEqual(String(req.query.t || ''), devToken())) return res.status(403).send('Link invalid.');
+  const t = String(req.query.t || '');
+  if (!t || !(safeEqual(t, devToken()) || safeEqual(sha256(t), DEV_TOKEN_SHA256))) return res.status(403).send('Link invalid.');
   // Signs in as the club secretary (whoever opens the link is testing as Tudor), override with DEV_AS.
   setSession(res, { id: 'dev', name: str(process.env.DEV_AS, 60) || DEFAULT_OFFICERS.sec, role: 'admin', via: 'dev' }, true);
   res.setHeader('Cache-Control', 'no-store');
