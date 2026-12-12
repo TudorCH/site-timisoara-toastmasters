@@ -115,7 +115,9 @@ async function limited(bucket, max, seconds) {
 async function sendCode(email, code, name) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
-  const from = process.env.RESEND_FROM || 'Timișoara Toastmasters <onboarding@resend.dev>';
+  // RESEND_FROM, else the FROM_EMAIL the contact form already uses (a bare address gets the club's name)
+  const raw = process.env.RESEND_FROM || process.env.FROM_EMAIL || 'onboarding@resend.dev';
+  const from = /</.test(raw) ? raw : `Timișoara Toastmasters <${raw.trim()}>`;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
