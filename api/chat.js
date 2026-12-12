@@ -28,6 +28,7 @@ La FIECARE interacțiune, urmează strict această regulă:
 - Structura ședinței: Table Topics (discursuri spontane), Discursuri Pregătite, Evaluări.
 - Statut de membru: invitații pot participa GRATUIT la primele 10 ședințe, neobligatoriu consecutive.
 - Roluri în club: Timer, Grammarian, Toastmaster al Serii, Ah-Counter etc.
+- PAUZĂ DE IARNĂ: NU au loc ședințe pe 16, 23 și 30 decembrie 2026 și nici pe 6 ianuarie 2027. Prima ședință după pauză este miercuri, 13 ianuarie 2027. Când cineva întreabă de următoarea ședință sau vrea să vină în această perioadă, spune-i asta și recomandă-i 13 ianuarie.
 - REGULĂ FIXĂ, VALABILĂ ÎNTOTDEAUNA: TOATE ședințele sunt în ROMÂNĂ, cu SINGURA excepție a ultimei miercuri din fiecare lună, care se desfășoară INTEGRAL în ENGLEZĂ. Aplică această regulă identic de fiecare dată, indiferent cum e formulată întrebarea despre limbă.
 
 ### 5B. ÎNTREBĂRI DE DIRECȚII CU ZONĂ/LOCAȚIE SPECIFICATĂ

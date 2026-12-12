@@ -168,10 +168,10 @@
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-a11y-close')) return close(true);
       if (t.hasAttribute('data-a11y-reset')) {
-        // back to the defaults: text size and aids off, the theme and motion follow the device again
+        // back to the defaults: text size and aids off, the site goes back to light mode, motion follows the device again
         state = {}; try { localStorage.removeItem(KEY); localStorage.removeItem('tm-theme'); } catch (e) {}
         if (deviceStill) state.motion = true;
-        root.classList.toggle('theme-dark', !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+        root.classList.remove('theme-dark');
         apply(); return;
       }
       if (t.hasAttribute('data-a11y-tts')) return close();   // tts.js handles the click itself

@@ -262,6 +262,9 @@
     var h = parseInt(parts.hour, 10);
     // Today counts until the meeting ends at 21:00.
     var offset = (wd === 3 && h < 21) ? 0 : ((3 - wd + 7) % 7 || 7);
+    // Wednesdays with no meeting (winter break, back on 13 January 2027)
+    var NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+    while (NO_MEETING.indexOf(new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + offset)).toISOString().slice(0, 10)) !== -1) offset += 7;
     var d = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + offset));
     var english = new Date(d.getTime() + 7 * 864e5).getUTCMonth() !== d.getUTCMonth();
 

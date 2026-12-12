@@ -98,8 +98,7 @@
       var root = document.documentElement, a = {};
       try {
         var th = localStorage.getItem('tm-theme');
-        // no choice made on the site yet: follow the device (dark mode on the phone / computer)
-        if (th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('theme-dark');
+                if (th === 'dark') root.classList.add('theme-dark'); // light by default, dark only if chosen on the site
         a = JSON.parse(localStorage.getItem('tm-a11y') || '{}') || {};
       } catch (e) {}
       if (a.text) root.classList.add('a11y-text-' + a.text);

@@ -135,8 +135,7 @@
       var root = document.documentElement, a = {};
       try {
         var th = localStorage.getItem('tm-theme');
-        // no choice made on the site yet: follow the device (dark mode on the phone / computer)
-        if (th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('theme-dark');
+                if (th === 'dark') root.classList.add('theme-dark'); // light by default, dark only if chosen on the site
         a = JSON.parse(localStorage.getItem('tm-a11y') || '{}') || {};
       } catch (e) {}
       if (a.text) root.classList.add('a11y-text-' + a.text);
@@ -405,13 +404,16 @@
 
         const today = new Date(); today.setHours(0,0,0,0);
 
-        // toate miercurile dintr-o lună (offset = luni față de luna curentă)
+        // miercuri fără ședință (vacanța de iarnă; reîncepem pe 13 ianuarie 2027)
+        const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+        const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        // toate miercurile cu ședință dintr-o lună (offset = luni față de luna curentă)
         function wednesdays(offset) {
           const d = new Date(today.getFullYear(), today.getMonth() + offset, 1);
           const month = d.getMonth();
           d.setDate(1 + ((3 - d.getDay() + 7) % 7));
           const out = [];
-          while (d.getMonth() === month) { out.push(new Date(d)); d.setDate(d.getDate() + 7); }
+          while (d.getMonth() === month) { if (!NO_MEETING.includes(ymd(d))) out.push(new Date(d)); d.setDate(d.getDate() + 7); }
           return out;
         }
         // ultima miercuri din lună e ședința în limba engleză
@@ -436,6 +438,7 @@
           document.getElementById('cal-next').disabled = view >= first + MONTHS_AHEAD;
 
           const grid = document.getElementById('cal-dates');
+          grid.classList.toggle('grid-cols-3', days.length <= 3);
           grid.classList.toggle('grid-cols-4', days.length === 4);
           grid.classList.toggle('grid-cols-5', days.length === 5);
           grid.innerHTML = days.map(d => {

@@ -274,8 +274,7 @@
       var root = document.documentElement, a = {};
       try {
         var th = localStorage.getItem('tm-theme');
-        // no choice made on the site yet: follow the device (dark mode on the phone / computer)
-        if (th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('theme-dark');
+                if (th === 'dark') root.classList.add('theme-dark'); // light by default, dark only if chosen on the site
         a = JSON.parse(localStorage.getItem('tm-a11y') || '{}') || {};
       } catch (e) {}
       if (a.text) root.classList.add('a11y-text-' + a.text);
@@ -1217,13 +1216,16 @@
 
         const today = new Date(); today.setHours(0,0,0,0);
 
-        // toate miercurile dintr-o lună (offset = luni față de luna curentă)
+        // miercuri fără ședință (vacanța de iarnă; reîncepem pe 13 ianuarie 2027)
+        const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+        const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        // toate miercurile cu ședință dintr-o lună (offset = luni față de luna curentă)
         function wednesdays(offset) {
           const d = new Date(today.getFullYear(), today.getMonth() + offset, 1);
           const month = d.getMonth();
           d.setDate(1 + ((3 - d.getDay() + 7) % 7));
           const out = [];
-          while (d.getMonth() === month) { out.push(new Date(d)); d.setDate(d.getDate() + 7); }
+          while (d.getMonth() === month) { if (!NO_MEETING.includes(ymd(d))) out.push(new Date(d)); d.setDate(d.getDate() + 7); }
           return out;
         }
         // ultima miercuri din lună e ședința în limba engleză
@@ -1248,6 +1250,7 @@
           document.getElementById('cal-next').disabled = view >= first + MONTHS_AHEAD;
 
           const grid = document.getElementById('cal-dates');
+          grid.classList.toggle('grid-cols-3', days.length <= 3);
           grid.classList.toggle('grid-cols-4', days.length === 4);
           grid.classList.toggle('grid-cols-5', days.length === 5);
           grid.innerHTML = days.map(d => {
@@ -2114,6 +2117,10 @@
 
     // days offset to next Wednesday (0 = today is Wed and meeting not done)
     var offset = (wd === 3 && h < 20) ? 0 : (3 - wd + 7) % 7 || 7;
+    // skip the Wednesdays with no meeting (winter break, back on 13 January 2027)
+    var NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+    var ymdAt = function (o) { var t = new Date(Date.UTC(get('year'), get('month') - 1, get('day') + o)); return t.toISOString().slice(0, 10); };
+    while (NO_MEETING.indexOf(ymdAt(offset)) !== -1) offset += 7;
 
     // target date = Romania local date + offset days (UTC midnight is safe here)
     var target = new Date(Date.UTC(get('year'), get('month') - 1, get('day') + offset));
@@ -2124,7 +2131,7 @@
     var dateStrShort = tget('day') + ' ' + monthsShort[tget('month') - 1];
     var dateStrLong  = weekdayLabel + tget('day') + ' ' + monthsLong[tget('month') - 1];
 
-    if (wd === 3) {
+    if (wd === 3 && offset < 8) {
       if (h < 12)    { var s = lang === 'en' ? 'today, 19:30' : 'astăzi, ora 19:30'; return { short: s, long: s }; }
       if (h >= 20)   {
         var suf7 = lang === 'en' ? ' · in 7 days' : ' · în 7 zile';
@@ -2183,6 +2190,9 @@
     ];
     var h = get('hour');
     var offset = (wd === 3 && h < 21) ? 0 : (3 - wd + 7) % 7 || 7;
+    var NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06']; // winter break, back on 13 January 2027
+    var ymdAt = function (o) { return new Date(Date.UTC(get('year'), get('month') - 1, get('day') + o)).toISOString().slice(0, 10); };
+    while (NO_MEETING.indexOf(ymdAt(offset)) !== -1) offset += 7;
     var target = new Date(Date.UTC(get('year'), get('month') - 1, get('day') + offset));
     var ymd = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(target);
 
