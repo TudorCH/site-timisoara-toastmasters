@@ -3,7 +3,7 @@
 // listed here get a photo, so members without one show their initials without a failed request.
 (function () {
   var HAVE = [
-    'adriana-stamatin', 'anca-bac', 'corina-thorsnes', 'david-duca', 'ionut-cornean', 'lavinia-borza',
+    'adriana-stamatin', 'anca-bac', 'corina-thorsnes', 'david-duca', 'george-olteanu', 'ionut-cornean', 'lavinia-borza',
     'mihaela-cristina', 'olga-lancea', 'raul-nistor', 'robert-cernea', 'serban-blidariu',
     'sergiu-spatar', 'sorin-salistean', 'tudor-chiu'
   ];
