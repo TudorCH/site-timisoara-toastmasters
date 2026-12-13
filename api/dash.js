@@ -211,7 +211,8 @@ async function seedRoster(req, res) {
     const m = byKey[nameKey(name)];
     if (m) {
       m.emails = [...new Set((m.emails || []).concat(emails))].slice(0, 4);
-      Object.keys(fields).forEach((f) => { if (fields[f]) m[f] = fields[f]; });
+      // a field the board edited by hand on /membri (m.edited) keeps the board's value
+      Object.keys(fields).forEach((f) => { if (fields[f] && !(m.edited || []).includes(f)) m[f] = fields[f]; });
       updated++;
     } else {
       const n = Object.assign({ id: slugOf(name), name, fullName: '', emails, credentials: '', position: '', futurePosition: '', joined: '', paidUntil: '', status: '' }, fields);
