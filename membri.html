@@ -448,6 +448,7 @@
 </main>
 
 <script src="/admin/club-data.js"></script>
+<script src="/member-photos.js"></script>
 <script>
 (function () {
   'use strict';
@@ -516,7 +517,7 @@
   function renderProfile(j) {
     profile = j;
     var m = j.member;
-    $('avatar').textContent = m.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+    window.TM_PHOTOS.fill($('avatar'), m.name, m.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase());
     $('p-name').textContent = m.name;
     var meta = [];
     if (m.position) meta.push('<span class="badge">' + esc(position(m.position)) + '</span>');

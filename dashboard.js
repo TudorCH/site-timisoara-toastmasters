@@ -18,6 +18,8 @@
   var role = function () { return viewAs || (me && me.role) || 'membru'; };
   var officer = function () { return role() === 'admin' || role() === 'ofiter'; };
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
+  // Avatar content: the member's photo when there is one (member-photos.js), else the initials
+  var face = function (n) { return (window.TM_PHOTOS && window.TM_PHOTOS.img(n)) || initials(n); };
 
   function api(action, body, query) {
     var opts = { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } };
@@ -115,7 +117,7 @@
   function start(m) {
     me = m; $('login').hidden = true; $('app').hidden = false;
     $('who-name').textContent = m.name; $('who-role').textContent = ROLE_NAME[m.role] + (m.via === 'dev' ? ' · link dev' : m.via === 'password' ? ' · parolă board' : '');
-    $('who-av').textContent = initials(m.name);
+    if (window.TM_PHOTOS) window.TM_PHOTOS.fill($('who-av'), m.name, initials(m.name)); else $('who-av').textContent = initials(m.name);
     $('env-pill').hidden = m.env === 'production';
     $('viewas').hidden = m.role !== 'admin';
     route();
@@ -174,9 +176,9 @@
         : '<div class="empty">Nu ai niciun rol în următoarele ședințe.<br><a href="#roluri">Alege unul</a></div>';
       var evHtml = h.events.length ? h.events.map(function (e) { return '<div class="li"><div class="d"><b>' + new Date(e.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(e.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow"><b>' + esc(e.title) + '</b><div class="muted small">' + esc([e.time, e.place].filter(Boolean).join(' · ')) + '</div></div></div>'; }).join('')
         : '<div class="empty">Niciun eveniment programat.' + (officer() ? '<br><a href="#calendar">Adaugă unul</a>' : '') + '</div>';
-      var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + initials(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
+      var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
         : '<div class="empty">Nicio zi de naștere în următoarele 30 de zile' + (h.members ? '' : '<br>(lista de membri nu e încă importată)') + '.</div>';
-      var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + initials(h.officers[k]) + '</span><div class="grow">' + esc(h.officers[k]) + '<div class="muted small">' + OFF_LABEL[k] + '</div></div></div>'; }).join('');
+      var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(h.officers[k]) + '</span><div class="grow">' + esc(h.officers[k]) + '<div class="muted small">' + OFF_LABEL[k] + '</div></div></div>'; }).join('');
       view.innerHTML =
         '<h2 class="hello">Salut, ' + esc(first) + '!</h2><p class="muted" style="margin-bottom:18px">' + esc(fmtDate(todayYmd(), true)) + (h.me.mentor ? ' · mentorul tău: ' + esc(h.me.mentor) : '') + '</p>' +
         '<div class="home"><div class="stack" style="gap:16px">' + nextHtml + '<div class="tiles">' + tilesHtml + '</div></div>' +
