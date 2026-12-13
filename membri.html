@@ -69,11 +69,12 @@
       .fact .val { font-size: 15px; }
       .fact .val.big { font-size: 22px; }
       /* the profile's four facts: one card, label left and value right */
-      .grid.facts { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2px 16px; }
-      .facts > .fact { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; align-items: baseline; background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 12px 0; }
-      .facts > .fact:first-child { border-top: 0; }
+      .grid.facts.facts { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2px 16px; }
+      .facts > .fact.fact { border-left: 0; }
+      .facts > .fact.fact { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; align-items: baseline; background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 12px 0; }
+      .facts > .fact.fact:first-child { border-top: 0; }
       .facts > .fact .lbl { grid-row: 1 / span 2; font-size: 10.5px; line-height: 1.5; letter-spacing: .03em; }
-      .facts > .fact .val { margin-top: 0; font-size: 15px; }
+      .facts > .fact.fact .val { margin-top: 0; font-size: 15px; }
       .facts > .fact .sub:empty { display: none; }
       .hero { position: relative; gap: 14px; align-items: flex-start; }
       .hero > div:nth-child(2) { flex: 1; min-width: 0; padding-right: 78px; }
@@ -183,7 +184,17 @@
     .error { color: var(--bad); font-size: 13px; min-height: 20px; margin-top: 8px; }
 
     /* Profile editor and "fill from Excel" (board) */
-    .hero .edit-btn { margin-left: auto; align-self: flex-start; }
+    .hero .edit-btn { margin-left: auto; align-self: flex-start; gap: 0; }
+    .hero .edit-btn .hide-sm { margin-left: .3em; }
+    /* The profile's four facts: one slim strip, columns split by hairlines */
+    .grid.facts { gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .facts > .fact { background: none; border: 0; border-radius: 0; padding: 14px 18px; border-left: 1px solid var(--hair); }
+    .facts > .fact:first-child { border-left: 0; }
+    .facts > .fact .val { font-size: 16px; }
+    @media (min-width: 560px) and (max-width: 900px) {
+      .facts > .fact:nth-child(odd) { border-left: 0; }
+      .facts > .fact:nth-child(n+3) { border-top: 1px solid var(--hair); }
+    }
     .btn.danger { color: var(--bad); border-color: rgba(248,113,113,.4); }
     dialog.sheet { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--line); border-radius: 18px; background: #031c2b; color: var(--text); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
     dialog.sheet::backdrop { background: rgba(0,10,18,.7); }
