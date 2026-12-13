@@ -68,10 +68,18 @@
       .fact .lbl { font-size: 10.5px; }
       .fact .val { font-size: 15px; }
       .fact .val.big { font-size: 22px; }
-      .hero { flex-wrap: wrap; gap: 14px; }
-      .hero > div:nth-child(2) { flex: 1 1 calc(100% - 82px); min-width: 0; }
+      /* the profile's four facts: one card, label left and value right */
+      .grid.facts { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2px 16px; }
+      .facts > .fact { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; align-items: baseline; background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 12px 0; }
+      .facts > .fact:first-child { border-top: 0; }
+      .facts > .fact .lbl { grid-row: 1 / span 2; font-size: 10.5px; line-height: 1.5; letter-spacing: .03em; }
+      .facts > .fact .val { margin-top: 0; font-size: 15px; }
+      .facts > .fact .sub:empty { display: none; }
+      .hero { position: relative; gap: 14px; align-items: flex-start; }
+      .hero > div:nth-child(2) { flex: 1; min-width: 0; padding-right: 78px; }
       .hero h1 { font-size: 22px; }
-      .hero > .btn.edit-btn { margin-left: 0; }
+      .hero > .btn.edit-btn { position: absolute; top: 0; right: 0; margin: 0; padding: 6px 10px; font-size: 12px; }
+      .hide-sm { display: none; }
       #stats .rstats { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -250,11 +258,11 @@
         <div class="hero">
           <div class="avatar" id="avatar"></div>
           <div><h1 id="p-name"></h1><div class="meta" id="p-meta"></div></div>
-          <button class="btn gold edit-btn" type="button" id="m-edit">Editează profilul</button>
+          <button class="btn gold edit-btn" type="button" id="m-edit">Editează<span class="hide-sm">profilul</span></button>
         </div>
-        <div class="grid g4" style="margin-bottom:16px">
+        <div class="grid g4 facts" style="margin-bottom:16px">
           <div class="card fact"><div class="lbl">Membru din</div><div class="val" id="f-since">—</div><div class="sub" id="f-since-sub"></div></div>
-          <div class="card fact"><div class="lbl">Cotizație plătită până la</div><div class="val" id="f-paid">—</div><div class="sub" id="f-paid-sub"></div></div>
+          <div class="card fact"><div class="lbl">Cotizație<span class="hide-sm"> plătită până la</span></div><div class="val" id="f-paid">—</div><div class="sub" id="f-paid-sub"></div></div>
           <div class="card fact"><div class="lbl">Mentor</div><div class="val" id="f-mentor">—</div><div class="sub" id="f-mentees"></div></div>
           <div class="card fact"><div class="lbl">Ziua de naștere</div><div class="val" id="f-bday">—</div><div class="sub" id="f-bday-sub"></div></div>
         </div>
@@ -502,7 +510,7 @@
     var y = Math.round(d / 365.25 * 10) / 10;
     return y < 1.5 ? 'acum un an' : 'acum ' + String(Math.round(y)) + ' ani';
   };
-  var POS = [[/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
+  var POS = [[/past president/i, 'Fost președinte'], [/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
     [/treasurer/i, 'Trezorier'], [/secretary/i, 'Secretar'], [/sergeant/i, 'Sergent']];
   var position = function (p) { var hit = POS.find(function (x) { return x[0].test(p || ''); }); return hit ? hit[1] : (p || ''); };
   var ROLE = { president: 'Deschide și închide ședința', tme: 'Toastmaster-ul serii', ttm: 'Maestrul discursurilor improvizate', ge: 'Evaluator general',

@@ -44,7 +44,7 @@ const ROLE_SLOTS = [
   ['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
 ];
 const POSITIONS = [
-  [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
+  [/past president/i, 'ipp'], [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
   [/treasurer/i, 'treas'], [/secretary/i, 'sec'], [/sergeant/i, 'saa'],
 ];
 // The board as published on /despre-noi; used until the roster in the database says otherwise.

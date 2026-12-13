@@ -27,7 +27,7 @@ const MAX_MEETINGS = 600;
 const MAX_MEMBERS = 200;
 // Club positions in the export → officer keys of the agenda ("Immediate Past President" is not in the export)
 const POSITIONS = [
-  [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
+  [/past president/i, 'ipp'], [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
   [/treasurer/i, 'treas'], [/secretary/i, 'sec'], [/sergeant/i, 'saa'],
 ];
 
