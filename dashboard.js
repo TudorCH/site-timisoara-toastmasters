@@ -4,7 +4,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var view = $('view');
-  var me = null, viewAs = '', cache = {};
+  var me = null, viewAs = '', cache = {}, realMe = null;
+  try { viewAs = sessionStorage.getItem('tm-viewas') || ''; } catch (e) { /* private mode */ }
   var MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
   var DOW = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
   var ROLE_NAME = { admin: 'Admin', ofiter: 'Ofițer', membru: 'Membru' };
@@ -15,7 +16,12 @@
     return (withDow ? DOW[d.getDay()] + ', ' : '') + d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
   }
   var todayYmd = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }); };
-  var role = function () { return viewAs || (me && me.role) || 'membru'; };
+  // "Vezi ca" (admin only): a position (pres, vpe, ...) or "membru"; the server applies the same rights
+  var role = function () {
+    if (viewAs === 'membru') return 'membru';
+    if (viewAs) return viewAs === 'pres' || viewAs === 'vpe' ? 'admin' : 'ofiter';
+    return (me && me.role) || 'membru';
+  };
   var officer = function () { return role() === 'admin' || role() === 'ofiter'; };
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
   // Avatar content: the member's photo when there is one (member-photos.js), else the initials
@@ -28,6 +34,7 @@
 
   function api(action, body, query) {
     var opts = { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } };
+    if (viewAs && action !== 'me') opts.headers['X-View-As'] = viewAs;
     if (body !== undefined) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
     return fetch('/api/dash?action=' + action + (query || ''), opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -123,11 +130,18 @@
   /* ── Sign-in ── */
   function showLogin() { $('app').hidden = true; $('login').hidden = false; $('in-email').focus(); }
   function start(m) {
-    me = m; $('login').hidden = true; $('app').hidden = false;
-    $('who-name').textContent = m.name; $('who-role').textContent = ROLE_NAME[m.role] + (m.via === 'dev' ? ' · link dev' : m.via === 'password' ? ' · parolă board' : '');
-    if (window.TM_PHOTOS) window.TM_PHOTOS.fill($('who-av'), m.name, initials(m.name)); else $('who-av').textContent = initials(m.name);
+    realMe = m; $('login').hidden = true; $('app').hidden = false;
     $('env-pill').hidden = m.env === 'production';
     $('viewas').hidden = m.role !== 'admin';
+    if (m.role !== 'admin') viewAs = '';
+    if (m.role === 'admin') {
+      var o = m.officers || {};
+      $('sel-viewas').innerHTML = '<option value="admin">eu (' + esc(ROLE_NAME[m.role]) + ')</option><optgroup label="Ofițeri">' + window.TM_ROLES.POS.filter(function (p) { return o[p]; }).map(function (p) {
+        return '<option value="' + p + '">' + window.TM_ROLES.POS_SHORT[p] + ' · ' + esc(o[p]) + '</option>';
+      }).join('') + '</optgroup><option value="membru">membru obișnuit</option>';
+      $('sel-viewas').value = viewAs || 'admin';
+    }
+    applyViewAs();
     route();
   }
   $('f-email').addEventListener('submit', function (e) {
@@ -146,7 +160,22 @@
   });
   $('b-back').addEventListener('click', function () { $('f-code').hidden = true; $('f-email').hidden = false; $('in-code').value = ''; $('in-email').focus(); });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
-  $('sel-viewas').addEventListener('change', function () { viewAs = this.value === 'admin' ? '' : this.value; route(); });
+  function applyViewAs() {
+    var o = realMe.officers || {}, n = viewAs && viewAs !== 'membru' ? o[viewAs] : '';
+    me = Object.assign({}, realMe, viewAs ? { name: n || realMe.name, role: role(), pos: viewAs === 'membru' ? '' : viewAs } : {});
+    $('who-name').textContent = me.name;
+    $('who-role').textContent = viewAs ? 'test ca ' + (viewAs === 'membru' ? 'membru' : window.TM_ROLES.POS_SHORT[viewAs]) : ROLE_NAME[realMe.role] + (realMe.via === 'dev' ? ' · link dev' : realMe.via === 'password' ? ' · parolă board' : '');
+    if (window.TM_PHOTOS) window.TM_PHOTOS.fill($('who-av'), me.name, initials(me.name)); else $('who-av').textContent = initials(me.name);
+    $('viewas').classList.toggle('on', !!viewAs);
+    cache = {}; WMORE = {};
+  }
+  $('sel-viewas').addEventListener('change', function () {
+    viewAs = this.value === 'admin' ? '' : this.value;
+    try { sessionStorage.setItem('tm-viewas', viewAs); } catch (e) { /* private mode */ }
+    applyViewAs();
+    if (/^#rol/.test(location.hash)) location.hash = viewAs && viewAs !== 'membru' ? '#rol/' + viewAs : '#home';
+    route();
+  });
 
   /* ═════════ Home ═════════ */
   var VIEWS = {};
@@ -965,7 +994,7 @@
     budget: function () {
       var plan = wsItems('treas', 'buget'), reg = wsItems('treas', 'registru');
       if (plan === null) return privNote('treas');
-      if (!plan.length) return '<div class="empty">Adaugă bugetul planificat pe categorii.</div>';
+      if (!plan.length) return '';
       return plan.map(function (b) {
         var real = (reg || []).filter(function (x) { return x.f.categorie === b.f.categorie && x.f.tip === 'cheltuială'; }).reduce(function (s, x) { return s + (+x.f.suma || 0); }, 0), p = +b.f.planificat || 0;
         return '<div class="hbar"><div class="stat-top"><span>' + esc(b.f.categorie || '?') + '</span><b>' + lei(real) + ' / ' + lei(p) + '</b></div><div class="stat-bar' + (p && real > p ? ' over' : '') + '"><i style="width:' + (p ? Math.min(100, Math.max(3, Math.round(real / p * 100))) : 0) + '%"></i></div></div>';

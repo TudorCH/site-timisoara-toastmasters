@@ -266,3 +266,5 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
   .ws-grid { grid-template-columns: minmax(0, 1fr); }
   .ws-head .row { align-items: flex-start; }
 }
+.viewas.on { color: var(--gold); }
+.viewas.on select { border-color: rgba(242, 223, 116, .7); box-shadow: 0 0 0 3px rgba(242, 223, 116, .14); }

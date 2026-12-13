@@ -574,7 +574,7 @@ async function workspaceContext(s) {
 }
 
 // ── "Parcursul meu": each member's own space ───────────────────────────────────────────────
-const myKey = (s) => k('dash:my:' + (s.id && s.id !== 'dev' ? s.id : nameKey(s.name).replace(/\s/g, '-')));
+const myKey = (s) => k('dash:my:' + (s.id && s.id !== 'dev' && !/^test-/.test(s.id) ? s.id : nameKey(s.name).replace(/\s/g, '-')));
 function cleanMy(d) {
   d = d || {};
   const goals = (Array.isArray(d.goals) ? d.goals : []).slice(0, 40).map((g) => ({ id: /^[a-f0-9]{12}$/.test(g.id || '') ? g.id : id(), t: str(g.t, 160), kind: ['vorbire', 'leadership', 'personal'].includes(g.kind) ? g.kind : 'vorbire', due: isDate(g.due) ? g.due : '', done: isDate(g.done) ? g.done : '' })).filter((g) => g.t);
@@ -653,9 +653,12 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    const s = readSession(req);
+    let s = readSession(req);
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
-    if (action === 'me') return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: configured() ? posOf(s, (await roster()).officers) : '' });
+    if (action === 'me') {
+      const officers = configured() ? (await roster()).officers : DEFAULT_OFFICERS;
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined });
+    }
     if (action === 'devlink' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
       if (ENV === 'production') return res.status(404).json({ error: 'Linkul de dev nu există în producție.' });
@@ -663,6 +666,17 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ url: `https://${host}/api/dash?action=dev&t=${devToken()}`, fixed: !!process.env.DEV_ACCESS_TOKEN });
     }
     if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+
+    // Admin testing: "Vezi ca" sends X-View-As (a position like "treas", or "membru"). Every action below then runs
+    // with exactly that person's rights and name, so the admin sees and saves what they would.
+    const as = String(req.headers['x-view-as'] || '');
+    if (s.role === 'admin' && as) {
+      if (as === 'membru') s = { id: s.id, name: s.name, role: 'membru', via: 'test', real: s.name };
+      else if (ROLES.POS.includes(as)) {
+        const { officers } = await roster();
+        if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: as === 'pres' || as === 'vpe' ? 'admin' : 'ofiter', via: 'test', real: s.name, pos: as };
+      }
+    }
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
