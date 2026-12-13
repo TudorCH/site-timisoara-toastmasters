@@ -510,7 +510,7 @@
     var y = Math.round(d / 365.25 * 10) / 10;
     return y < 1.5 ? 'acum un an' : 'acum ' + String(Math.round(y)) + ' ani';
   };
-  var POS = [[/past president/i, 'Fost președinte'], [/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
+  var POS = [[/past president|\bipp\b/i, 'IPP · fost președinte'], [/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
     [/treasurer/i, 'Trezorier'], [/secretary/i, 'Secretar'], [/sergeant/i, 'Sergent']];
   var position = function (p) { var hit = POS.find(function (x) { return x[0].test(p || ''); }); return hit ? hit[1] : (p || ''); };
   var ROLE = { president: 'Deschide și închide ședința', tme: 'Toastmaster-ul serii', ttm: 'Maestrul discursurilor improvizate', ge: 'Evaluator general',
