@@ -377,3 +377,5 @@ module.exports = async function handler(req, res) {
 };
 // The dashboard home reuses the club overview for the role counts (saved agendas + planner history)
 module.exports.clubOverview = clubOverview;
+module.exports.allMeetings = allMeetings;
+module.exports.rolesFor = rolesFor;

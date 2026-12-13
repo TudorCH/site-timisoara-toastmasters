@@ -26,6 +26,13 @@
 //   POST ?action=form-submit  { date, role, data }   a filled role form (timer, ah-counter, grammarian, ...)
 //   GET  ?action=form-results&date=YYYY-MM-DD   officer: everything submitted for that meeting
 //   POST ?action=diploma-ai   { brief, template, fields }   AI wording + palette for the diploma maker
+//   GET  ?action=ws                             officer: the 8 role dashboards (see /dashboard-roles.js) + data for widgets
+//   POST ?action=ws-save { pos, section, item | id+del | id+status | state }   one row at a time
+//   GET  ?action=my                             "Parcursul meu": goals, speeches, roles, dues, mentoring
+//   POST ?action=my-save { my }                 own goals, path, achievements
+//   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
+//   POST ?action=speech-confirm { id, ok }      VPE or admin
+//   POST ?action=feedback { text, anon }        goes to the President's dashboard, "Sugestii de la membri"
 //
 // Storage: Upstash Redis (see _lib/store.js). Agendas use the same keys as /admin/agenda, so a role
 // taken here shows up in the agenda maker at once. Phone numbers are never stored.
@@ -417,6 +424,192 @@ function cleanForms(f) {
   };
 }
 
+// ── Officer dashboards (one per club position, spec in /dashboard-roles.js) ────────────────
+// Storage: dash:ws:<pos> = { sec: { <section>: [ { id, f: {field: value}, by, at } ] }, state: { checklist: { <date>: [ids] } } }
+// Everyone signed in as an officer sees every dashboard (the IPP and the rest of the board in consultative
+// mode); only the owner of the position and admins change it. Sections marked priv (money, guests' contacts,
+// media consents) are visible to the owner, the President and admins. A few saves reach other dashboards:
+//   VPM adds a new member      -> Treasurer: dues row; VPE: mentoring row
+//   Secretary logs a decision  -> a card on the officers' idea board, with owner and due date
+//   Sergeant asks for a purchase -> Treasurer: reimbursement row waiting for approval
+//   Treasurer marks dues paid  -> the member sees it in "Parcursul meu" (read live, nothing copied)
+const ROLES = require('../dashboard-roles.js');
+function posOf(s, officers) {
+  const mk = nameKey(s.name);
+  for (const p of ROLES.POS) if (officers[p] && nameKey(officers[p]) === mk) return p;
+  return '';
+}
+const seedId = (pos, key, i) => crypto.createHash('sha256').update(`${pos}:${key}:${i}`).digest('hex').slice(0, 12);
+function seedItems(pos, sec, officers) {
+  let rows = sec.seed;
+  if (rows === 'board') rows = ROLES.POS.filter((p) => officers[p]).map((p) => ({ mandat: '2026-2027', functie: ROLES.POS_SHORT[p], persoana: officers[p] }));
+  return (rows || []).map((f, i) => ({ id: seedId(pos, sec.key, i), f, by: '', at: 0 }));
+}
+function withSeeds(pos, ws, officers) {
+  ws = ws && typeof ws === 'object' ? ws : {};
+  ws.sec = ws.sec || {}; ws.state = ws.state || {};
+  ROLES.D[pos].s.forEach((sec) => { if (sec.f && !Array.isArray(ws.sec[sec.key])) ws.sec[sec.key] = seedItems(pos, sec, officers); });
+  return ws;
+}
+async function allWorkspaces(officers) {
+  const [raws] = await pipeline([['MGET', ...ROLES.POS.map((p) => k('dash:ws:' + p))]]);
+  const out = {};
+  ROLES.POS.forEach((p, i) => { out[p] = withSeeds(p, parseJson((raws || [])[i]), officers); });
+  return out;
+}
+const canEditPos = (s, pos) => s.role === 'admin' || s.pos === pos;
+const canSeePriv = (s, pos) => s.role === 'admin' || s.pos === pos || s.pos === 'pres';
+function cleanItem(sec, item) {
+  const f = {};
+  const src = (item && item.f) || {};
+  sec.f.forEach(([kk, , type, opts]) => {
+    let v = src[kk];
+    if (type === 'd') v = isDate(v) ? v : '';
+    else if (type === 'num' || type === 'm') { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); v = isFinite(n) ? String(Math.round(n * 100) / 100) : ''; }
+    else if (type === 's') v = (opts || []).includes(v) ? v : '';
+    else if (type === 'l') v = text(v, 2000);
+    else v = str(v, 300);
+    if (v !== '') f[kk] = v;
+  });
+  return f;
+}
+function emptyFields(f) { return !Object.keys(f).length; }
+async function saveWorkspaces(map) {
+  await pipeline(Object.entries(map).map(([p, ws]) => ['SET', k('dash:ws:' + p), JSON.stringify(ws)]));
+}
+function addRow(ws, key, f, by) { ws.sec[key] = [{ id: id(), f, by, at: Date.now() }].concat(ws.sec[key] || []).slice(0, 500); }
+async function workspaceSave(req, res, s) {
+  const b = parseBody(req);
+  const pos = str(b.pos, 10);
+  const sec = ROLES.section(pos, str(b.section, 30));
+  if (!sec || !sec.f) return res.status(400).json({ error: 'Secțiune necunoscută.' });
+  const { officers } = await roster();
+  s.pos = posOf(s, officers);
+  const all = await allWorkspaces(officers);
+  const ws = all[pos];
+  const list = ws.sec[sec.key];
+  const itemId = str(b.id || (b.item && b.item.id), 20);
+  const statusOnly = b.status !== undefined;
+  // The President approves or rejects what waits for approval anywhere; otherwise only the owner edits.
+  if (!canEditPos(s, pos) && !(statusOnly && s.pos === 'pres')) return res.status(403).json({ error: `Doar ${ROLES.POS_SHORT[pos]} și adminii modifică acest dashboard.` });
+  const touched = { [pos]: ws };
+  const effects = [];
+  if (b.state) {
+    const date = isDate(b.state.date) ? b.state.date : '';
+    if (!date) return res.status(400).json({ error: 'Lipsește data.' });
+    const ids = new Set(list.map((x) => x.id));
+    ws.state[sec.key] = Object.assign({}, ws.state[sec.key] || {}, { [date]: (Array.isArray(b.state.done) ? b.state.done : []).filter((x) => ids.has(x)) });
+    const dates = Object.keys(ws.state[sec.key]).sort();
+    while (dates.length > 20) delete ws.state[sec.key][dates.shift()];
+  } else if (b.del) {
+    ws.sec[sec.key] = list.filter((x) => x.id !== itemId);
+  } else if (statusOnly) {
+    const it = list.find((x) => x.id === itemId);
+    const opts = (sec.f.find((x) => x[0] === 'status') || [])[3] || [];
+    if (!it || !opts.includes(b.status)) return res.status(400).json({ error: 'Status invalid.' });
+    it.f.status = b.status; it.by = s.name; it.at = Date.now();
+  } else {
+    const f = cleanItem(sec, b.item);
+    if (emptyFields(f)) return res.status(400).json({ error: 'Completează cel puțin un câmp.' });
+    const it = itemId && list.find((x) => x.id === itemId);
+    if (it) { it.f = f; it.by = s.name; it.at = Date.now(); }
+    else {
+      addRow(ws, sec.key, f, s.name);
+      // Cross-dashboard updates on new rows
+      if (pos === 'vpm' && sec.key === 'noi' && f.nume) {
+        addRow(all.treas, 'cotizatii', { membru: f.nume, status: 'de plătit' }, s.name); touched.treas = all.treas; effects.push('cotizație la Trezorier');
+        addRow(all.vpe, 'mentorat', Object.assign({ mentee: f.nume, status: f.mentor ? 'activ' : 'de alocat mentor' }, f.mentor ? { mentor: f.mentor } : {}), s.name); touched.vpe = all.vpe; effects.push('mentorat la VPE');
+      }
+      if (pos === 'saa' && sec.key === 'achizitii' && f.ce) {
+        addRow(all.treas, 'deconturi', Object.assign({ solicitant: s.name, ce: f.ce, status: 'de aprobat' }, f.suma ? { suma: f.suma } : {}), s.name); touched.treas = all.treas; effects.push('cerere la Trezorier');
+      }
+      if (pos === 'sec' && sec.key === 'decizii' && f.decizie && f.resp) {
+        const [raw] = await pipeline([['GET', k('dash:board')]]);
+        const board = parseJson(raw) || Object.assign(cleanBoard(null), { v: 0 });
+        const col = (board.cols.find((c) => c.id === 'lucru') || board.cols[0]).id;
+        board.cards = [{ id: id(), col, title: f.decizie, desc: 'Decizie din registrul secretarului' + (f.data ? ', ' + f.data : '') + '.', owner: f.resp, due: f.termen || '', label: '', votes: [], by: s.name, at: Date.now() }].concat(board.cards || []);
+        board.v = (board.v || 0) + 1; board.by = s.name; board.at = Date.now();
+        await pipeline([['SET', k('dash:board'), JSON.stringify(board)]]);
+        effects.push('card în board-ul de idei');
+      }
+    }
+  }
+  await saveWorkspaces(touched);
+  return res.status(200).json(Object.assign(await workspaceView(s, officers, all), { effects }));
+}
+async function workspaceView(s, officers, all) {
+  s.pos = s.pos || posOf(s, officers);
+  all = all || await allWorkspaces(officers);
+  const dash = {};
+  ROLES.POS.forEach((p) => {
+    const ws = all[p];
+    const sec = {};
+    ROLES.D[p].s.forEach((x) => { if (x.f) sec[x.key] = x.priv && !canSeePriv(s, p) ? null : ws.sec[x.key]; });
+    dash[p] = { sec, state: ws.state };
+  });
+  return { pos: s.pos, edit: ROLES.POS.filter((p) => canEditPos(s, p)), approve: s.pos === 'pres' || s.role === 'admin', dash };
+}
+// What the widgets need from the rest of the club's data
+async function workspaceContext(s) {
+  const [ms, { members, officers }, [rawEvents, rawBoard, rawSp]] = await Promise.all([
+    meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')], ['HGETALL', k('dash:speeches')]]),
+  ]);
+  const today = day();
+  let people = [];
+  try {
+    const ov = await require('./members').clubOverview();
+    people = ov.members.map((m) => ({ name: m.name, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole, nextRole: m.nextRole, since: m.memberSince || '', paidUntil: m.paidUntil || '' }));
+  } catch (e) { console.error('dash ws people:', e); people = members.map((m) => ({ name: m.name, roles: 0, speeches: 0, lastRole: '', nextRole: '' })); }
+  const board = parseJson(rawBoard) || { cols: BOARD_COLS.map(([i, t]) => ({ id: i, title: t })), cards: [] };
+  const speeches = [];
+  for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) speeches.push(v); }
+  speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
+  return {
+    officers, today, members: members.length,
+    meetings: ms.map((m) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, free: m.slots.filter((x) => !x.name).map((x) => x.label) })),
+    events: (parseJson(rawEvents) || []).filter((e) => e.date >= today).slice(0, 6),
+    board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
+    people, speeches: speeches.slice(0, 80),
+  };
+}
+
+// ── "Parcursul meu": each member's own space ───────────────────────────────────────────────
+const myKey = (s) => k('dash:my:' + (s.id && s.id !== 'dev' ? s.id : nameKey(s.name).replace(/\s/g, '-')));
+function cleanMy(d) {
+  d = d || {};
+  const goals = (Array.isArray(d.goals) ? d.goals : []).slice(0, 40).map((g) => ({ id: /^[a-f0-9]{12}$/.test(g.id || '') ? g.id : id(), t: str(g.t, 160), kind: ['vorbire', 'leadership', 'personal'].includes(g.kind) ? g.kind : 'vorbire', due: isDate(g.due) ? g.due : '', done: isDate(g.done) ? g.done : '' })).filter((g) => g.t);
+  const wins = (Array.isArray(d.wins) ? d.wins : []).slice(0, 60).map((w) => ({ id: /^[a-f0-9]{12}$/.test(w.id || '') ? w.id : id(), t: str(w.t, 160), date: isDate(w.date) ? w.date : '' })).filter((w) => w.t);
+  return { path: ROLES.PATHS.includes(d.path) ? d.path : '', level: Math.min(5, Math.max(0, parseInt(d.level, 10) || 0)), bio: text(d.bio, 600), goals, wins };
+}
+async function myView(s) {
+  const nk = nameKey(s.name);
+  const [[rawMy, rawSp], { members, officers }] = await Promise.all([pipeline([['GET', myKey(s)], ['HGETALL', k('dash:speeches')]]), roster()]);
+  const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nk) || null;
+  const speeches = [];
+  for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v && v.nk === nk) speeches.push(v); }
+  speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
+  // Dues: only this member's rows from the Treasurer's list, plus "paid until" from the club export
+  const treas = withSeeds('treas', parseJson((await pipeline([['GET', k('dash:ws:treas')]]))[0]), officers);
+  const dues = (treas.sec.cotizatii || []).filter((x) => nameKey(x.f.membru) === nk).map((x) => x.f);
+  const mentoring = (withSeeds('vpe', parseJson((await pipeline([['GET', k('dash:ws:vpe')]]))[0]), officers).sec.mentorat || [])
+    .filter((x) => nameKey(x.f.mentee) === nk || nameKey(x.f.mentor) === nk).map((x) => x.f);
+  let history = [], upcoming = [], pathways = null;
+  try {
+    const M = require('./members');
+    if (member) { const r = M.rolesFor(member, await M.allMeetings()); history = r.history.slice(0, 60); upcoming = r.upcoming; }
+    const ov = await M.clubOverview();
+    const me = ov.members.find((x) => nameKey(x.name) === nk);
+    pathways = me ? me.pathways : null;
+  } catch (e) { console.error('dash my history:', e); }
+  return {
+    me: { name: s.name, since: member ? member.memberSince || '' : '', paidUntil: member ? member.paidUntil || '' : '', mentor: member ? member.mentor || '' : '', officer: posOf(s, officers) },
+    my: cleanMy(parseJson(rawMy)), speeches, dues, mentoring, history, upcoming, pathways, paths: ROLES.PATHS,
+  };
+}
+function cleanSpeech(b, s) {
+  return { date: isDate(b.date) ? b.date : day(), title: str(b.title, 140), path: ROLES.PATHS.includes(b.path) ? b.path : '', level: Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project: str(b.project, 120), name: s.name, nk: nameKey(s.name) };
+}
+
 // ── Diploma wording with AI ────────────────────────────────────────────────────────────────
 async function diplomaAi(req, res, s) {
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Lipsește ANTHROPIC_API_KEY în Vercel.' });
@@ -462,7 +655,7 @@ module.exports = async function handler(req, res) {
 
     const s = readSession(req);
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
-    if (action === 'me') return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV });
+    if (action === 'me') return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: configured() ? posOf(s, (await roster()).officers) : '' });
     if (action === 'devlink' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
       if (ENV === 'production') return res.status(404).json({ error: 'Linkul de dev nu există în producție.' });
@@ -537,6 +730,56 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ date, results: out });
     }
     if (action === 'diploma-ai' && req.method === 'POST') return await diplomaAi(req, res, s);
+
+    if (action === 'ws' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });
+      const { officers } = await roster();
+      const [view, ctx] = await Promise.all([workspaceView(s, officers), workspaceContext(s)]);
+      return res.status(200).json(Object.assign(view, { ctx }));
+    }
+    if (action === 'ws-save' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });
+      return await workspaceSave(req, res, s);
+    }
+    if (action === 'my' && req.method === 'GET') return res.status(200).json(await myView(s));
+    if (action === 'my-save' && req.method === 'POST') {
+      const my = cleanMy(parseBody(req).my);
+      await pipeline([['SET', myKey(s), JSON.stringify(my)]]);
+      return res.status(200).json({ my });
+    }
+    if ((action === 'speech-save' || action === 'speech-delete') && req.method === 'POST') {
+      const b = parseBody(req);
+      const sid = /^[a-f0-9]{12}$/.test(b.id || '') ? b.id : id();
+      const [raw] = await pipeline([['HGET', k('dash:speeches'), sid]]);
+      const prev = parseJson(raw);
+      if (prev && prev.nk !== nameKey(s.name)) return res.status(403).json({ error: 'Poți modifica doar discursurile tale.' });
+      if (prev && prev.status === 'confirmat') return res.status(409).json({ error: 'Discursul e deja confirmat de VPE.' });
+      if (action === 'speech-delete') await pipeline([['HDEL', k('dash:speeches'), sid]]);
+      else await pipeline([['HSET', k('dash:speeches'), sid, JSON.stringify(Object.assign(cleanSpeech(b, s), { id: sid, status: 'declarat', at: Date.now() }))]]);
+      return res.status(200).json(await myView(s));
+    }
+    if (action === 'speech-confirm' && req.method === 'POST') {
+      const { officers } = await roster();
+      if (s.role !== 'admin' && posOf(s, officers) !== 'vpe') return res.status(403).json({ error: 'Doar VPE confirmă discursurile.' });
+      const b = parseBody(req);
+      const [raw] = await pipeline([['HGET', k('dash:speeches'), str(b.id, 20)]]);
+      const sp = parseJson(raw);
+      if (!sp) return res.status(404).json({ error: 'Discursul nu mai există.' });
+      if (b.ok === false) await pipeline([['HDEL', k('dash:speeches'), sp.id]]);
+      else await pipeline([['HSET', k('dash:speeches'), sp.id, JSON.stringify(Object.assign(sp, { status: 'confirmat', by: s.name, ok: Date.now() }))]]);
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'feedback' && req.method === 'POST') {
+      const b = parseBody(req);
+      const t = text(b.text, 1500);
+      if (t.length < 3) return res.status(400).json({ error: 'Scrie sugestia ta.' });
+      if (await limited('fb:' + nameKey(s.name).replace(/\s/g, '-'), 10, 86400)) return res.status(429).json({ error: 'Ai trimis multe sugestii azi. Mulțumim!' });
+      const { officers } = await roster();
+      const all = await allWorkspaces(officers);
+      addRow(all.pres, 'sugestii', { text: t, de_la: b.anon ? 'anonim' : s.name, status: 'nouă' }, b.anon ? '' : s.name);
+      await saveWorkspaces({ pres: all.pres });
+      return res.status(200).json({ ok: true });
+    }
 
     return res.status(404).json({ error: 'Acțiune necunoscută.' });
   } catch (e) {
