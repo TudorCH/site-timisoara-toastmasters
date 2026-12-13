@@ -6,6 +6,9 @@
 //   POST ?action=save { id?, member }  edits one member's profile (or adds a member when id is empty)
 //   POST ?action=delete { id }         removes a member
 //   POST ?action=fill { field, items: [{ id, value }] }   sets one field for many members (from Excel)
+//   GET  ?action=history               what the role history from the club planner holds (dates, count)
+//   POST ?action=history { meetings }   adds / replaces meetings from the club planner (who had which role),
+//                                       for the years before the agenda builder; a saved agenda wins on its date
 // A field the board edited by hand is remembered (member.edited), so the next import of the
 // toastmasters.org export does not overwrite it.
 // Only these fields are stored: name, emails, credentials, club position, membership dates and status,
@@ -18,6 +21,9 @@ const { isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
 const { PATHS, pathwaysFor } = require('./_lib/pathways');
 
 const ROSTER = 'members:roster';
+const HISTORY = 'roles:history';   // { updated, meetings: [{ date, lang, theme, roles: [{ name, role, n?, kind? }] }] }
+const PLAN_ROLES = new Set(['tme', 'ttm', 'ge', 'ah', 'gram', 'timer', 'greeter', 'speaker', 'edu', 'evaluator']);
+const MAX_MEETINGS = 600;
 const MAX_MEMBERS = 200;
 // Club positions in the export → officer keys of the agenda ("Immediate Past President" is not in the export)
 const POSITIONS = [
@@ -78,6 +84,60 @@ async function allAgendas() {
   const [raws] = await pipeline([['MGET', ...dates.map((d) => k('agenda:' + d))]]);
   return (raws || []).map(parseJson).filter((a) => a && a.date).sort((x, y) => (x.date < y.date ? -1 : 1));
 }
+// The role history imported from the club planner
+async function readHistory() {
+  const [raw] = await pipeline([['GET', k(HISTORY)]]);
+  const h = parseJson(raw);
+  return h && Array.isArray(h.meetings) ? h : { updated: 0, meetings: [] };
+}
+function cleanMeeting(m) {
+  if (!m || !isoDate(m.date)) return null;
+  const roles = (Array.isArray(m.roles) ? m.roles : []).slice(0, 40).map((r) => {
+    const name = str(r && r.name, 60), role = String((r && r.role) || '');
+    if (!name || !PLAN_ROLES.has(role)) return null;
+    const out = { name, role };
+    const n = Math.floor(+r.n);
+    if (n >= 1 && n <= 8 && (role === 'speaker' || role === 'evaluator' || role === 'edu')) out.n = n;
+    if (r.kind === 'icebreaker') out.kind = 'icebreaker';
+    return out;
+  }).filter(Boolean);
+  return roles.length ? { date: m.date, lang: m.lang === 'en' ? 'en' : 'ro', theme: str(m.theme, 80), roles } : null;
+}
+// Roles of one planner meeting in the same shape as rolesIn(); evaluator N evaluated speaker N
+function rolesInPlan(m) {
+  const sp = {};
+  m.roles.forEach((r) => { if (r.role === 'speaker' && r.n) sp[r.n] = sp[r.n] ? sp[r.n] + ', ' + r.name : r.name; });
+  return m.roles.map((r) => [r.name,
+    r.role === 'speaker' ? { role: 'speaker', title: '', path: '', level: null, project: '', kind: r.kind || '', plan: true }
+      : r.role === 'evaluator' ? { role: 'evaluator', n: r.n || null, of: (r.n && sp[r.n]) || '', plan: true }
+        : { role: r.role, plan: true }]);
+}
+// Saved agendas plus the planner history, oldest first, as { date, lang, roles: [[name, item]] }.
+// A date that has a saved agenda takes it from the agenda.
+async function allMeetings(agendas) {
+  const [ags, h] = await Promise.all([agendas ? Promise.resolve(agendas) : allAgendas(), readHistory()]);
+  const have = new Set(ags.map((a) => a.date));
+  const out = ags.map((a) => ({ date: a.date, lang: a.lang || 'ro', roles: rolesIn(a) }));
+  h.meetings.forEach((m) => { if (!have.has(m.date)) out.push({ date: m.date, lang: m.lang || 'ro', roles: rolesInPlan(m) }); });
+  return out.sort((x, y) => (x.date < y.date ? -1 : 1));
+}
+async function saveHistory(req, res) {
+  const body = parseBody(req);
+  const incoming = (Array.isArray(body.meetings) ? body.meetings : []).slice(0, MAX_MEETINGS).map(cleanMeeting).filter(Boolean);
+  if (!incoming.length) return res.status(400).json({ error: 'Fișierul nu are nicio ședință cu roluri.' });
+  const h = await readHistory();
+  const byDate = {};
+  h.meetings.forEach((m) => { byDate[m.date] = m; });
+  incoming.forEach((m) => { byDate[m.date] = m; });   // a date imported again is replaced
+  const meetings = Object.values(byDate).sort((x, y) => (x.date < y.date ? -1 : 1)).slice(-MAX_MEETINGS);
+  await pipeline([['SET', k(HISTORY), JSON.stringify({ updated: Date.now(), meetings })]]);
+  return res.status(200).json(Object.assign({ ok: true, added: incoming.length }, historyInfo({ meetings })));
+}
+function historyInfo(h) {
+  const ms = h.meetings;
+  return { updated: h.updated || 0, meetings: ms.length, roles: ms.reduce((s, m) => s + m.roles.length, 0), from: ms.length ? ms[0].date : '', to: ms.length ? ms[ms.length - 1].date : '' };
+}
+
 // Every role in one agenda, as [person name, item]
 function rolesIn(a) {
   const out = [];
@@ -92,12 +152,12 @@ function rolesIn(a) {
   if (a.vote && a.vote.on && a.vote.name) out.push([a.vote.name, { role: 'vote' }]);
   return out;
 }
-// Every role a member had in the saved agendas: past ones as history, today and later as upcoming.
-function rolesFor(member, agendas) {
+// Every role a member had in the saved agendas and the planner history: past ones as history, today and later as upcoming.
+function rolesFor(member, meetings) {
   const keys = new Set([member.name, member.fullName].filter(Boolean).map(nameKey));
   const today = day();
   const history = [], upcoming = [];
-  agendas.forEach((a) => rolesIn(a).forEach(([n, it]) => {
+  meetings.forEach((a) => a.roles.forEach(([n, it]) => {
     if (keys.has(nameKey(n))) (a.date >= today ? upcoming : history).push(Object.assign({ date: a.date, lang: a.lang || 'ro' }, it));
   }));
   history.reverse();
@@ -108,6 +168,7 @@ function rolesFor(member, agendas) {
 // they had and when the last one was, so the VP Education sees who hasn't had a role lately.
 async function clubOverview() {
   const [r, agendas] = await Promise.all([readRoster(), allAgendas()]);
+  const meetings = await allMeetings(agendas);
   const today = day();
   const byKey = {};
   const members = r.members.map((m) => {
@@ -116,14 +177,14 @@ async function clubOverview() {
     [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = out; });
     return out;
   });
+  meetings.forEach((a) => a.roles.forEach(([n, it]) => {
+    const m = byKey[nameKey(n)];
+    if (!m) return;
+    if (a.date < today) { m.roles++; if (it.role === 'speaker') m.speeches++; if (a.date > m.lastRole) m.lastRole = a.date; }
+    else if (!m.nextRole || a.date < m.nextRole) m.nextRole = a.date;
+  }));
   const list = agendas.map((a) => {
     const roles = rolesIn(a);
-    roles.forEach(([n, it]) => {
-      const m = byKey[nameKey(n)];
-      if (!m) return;
-      if (a.date < today) { m.roles++; if (it.role === 'speaker') m.speeches++; if (a.date > m.lastRole) m.lastRole = a.date; }
-      else if (!m.nextRole || a.date < m.nextRole) m.nextRole = a.date;
-    });
     const filled = Object.values(a.roles || {}).filter(Boolean).length;
     return { date: a.date, lang: a.lang || 'ro', title: str(a.title), theme: str(a.theme), word: str(a.word), speeches: (a.speeches || []).length,
       rolesFilled: filled, rolesTotal: Object.keys(a.roles || {}).length || 7, people: roles.map(([n, it]) => ({ name: n, role: it.role, n: it.n || null })) };
@@ -228,8 +289,18 @@ async function saveMember(req, res) {
     r.members[i] = next;
   }
   await writeRoster(r);
+  if (i >= 0 && before.name !== next.name) await renameInHistory(before.name, next.name);
   if (i < 0 || before.name !== next.name) await syncAgendaMembers(r.members);
   return res.status(200).json({ ok: true, member: withPathways(next) });
+}
+
+// The planner history keeps names; a renamed member takes their roles along
+async function renameInHistory(from, to) {
+  const h = await readHistory();
+  const key = nameKey(from);
+  let changed = 0;
+  h.meetings.forEach((m) => m.roles.forEach((r) => { if (nameKey(r.name) === key) { r.name = to; changed++; } }));
+  if (changed) await pipeline([['SET', k(HISTORY), JSON.stringify(h)]]);
 }
 
 async function deleteMember(req, res) {
@@ -286,11 +357,13 @@ module.exports = async function handler(req, res) {
     if (action === 'save' && req.method === 'POST') return await saveMember(req, res);
     if (action === 'delete' && req.method === 'POST') return await deleteMember(req, res);
     if (action === 'fill' && req.method === 'POST') return await fillField(req, res);
+    if (action === 'history' && req.method === 'GET') return res.status(200).json(historyInfo(await readHistory()));
+    if (action === 'history' && req.method === 'POST') return await saveHistory(req, res);
     if (action === 'profile' && req.method === 'GET') {
       const r = await readRoster();
       const m = r.members.find((x) => x.id === String(req.query.id || ''));
       if (!m) return res.status(404).json({ error: 'Membrul nu există.' });
-      const roles = rolesFor(m, await allAgendas());
+      const roles = rolesFor(m, await allMeetings());
       return res.status(200).json({ member: withPathways(m), history: roles.history, upcoming: roles.upcoming });
     }
     return res.status(400).json({ error: 'Acțiune necunoscută.' });

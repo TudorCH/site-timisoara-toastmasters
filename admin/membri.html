@@ -98,8 +98,8 @@
     <div class="card">
       <h2>Importă membrii</h2>
       <p class="hint">Trage aici exportul CSV de pe toastmasters.org (Club Central → Membership) și, opțional, tabelul clubului (cu mentori și zile de naștere). Fișierele se citesc în browser. Telefoanele și adresele nu se trimit nicăieri.</p>
-      <div class="drop" id="drop" role="button" tabindex="0">Trage fișierele CSV aici sau apasă ca să le alegi</div>
-      <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
+      <div class="drop" id="drop" role="button" tabindex="0">Trage fișierele CSV aici sau apasă ca să le alegi (și fișierul .json cu istoricul rolurilor)</div>
+      <input type="file" id="file" accept=".csv,text/csv,.json,application/json" multiple hidden />
       <div class="files" id="files"></div>
     </div>
 
@@ -114,6 +114,20 @@
       </div>
       <label class="row" style="gap:8px"><input type="checkbox" id="sync" checked /> Actualizează și lista de membri și board-ul din Agende</label>
       <div class="row"><button class="btn gold" type="button" id="save">Salvează lista</button><span class="status" id="status" role="status"></span></div>
+    </div>
+
+    <div class="card" id="hist-card" hidden>
+      <h2>Istoricul rolurilor <span class="hint" id="hist-info"></span></h2>
+      <p class="hint">Cine ce rol a avut în ședințele de dinainte de agendele din builder, din planificatorul clubului. Apare în profilul fiecăruia, la „Rolurile tale”. Pentru o dată cu agendă salvată contează agenda.</p>
+      <div id="hist-preview" hidden>
+        <div class="tbl-wrap" style="max-height:340px">
+          <table>
+            <thead><tr><th>Membru</th><th>Roluri</th><th>Discursuri</th><th>Evaluări</th><th>Toastmaster</th><th>Table Topics</th><th>Evaluator general</th><th>Altele</th></tr></thead>
+            <tbody id="hist-rows"></tbody>
+          </table>
+        </div>
+        <div class="row"><button class="btn gold" type="button" id="hist-save">Salvează istoricul</button><span class="status" id="hist-status" role="status"></span></div>
+      </div>
     </div>
 
     <div class="card" id="list-card" hidden>
@@ -276,6 +290,7 @@
     [].slice.call(list || []).forEach(function (f) {
       var r = new FileReader();
       r.onload = function () {
+        if (/\.json$/i.test(f.name)) return takeHistory(f.name, String(r.result || ''));
         var got = readFile(String(r.result || ''));
         var chip = document.createElement('span');
         if (!got) { chip.className = 'chip err'; chip.textContent = f.name + ': nu recunosc formatul'; }
@@ -292,6 +307,51 @@
   ['dragenter', 'dragover'].forEach(function (ev) { $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (ev) { $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.remove('over'); }); });
   $('drop').addEventListener('drop', function (e) { take(e.dataTransfer && e.dataTransfer.files); });
+
+  // ── Role history (a JSON file made from the club planner: { kind: 'tm-roles-history', meetings }) ──
+  var histMeetings = null;
+  function takeHistory(fname, text) {
+    var chip = document.createElement('span'), j = null;
+    try { j = JSON.parse(text); } catch (e) { j = null; }
+    if (!j || j.kind !== 'tm-roles-history' || !Array.isArray(j.meetings)) {
+      chip.className = 'chip err'; chip.textContent = fname + ': nu e un fișier de istoric al rolurilor';
+      $('files').appendChild(chip); return;
+    }
+    histMeetings = j.meetings;
+    var per = {}, n = 0, MAIN = ['speaker', 'evaluator', 'tme', 'ttm', 'ge'];
+    histMeetings.forEach(function (m) { if (m.date >= today) return; (m.roles || []).forEach(function (r) {
+      var p = per[r.name] = per[r.name] || { all: 0, other: 0 };
+      p.all++; n++; if (MAIN.indexOf(r.role) !== -1) p[r.role] = (p[r.role] || 0) + 1; else p.other++;
+    }); });
+    var dates = histMeetings.map(function (m) { return m.date; }).sort();
+    chip.className = 'chip ok'; chip.textContent = fname + ': ' + histMeetings.length + ' ședințe, ' + fmtDate(dates[0]) + ' – ' + fmtDate(dates[dates.length - 1]);
+    $('files').appendChild(chip);
+    var knownKeys = {}; known.forEach(function (x) { knownKeys[nameKey(x)] = 1; });
+    $('hist-rows').innerHTML = Object.keys(per).sort(function (a, b) { return a.localeCompare(b, 'ro'); }).map(function (name) {
+      var p = per[name];
+      return '<tr><td style="color:#fff;font-weight:600">' + esc(name) + (knownKeys[nameKey(name)] ? '' : ' <span class="tag late">nu e în listă</span>') + '</td><td>' + p.all + '</td>' +
+        MAIN.map(function (r) { return '<td>' + (p[r] || '') + '</td>'; }).join('') + '<td>' + (p.other || '') + '</td></tr>';
+    }).join('');
+    $('hist-info').textContent = '(' + n + ' roluri în ședințele trecute)';
+    $('hist-card').hidden = false; $('hist-preview').hidden = false;
+    $('hist-status').className = 'status'; $('hist-status').textContent = '';
+    $('hist-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('hist-save').addEventListener('click', function () {
+    if (!histMeetings) return;
+    $('hist-save').disabled = true; $('hist-status').className = 'status'; $('hist-status').textContent = 'Se salvează…';
+    api('/api/members?action=history', { method: 'POST', body: JSON.stringify({ meetings: histMeetings }) }).then(function (j) {
+      $('hist-status').textContent = 'Salvat: ' + j.meetings + ' ședințe în istoric, ' + j.roles + ' roluri.';
+      $('hist-info').textContent = '(' + j.meetings + ' ședințe, ' + fmtDate(j.from) + ' – ' + fmtDate(j.to) + ')';
+    }, function (e) { $('hist-status').className = 'status err'; $('hist-status').textContent = e.message; }).then(function () { $('hist-save').disabled = false; });
+  });
+  function loadHistoryInfo() {
+    return api('/api/members?action=history').then(function (j) {
+      if (!j.meetings) return;
+      $('hist-card').hidden = false;
+      $('hist-info').textContent = '(' + j.meetings + ' ședințe salvate, ' + fmtDate(j.from) + ' – ' + fmtDate(j.to) + ')';
+    }, function () {});
+  }
 
   // ── Server ──
   function api(path, opts) {
@@ -331,7 +391,7 @@
     });
   }
   function start() {
-    loadRoster().then(function () { $('login').hidden = true; $('app').hidden = false; }, function (e) {
+    loadRoster().then(function () { $('login').hidden = true; $('app').hidden = false; loadHistoryInfo(); }, function (e) {
       if (e.status === 401) { $('app').hidden = true; $('login').hidden = false; $('pw').focus(); return; }
       $('app').hidden = false; $('roster-info').textContent = e.message;
     });

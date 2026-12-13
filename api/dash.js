@@ -49,7 +49,7 @@ const POSITIONS = [
 ];
 // The board as published on /despre-noi; used until the roster in the database says otherwise.
 const DEFAULT_OFFICERS = { pres: 'Robert Cernea', vpe: 'Olga Lancea', vpm: 'Ionuț Cornean', vppr: 'Lavinia Borza',
-  treas: 'Mihaela Stroia', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' };
+  treas: 'Mihaela Cristina', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' };
 
 const str = (v, max = 200) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
 const text = (v, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');

@@ -469,8 +469,9 @@
     [/treasurer/i, 'Trezorier'], [/secretary/i, 'Secretar'], [/sergeant/i, 'Sergent']];
   var position = function (p) { var hit = POS.find(function (x) { return x[0].test(p || ''); }); return hit ? hit[1] : (p || ''); };
   var ROLE = { president: 'Deschide și închide ședința', tme: 'Toastmaster-ul serii', ttm: 'Maestrul discursurilor improvizate', ge: 'Evaluator general',
-    ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator discurs', vote: 'Conduce votarea' };
-  var SHORT = { president: 'Președinte', tme: 'Toastmaster', ttm: 'Table Topics', ge: 'Evaluator general', ah: 'Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator', vote: 'Votare' };
+    ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator discurs', vote: 'Conduce votarea',
+    edu: 'Moment educațional', greeter: 'Întâmpinarea invitaților' };
+  var SHORT = { president: 'Președinte', tme: 'Toastmaster', ttm: 'Table Topics', ge: 'Evaluator general', ah: 'Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator', vote: 'Votare', edu: 'Moment educațional', greeter: 'Întâmpinare' };
   var TRY = ['speaker', 'evaluator', 'tme', 'ttm', 'ge', 'gram', 'ah', 'timer'];
   var STAT = [['speaker', 'discursuri'], ['evaluator', 'evaluări'], ['tme', 'ca Toastmaster'], ['ttm', 'Table Topics'], ['ge', 'evaluator general'], ['other', 'alte roluri']];
 
@@ -499,15 +500,15 @@
 
   // ── Profile ──
   function itemText(it) {
-    if (it.role === 'speaker') return { r: 'Discurs' + (it.title ? ': „' + it.title + '”' : ''), x: it.free ? 'Discurs liber' : [it.path, it.level ? 'Nivel ' + it.level : '', it.project].filter(Boolean).join(', ') };
-    if (it.role === 'evaluator') return { r: 'Evaluator discurs ' + it.n, x: it.of ? 'pentru ' + it.of : '' };
+    if (it.role === 'speaker') return { r: 'Discurs' + (it.title ? ': „' + it.title + '”' : ''), x: it.free ? 'Discurs liber' : it.kind === 'icebreaker' ? 'Icebreaker' : [it.path, it.level ? 'Nivel ' + it.level : '', it.project].filter(Boolean).join(', ') };
+    if (it.role === 'evaluator') return { r: 'Evaluator discurs' + (it.n ? ' ' + it.n : ''), x: it.of ? 'pentru ' + it.of : '' };
     return { r: ROLE[it.role] || it.role, x: '' };
   }
   function roleList(el, items, emptyText, limit) {
     el.innerHTML = items.length ? items.slice(0, limit || 50).map(function (it) {
       var t = itemText(it);
       return '<li><span class="d">' + shortDate(it.date) + (it.lang === 'en' ? ' · EN' : '') + '</span><span><span class="r">' + esc(t.r) + '</span>' + (t.x ? '<br><span class="x">' + esc(t.x) + '</span>' : '') + '</span>' +
-        '<a class="btn" href="/admin/agenda?date=' + it.date + '" title="Deschide agenda">Agenda</a></li>';
+        (it.plan ? '<span class="x" title="Din planificatorul clubului">planificator</span></li>' : '<a class="btn" href="/admin/agenda?date=' + it.date + '" title="Deschide agenda">Agenda</a></li>');
     }).join('') : '<li class="empty" style="display:block">' + emptyText + '</li>';
   }
   function levelsHtml(p) {
@@ -550,7 +551,7 @@
     var counts = { other: 0 };
     j.history.forEach(function (it) { if (STAT.some(function (s) { return s[0] === it.role; })) counts[it.role] = (counts[it.role] || 0) + 1; else counts.other++; });
     $('stats').innerHTML = STAT.filter(function (s) { return counts[s[0]]; }).map(function (s) { return '<div class="stat"><span class="num">' + counts[s[0]] + '</span><span>' + s[1] + '</span></div>'; }).join('');
-    roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', 30);
+    roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', 40);
     roleList($('upcoming'), j.upcoming, 'Niciun rol în agendele următoare. Spune-i VP Educație ce rol vrei data viitoare.');
     var done = {};
     j.history.concat(j.upcoming).forEach(function (it) { done[it.role] = 1; });
