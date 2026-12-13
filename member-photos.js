@@ -2,7 +2,11 @@
 // a 400x400 crop, where <slug> is the club name without diacritics (e.g. "Anca Bac" -> anca-bac). Only names
 // listed here get a photo, so members without one show their initials without a failed request.
 (function () {
-  var HAVE = ['adriana-stamatin', 'anca-bac', 'corina-thorsnes', 'raul-nistor', 'robert-cernea', 'serban-blidariu'];
+  var HAVE = [
+    'adriana-stamatin', 'anca-bac', 'corina-thorsnes', 'ionut-cornean', 'lavinia-borza',
+    'mihaela-cristina', 'olga-lancea', 'raul-nistor', 'robert-cernea', 'serban-blidariu',
+    'sergiu-spatar', 'tudor-chiu'
+  ];
   var slug = function (s) {
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   };
