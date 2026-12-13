@@ -566,7 +566,7 @@ async function workspaceContext(s) {
   speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
   return {
     officers, today, members: members.length,
-    meetings: ms.map((m) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, free: m.slots.filter((x) => !x.name).map((x) => x.label) })),
+    meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), slots: i ? undefined : m.slots.map((x) => ({ label: x.label, name: x.name })) })),
     events: (parseJson(rawEvents) || []).filter((e) => e.date >= today).slice(0, 6),
     board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
     people, speeches: speeches.slice(0, 80),
