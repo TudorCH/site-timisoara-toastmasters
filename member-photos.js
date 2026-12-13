@@ -12,7 +12,19 @@
   var slug = function (s) {
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   };
-  var url = function (name) { var s = slug(name); return HAVE.indexOf(s) === -1 ? '' : '/Profile%20Pictures/membri/' + s + '.webp'; };
+  // Finds the photo for a name as written anywhere (agenda, roster, forms): exact slug first, then first + last
+  // word, so "Adriana M. Stamatin", "Stamatin Adriana" or "Ionut Cornean" still match their file.
+  var find = function (name) {
+    var s = slug(name);
+    if (!s) return '';
+    if (HAVE.indexOf(s) !== -1) return s;
+    var w = s.split('-');
+    if (w.length < 2) return '';
+    var tries = [w[0] + '-' + w[w.length - 1], w[w.length - 1] + '-' + w[0]];
+    for (var i = 0; i < tries.length; i++) if (HAVE.indexOf(tries[i]) !== -1) return tries[i];
+    return '';
+  };
+  var url = function (name) { var s = find(name); return s ? '/Profile%20Pictures/membri/' + s + '.webp' : ''; };
   window.TM_PHOTOS = {
     url: url,
     // <img> filling an avatar box, or '' when the member has no photo

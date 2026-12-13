@@ -20,6 +20,11 @@
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
   // Avatar content: the member's photo when there is one (member-photos.js), else the initials
   var face = function (n) { return (window.TM_PHOTOS && window.TM_PHOTOS.img(n)) || initials(n); };
+  // Small round avatar + name, for lists and tables
+  var who = function (n, px) {
+    px = px || 22;
+    return '<span class="who-chip"><span class="avatar" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * 0.4) + 'px;border-radius:50%;overflow:hidden">' + face(n) + '</span>' + esc(n) + '</span>';
+  };
 
   function api(action, body, query) {
     var opts = { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } };
@@ -206,7 +211,8 @@
             var btn = !s.name ? '<button class="btn btn-gold btn-xs" data-take="' + m.date + '|' + s.slot + '">Iau rolul</button>'
               : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + m.date + '|' + s.slot + '">' + (mine ? 'Renunț' : 'Eliberează') + '</button>' : '';
             var extra = s.title ? '<small>„' + esc(s.title) + '”' + (s.path ? ' · ' + esc(s.path) + (s.level ? ' L' + esc(s.level) : '') : '') + '</small>' : '';
-            return '<div class="slot' + (!s.name ? ' open' : '') + (mine ? ' mine' : '') + '"><div class="t"><small>' + esc(s.label) + '</small>' +
+            var av = s.name ? '<span class="avatar" style="overflow:hidden">' + face(s.name) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
+            return '<div class="slot' + (!s.name ? ' open' : '') + (mine ? ' mine' : '') + '">' + av + '<div class="t"><small>' + esc(s.label) + '</small>' +
               (s.name ? '<b>' + esc(s.name) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
@@ -291,7 +297,7 @@
     function rows() {
       $('tm-rows').innerHTML = st.rows.map(function (r, i) {
         var lim = F.forms.timer[r.kind] || [5, 6, 7], ok = r.sec >= lim[0] * 60 && r.sec <= lim[2] * 60 + 30;
-        return '<tr><td>' + esc(r.name || '?') + '</td><td>' + esc(TIMER_LABEL[r.kind] || r.kind) + '</td><td class="num">' + fmt(r.sec) + ' <span class="pill ' + (ok ? 'good' : 'bad') + '">' + (ok ? 'în timp' : 'în afara timpului') + '</span></td><td><button class="btn btn-ghost btn-xs" data-del="' + i + '">×</button></td></tr>';
+        return '<tr><td>' + (r.name ? who(r.name) : '?') + '</td><td>' + esc(TIMER_LABEL[r.kind] || r.kind) + '</td><td class="num">' + fmt(r.sec) + ' <span class="pill ' + (ok ? 'good' : 'bad') + '">' + (ok ? 'în timp' : 'în afara timpului') + '</span></td><td><button class="btn btn-ghost btn-xs" data-del="' + i + '">×</button></td></tr>';
       }).join('') || '<tr><td colspan="4" class="muted">Niciun timp salvat încă.</td></tr>';
       $('tm-rows').querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { st.rows.splice(+b.dataset.del, 1); saveDraft(st); rows(); }; });
     }
@@ -366,12 +372,12 @@
         }).join('') + '</div>';
       }
       (by.timer || []).forEach(function (t) {
-        html += '<div class="card" style="margin-bottom:12px"><h2>Cronometror <span class="muted">' + esc(t.by) + '</span></h2><table class="table"><tbody>' + (t.data.rows || []).map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + esc(TIMER_LABEL[x.kind] || x.kind) + '</td><td class="num">' + Math.floor(x.sec / 60) + ':' + String(x.sec % 60).padStart(2, '0') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        html += '<div class="card" style="margin-bottom:12px"><h2>Cronometror <span class="muted">' + esc(t.by) + '</span></h2><table class="table"><tbody>' + (t.data.rows || []).map(function (x) { return '<tr><td>' + who(x.name) + '</td><td>' + esc(TIMER_LABEL[x.kind] || x.kind) + '</td><td class="num">' + Math.floor(x.sec / 60) + ':' + String(x.sec % 60).padStart(2, '0') + '</td></tr>'; }).join('') + '</tbody></table></div>';
       });
       (by.ah || []).forEach(function (a) {
         html += '<div class="card" style="margin-bottom:12px"><h2>Ah-counter <span class="muted">' + esc(a.by) + '</span></h2><table class="table"><tbody>' + Object.keys(a.data.people || {}).map(function (n) {
           var c = a.data.people[n], words = Object.keys(c).filter(function (w) { return c[w]; });
-          return '<tr><td>' + esc(n) + '</td><td class="num">' + words.reduce(function (s, w) { return s + c[w]; }, 0) + '</td><td class="muted">' + words.map(function (w) { return esc(w) + ' ' + c[w]; }).join(', ') + '</td></tr>';
+          return '<tr><td>' + who(n) + '</td><td class="num">' + words.reduce(function (s, w) { return s + c[w]; }, 0) + '</td><td class="muted">' + words.map(function (w) { return esc(w) + ' ' + c[w]; }).join(', ') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       });
       ['gram', 'tt', 'eval', 'ge'].forEach(function (k) {
@@ -634,7 +640,7 @@
           cards.map(function (c) {
             var voted = c.votes.indexOf(me.name) >= 0;
             return '<article class="kcard" draggable="true" data-card="' + c.id + '" tabindex="0"><b>' + esc(c.title) + '</b>' + (c.desc ? '<span class="muted small">' + esc(c.desc.slice(0, 110)) + (c.desc.length > 110 ? '…' : '') + '</span>' : '') +
-              '<div class="meta">' + (c.label ? '<span class="lab lab-' + c.label + '">' + LABELS[c.label] + '</span>' : '') + (c.owner ? '<span>👤 ' + esc(c.owner) + '</span>' : '') + (c.due ? '<span>📅 ' + esc(fmtDate(c.due)) + '</span>' : '') +
+              '<div class="meta">' + (c.label ? '<span class="lab lab-' + c.label + '">' + LABELS[c.label] + '</span>' : '') + (c.owner ? who(c.owner, 18) : '') + (c.due ? '<span>📅 ' + esc(fmtDate(c.due)) + '</span>' : '') +
               '<button class="btn btn-ghost btn-xs" data-vote="' + c.id + '" aria-pressed="' + voted + '" style="margin-left:auto">' + (voted ? '★' : '☆') + ' ' + c.votes.length + '</button></div></article>';
           }).join('') + '</section>';
       }).join('') + '</div>';
@@ -782,7 +788,7 @@
           var noEmail = list.filter(function (x) { return !x.emails.length; }).map(function (x) { return x.name; });
           out.innerHTML = '<div class="stack" style="margin-top:6px"><p><b>' + list.length + '</b> membri în fișier: <b>' + updated + '</b> actualizați, <b>' + added + '</b> noi. Lista finală: ' + cur.length + ' membri.</p>' +
             (noEmail.length ? '<p class="muted small">Fără email (nu se vor putea loga): ' + esc(noEmail.join(', ')) + '</p>' : '') +
-            '<table class="table"><thead><tr><th>Nume</th><th>Email</th><th>Ziua</th><th>Mentor</th></tr></thead><tbody>' + list.slice(0, 60).map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + (x.emails.length ? '✓' : '<span class="muted">-</span>') + '</td><td>' + esc(x.birthday) + '</td><td>' + esc(x.mentor) + '</td></tr>'; }).join('') + '</tbody></table>' +
+            '<table class="table"><thead><tr><th>Nume</th><th>Email</th><th>Ziua</th><th>Mentor</th></tr></thead><tbody>' + list.slice(0, 60).map(function (x) { return '<tr><td>' + who(x.name) + '</td><td>' + (x.emails.length ? '✓' : '<span class="muted">-</span>') + '</td><td>' + esc(x.birthday) + '</td><td>' + esc(x.mentor) + '</td></tr>'; }).join('') + '</tbody></table>' +
             '<button class="btn btn-gold" id="mx-go">Salvează lista</button></div>';
           $('mx-go').onclick = function () {
             this.disabled = true;
