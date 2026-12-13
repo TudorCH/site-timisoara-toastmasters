@@ -136,6 +136,10 @@
     .list > li:first-child { border-top: 0; }
     .list .d { color: var(--text-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
     .list .r { font-weight: 600; }
+    .who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .pic { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #00273E; background: linear-gradient(135deg, #f8ea9a, #dcb84f); }
+    .pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .tbl .pic { width: 24px; height: 24px; font-size: 10px; }
     .list .x { color: var(--text-3); font-size: 12.5px; }
     .list.two > li { grid-template-columns: minmax(0, 1fr) auto; }
     .empty { color: var(--text-3); font-size: 13px; }
@@ -501,6 +505,11 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // Round photo (member-photos.js) or initials, put before a name in the club lists
+  var pic = function (name) {
+    var h = window.TM_PHOTOS ? window.TM_PHOTOS.img(name) : '';
+    return '<span class="pic">' + (h || esc(String(name || '?').split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase())) + '</span>';
+  };
   var TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
   var MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
   var parse = function (iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); };
@@ -673,7 +682,7 @@
     // Who hasn't had a role in the longest time (nobody scheduled first)
     var idle = ms.filter(function (m) { return !m.nextRole; }).sort(function (a, b) { return (a.lastRole || '0') < (b.lastRole || '0') ? -1 : 1; }).slice(0, 10);
     $('idle').innerHTML = idle.length ? idle.map(function (m) {
-      return '<li><span><span class="r">' + esc(m.name) + '</span><br><span class="x">' + (m.lastRole ? 'Ultimul rol: ' + shortDate(m.lastRole) + ' (acum ' + daysBetween(m.lastRole, TODAY) + ' zile)' : 'Niciun rol în agendele salvate') + '</span></span>' +
+      return '<li><span class="who">' + pic(m.name) + '<span><span class="r">' + esc(m.name) + '</span><br><span class="x">' + (m.lastRole ? 'Ultimul rol: ' + shortDate(m.lastRole) + ' (acum ' + daysBetween(m.lastRole, TODAY) + ' zile)' : 'Niciun rol în agendele salvate') + '</span></span></span>' +
         '<span class="x">' + m.roles + (m.roles === 1 ? ' rol' : ' roluri') + '</span></li>';
     }).join('') : '<li class="empty" style="display:block">Toți membrii au un rol în agendele următoare.</li>';
 
@@ -681,7 +690,7 @@
     ms.forEach(function (m) { m.pathways.paths.forEach(function (p) { prog.push({ m: m, p: p }); }); });
     prog.sort(function (a, b) { return b.p.completed - a.p.completed || a.m.name.localeCompare(b.m.name, 'ro'); });
     $('progress').innerHTML = prog.length ? prog.map(function (x) {
-      return '<tr><td class="n">' + esc(x.m.name) + '</td><td>' + esc(x.p.name) + (x.p.current ? '' : ' <span class="legacy">(vechi)</span>') + '</td><td><span class="mini-lv">' +
+      return '<tr><td class="n"><span class="who">' + pic(x.m.name) + esc(x.m.name) + '</span></td><td>' + esc(x.p.name) + (x.p.current ? '' : ' <span class="legacy">(vechi)</span>') + '</td><td><span class="mini-lv">' +
         [1, 2, 3, 4, 5].map(function (n) { return '<i class="' + (n <= x.p.completed ? 'on' : '') + '"></i>'; }).join('') + '</span> ' + x.p.completed + '/5</td></tr>';
     }).join('') : '<tr><td colspan="3" class="empty">Nicio informație Pathways încă.</td></tr>';
 
@@ -692,19 +701,19 @@
       return { m: m, d: d, in: daysBetween(TODAY, d) };
     }).filter(function (x) { return x.in <= 30; }).sort(function (a, b) { return a.in - b.in; });
     $('bdays').innerHTML = bd.length ? bd.map(function (x) {
-      return '<li><span class="r">' + esc(x.m.name) + '</span><span class="x">' + (x.in === 0 ? '<span class="badge">azi</span>' : dayMonth(x.d) + (x.in === 1 ? ', mâine' : ', în ' + x.in + ' zile')) + '</span></li>';
+      return '<li><span class="who">' + pic(x.m.name) + '<span class="r">' + esc(x.m.name) + '</span></span><span class="x">' + (x.in === 0 ? '<span class="badge">azi</span>' : dayMonth(x.d) + (x.in === 1 ? ', mâine' : ', în ' + x.in + ' zile')) + '</span></li>';
     }).join('') : '<li class="empty" style="display:block">Nicio zi de naștere în următoarele 30 de zile.</li>';
 
     var dues = late.concat(soon);
     $('dues').innerHTML = dues.length ? dues.map(function (m) {
       var l = m.paidUntil < TODAY;
-      return '<li><span class="r">' + esc(m.name) + '</span><span class="badge ' + (l ? 'red' : 'amber') + '">' + (l ? 'expirată ' : 'până la ') + shortDate(m.paidUntil) + '</span></li>';
+      return  '<li><span class="who">' + pic(m.name) + '<span class="r">' + esc(m.name) + '</span></span><span class="badge ' + (l ? 'red' : 'amber') + '">' + (l ? 'expirată ' : 'până la ') + shortDate(m.paidUntil) + '</span></li>';
     }).join('') : '<li class="empty" style="display:block">Toate cotizațiile sunt la zi pentru următoarele 60 de zile.</li>';
 
     var byMentor = {};
     ms.forEach(function (m) { if (m.mentor) (byMentor[m.mentor] = byMentor[m.mentor] || []).push(m.name); });
     var mk = Object.keys(byMentor).sort(function (a, b) { return byMentor[b].length - byMentor[a].length || a.localeCompare(b, 'ro'); });
-    $('mentors').innerHTML = mk.length ? mk.map(function (k) { return '<li><span><span class="r">' + esc(k) + '</span><br><span class="x">' + esc(byMentor[k].join(', ')) + '</span></span><span class="x">' + byMentor[k].length + '</span></li>'; }).join('')
+    $('mentors').innerHTML = mk.length ? mk.map(function (k) { return '<li><span class="who">' + pic(k) + '<span><span class="r">' + esc(k) + '</span><br><span class="x">' + esc(byMentor[k].join(', ')) + '</span></span></span><span class="x">' + byMentor[k].length + '</span></li>'; }).join('')
       : '<li class="empty" style="display:block">Niciun mentor trecut în tabelul clubului.</li>';
   }
 
