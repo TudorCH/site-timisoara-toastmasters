@@ -72,9 +72,7 @@
       .hero > div:nth-child(2) { flex: 1 1 calc(100% - 82px); min-width: 0; }
       .hero h1 { font-size: 22px; }
       .hero > .btn.edit-btn { margin-left: 0; }
-      #stats.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-      #stats .stat { padding: 8px 10px; }
-      #stats .stat .num { font-size: 18px; }
+      #stats .rstats { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* Profile */
@@ -107,10 +105,16 @@
     .legacy { font-size: 11px; color: var(--text-3); font-weight: 600; }
 
     /* Lists */
-    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
-    .stat { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--hair); }
-    .stat.total { background: rgba(242,223,116,.08); border-color: rgba(242,223,116,.3); }
-    .stat.total .num { color: var(--gold); }
+    .rtotal { display: flex; align-items: baseline; gap: 8px; margin: -2px 0 10px; }
+    .rtotal b { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
+    .rtotal span { color: var(--text-2); font-size: 13.5px; }
+    .rstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .rrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 10px; padding: 8px 0 7px; border-top: 1px solid var(--hair); }
+    .rrow .l { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rrow .n { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+    .rrow .bar { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: rgba(255,255,255,.06); overflow: hidden; }
+    .rrow .bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b8922b, #f2df74); }
+    .rrow.zero .l, .rrow.zero .n { color: var(--text-3); }
     .stale > li { align-items: center; }
     .stale .ago { font-size: 12.5px; color: var(--text-3); text-align: right; }
     .stale .never { color: var(--gold); }
@@ -263,7 +267,7 @@
             </div>
             <div class="card">
               <h2>Ce am făcut în club <span class="hint" id="hist-sum"></span></h2>
-              <div class="stats" id="stats"></div>
+              <div id="stats"></div>
             </div>
             <div class="card notes-card" id="notes-card" hidden>
               <h2>Note <span class="hint">vizibile doar pentru board</span></h2>
@@ -506,7 +510,11 @@
     edu: 'Moment educațional', greeter: 'Întâmpinarea invitaților' };
   var SHORT = { president: 'Președinte', tme: 'Toastmaster', ttm: 'Table Topics', ge: 'Evaluator general', ah: 'Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator', vote: 'Votare', edu: 'Moment educațional', greeter: 'Întâmpinare' };
   var TRY = ['speaker', 'evaluator', 'tme', 'ttm', 'ge', 'gram', 'ah', 'timer'];
-  var STAT = [['speaker', 'discursuri'], ['evaluator', 'evaluări'], ['tme', 'ca Toastmaster'], ['ttm', 'Table Topics'], ['ge', 'evaluator general'], ['other', 'alte roluri']];
+  // Role totals on the profile: the main roles always (0 included), the others when they happened
+  var STAT = [['speaker', 'Discursuri'], ['evaluator', 'Evaluări de discurs'], ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics'], ['ge', 'Evaluator general'],
+    ['gram', 'Gramatician'], ['ah', 'Numărătorul de Ă-uri'], ['timer', 'Cronometru'], ['edu', 'Moment educațional'], ['greeter', 'Întâmpinarea invitaților'],
+    ['president', 'Deschide ședința'], ['vote', 'Conduce votarea']];
+  var STAT_MAIN = 8;
 
   var roster = [], club = null, profile = null, words = {}, current = null, isBoard = true;
 
@@ -583,10 +591,18 @@
 
     var counts = { other: 0 };
     j.history.forEach(function (it) { if (STAT.some(function (s) { return s[0] === it.role; })) counts[it.role] = (counts[it.role] || 0) + 1; else counts.other++; });
+    var rows = STAT.filter(function (s, i) { return i < STAT_MAIN || counts[s[0]]; }).map(function (s, i) { return { l: s[1], n: counts[s[0]] || 0, i: i }; });
+    if (counts.other) rows.push({ l: 'Alte roluri', n: counts.other, i: 99 });
+    rows.sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+    var top = rows.length ? rows[0].n : 0;
     var first = j.history.length ? j.history[j.history.length - 1].date : '';
     $('hist-sum').textContent = j.history.length ? 'din ' + MONTHS[+first.slice(5, 7) - 1] + ' ' + first.slice(0, 4) : '';
-    $('stats').innerHTML = !j.history.length ? '<p class="empty">Încă niciun rol în agendele salvate.</p>' : '<div class="stat total"><span class="num">' + j.history.length + '</span><span>roluri în total</span></div>' +
-      STAT.filter(function (s) { return counts[s[0]]; }).map(function (s) { return '<div class="stat"><span class="num">' + counts[s[0]] + '</span><span>' + s[1] + '</span></div>'; }).join('');
+    $('stats').innerHTML = !j.history.length ? '<p class="empty">Încă niciun rol în agendele salvate.</p>' :
+      '<div class="rtotal"><b>' + j.history.length + '</b><span>' + (j.history.length === 1 ? 'rol' : (j.history.length % 100 >= 1 && j.history.length % 100 <= 19 ? 'roluri' : 'de roluri')) + ' în total</span></div><div class="rstats">' +
+      rows.map(function (r) {
+        return '<div class="rrow' + (r.n ? '' : ' zero') + '"><span class="l">' + esc(r.l) + '</span><span class="n">' + r.n + '</span>' +
+          '<span class="bar"><i style="width:' + (top ? Math.round(r.n / top * 100) : 0) + '%"></i></span></div>';
+      }).join('') + '</div>';
     var HIST = 10;
     roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', HIST);
     $('hist-more').hidden = j.history.length <= HIST;
