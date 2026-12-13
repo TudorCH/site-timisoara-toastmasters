@@ -4,7 +4,7 @@
 (function () {
   var HAVE = [
     'adriana-stamatin', 'anca-bac', 'bianca-teliban', 'casian-pera', 'corina-thorsnes', 'david-duca', 'george-olteanu', 'ionut-cornean', 'lavinia-borza',
-    'mihaela-cristina', 'olga-lancea', 'raul-nistor', 'robert-cernea', 'serban-blidariu',
+    'mihaela-cristina', 'olga-lancea', 'raul-nistor', 'robert-cernea', 'serban-blidariu', 'sergiu-foca',
     'sergiu-spatar', 'sorin-salistean', 'tudor-chiu'
   ];
   var slug = function (s) {
