@@ -351,9 +351,20 @@ async function home(s) {
   birthdays.sort((a, b) => a.days - b.days);
   const me = members.find((m) => m.id === s.id) || null;
   const board = parseJson(rawBoard);
+  // Roles done per member, from the saved agendas and the club planner history (same counts as /membri)
+  let roleStats = null;
+  try {
+    const ov = await require('./members').clubOverview();
+    const list = ov.members.filter((m) => m.roles > 0)
+      .map((m) => ({ name: m.name, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole }))
+      .sort((a, b) => b.roles - a.roles || b.speeches - a.speeches || a.name.localeCompare(b.name, 'ro'));
+    const mk = nameKey(s.name);
+    const mine = ov.members.find((m) => nameKey(m.name) === mk) || null;
+    roleStats = { list, mine: mine ? { roles: mine.roles, speeches: mine.speeches, lastRole: mine.lastRole } : null };
+  } catch (e) { console.error('dash roleStats:', e); }
   return {
     me: { name: s.name, role: s.role, via: s.via || 'email', mentor: me ? me.mentor : '', enrolled: me ? me.enrolled : '', memberSince: me ? me.memberSince : '' },
-    meetings: ms, events, birthdays, officers, members: members.length,
+    meetings: ms, events, birthdays, officers, members: members.length, roleStats,
     board: isOfficer(s) && board ? { open: (board.cards || []).filter((c) => c.col !== 'done').length } : null,
     pathways: process.env.PATHWAYS_URL || 'https://www.toastmasters.org/pathways-overview',
     basecamp: 'https://basecamp.toastmasters.org/',

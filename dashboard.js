@@ -184,13 +184,23 @@
       var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
         : '<div class="empty">Nicio zi de naștere în următoarele 30 de zile' + (h.members ? '' : '<br>(lista de membri nu e încă importată)') + '.</div>';
       var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(h.officers[k]) + '</span><div class="grow">' + esc(h.officers[k]) + '<div class="muted small">' + OFF_LABEL[k] + '</div></div></div>'; }).join('');
+      var rs = h.roleStats, rsList = (rs && rs.list) || [], rsMax = rsList.length ? rsList[0].roles : 1;
+      var statRow = function (x, i) {
+        return '<div class="li stat-row"><span class="rank">' + (i + 1) + '</span><span class="avatar" style="width:30px;height:30px;font-size:11px;border-radius:50%;overflow:hidden">' + face(x.name) + '</span>' +
+          '<div class="grow"><div class="stat-top"><span>' + esc(x.name) + '</span><b>' + x.roles + '</b></div><div class="stat-bar"><i style="width:' + Math.max(4, Math.round(x.roles / rsMax * 100)) + '%"></i></div>' +
+          '<div class="muted small">' + x.speeches + (x.speeches === 1 ? ' discurs' : ' discursuri') + (x.lastRole ? ' · ultimul rol ' + esc(fmtDate(x.lastRole)) : '') + '</div></div></div>';
+      };
+      var statsHtml = rsList.length ? rsList.slice(0, 8).map(statRow).join('') : '<div class="empty">Niciun rol în agendele salvate sau în istoricul clubului.</div>';
+      var myStat = rs && rs.mine ? '<span class="muted">' + rs.mine.roles + ' făcute, ' + rs.mine.speeches + (rs.mine.speeches === 1 ? ' discurs' : ' discursuri') + '</span>' : '';
       view.innerHTML =
         '<h2 class="hello">Salut, ' + esc(first) + '!</h2><p class="muted" style="margin-bottom:18px">' + esc(fmtDate(todayYmd(), true)) + (h.me.mentor ? ' · mentorul tău: ' + esc(h.me.mentor) : '') + '</p>' +
         '<div class="home"><div class="stack" style="gap:16px">' + nextHtml + '<div class="tiles">' + tilesHtml + '</div></div>' +
-        '<div class="stack" style="gap:16px"><div class="card"><h2>Rolurile mele</h2><div class="list">' + mineHtml + '</div></div>' +
+        '<div class="stack" style="gap:16px"><div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>' +
         '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>' +
         '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>' +
+        '<div class="card"><h2>Cine a făcut cele mai multe roluri' + (rsList.length > 8 ? ' <button class="btn btn-ghost btn-xs" id="rs-all">Toți (' + rsList.length + ')</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>' +
         '<div class="card"><h2>Comitetul clubului</h2><div class="list">' + offHtml + '</div></div></div></div>';
+      if ($('rs-all')) $('rs-all').onclick = function () { modal('Roluri făcute de fiecare membru', '<div class="list">' + rsList.map(statRow).join('') + '</div>'); };
     });
   };
 

@@ -375,3 +375,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Eroare server: ' + err.message });
   }
 };
+// The dashboard home reuses the club overview for the role counts (saved agendas + planner history)
+module.exports.clubOverview = clubOverview;
