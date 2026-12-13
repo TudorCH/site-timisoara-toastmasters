@@ -58,6 +58,7 @@
     if (onMount) onMount($('modal-body'));
     var f = $('modal-body').querySelector('input,textarea,select,button'); if (f) f.focus();
   }
+  swipeClose(document.querySelector('.modal-card'), function () { closeModal(); });
   function closeModal() { $('modal').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal') || e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
@@ -79,6 +80,7 @@
     stats: 'M3 3v18h18M7 15l4-4 3 3 5-6',
     ext: 'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3',
     path2: 'M12 20l-7-7 3-3 4 4 8-8 3 3z',
+    grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
     cake: 'M20 21v-8a2 2 0 00-2-2H6a2 2 0 00-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01',
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[k] + '"/></svg>'; };
@@ -106,17 +108,51 @@
       (officer() ? '<a href="/admin/agenda">' + svg('agenda') + 'Agenda maker</a>' : '') +
       '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + 'Pathways Basecamp</a>';
     $('nav').innerHTML = nav;
-    $('tabbar').innerHTML = ROUTES.filter(function (r) { return r.tab; }).map(function (r) {
-      return '<a href="#' + r.id + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
-    }).join('');
+    // Floating dock (phones): 4 places + Meniu. Officers get their role dashboard, members "Parcursul meu".
+    var dock = [['home', 'home', 'Acasă'], ['roluri', 'roles', 'Roluri'], officer() ? ['rol', 'stats', 'Rolul meu'] : ['parcurs', 'path2', 'Parcurs'], ['calendar', 'cal', 'Calendar']];
+    var inDock = dock.some(function (d) { return d[0] === cur; });
+    $('tabbar').innerHTML = dock.map(function (d) {
+      return '<a href="#' + d[0] + (d[0] === 'rol' && me && me.pos ? '/' + me.pos : '') + '"' + (d[0] === cur ? ' aria-current="page"' : '') + '>' + svg(d[1]) + '<span>' + d[2] + '</span></a>';
+    }).join('') + '<button type="button" id="dock-more"' + (!inDock ? ' aria-current="page"' : '') + ' aria-haspopup="dialog">' + svg('grid') + '<span>Meniu</span></button>';
+    $('dock-more').onclick = openSheet;
   }
+  /* ── Phone menu: a sheet that rises from the dock ── */
+  function openSheet() {
+    var cur = (location.hash || '#home').slice(1).split('/')[0];
+    var items = ROUTES.filter(function (r) { return !r.off || officer(); }).map(function (r) {
+      if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid">';
+      return '<a href="#' + r.id + (r.id === 'rol' && me.pos ? '/' + me.pos : '') + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
+    }).join('');
+    var tools = (officer() ? '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/ecusoane">' + svg('badge') + '<span>Ecusoane</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' : '') +
+      '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
+    $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
+      (realMe && realMe.role === 'admin' ? '<label class="lbl sheet-va">Vezi ca<select class="in" id="sh-va">' + $('sel-viewas').innerHTML + '</select></label>' : '') +
+      '<div class="sheet-grid">' + items + '</div><div class="sep">Unelte</div><div class="sheet-grid">' + tools + '</div>';
+    if ($('sh-va')) { $('sh-va').value = $('sel-viewas').value; $('sh-va').onchange = function () { $('sel-viewas').value = this.value; $('sel-viewas').dispatchEvent(new Event('change')); closeSheet(); }; }
+    $('sh-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
+    $('sheet-body').querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSheet); });
+    $('sheet').hidden = false; requestAnimationFrame(function () { $('sheet').classList.add('open'); });
+  }
+  function closeSheet() { var sh = $('sheet'); sh.classList.remove('open'); setTimeout(function () { sh.hidden = true; }, 220); }
+  $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+  // Swipe the sheet or a bottom-sheet modal down to close it
+  function swipeClose(el, close) {
+    var y0 = null, dy = 0;
+    el.addEventListener('touchstart', function (e) { if (el.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+    el.addEventListener('touchmove', function (e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = dy ? 'translateY(' + dy + 'px)' : ''; }, { passive: true });
+    el.addEventListener('touchend', function () { if (y0 == null) return; el.style.transform = ''; if (dy > 90) close(); y0 = null; });
+  }
+  swipeClose(document.querySelector('.sheet-card'), closeSheet);
   function route() {
     var id = (location.hash || '#home').slice(1).split('/')[0];
     var r = ROUTES.filter(function (x) { return x.id === id && (!x.off || officer()); })[0] || ROUTES[0];
     renderNav(r.id);
+    if (!$('sheet').hidden) closeSheet();
     $('page-title').textContent = r.t;
     document.title = r.t + ' | Dashboard Timișoara Toastmasters';
-    view.innerHTML = '<div class="empty">Se încarcă…</div>';
+    view.innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
+    view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
     stopTimer();
     (VIEWS[r.id] || VIEWS.home)().catch(function (e) {
       if (e.status === 401) return showLogin();
@@ -166,6 +202,7 @@
     $('who-name').textContent = me.name;
     $('who-role').textContent = viewAs ? 'test ca ' + (viewAs === 'membru' ? 'membru' : window.TM_ROLES.POS_SHORT[viewAs]) : ROLE_NAME[realMe.role] + (realMe.via === 'dev' ? ' · link dev' : realMe.via === 'password' ? ' · parolă board' : '');
     if (window.TM_PHOTOS) window.TM_PHOTOS.fill($('who-av'), me.name, initials(me.name)); else $('who-av').textContent = initials(me.name);
+    $('top-av').innerHTML = face(me.name);
     $('viewas').classList.toggle('on', !!viewAs);
     cache = {}; WMORE = {};
   }
@@ -1216,7 +1253,7 @@
     var cols = colsOf(sec), lim = WMORE[pos + sec.key] ? 500 : 6;
     var heads = cols.map(function (k) { return '<th>' + esc((sec.f.filter(function (x) { return x[0] === k; })[0] || [0, k])[1]) + '</th>'; }).join('');
     return '<div class="tscroll"><table class="table ws-table"><thead><tr>' + heads + '</tr></thead><tbody>' + items.slice(0, lim).map(function (it) {
-      return '<tr data-row="' + pos + '|' + sec.key + '|' + it.id + '" tabindex="0">' + cols.map(function (k) { return '<td>' + cellOf(sec, it, k) + '</td>'; }).join('') + '</tr>';
+      return '<tr data-row="' + pos + '|' + sec.key + '|' + it.id + '" tabindex="0">' + cols.map(function (k) { return '<td data-l="' + esc((sec.f.filter(function (x) { return x[0] === k; })[0] || [0, k])[1]) + '">' + cellOf(sec, it, k) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table></div>' + (items.length > lim ? '<button class="btn btn-ghost btn-xs" data-more="' + pos + sec.key + '" style="margin-top:8px">Toate (' + items.length + ')</button>' : '');
   }
   function wsSave(body, msg) {

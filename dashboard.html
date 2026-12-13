@@ -7,6 +7,12 @@
   <title>Dashboard | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
   <meta name="theme-color" content="#00151f" />
+  <link rel="manifest" href="/dashboard.webmanifest" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TM Dashboard" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
@@ -47,7 +53,7 @@
     </aside>
     <main class="main">
       <header class="top">
-        <h1 id="page-title">Acasă</h1>
+        <span class="top-left"><span class="avatar mob-only" id="top-av" aria-hidden="true"></span><h1 id="page-title">Acasă</h1></span>
         <div class="top-right">
           <span class="env-pill" id="env-pill" hidden>dev</span>
           <button class="btn btn-ghost btn-xs mob-only" id="b-logout2" type="button">Ieși</button>
@@ -58,7 +64,8 @@
       </header>
       <div id="view" class="view" tabindex="-1"></div>
     </main>
-    <nav id="tabbar" class="tabbar" aria-label="Meniu rapid"></nav>
+    <nav id="tabbar" class="tabbar dock" aria-label="Meniu rapid"></nav>
+    <div id="sheet" class="sheet" hidden><div class="sheet-card" role="dialog" aria-modal="true" aria-label="Meniu"><span class="grab" aria-hidden="true"></span><div id="sheet-body"></div></div></div>
   </div>
 
   <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><div id="modal-body"></div></div></div>
