@@ -61,6 +61,21 @@
     .stack { display: grid; gap: 16px; align-content: start; }
     @media (max-width: 900px) { .g2, .g2e, .g4 { grid-template-columns: minmax(0, 1fr); } }
     @media (min-width: 560px) and (max-width: 900px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Phones: facts two by two, the edit button under the name, role tiles three per row */
+    @media (max-width: 559px) {
+      .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .fact { padding: 14px; }
+      .fact .lbl { font-size: 10.5px; }
+      .fact .val { font-size: 15px; }
+      .fact .val.big { font-size: 22px; }
+      .hero { flex-wrap: wrap; gap: 14px; }
+      .hero > div:nth-child(2) { flex: 1 1 calc(100% - 82px); min-width: 0; }
+      .hero h1 { font-size: 22px; }
+      .hero > .btn.edit-btn { margin-left: 0; }
+      #stats.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      #stats .stat { padding: 8px 10px; }
+      #stats .stat .num { font-size: 18px; }
+    }
 
     /* Profile */
     .hero { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
@@ -92,8 +107,13 @@
     .legacy { font-size: 11px; color: var(--text-3); font-weight: 600; }
 
     /* Lists */
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
-    .stat { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--hair); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
+    .stat { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--hair); }
+    .stat.total { background: rgba(242,223,116,.08); border-color: rgba(242,223,116,.3); }
+    .stat.total .num { color: var(--gold); }
+    .stale > li { align-items: center; }
+    .stale .ago { font-size: 12.5px; color: var(--text-3); text-align: right; }
+    .stale .never { color: var(--gold); }
     .stat .num { font-size: 20px; font-weight: 800; display: block; line-height: 1.1; }
     .stat span:last-child { font-size: 12px; color: var(--text-3); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -241,14 +261,13 @@
               <div id="paths"></div>
               <p class="hint" style="margin-top:10px">Nivelurile vin din exportul clubului de pe toastmasters.org: un nivel apare după ce l-ai terminat în Base Camp.</p>
             </div>
+            <div class="card">
+              <h2>Ce am făcut în club <span class="hint" id="hist-sum"></span></h2>
+              <div class="stats" id="stats"></div>
+            </div>
             <div class="card notes-card" id="notes-card" hidden>
               <h2>Note <span class="hint">vizibile doar pentru board</span></h2>
               <p id="p-notes"></p>
-            </div>
-            <div class="card">
-              <h2>Ce am făcut în club</h2>
-              <div class="stats" id="stats"></div>
-              <ul class="list" id="history" style="margin-top:12px"></ul>
             </div>
           </div>
           <div class="stack">
@@ -257,11 +276,16 @@
               <ul class="list" id="upcoming"></ul>
             </div>
             <div class="card">
-              <h2>Roluri pe care nu le-am încercat</h2>
-              <div class="chips" id="untried"></div>
-              <p class="hint" style="margin-top:10px">Spune-i VP Educație ce rol vrei să încerci la una dintre ședințele următoare.</p>
+              <h2>Roluri pe care nu le-am mai făcut de mult</h2>
+              <ul class="list two stale" id="stale"></ul>
+              <p class="hint" style="margin-top:10px">Spune-i VP Educație dacă vrei unul dintre ele la o ședință următoare.</p>
             </div>
           </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Rolurile mele, de la cel mai recent</h2>
+          <ul class="list" id="history"></ul>
+          <button class="btn" type="button" id="hist-more" hidden style="margin-top:10px">Arată tot istoricul</button>
         </div>
       </div>
 
@@ -465,6 +489,15 @@
   var isLastWed = function (s) { return parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth(); };
   var nextWed = function (from, after) { var d = parse(from), add = (3 - d.getUTCDay() + 7) % 7; if (after && !add) add = 7; return addDays(from, add); };
   var daysBetween = function (a, b) { return Math.round((parse(b) - parse(a)) / 864e5); };
+  var ago = function (s) {
+    var d = daysBetween(s, TODAY);
+    if (d < 1) return 'azi';
+    if (d < 31) return 'acum ' + d + (d === 1 ? ' zi' : ' zile');
+    var m = Math.round(d / 30.44);
+    if (m < 12) return 'acum ' + m + (m === 1 ? ' lună' : ' luni');
+    var y = Math.round(d / 365.25 * 10) / 10;
+    return y < 1.5 ? 'acum un an' : 'acum ' + String(Math.round(y)) + ' ani';
+  };
   var POS = [[/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
     [/treasurer/i, 'Trezorier'], [/secretary/i, 'Secretar'], [/sergeant/i, 'Sergent']];
   var position = function (p) { var hit = POS.find(function (x) { return x[0].test(p || ''); }); return hit ? hit[1] : (p || ''); };
@@ -508,7 +541,7 @@
     el.innerHTML = items.length ? items.slice(0, limit || 50).map(function (it) {
       var t = itemText(it);
       return '<li><span class="d">' + shortDate(it.date) + (it.lang === 'en' ? ' · EN' : '') + '</span><span><span class="r">' + esc(t.r) + '</span>' + (t.x ? '<br><span class="x">' + esc(t.x) + '</span>' : '') + '</span>' +
-        (it.plan ? '<span class="x" title="Din planificatorul clubului">planificator</span></li>' : '<a class="btn" href="/admin/agenda?date=' + it.date + '" title="Deschide agenda">Agenda</a></li>');
+        (it.plan ? '<span></span></li>' : '<a class="btn" href="/admin/agenda?date=' + it.date + '" title="Deschide agenda">Agenda</a></li>');
     }).join('') : '<li class="empty" style="display:block">' + emptyText + '</li>';
   }
   function levelsHtml(p) {
@@ -550,13 +583,26 @@
 
     var counts = { other: 0 };
     j.history.forEach(function (it) { if (STAT.some(function (s) { return s[0] === it.role; })) counts[it.role] = (counts[it.role] || 0) + 1; else counts.other++; });
-    $('stats').innerHTML = STAT.filter(function (s) { return counts[s[0]]; }).map(function (s) { return '<div class="stat"><span class="num">' + counts[s[0]] + '</span><span>' + s[1] + '</span></div>'; }).join('');
-    roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', 40);
+    var first = j.history.length ? j.history[j.history.length - 1].date : '';
+    $('hist-sum').textContent = j.history.length ? 'din ' + MONTHS[+first.slice(5, 7) - 1] + ' ' + first.slice(0, 4) : '';
+    $('stats').innerHTML = !j.history.length ? '<p class="empty">Încă niciun rol în agendele salvate.</p>' : '<div class="stat total"><span class="num">' + j.history.length + '</span><span>roluri în total</span></div>' +
+      STAT.filter(function (s) { return counts[s[0]]; }).map(function (s) { return '<div class="stat"><span class="num">' + counts[s[0]] + '</span><span>' + s[1] + '</span></div>'; }).join('');
+    var HIST = 10;
+    roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', HIST);
+    $('hist-more').hidden = j.history.length <= HIST;
+    $('hist-more').textContent = 'Arată tot istoricul (' + j.history.length + ')';
+    $('hist-more').onclick = function () { roleList($('history'), j.history, '', 1000); this.hidden = true; };
     roleList($('upcoming'), j.upcoming, 'Niciun rol în agendele următoare. Spune-i VP Educație ce rol vrei data viitoare.');
-    var done = {};
-    j.history.concat(j.upcoming).forEach(function (it) { done[it.role] = 1; });
-    var untried = TRY.filter(function (r) { return !done[r]; });
-    $('untried').innerHTML = untried.length ? untried.map(function (r) { return '<span class="chip">' + esc(ROLE[r]) + '</span>'; }).join('') : '<span class="empty">Ai încercat deja toate rolurile principale. Bravo!</span>';
+    // The 3 main roles not done for the longest time (never done first); one already planned doesn't count
+    var last = {}, planned = {};
+    j.history.forEach(function (it) { if (!last[it.role] || it.date > last[it.role]) last[it.role] = it.date; });
+    j.upcoming.forEach(function (it) { planned[it.role] = 1; });
+    var stale = TRY.filter(function (r) { return !planned[r]; }).sort(function (a, b) { return (last[a] || '') < (last[b] || '') ? -1 : (last[a] || '') > (last[b] || '') ? 1 : 0; }).slice(0, 3);
+    $('stale').innerHTML = stale.map(function (r) {
+      return '<li><span class="r">' + esc(ROLE[r]) + '</span>' + (last[r]
+        ? '<span class="ago">ultima dată ' + shortDate(last[r]) + '<br>' + ago(last[r]) + '</span>'
+        : '<span class="ago never">încă nu l-am făcut</span>') + '</li>';
+    }).join('');
     $('notes-card').hidden = !m.notes;
     $('p-notes').textContent = m.notes || '';
     if (club) renderAgendas();
