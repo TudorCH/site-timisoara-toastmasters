@@ -3,9 +3,11 @@
 // listed here get a photo, so members without one show their initials without a failed request.
 (function () {
   var HAVE = [
-    'adriana-stamatin', 'anca-bac', 'bianca-teliban', 'casian-pera', 'corina-thorsnes', 'david-duca', 'george-olteanu', 'ionut-cornean', 'lavinia-borza', 'mihaela-bobei',
-    'mihaela-cristina', 'olga-lancea', 'raul-nistor', 'rebeca-peca', 'robert-cernea', 'serban-blidariu', 'sergiu-foca',
-    'sergiu-spatar', 'sorin-salistean', 'tudor-chiu'
+    'adriana-stamatin', 'anca-bac', 'andrada-roman', 'andrei-hleba', 'bianca-teliban', 'casian-pera',
+    'corina-thorsnes', 'david-duca', 'george-olteanu', 'ionut-cornean', 'isabela-boncila',
+    'lavinia-borza', 'loredana-velica', 'lucian-corcodel', 'mihaela-bobei', 'mihaela-cristina',
+    'olga-lancea', 'raul-nistor', 'rebeca-peca', 'robert-cernea', 'serban-blidariu', 'sergiu-foca',
+    'sergiu-spatar', 'sorin-salistean', 'tudor-chiu', 'valentin-deleanu'
   ];
   var slug = function (s) {
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
