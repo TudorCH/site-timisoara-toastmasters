@@ -150,6 +150,7 @@
   var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
   var known = window.TM_CLUB.members.slice();   // names already used in agendas (replaced by the saved list below)
   var lastName = {};                             // export name key -> the display name given at the last import
+  var savedMembers = [];                         // the saved list: { name, fullName }, for matching the role history
   var lastLeftOut = [];                          // export name keys the board unticked at the last import
   var files = {};                                // { export: rows, sheet: rows }
   var merged = [];
@@ -317,25 +318,50 @@
       chip.className = 'chip err'; chip.textContent = fname + ': nu e un fișier de istoric al rolurilor';
       $('files').appendChild(chip); return;
     }
-    histMeetings = j.meetings;
+    // Each name in the file becomes the name the member has in the saved list (whatever form that list
+    // uses: the club name, the export name with initials, or the club's alias), so the roles land on them.
+    histResolver().then(function (resolve) {
+    histMeetings = j.meetings.map(function (m) {
+      return Object.assign({}, m, { roles: (m.roles || []).map(function (r) { var to = resolve(r.name); return Object.assign({}, r, { name: to || r.name, missing: !to }); }) });
+    });
     var per = {}, n = 0, MAIN = ['speaker', 'evaluator', 'tme', 'ttm', 'ge'];
-    histMeetings.forEach(function (m) { if (m.date >= today) return; (m.roles || []).forEach(function (r) {
-      var p = per[r.name] = per[r.name] || { all: 0, other: 0 };
+    histMeetings.forEach(function (m) { if (m.date >= today) return; m.roles.forEach(function (r) {
+      var p = per[r.name] = per[r.name] || { all: 0, other: 0, missing: r.missing };
       p.all++; n++; if (MAIN.indexOf(r.role) !== -1) p[r.role] = (p[r.role] || 0) + 1; else p.other++;
     }); });
+    histMeetings.forEach(function (m) { m.roles.forEach(function (r) { delete r.missing; }); });
     var dates = histMeetings.map(function (m) { return m.date; }).sort();
     chip.className = 'chip ok'; chip.textContent = fname + ': ' + histMeetings.length + ' ședințe, ' + fmtDate(dates[0]) + ' – ' + fmtDate(dates[dates.length - 1]);
     $('files').appendChild(chip);
-    var knownKeys = {}; known.forEach(function (x) { knownKeys[nameKey(x)] = 1; });
     $('hist-rows').innerHTML = Object.keys(per).sort(function (a, b) { return a.localeCompare(b, 'ro'); }).map(function (name) {
       var p = per[name];
-      return '<tr><td style="color:#fff;font-weight:600">' + esc(name) + (knownKeys[nameKey(name)] ? '' : ' <span class="tag late">nu e în listă</span>') + '</td><td>' + p.all + '</td>' +
+      return '<tr><td style="color:#fff;font-weight:600">' + esc(name) + (p.missing ? ' <span class="tag late">nu e în listă</span>' : '') + '</td><td>' + p.all + '</td>' +
         MAIN.map(function (r) { return '<td>' + (p[r] || '') + '</td>'; }).join('') + '<td>' + (p.other || '') + '</td></tr>';
     }).join('');
     $('hist-info').textContent = '(' + n + ' roluri în ședințele trecute)';
     $('hist-card').hidden = false; $('hist-preview').hidden = false;
     $('hist-status').className = 'status'; $('hist-status').textContent = '';
     $('hist-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  // name in the planner file -> name in the saved list ('' when nobody matches)
+  function histResolver() {
+    var list = savedMembers.length ? savedMembers : known.map(function (x) { return { name: x, fullName: '' }; });
+    var aliases = window.TM_CLUB.importAliases || {};
+    return Promise.all(list.map(function (m) { return Promise.all([fingerprint(m.name), fingerprint(m.fullName)]); })).then(function (fps) {
+      var byKey = {};
+      list.forEach(function (m, i) {
+        [m.name, m.fullName, aliases[fps[i][0]], aliases[fps[i][1]]].filter(Boolean).forEach(function (x) { byKey[nameKey(x)] = byKey[nameKey(x)] || m.name; });
+      });
+      return function (h) {
+        var key = nameKey(h);
+        if (byKey[key]) return byKey[key];
+        // every word of the planner name in one member's name ("Andrada Roman" -> "Andrada Maria Roman")
+        var w = words(h);
+        var hits = list.filter(function (m) { var mw = words(m.name).concat(words(m.fullName)); return w.length > 1 && w.every(function (x) { return mw.indexOf(x) !== -1; }); });
+        return hits.length === 1 ? hits[0].name : '';
+      };
+    });
   }
   $('hist-save').addEventListener('click', function () {
     if (!histMeetings) return;
@@ -375,6 +401,7 @@
   function loadRoster() {
     return api('/api/members?action=roster').then(function (j) {
       if (j.members.length) known = j.members.map(function (m) { return m.name; });
+      savedMembers = j.members.map(function (m) { return { name: m.name, fullName: m.fullName || '' }; });
       lastName = {}; j.members.forEach(function (m) { if (m.fullName) lastName[nameKey(m.fullName)] = m.name; });
       lastLeftOut = j.leftOut || [];
       $('roster-info').textContent = j.members.length

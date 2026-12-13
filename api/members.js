@@ -200,7 +200,7 @@ async function importRoster(req, res) {
   // their value, the member keeps their id (links to the profile keep working), and the board-only
   // fields (Pathways entries, notes) are carried over. Members added by hand stay unless the export has them.
   const old = await readRoster();
-  const prev = {}, matched = new Set();
+  const prev = {}, matched = new Set(), renamed = [];
   old.members.forEach((m) => { [m.srcKey, nameKey(m.name), m.fullName && nameKey(m.fullName)].filter(Boolean).forEach((x) => { if (!prev[x]) prev[x] = m; }); });
   list.forEach((m) => {
     m.srcKey = nameKey(m.fullName || m.name);
@@ -209,6 +209,7 @@ async function importRoster(req, res) {
     matched.add(o);
     m.id = o.id;
     (o.edited || []).forEach((f) => { m[f] = o[f]; });
+    if (o.name !== m.name) renamed.push([o.name, m.name]);
     if (!m.edu.length && o.edu) m.edu = o.edu;
     if (!m.notes && o.notes) m.notes = o.notes;
     m.edited = (o.edited || []).slice();
@@ -235,6 +236,7 @@ async function importRoster(req, res) {
     cmds.push(['SET', k('agenda:settings'), JSON.stringify(Object.assign({}, settings, { members: list.map((m) => m.name), club }))]);
   }
   await pipeline(cmds);
+  if (renamed.length) await renameInHistory(renamed);
   return res.status(200).json({ ok: true, count: list.length, officers });
 }
 
@@ -289,17 +291,18 @@ async function saveMember(req, res) {
     r.members[i] = next;
   }
   await writeRoster(r);
-  if (i >= 0 && before.name !== next.name) await renameInHistory(before.name, next.name);
+  if (i >= 0 && before.name !== next.name) await renameInHistory([[before.name, next.name]]);
   if (i < 0 || before.name !== next.name) await syncAgendaMembers(r.members);
   return res.status(200).json({ ok: true, member: withPathways(next) });
 }
 
-// The planner history keeps names; a renamed member takes their roles along
-async function renameInHistory(from, to) {
+// The planner history keeps names; a renamed member takes their roles along. pairs: [[old name, new name]]
+async function renameInHistory(pairs) {
   const h = await readHistory();
-  const key = nameKey(from);
+  const to = {};
+  pairs.forEach(([a, b]) => { to[nameKey(a)] = b; });
   let changed = 0;
-  h.meetings.forEach((m) => m.roles.forEach((r) => { if (nameKey(r.name) === key) { r.name = to; changed++; } }));
+  h.meetings.forEach((m) => m.roles.forEach((r) => { const n = to[nameKey(r.name)]; if (n && n !== r.name) { r.name = n; changed++; } }));
   if (changed) await pipeline([['SET', k(HISTORY), JSON.stringify(h)]]);
 }
 
