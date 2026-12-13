@@ -5,7 +5,7 @@
   var HAVE = [
     'adriana-stamatin', 'anca-bac', 'corina-thorsnes', 'david-duca', 'ionut-cornean', 'lavinia-borza',
     'mihaela-cristina', 'olga-lancea', 'raul-nistor', 'robert-cernea', 'serban-blidariu',
-    'sergiu-spatar', 'tudor-chiu'
+    'sergiu-spatar', 'sorin-salistean', 'tudor-chiu'
   ];
   var slug = function (s) {
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
