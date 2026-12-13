@@ -18,6 +18,6 @@ window.TM_CLUB = {
   // Roster import (/admin/membri): members known in the club by another name than the one in the
   // Toastmasters export, and people to leave out. Keyed by a fingerprint of the export name, so the
   // official names are not written here: sha256('tm-name:' + nameKey(name)).slice(0, 16).
-  importAliases: { 'ae5dc78f1527267e': 'Rebeca Peca', '733a05654d0b23b9': 'Bianca Teliban', '2a1cf8bcd18b7177': 'Anca Bac' },
+  importAliases: { 'ae5dc78f1527267e': 'Rebeca Peca', '733a05654d0b23b9': 'Bianca Teliban', '2a1cf8bcd18b7177': 'Anca Bac', '370580068bd90b85': 'Andrada Roman' },
   importExclude: ['624fc98130d593d1', 'a007ea162b8068ee']
 };
