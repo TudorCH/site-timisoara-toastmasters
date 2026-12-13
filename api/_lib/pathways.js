@@ -50,11 +50,20 @@ function pathCodesFromText(text) {
   return out;
 }
 
-// Merges the export's completed levels with the paths the club sheet says the member follows.
-function pathwaysFor(credentials, enrolledText) {
+// Merges the export's completed levels with the paths the club sheet says the member follows, and
+// with the board's own entries from the member's profile (edu: [{ code, completed }]), which win:
+// they are how the board corrects a level the export doesn't show yet.
+function pathwaysFor(credentials, enrolledText, edu) {
   const { paths, titles } = parseCredentials(credentials);
   pathCodesFromText(enrolledText).forEach((code) => {
     if (!paths.some((p) => p.code === code)) paths.push({ code, name: PATHS[code].name, current: PATHS[code].current, completed: 0 });
+  });
+  (Array.isArray(edu) ? edu : []).forEach((e) => {
+    if (!e || !PATHS[e.code]) return;
+    const completed = Math.max(0, Math.min(5, Math.round(+e.completed || 0)));
+    const prev = paths.find((p) => p.code === e.code);
+    if (prev) { prev.completed = completed; prev.manual = true; }
+    else paths.push({ code: e.code, name: PATHS[e.code].name, current: PATHS[e.code].current, completed, manual: true });
   });
   return { paths, titles };
 }

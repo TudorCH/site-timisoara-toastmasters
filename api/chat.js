@@ -237,7 +237,7 @@ Timișoara Toastmasters este primul club Toastmasters înființat în România. 
 
 RECENZII REALE DE LA MEMBRI:
 - "Toastmasters este locul unde am învățat că este normal să greșești atât ca lider, cât și ca vorbitor în public. Important este să perseverezi." - Argint Dragoș
-- "Am participat la prima mea întâlnire... am găsit evenimentul întâmplător pe Facebook. Acum abia aștept următoarele! Am plecat cu o mulțime de informații folositoare și cu o altă energie." - Teliban Bianca
+- "Am participat la prima mea întâlnire... am găsit evenimentul întâmplător pe Facebook. Acum abia aștept următoarele! Am plecat cu o mulțime de informații folositoare și cu o altă energie." - Bianca Teliban
 
 ═══════════════════════════════════════════════════
 BAZA DE CUNOȘTINȚE TOASTMASTERS INTERNATIONAL

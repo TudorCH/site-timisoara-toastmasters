@@ -3,13 +3,19 @@
 //   POST ?action=import { members, leftOut, syncAgenda }   replaces the roster (board only)
 //   GET  ?action=profile&id=<id>      one member: profile, Pathways, roles from saved agendas
 //   GET  ?action=club                 club overview: members (no emails), agendas, roles per member
+//   POST ?action=save { id?, member }  edits one member's profile (or adds a member when id is empty)
+//   POST ?action=delete { id }         removes a member
+//   POST ?action=fill { field, items: [{ id, value }] }   sets one field for many members (from Excel)
+// A field the board edited by hand is remembered (member.edited), so the next import of the
+// toastmasters.org export does not overwrite it.
 // Only these fields are stored: name, emails, credentials, club position, membership dates and status,
-// mentor, birthday (day.month) and the paths the club sheet lists. Phones and addresses never reach the
+// mentor, birthday (day.month), the paths the club sheet lists, the board's own Pathways entries and
+// short board notes. Phones and addresses never reach the
 // server (the import page drops them in the browser).
 // Until members can log in, everything here needs the board session (tm_admin cookie).
 const { configured, pipeline, k, day } = require('./_lib/store');
 const { isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
-const { pathwaysFor } = require('./_lib/pathways');
+const { PATHS, pathwaysFor } = require('./_lib/pathways');
 
 const ROSTER = 'members:roster';
 const MAX_MEMBERS = 200;
@@ -38,10 +44,27 @@ function cleanMember(m) {
     credentials: str(m.credentials, 60), position: str(m.position, 60), futurePosition: str(m.futurePosition, 60),
     memberSince: isoDate(m.memberSince), joined: isoDate(m.joined), paidUntil: isoDate(m.paidUntil),
     status: str(m.status, 30), mentor: str(m.mentor, 60), enrolled: str(m.enrolled, 200),
-    birthday: /^\d{2}\.\d{2}$/.test(m.birthday || '') ? m.birthday : '',
+    birthday: cleanBirthday(m.birthday),
+    edu: cleanEdu(m.edu), notes: str(m.notes, 1000),
+    edited: (Array.isArray(m.edited) ? m.edited : []).filter((f) => EDITABLE.includes(f)),
+    // srcKey: the name as the export spells it, so a member renamed here is still found on the next import;
+    // added: put in by hand on the dashboard, not by the export
+    srcKey: /^[a-z -]{2,80}$/.test(m.srcKey || '') ? m.srcKey : '', added: m.added === true,
   };
 }
-const withPathways = (m) => Object.assign({}, m, { pathways: pathwaysFor(m.credentials, m.enrolled) });
+const cleanBirthday = (v) => {
+  const x = /^(\d{2})\.(\d{2})$/.exec(v || '');
+  return x && +x[1] >= 1 && +x[1] <= 31 && +x[2] >= 1 && +x[2] <= 12 ? v : '';
+};
+// The board's Pathways entries: [{ code: 'PI', completed: 2 }], one per path
+const cleanEdu = (v) => {
+  const seen = {};
+  return (Array.isArray(v) ? v : []).filter((e) => e && PATHS[e.code] && !seen[e.code] && (seen[e.code] = 1))
+    .slice(0, 11).map((e) => ({ code: e.code, completed: Math.max(0, Math.min(5, Math.round(+e.completed || 0))) }));
+};
+// Fields the board can edit on a profile (the rest comes only from the export)
+const EDITABLE = ['name', 'fullName', 'emails', 'position', 'memberSince', 'joined', 'paidUntil', 'mentor', 'birthday', 'edu', 'notes'];
+const withPathways = (m) => Object.assign({}, m, { pathways: pathwaysFor(m.credentials, m.enrolled, m.edu) });
 
 async function readRoster() {
   const [raw] = await pipeline([['GET', k(ROSTER)]]);
@@ -89,7 +112,7 @@ async function clubOverview() {
   const byKey = {};
   const members = r.members.map((m) => {
     const out = { id: m.id, name: m.name, position: m.position, memberSince: m.memberSince, paidUntil: m.paidUntil,
-      birthday: m.birthday, mentor: m.mentor, pathways: pathwaysFor(m.credentials, m.enrolled), roles: 0, speeches: 0, lastRole: '', nextRole: '' };
+      birthday: m.birthday, mentor: m.mentor, pathways: pathwaysFor(m.credentials, m.enrolled, m.edu), roles: 0, speeches: 0, lastRole: '', nextRole: '' };
     [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = out; });
     return out;
   });
@@ -112,6 +135,24 @@ async function importRoster(req, res) {
   const body = parseBody(req);
   const list = (Array.isArray(body.members) ? body.members : []).slice(0, MAX_MEMBERS).map(cleanMember).filter(Boolean);
   if (!list.length) return res.status(400).json({ error: 'Lista de membri e goală.' });
+  // What the board typed on a profile survives a new import: hand-edited fields (the name included) keep
+  // their value, the member keeps their id (links to the profile keep working), and the board-only
+  // fields (Pathways entries, notes) are carried over. Members added by hand stay unless the export has them.
+  const old = await readRoster();
+  const prev = {}, matched = new Set();
+  old.members.forEach((m) => { [m.srcKey, nameKey(m.name), m.fullName && nameKey(m.fullName)].filter(Boolean).forEach((x) => { if (!prev[x]) prev[x] = m; }); });
+  list.forEach((m) => {
+    m.srcKey = nameKey(m.fullName || m.name);
+    const o = prev[m.srcKey] || prev[nameKey(m.name)] || (m.fullName && prev[nameKey(m.fullName)]);
+    if (!o || matched.has(o)) return;
+    matched.add(o);
+    m.id = o.id;
+    (o.edited || []).forEach((f) => { m[f] = o[f]; });
+    if (!m.edu.length && o.edu) m.edu = o.edu;
+    if (!m.notes && o.notes) m.notes = o.notes;
+    m.edited = (o.edited || []).slice();
+  });
+  old.members.forEach((o) => { if (o.added && !matched.has(o) && list.length < MAX_MEMBERS) list.push(o); });
   // Two people can't share an id; a second "Ana Pop" becomes "ana-pop-2"
   const seen = {};
   list.forEach((m) => { seen[m.id] = (seen[m.id] || 0) + 1; if (seen[m.id] > 1) m.id += '-' + seen[m.id]; });
@@ -136,6 +177,97 @@ async function importRoster(req, res) {
   return res.status(200).json({ ok: true, count: list.length, officers });
 }
 
+// The agenda builder's list of members follows the roster
+async function syncAgendaMembers(list) {
+  const [rawSettings] = await pipeline([['GET', k('agenda:settings')]]);
+  const settings = parseJson(rawSettings);
+  if (!settings) return;
+  settings.members = list.map((m) => m.name);
+  await pipeline([['SET', k('agenda:settings'), JSON.stringify(settings)]]);
+}
+async function writeRoster(r) {
+  r.updated = Date.now();
+  r.members.sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+  await pipeline([['SET', k(ROSTER), JSON.stringify(r)]]);
+}
+
+// Saves one profile. Only the editable fields change; each one changed is remembered as edited.
+async function saveMember(req, res) {
+  const body = parseBody(req);
+  const input = body.member && typeof body.member === 'object' ? body.member : {};
+  const r = await readRoster();
+  const id = str(body.id, 80);
+  const i = id ? r.members.findIndex((x) => x.id === id) : -1;
+  if (id && i < 0) return res.status(404).json({ error: 'Membrul nu există.' });
+  if (!id && r.members.length >= MAX_MEMBERS) return res.status(400).json({ error: 'Lista e plină.' });
+  const before = i >= 0 ? r.members[i] : cleanMember({ name: input.name });
+  if (!before) return res.status(400).json({ error: 'Scrie numele membrului.' });
+  const next = Object.assign({}, before);
+  const edited = new Set(before.edited || []);
+  EDITABLE.forEach((f) => {
+    if (!(f in input)) return;
+    const val = cleanMember(Object.assign({}, before, { [f]: input[f] }))[f];
+    const typed = typeof input[f] === 'string' ? input[f].trim() : input[f];
+    if (typed && (val === '' || (Array.isArray(val) && !val.length && Array.isArray(typed) && typed.length))) return; // not valid: keep what was there
+    if (JSON.stringify(val) !== JSON.stringify(before[f]) || i < 0) { next[f] = val; edited.add(f); }
+  });
+  if (!next.name) return res.status(400).json({ error: 'Numele nu poate fi gol.' });
+  const dupe = r.members.find((x, k2) => k2 !== i && nameKey(x.name) === nameKey(next.name));
+  if (dupe) return res.status(409).json({ error: 'Există deja un membru cu numele ' + dupe.name + '.' });
+  next.edited = [...edited];
+  if (i < 0) {
+    // a new member: an id that no one else has
+    let nid = slug(next.name), n = 1;
+    while (r.members.some((x) => x.id === nid)) nid = slug(next.name) + '-' + (++n);
+    next.id = nid;
+    next.added = true;
+    r.members.push(next);
+  } else {
+    // a renamed member keeps their id, so links to the profile keep working; mentees follow the new name
+    if (before.name !== next.name) r.members.forEach((x) => { if (x.mentor === before.name) x.mentor = next.name; });
+    r.members[i] = next;
+  }
+  await writeRoster(r);
+  if (i < 0 || before.name !== next.name) await syncAgendaMembers(r.members);
+  return res.status(200).json({ ok: true, member: withPathways(next) });
+}
+
+async function deleteMember(req, res) {
+  const body = parseBody(req);
+  const r = await readRoster();
+  const m = r.members.find((x) => x.id === str(body.id, 80));
+  if (!m) return res.status(404).json({ error: 'Membrul nu există.' });
+  r.members = r.members.filter((x) => x !== m);
+  r.members.forEach((x) => { if (x.mentor === m.name) x.mentor = ''; });
+  // the next import starts with them unticked, like the ones left out on import
+  r.leftOut = [...new Set([...(r.leftOut || []), nameKey(m.fullName || m.name)])].slice(0, MAX_MEMBERS);
+  await writeRoster(r);
+  await syncAgendaMembers(r.members);
+  return res.status(200).json({ ok: true });
+}
+
+// One field for many members at once (a column pasted from Excel, matched to members in the browser)
+const FILLABLE = ['memberSince', 'joined', 'paidUntil', 'birthday', 'mentor'];
+async function fillField(req, res) {
+  const body = parseBody(req);
+  const field = String(body.field || '');
+  if (!FILLABLE.includes(field)) return res.status(400).json({ error: 'Câmp necunoscut.' });
+  const items = (Array.isArray(body.items) ? body.items : []).slice(0, MAX_MEMBERS);
+  const r = await readRoster();
+  let changed = 0;
+  items.forEach((it) => {
+    const m = r.members.find((x) => x.id === str(it && it.id, 80));
+    if (!m) return;
+    const val = cleanMember(Object.assign({}, m, { [field]: it.value }))[field];
+    if (!val || val === m[field]) return;
+    m[field] = val;
+    m.edited = [...new Set([...(m.edited || []), field])];
+    changed++;
+  });
+  if (changed) await writeRoster(r);
+  return res.status(200).json({ ok: true, changed });
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
@@ -151,6 +283,9 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'import' && req.method === 'POST') return await importRoster(req, res);
     if (action === 'club' && req.method === 'GET') return res.status(200).json(await clubOverview());
+    if (action === 'save' && req.method === 'POST') return await saveMember(req, res);
+    if (action === 'delete' && req.method === 'POST') return await deleteMember(req, res);
+    if (action === 'fill' && req.method === 'POST') return await fillField(req, res);
     if (action === 'profile' && req.method === 'GET') {
       const r = await readRoster();
       const m = r.members.find((x) => x.id === String(req.query.id || ''));
