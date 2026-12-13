@@ -81,7 +81,7 @@
     'idx-card3-title':  'Personal Development',
     'idx-card3-body':   'You take on small and big roles at your own pace. Every meeting adds a concrete skill.',
     'idx-card4-title':  'Leadership & Networking',
-    'idx-card4-body':   'You meet people from different fields and see them again every week. That is how lasting relationships form, beyond a LinkedIn connection.',
+    'idx-card4-body':   'You meet people who work, build, and learn. Real relationships built over time, not just LinkedIn connections.',
 
     /* ─ Index: Journey ─ */
     'idx-jrn-badge':    'Your Journey',
@@ -133,24 +133,6 @@
 
     /* ─ Index: Reviews ─ */
     'idx-rev-badge':   'Reviews',
-    /* ─ Home: întrebări frecvente ─ */
-    'idx-qa-h2':      'Before you come',
-    'idx-qa-intro':   'Answers to what almost every guest asks us before their first meeting.',
-    'idx-qa-cta':     'Save your seat for Wednesday',
-    'idx-qa-cost-q': "How much does it cost?",
-    'idx-qa-cost-a': "Your first 10 meetings are free for guests, and they don't have to be consecutive. If you decide to join, there is a one-time 100 lei registration fee and a 500 lei membership fee per semester, which includes the Pathways learning program.",
-    'idx-qa-speak-q': "Do I have to speak at my first meeting?",
-    'idx-qa-speak-a': "No. You can simply watch and see how the evening goes. If you feel like it, you can answer a short impromptu question during Table Topics, but nobody will push you.",
-    'idx-qa-lang-q': "What language are the meetings in?",
-    'idx-qa-lang-a': "Romanian. The one exception is the last Wednesday of every month, when the whole meeting is in English, a good chance to practise the language too.",
-    'idx-qa-format-q': "What does a club evening look like?",
-    'idx-qa-format-a': "We meet on Wednesdays from 19:30 to 21:00. The evening has three parts: impromptu speaking on topics you get on the spot, prepared speeches by members, and evaluations, where every speaker gets concrete feedback on what worked and what to improve.",
-    'idx-qa-where-q': "Where are you, and where can I park?",
-    'idx-qa-where-a': "In the ASIROM building, 8th floor, Piața Consiliul Europei nr. 1 (near Iulius Town). There is free parking right next to the building, and trolleybuses 14, 17, 18 and buses E1, E2, E6 stop 1 to 4 minutes from the entrance.",
-    'idx-qa-shy-q': "I get very nervous when I speak. Is this for me?",
-    'idx-qa-shy-a': "Yes, especially then. Many members came the first time feeling nervous and stayed for years. You set your own pace, and the feedback is there to help you, not to judge you.",
-    'idx-qa-signup-q': "How do I sign up as a guest?",
-    'idx-qa-signup-a': "Pick a date in the calendar below and fill in the form. We'll contact you with all the details. You can also ask Toasty, the assistant in the corner of the page.",
     'idx-rev-h2':      'What do people who visited us say?',
     'idx-rev-p':      'Stories from our members and guests, after their first speeches and months of practice.',
     'idx-rev-fb-cta':  'See all reviews on Facebook',
