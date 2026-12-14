@@ -598,6 +598,8 @@
     'lk-wa-t':     'WhatsApp community',
     'lk-wa-s':     'Meeting and event announcements',
     'lk-gal-t':    'Photo gallery',
+    'lk-gal-s':    'Gallery',
+    'lk-close':    'Close',
     'lk-site-t':   'Official website',
   };
 

@@ -103,6 +103,15 @@
       <div class="files" id="files"></div>
     </div>
 
+    <div class="card">
+      <h2>Remindere pe email</h2>
+      <p class="hint">VP Membership primește duminica zilele de naștere din săptămâna următoare (doar dacă sunt) și pe 1 ale lunii aniversările în club. Testul trimite mailul acum, prin Resend, la aceleași adrese, marcat [TEST].</p>
+      <div class="row">
+        <button class="btn" type="button" data-rtest="weekly">Test: zile de naștere</button>
+        <button class="btn" type="button" data-rtest="monthly">Test: aniversări în club</button>
+        <span class="status" id="rtest-status" role="status"></span>
+      </div>
+
     <div class="card" id="preview" hidden>
       <h2>Verifică înainte să salvezi <span class="hint" id="preview-count"></span></h2>
       <p class="hint">„Nume afișat” e cel din agende și din dashboard. Debifează pe cine nu vrei în listă.</p>
@@ -298,6 +307,18 @@
     return fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}))
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Eroare ' + r.status); e.status = r.status; throw e; } return j; }); });
   }
+  // ── Reminder test ──
+  document.querySelectorAll('[data-rtest]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var st = $('rtest-status'), all = document.querySelectorAll('[data-rtest]');
+      all.forEach(function (x) { x.disabled = true; });
+      st.className = 'status'; st.textContent = 'Se trimite…';
+      api('/api/members?action=reminder-test', { method: 'POST', body: JSON.stringify({ kind: b.getAttribute('data-rtest') }) }).then(function (j) {
+        st.textContent = 'Trimis la ' + j.recipients + (j.recipients === 1 ? ' adresă' : ' adrese') + ': „' + j.subject + '”' + (j.events ? '' : ' (cu un exemplu)');
+      }).catch(function (e) { st.className = 'status err'; st.textContent = e.message; })
+        .then(function () { all.forEach(function (x) { x.disabled = false; }); });
+    });
+  });
   $('save').addEventListener('click', function () {
     var list = merged.filter(function (m) { return m.include && m.display.trim(); }).map(function (m) {
       return { name: m.display.trim(), fullName: m.name, emails: m.emails, credentials: m.credentials, position: m.position, futurePosition: m.futurePosition,

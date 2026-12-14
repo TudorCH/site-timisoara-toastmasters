@@ -5,6 +5,7 @@
 //   GET  ?action=club                 club overview: members (no emails), agendas, roles per member
 //   GET  ?action=weekly-reminder       Vercel Cron, Sundays: birthdays of the coming week (only if any)
 //   GET  ?action=monthly-reminder      Vercel Cron, 1st of the month: who reaches N years in the club
+//   POST ?action=reminder-test { kind }   board: sends one of them now, marked [TEST]
 // Only these fields are stored: name, emails, credentials, club position, membership dates and status,
 // mentor, birthday (day.month) and the paths the club sheet lists. Phones and addresses never reach the
 // server (the import page drops them in the browser).
@@ -12,7 +13,7 @@
 const { configured, pipeline, k, day } = require('./_lib/store');
 const { isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
 const { pathwaysFor } = require('./_lib/pathways');
-const { sendReminder } = require('./_lib/reminders');
+const { sendReminder, sendTest } = require('./_lib/reminders');
 
 const ROSTER = 'members:roster';
 const MAX_MEMBERS = 200;
@@ -156,6 +157,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ updated: r.updated, members: r.members.map(withPathways), leftOut: r.leftOut || [] });
     }
     if (action === 'import' && req.method === 'POST') return await importRoster(req, res);
+    if (action === 'reminder-test' && req.method === 'POST') {
+      const r = await sendTest(parseBody(req).kind);
+      return res.status(r.ok ? 200 : 502).json(r);
+    }
     if (action === 'club' && req.method === 'GET') return res.status(200).json(await clubOverview());
     if (action === 'profile' && req.method === 'GET') {
       const r = await readRoster();

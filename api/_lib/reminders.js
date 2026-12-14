@@ -90,8 +90,11 @@ ${groups.map((g) => `<p style="margin:16px 0 4px;font-weight:700;color:#004165">
 }
 
 // kind: 'weekly' (birthdays of the coming week) or 'monthly' (club anniversaries of this month)
-async function reminderPlan(kind, today = day()) {
-  const { members, vpmName, vpm } = await club();
+// extra: members added only for this plan (the test email uses one when there is no real event)
+async function reminderPlan(kind, today = day(), extra = []) {
+  const c = await club();
+  const { vpmName, vpm } = c;
+  const members = c.members.concat(extra);
   const to = recipients(vpm);
   const first = vpmName.split(' ')[0];
   const hi = `Bună${first ? ', ' + first : ''}!`;
@@ -131,4 +134,29 @@ async function sendReminder(req, res, kind) {
   return res.status(ok ? 200 : 502).json({ ok, events: plan.events.length });
 }
 
-module.exports = { sendMail, reminderPlan, sendReminder, weekAhead, birthdaysIn, anniversariesIn };
+// Board test (/admin/membri): sends the email now, through Resend, to the same recipients, marked [TEST].
+// Real data when there is any; else one example line, so the email always has content.
+async function sendTest(kind) {
+  kind = kind === 'monthly' ? 'monthly' : 'weekly';
+  const today = day();
+  let plan = await reminderPlan(kind, today);
+  let example = false;
+  if (!plan.events.length) {
+    example = true;
+    const ex = kind === 'monthly'
+      ? { name: 'Membru (exemplu)', memberSince: `${+today.slice(0, 4) - 2}-${today.slice(5, 7)}-15` }
+      : (() => { const d = weekAhead(today)[1]; return { name: 'Membru (exemplu)', birthday: `${d.slice(8, 10)}.${d.slice(5, 7)}` }; })();
+    plan = await reminderPlan(kind, today, [ex]);
+  }
+  if (!plan.to.length) return { ok: false, error: 'Niciun destinatar: setează REMINDER_TO sau emailul VP Membership în listă.' };
+  const note = example ? 'Acesta e un mail de test. Nu e nimic real de anunțat acum, așa că e un exemplu.' : 'Acesta e un mail de test, cu datele reale de acum.';
+  const ok = await sendMail({
+    to: plan.to, subject: '[TEST] ' + plan.subject,
+    text: note + '\n\n' + plan.text,
+    html: `<p style="font-family:Arial,sans-serif;font-size:13px;color:#806400;background:#fff8e1;padding:8px 12px;border-radius:8px">${hEsc(note)}</p>` + plan.html,
+  });
+  return ok ? { ok: true, recipients: plan.to.length, events: example ? 0 : plan.events.length, subject: '[TEST] ' + plan.subject }
+    : { ok: false, error: process.env.RESEND_API_KEY ? 'Resend a refuzat mailul (vezi logurile).' : 'RESEND_API_KEY lipsește.' };
+}
+
+module.exports = { sendMail, reminderPlan, sendReminder, sendTest, weekAhead, birthdaysIn, anniversariesIn };
