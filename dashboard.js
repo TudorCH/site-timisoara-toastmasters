@@ -53,7 +53,7 @@
     return '<span class="who-chip"><span class="avatar" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * 0.4) + 'px;border-radius:50%;overflow:hidden">' + face(n) + '</span>' + esc(n) + '</span>';
   };
 
-  function api(action, body, query) {
+  function apiFetch(action, body, query) {
     var opts = { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } };
     if (viewAs && action !== 'me') opts.headers['X-View-As'] = viewAs;
     if (body !== undefined) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
@@ -63,6 +63,59 @@
         return j;
       });
     });
+  }
+  /* Reads are served from a cache at once and refreshed in the background (stale-while-revalidate):
+     moving between pages doesn't wait for the server. When the fresh copy differs, the page redraws
+     itself in place. After a write every entry is shown once more and refreshed right away.
+     Kept in sessionStorage, so a reload is instant too; signing out or a 401 empties it. */
+  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1 };
+  try { AC = JSON.parse(sessionStorage.getItem(ACK) || '{}') || {}; } catch (e) { AC = {}; }
+  var acSaveT = null;
+  function acSave() { clearTimeout(acSaveT); acSaveT = setTimeout(function () { try { sessionStorage.setItem(ACK, JSON.stringify(AC)); } catch (e) { /* full: memory only */ } }, 300); }
+  function acClear() { AC = {}; try { sessionStorage.removeItem(ACK); } catch (e) { /* ignore */ } }
+  function acStale() { Object.keys(AC).forEach(function (k) { AC[k].t = 0; }); }
+  var inflight = {}, freshT = null;
+  function api(action, body, query) {
+    if (body !== undefined || NOCACHE[action]) {
+      return apiFetch(action, body, query).then(function (j) { if (action === 'verify' || action === 'logout') acClear(); else if (body !== undefined) acStale(); return j; },
+        function (e) { if (e.status === 401) acClear(); throw e; });
+    }
+    var key = action + (query || '') + '|' + (action === 'me' ? '' : viewAs), hit = AC[key];
+    function load() {
+      if (!inflight[key]) {
+        inflight[key] = apiFetch(action, undefined, query).then(function (j) {
+          var str = JSON.stringify(j), old = AC[key];
+          AC[key] = { t: Date.now(), s: str }; acSave();
+          if (old && old.s !== str && action !== 'me') dataChanged();
+          return j;
+        }, function (e) { if (e.status === 401) acClear(); throw e; })
+          .then(function (j) { delete inflight[key]; return j; }, function (e) { delete inflight[key]; throw e; });
+      }
+      return inflight[key];
+    }
+    if (hit && (hit.t === 0 || Date.now() - hit.t < 30 * 60000)) {
+      if (Date.now() - hit.t > 10000) load().catch(function () { /* keep what is on screen */ });
+      return Promise.resolve(JSON.parse(hit.s));
+    }
+    return load().then(function (j) { return JSON.parse(JSON.stringify(j)); });
+  }
+  // Fresh data differs from what is on screen: redraw, unless the user is typing or a dialog is open
+  function dataChanged() {
+    clearTimeout(freshT);
+    freshT = setTimeout(function () {
+      var a = document.activeElement;
+      if (!$('modal').hidden || !$('sheet').hidden || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && view.contains(a))) return;
+      if (typeof redraw === 'function') redraw();
+    }, 120);
+  }
+  // After the first page, warm the cache for the pages people open next
+  function prefetch() {
+    var go = function () {
+      ['home', 'meetings', 'events', 'my'].concat(officer() ? ['ws'] : []).forEach(function (a, i) {
+        setTimeout(function () { api(a).catch(function () { /* not allowed for this role */ }); }, i * 150);
+      });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
   }
   var toastT = null;
   function toast(msg, bad) {
@@ -75,6 +128,7 @@
   var lastFocus = null;
   function modal(title, html, onMount) {
     lastFocus = document.activeElement;
+    clearTimeout(closeT); $('modal').classList.remove('closing');
     $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').hidden = false;
     if (onMount) onMount($('modal-body'));
     // Forms put the cursor in the first field; views like the profile focus the title (no phone keyboard)
@@ -82,7 +136,15 @@
     if (f) f.focus(); else { $('modal-title').tabIndex = -1; $('modal-title').focus(); }
   }
   swipeClose(document.querySelector('.modal-card'), function () { closeModal(); });
-  function closeModal() { $('modal').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  var closeT = null;
+  function closeModal() {
+    var m = $('modal');
+    if (m.hidden || m.classList.contains('closing')) return;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    m.classList.add('closing');
+    closeT = setTimeout(function () { m.classList.remove('closing'); m.hidden = true; }, still ? 0 : 170);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal') || e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 
@@ -172,6 +234,7 @@
     el.addEventListener('touchend', function () { if (y0 == null) return; el.style.transform = ''; if (dy > 90) close(); y0 = null; });
   }
   swipeClose(document.querySelector('.sheet-card'), closeSheet);
+  var routeN = 0;
   function route() {
     var id = (location.hash || '#home').slice(1).split('/')[0];
     var r = ROUTES.filter(function (x) { return x.id === id && allowed(x, true); })[0] || ROUTES[0];
@@ -179,15 +242,22 @@
     if (!$('sheet').hidden) closeSheet();
     $('page-title').textContent = r.t;
     document.title = r.t + ' | Dashboard Timișoara Toastmasters';
-    view.innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
-    view.classList.remove('view-in'); void view.offsetWidth; view.classList.add('view-in');
+    var my = ++routeN;
+    view.classList.add('view-wait');
+    var skelT = setTimeout(function () { if (my === routeN) { view.innerHTML = '<div class="skel"><i></i><i></i><i></i></div>'; view.classList.remove('view-wait'); } }, 140);
     stopTimer();
-    (VIEWS[r.id] || VIEWS.home)().catch(function (e) {
+    var shown = function () {
+      if (my !== routeN) return;
+      clearTimeout(skelT);
+      view.classList.remove('view-wait', 'view-in'); void view.offsetWidth; view.classList.add('view-in');
+      view.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    };
+    (VIEWS[r.id] || VIEWS.home)().then(shown, function (e) {
       if (e.status === 401) return showLogin();
-      view.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>';
+      if (my === routeN) view.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>';
+      shown();
     });
-    view.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
 
@@ -211,6 +281,7 @@
     }
     applyViewAs();
     route();
+    prefetch();
   }
   $('f-email').addEventListener('submit', function (e) {
     e.preventDefault(); $('login-err').textContent = '';
@@ -228,8 +299,14 @@
   });
   $('b-back').addEventListener('click', function () { $('f-code').hidden = true; $('f-email').hidden = false; $('in-code').value = ''; $('in-email').focus(); });
   // Light / dark theme, shared with the site through tm-theme
+  var themeT = null;
   function setTheme(t) {
-    document.documentElement.setAttribute('data-theme', t);
+    var h = document.documentElement;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      h.classList.add('theme-anim'); clearTimeout(themeT);
+      themeT = setTimeout(function () { h.classList.remove('theme-anim'); }, 400);
+    }
+    h.setAttribute('data-theme', t);
     document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0d10' : '#f4f6f9';
     try { localStorage.setItem('tm-theme', t); } catch (e) {}
   }

@@ -53,7 +53,6 @@ async function pipeline(cmds) {
 }
 
 // ── Plain Redis protocol (RESP), for REDIS_URL ─────────────────────────────────────────────────
-// One connection per batch: all commands are written at once and the replies read back in order.
 // A failed command gives null, like the REST pipeline above.
 const net = require('net');
 const tls = require('tls');
@@ -86,31 +85,67 @@ function respParse(buf, i) {
   }
   throw new Error('Redis: unexpected reply');
 }
-function respPipeline(cmds) {
+// One connection per warm function instance, reused by every request it serves: a new TLS connection
+// (plus AUTH) costs several round trips, and the dashboard makes a few batches per page.
+// Batches are written back to back and Redis answers in order, so each takes the next replies.
+let conn = null;
+function connect() {
   const u = new URL(REDIS_URL);
-  const auth = u.password ? [['AUTH', decodeURIComponent(u.username || 'default'), decodeURIComponent(u.password)]] : [];
-  const db = u.pathname && u.pathname.length > 1 ? [['SELECT', u.pathname.slice(1)]] : [];
-  const all = auth.concat(db, cmds);
-  return new Promise((resolve, reject) => {
-    const opts = { host: u.hostname, port: Number(u.port) || 6379 };
-    const sock = u.protocol === 'rediss:' ? tls.connect(Object.assign({ servername: u.hostname }, opts)) : net.connect(opts);
-    let buf = Buffer.alloc(0), done = false;
-    const out = [];
-    const finish = (err) => { if (done) return; done = true; sock.destroy(); err ? reject(err) : resolve(out.slice(auth.length + db.length).map((r) => (r && r.error ? null : r))); };
-    sock.setTimeout(8000, () => finish(new Error('Redis: timeout')));
-    sock.on('error', finish);
-    sock.write(Buffer.concat(all.map(respEncode)));   // buffered until the (TLS) connection is up
-    sock.on('data', (chunk) => {
-      buf = Buffer.concat([buf, chunk]);
-      let i = 0, r;
-      try {
-        while (out.length < all.length && (r = respParse(buf, i))) { out.push(r[0]); i = r[1]; }
-      } catch (e) { return finish(e); }
-      buf = buf.subarray(i);
-      if (out.length > 0 && auth.length && out[0] && out[0].error) return finish(new Error('Redis: ' + out[0].error));
-      if (out.length === all.length) finish();
-    });
+  const opts = { host: u.hostname, port: Number(u.port) || 6379 };
+  const sock = u.protocol === 'rediss:' ? tls.connect(Object.assign({ servername: u.hostname }, opts)) : net.connect(opts);
+  const c = { sock, buf: Buffer.alloc(0), queue: [], dead: false, used: false };
+  const fail = (err) => {
+    if (c.dead) return;
+    c.dead = true; if (conn === c) conn = null;
+    sock.destroy();
+    c.queue.splice(0).forEach((q) => q.reject(Object.assign(err || new Error('Redis: connection closed'), { started: q.got > 0 })));
+  };
+  sock.setNoDelay(true);
+  sock.setKeepAlive(true, 30000);
+  sock.on('error', fail);
+  sock.on('close', () => fail(new Error('Redis: connection closed')));
+  sock.on('data', (chunk) => {
+    c.buf = c.buf.length ? Buffer.concat([c.buf, chunk]) : chunk;
+    let i = 0, r;
+    try {
+      while (c.queue.length && (r = respParse(c.buf, i))) {
+        const q = c.queue[0];
+        q.out.push(r[0]); q.got++; i = r[1];
+        if (q.got === q.n) { c.queue.shift(); clearTimeout(q.timer); q.resolve(q.out); }
+      }
+    } catch (e) { c.buf = Buffer.alloc(0); return fail(e); }
+    c.buf = c.buf.subarray(i);
   });
+  // AUTH and SELECT once, at the start of the connection
+  const setup = [];
+  if (u.password) setup.push(['AUTH', decodeURIComponent(u.username || 'default'), decodeURIComponent(u.password)]);
+  if (u.pathname && u.pathname.length > 1) setup.push(['SELECT', u.pathname.slice(1)]);
+  c.ready = setup.length ? send(c, setup).then((r) => { if (r[0] && r[0].error) throw new Error('Redis: ' + r[0].error); }) : Promise.resolve();
+  c.ready.catch(fail);
+  return c;
+}
+function send(c, cmds) {
+  return new Promise((resolve, reject) => {
+    const q = { n: cmds.length, got: 0, out: [], resolve, reject };
+    q.timer = setTimeout(() => { if (!c.dead) { c.dead = true; if (conn === c) conn = null; c.sock.destroy(); } reject(new Error('Redis: timeout')); }, 8000);
+    c.queue.push(q);
+    c.sock.write(Buffer.concat(cmds.map(respEncode)));   // buffered until the (TLS) connection is up
+  });
+}
+async function respPipeline(cmds, retried) {
+  if (!conn || conn.dead) conn = connect();
+  const c = conn, reused = c.used;
+  c.used = true;
+  try {
+    await c.ready;
+    const out = await send(c, cmds);
+    return out.map((r) => (r && r.error ? null : r));
+  } catch (e) {
+    // A connection kept from an earlier request may have been closed by the server while the
+    // function slept: try once more on a new one, unless Redis already started answering.
+    if (reused && !retried && !e.started) { if (conn === c) conn = null; return respPipeline(cmds, true); }
+    throw e;
+  }
 }
 
 // YYYY-MM-DD in Romanian time, `offset` days back.

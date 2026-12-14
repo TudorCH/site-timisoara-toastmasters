@@ -983,10 +983,11 @@ module.exports = async function handler(req, res) {
     let s = readSession(req);
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
     if (action === 'me') {
-      const officers = configured() ? (await roster()).officers : DEFAULT_OFFICERS;
+      const ro = configured() ? await roster() : null;
+      const officers = ro ? ro.officers : DEFAULT_OFFICERS;
       let people;
-      if (s.role === 'admin' && configured()) {
-        const { members } = await roster();
+      if (s.role === 'admin' && ro) {
+        const { members } = ro;
         people = members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name, role: roleOf(m, officers), pos: posOf(m, officers) }))
           .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
       }
