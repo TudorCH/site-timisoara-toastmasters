@@ -6,6 +6,13 @@
   var view = $('view');
   var me = null, viewAs = '', cache = {}, realMe = null;
   try { viewAs = sessionStorage.getItem('tm-viewas') || ''; } catch (e) { /* private mode */ }
+  // Dev links open straight into "Vezi ca" (/dashboard?as=vpe); the server still checks the real rights
+  var asQ = new URLSearchParams(location.search).get('as');
+  if (asQ !== null) {
+    viewAs = /^[a-z]{2,6}$/.test(asQ) ? asQ : '';
+    try { sessionStorage.setItem('tm-viewas', viewAs); } catch (e) { /* private mode */ }
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
   var MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
   var DOW = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
   var ROLE_NAME = { admin: 'Admin', ofiter: 'Ofițer', membru: 'Membru' };
