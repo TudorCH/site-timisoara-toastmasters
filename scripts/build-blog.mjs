@@ -14,6 +14,8 @@ const SRC = path.join(ROOT, 'content', 'blog');
 const OUT = path.join(ROOT, 'blog');
 const SITE = 'https://timisoaratoastmasters.ro';
 const CLD = 'https://res.cloudinary.com/dnxcej0q5/image/upload/';
+// Poza autorului: aceeași poză de profil ca în dashboard (Profile Pictures/membri/<nume-fără-diacritice>.webp).
+const PHOTOS = path.join(ROOT, 'Profile Pictures', 'membri');
 const WITH_DRAFTS = process.argv.includes('--drafts');
 
 const CATS = {
@@ -26,6 +28,10 @@ const CATS = {
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const authorPhoto = name => {
+  const s = name ? slugify(name) : '';
+  return s && fs.existsSync(path.join(PHOTOS, s + '.webp')) ? '/Profile%20Pictures/membri/' + s + '.webp' : '';
+};
 // Coperta poate fi un URL complet, o cale din site (/Images/blog/...) sau un ID Cloudinary.
 const imgUrl = (src, w) => !src ? '' : /^https?:/.test(src) ? src : src.startsWith('/') ? src : CLD + `w_${w},q_auto,f_auto/` + src;
 const absUrl = u => !u ? '' : /^https?:/.test(u) ? u : SITE + (u.startsWith('/') ? u : '/' + u);
@@ -51,6 +57,8 @@ function readPosts() {
       date: data.date,
       category: data.category,
       author: data.author ? String(data.author) : '',
+      // author_photo în articol suprascrie poza găsită după nume
+      photo: data.author_photo ? imgUrl(String(data.author_photo), 160) : authorPhoto(data.author ? String(data.author) : ''),
       cover: data.cover ? String(data.cover) : '',
       featured: !!data.featured,
       draft: !!data.draft,
@@ -74,7 +82,11 @@ const PROSE_CSS = `
     .tm-prose blockquote { border-left:4px solid #F2DF74; padding:.25em 0 .25em 1em; color:#4b5563; font-style:italic; }
     .tm-prose img { border-radius:1rem; width:100%; height:auto; }
     .tm-prose hr { border:0; border-top:1px solid #e5e7eb; margin:2.5em 0; }
-    .tm-prose code { background:#f3f4f6; padding:.1em .35em; border-radius:.3em; font-size:.9em; }`;
+    .tm-prose code { background:#f3f4f6; padding:.1em .35em; border-radius:.3em; font-size:.9em; }
+    .tm-prose table { width:100%; border-collapse:collapse; font-size:.95rem; line-height:1.5; display:block; overflow-x:auto; }
+    .tm-prose th { text-align:left; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; color:#002d47; background:#f8f5e6; border-bottom:2px solid #F2DF74; padding:.6em .8em; }
+    .tm-prose td { border-bottom:1px solid #e5e7eb; padding:.6em .8em; vertical-align:top; }
+    .tm-prose td:first-child { font-weight:600; color:#111827; white-space:nowrap; }`;
 
 // Dark header (same backdrop as /blog and /galerie), article text on white for reading.
 function articleMain(p) {
@@ -98,7 +110,7 @@ function articleMain(p) {
       <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mt-3">${esc(p.title)}</h1>
       ${p.excerpt ? `<p class="text-white/70 text-lg leading-relaxed mt-4">${esc(p.excerpt)}</p>` : ''}
       <div class="mt-6 flex items-center gap-3">
-        <span class="w-10 h-10 rounded-full overflow-hidden bg-white/10 text-white/40 flex-shrink-0" aria-hidden="true"><svg class="w-full h-full" viewBox="0 0 44 44" fill="currentColor"><circle cx="22" cy="17" r="8"/><path d="M6 44c0-9.4 7.2-15 16-15s16 5.6 16 15z"/></svg></span>
+        <span class="w-10 h-10 rounded-full overflow-hidden bg-white/10 text-white/40 flex-shrink-0" aria-hidden="true">${p.photo ? `<img src="${esc(p.photo)}" alt="" class="w-full h-full object-cover" decoding="async" />` : '<svg class="w-full h-full" viewBox="0 0 44 44" fill="currentColor"><circle cx="22" cy="17" r="8"/><path d="M6 44c0-9.4 7.2-15 16-15s16 5.6 16 15z"/></svg>'}</span>
         <span>
           <span class="block text-sm font-semibold text-white">${esc(p.author || 'Echipa clubului')}</span>
           <time class="block text-xs text-white/55" datetime="${isoDate(p.date)}">${roDate(p.date)}</time>
@@ -183,7 +195,7 @@ function main() {
 
   const list = posts.map(p => ({
     slug: p.slug, cat: p.category, date: isoDate(p.date), min: p.minutes,
-    cover: p.cover, featured: p.featured, author: p.author,
+    cover: p.cover, featured: p.featured, author: p.author, photo: p.photo,
     ro: { t: p.title, x: p.excerpt },
     en: p.title_en ? { t: p.title_en, x: p.excerpt_en || p.excerpt } : null,
   }));
