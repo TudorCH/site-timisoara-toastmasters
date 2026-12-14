@@ -3,8 +3,7 @@ title: "De ce ne cerem scuze înainte să avem ceva de spus?"
 date: 2026-12-15
 order: 1
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "Despre „poate spun o prostie, dar…”, mesajele care încep cu „scuze că deranjez” și curajul de a spune întâi ideea."
 featured: false
 draft: false

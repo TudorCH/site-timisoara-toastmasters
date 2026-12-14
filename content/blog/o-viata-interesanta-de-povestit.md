@@ -3,8 +3,7 @@ title: "Chiar trebuie să ai o viață interesantă ca să ai ceva interesant de
 date: 2026-12-15
 order: 5
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "Sprâncene tatuate de două ori, un soț care e și coleg de muncă și de ce cele mai bune povești vin din întâmplări la care nu ne ardea de râs."
 featured: false
 draft: false

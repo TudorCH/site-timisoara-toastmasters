@@ -3,8 +3,7 @@ title: "Ce rămâne după ce se termină aplauzele?"
 date: 2026-12-15
 order: 8
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "Un discurs despre o perioadă grea, concluziile pe care ne grăbim să le oferim altora și ce face un discurs după ce coborâm de pe scenă."
 featured: false
 draft: false
