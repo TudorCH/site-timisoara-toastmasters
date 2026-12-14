@@ -354,6 +354,12 @@
           <span class="block text-[11px] text-white/50">${fmtDate(p.date)}</span>
         </span>
       </div>`;
+    // Article without a cover: club-coloured panel with the author's photo, so the card is never empty
+    const noCover = (p, size) => `
+      <div class="absolute inset-0 flex items-center justify-center overflow-hidden" style="background:radial-gradient(120% 90% at 30% 20%,#1d5b86 0%,#0b2a40 55%,#06192a 100%)">
+        <span class="absolute -top-6 right-4 font-heading font-extrabold text-gold/15 leading-none select-none" style="font-size:${size * 2.2}px" aria-hidden="true">”</span>
+        ${p.photo ? `<img src="${esc(p.photo)}" alt="" class="relative rounded-full object-cover ring-4 ring-gold/70 shadow-xl shadow-black/40" style="width:${size}px;height:${size}px" loading="lazy" decoding="async" />` : ''}
+      </div>`;
     const readMore = cls => `<span class="${cls} inline-flex items-center gap-1 text-xs font-bold text-gold">${T('Citește', 'Read')}<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span>`;
 
     function render() {
@@ -378,7 +384,7 @@
         return `
           <a href="${url(feat)}" class="group grid lg:grid-cols-[5fr_7fr] rounded-2xl overflow-hidden border border-[#4f7ba3]/20 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 hover:border-white/25 shadow-lg shadow-black/30 transition-colors">
             <div class="relative min-h-[220px] sm:min-h-[280px] bg-[#0b2a40]">
-              ${feat.cover ? `<img src="${esc(img(feat.cover, 900))}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />` : ''}
+              ${feat.cover ? `<img src="${esc(img(feat.cover, 900))}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />` : noCover(feat, 140)}
               <div class="absolute inset-0 bg-gradient-to-t from-[#001c2d]/60 to-transparent"></div>
               <span class="absolute top-4 left-4 rounded-lg bg-gold text-primary-dark text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">${T('Recomandat', 'Featured')}</span>
             </div>
@@ -401,7 +407,7 @@
         return `
           <a href="${url(p)}" class="group flex flex-col rounded-2xl overflow-hidden border border-[#4f7ba3]/20 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 hover:border-white/25 shadow-lg shadow-black/30 transition-colors">
             <div class="relative bg-[#0b2a40]" style="aspect-ratio:16/9">
-              ${p.cover ? `<img src="${esc(img(p.cover, 600))}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />` : ''}
+              ${p.cover ? `<img src="${esc(img(p.cover, 600))}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />` : noCover(p, 96)}
               <span class="absolute bottom-3 left-3 rounded-lg bg-[#001c2d]/70 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 shadow-sm">${catLabel(p.cat)}</span>
             </div>
             <div class="p-5 flex flex-col flex-1">

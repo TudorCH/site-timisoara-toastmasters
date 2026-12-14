@@ -61,12 +61,14 @@ function readPosts() {
       photo: data.author_photo ? imgUrl(String(data.author_photo), 160) : authorPhoto(data.author ? String(data.author) : ''),
       cover: data.cover ? String(data.cover) : '',
       featured: !!data.featured,
+      // la aceeași dată, articolele cu order mai mic apar primele (ex. o serie)
+      order: Number(data.order) || 0,
       draft: !!data.draft,
       minutes: Math.max(1, Math.round(words / 200)),
       html: marked.parse(content),
     };
   }).filter(p => WITH_DRAFTS || !p.draft)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+    .sort((a, b) => (new Date(b.date) - new Date(a.date)) || (a.order - b.order));
 }
 
 const PROSE_CSS = `
