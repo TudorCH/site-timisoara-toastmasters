@@ -6,6 +6,8 @@
 //   POST ?action=save { id?, member }  edits one member's profile (or adds a member when id is empty)
 //   POST ?action=delete { id }         removes a member
 //   POST ?action=fill { field, items: [{ id, value }] }   sets one field for many members (from Excel)
+//   GET  ?action=weekly-reminder       Vercel Cron, Sundays: birthdays of the coming week (only if any)
+//   GET  ?action=monthly-reminder      Vercel Cron, 1st of the month: who reaches N years in the club
 //   GET  ?action=history               what the role history from the club planner holds (dates, count)
 //   POST ?action=history { meetings }   adds / replaces meetings from the club planner (who had which role),
 //                                       for the years before the agenda builder; a saved agenda wins on its date
@@ -19,6 +21,7 @@
 const { configured, pipeline, k, day } = require('./_lib/store');
 const { isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
 const { PATHS, pathwaysFor } = require('./_lib/pathways');
+const { sendReminder } = require('./_lib/reminders');
 
 const ROSTER = 'members:roster';
 const HISTORY = 'roles:history';   // { updated, meetings: [{ date, lang, theme, roles: [{ name, role, n?, kind? }] }] }
@@ -347,6 +350,9 @@ module.exports = async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex');
   const action = req.query.action;
   try {
+    // Vercel Cron (Bearer CRON_SECRET): birthdays of the coming week, club anniversaries of the month
+    if (action === 'weekly-reminder' && req.method === 'GET') return await sendReminder(req, res, 'weekly');
+    if (action === 'monthly-reminder' && req.method === 'GET') return await sendReminder(req, res, 'monthly');
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Origine invalidă.' });
     if (!isAuthed(req)) return res.status(401).json({ error: 'Neautentificat.' });
     if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });

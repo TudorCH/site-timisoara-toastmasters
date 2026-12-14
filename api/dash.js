@@ -17,8 +17,6 @@
 //   POST ?action=signup    { date, slot, speech? }   asks for a role; VPE/admin approve it before it reaches the agenda
 //   POST ?action=unsign    { date, slot }            withdraws the request or gives the role back (officers can free any)
 //   POST ?action=signup-review { date, slot, ok }    VPE or admin: approve (written into the agenda) or reject one request
-//   GET  ?action=weekly-reminder                Vercel Cron, Sundays: birthdays of the coming week (only if any)
-//   GET  ?action=monthly-reminder               Vercel Cron, 1st of the month: who reaches N years in the club this month
 //   GET  ?action=reminder-preview               admin: both emails as JSON, nothing sent
 //   POST ?action=signup-review-all { date? }         VPE or admin: approve every request (of one meeting, or all upcoming)
 //   GET  ?action=events                        club calendar
@@ -44,6 +42,7 @@
 const crypto = require('crypto');
 const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('./_lib/store');
 const { sign: signBoard, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
+const { sendMail, reminderPlan } = require('./_lib/reminders');
 
 const COOKIE = 'tm_dash';
 const SESSION_DAYS = 30;
@@ -125,20 +124,6 @@ async function limited(bucket, max, seconds) {
   const [, n] = await pipeline([['SET', rl, 0, 'EX', seconds, 'NX'], ['INCR', rl]]);
   return n > max;
 }
-async function sendMail(msg) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return false;
-  // RESEND_FROM, else the FROM_EMAIL the contact form already uses (a bare address gets the club's name)
-  const raw = process.env.RESEND_FROM || process.env.FROM_EMAIL || 'onboarding@resend.dev';
-  const from = /</.test(raw) ? raw : `Timișoara Toastmasters <${raw.trim()}>`;
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({ from }, msg)),
-  });
-  if (!r.ok) console.error('resend:', r.status, await r.text().catch(() => ''));
-  return r.ok;
-}
 function sendCode(email, code, name) {
   return sendMail({
     to: [email], subject: `Codul tău pentru dashboard: ${code}`,
@@ -146,103 +131,6 @@ function sendCode(email, code, name) {
   });
 }
 
-// ── Reminders for the VP Membership ────────────────────────────────────────────────────────────
-//   Sundays: birthdays in the coming Monday-Sunday, only when there are any.
-//   1st of the month: who reaches N years in the club this month (from "membru din", else the join date).
-// Sent to REMINDER_TO (comma-separated), else to the VP Membership's emails from the roster.
-// Vercel Cron calls them with "Authorization: Bearer CRON_SECRET"; an admin can preview both in JSON.
-const RO_DAYS = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
-const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
-const utc = (ymd) => new Date(ymd + 'T12:00:00Z');
-const roDay = (ymd) => { const d = utc(ymd); return `${RO_DAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${RO_MONTHS[d.getUTCMonth()]}`; };
-const yrs = (n) => (n === 1 ? '1 an' : n < 20 ? `${n} ani` : `${n} de ani`);
-function weekAhead(today) {
-  const d = utc(today);
-  do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() !== 1);
-  const out = [];
-  for (let i = 0; i < 7; i++) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
-  return out;
-}
-function birthdaysIn(members, days) {
-  const out = [];
-  members.forEach((m) => {
-    if (!/^\d{2}\.\d{2}$/.test(m.birthday || '')) return;
-    const [dd, mm] = m.birthday.split('.');
-    const hit = days.find((x) => x.slice(5) === `${mm}-${dd}`);
-    if (hit) out.push({ date: hit, name: m.name });
-  });
-  return out.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.name.localeCompare(b.name, 'ro')));
-}
-function anniversariesIn(members, ym) {
-  const [y, mo] = ym.split('-');
-  const out = [];
-  members.forEach((m) => {
-    const since = isDate(m.memberSince) ? m.memberSince : isDate(m.joined) ? m.joined : '';
-    if (!since || since.slice(5, 7) !== mo) return;
-    const years = +y - +since.slice(0, 4);
-    if (years >= 1) out.push({ date: `${y}-${since.slice(5)}`, name: m.name, years, since });
-  });
-  return out.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.name.localeCompare(b.name, 'ro')));
-}
-async function reminderRecipients(members, officers) {
-  let to = (process.env.REMINDER_TO || '').split(/[\s,;]+/).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
-  if (!to.length && officers.vpm) {
-    const vpm = members.find((m) => nameKey(m.name) === nameKey(officers.vpm));
-    to = vpm ? (vpm.emails || []).slice(0, 2) : [];
-  }
-  return to;
-}
-const hEsc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function mailBody(hi, intro, groups) {
-  const foot = 'Mesaj automat din dashboardul Timișoara Toastmasters.';
-  const link = 'https://timisoaratoastmasters.ro/dashboard#calendar';
-  const text = [hi, '', intro, '', ...groups.map((g) => `${g.t}\n${g.lines.map((l) => '  ' + l).join('\n')}`), '', 'Calendarul clubului: ' + link, '', foot].join('\n');
-  const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26;max-width:560px">
-<p>${hEsc(hi)}</p><p>${hEsc(intro)}</p>
-${groups.map((g) => `<p style="margin:16px 0 4px;font-weight:700;color:#004165">${hEsc(g.t)}</p>${g.lines.map((l) => `<div style="padding:2px 0">${hEsc(l)}</div>`).join('')}`).join('')}
-<p style="margin-top:22px"><a href="${link}" style="color:#004165">Calendarul clubului</a></p>
-<p style="color:#64748b;font-size:12.5px">${foot}</p></div>`;
-  return { text, html };
-}
-// kind: 'weekly' (birthdays of the coming week) or 'monthly' (club anniversaries of this month)
-async function reminderPlan(kind) {
-  const { members, officers } = await roster();
-  const to = await reminderRecipients(members, officers);
-  const first = (officers.vpm || '').split(' ')[0];
-  const hi = `Bună${first ? ', ' + first : ''}!`;
-  const today = day();
-  if (kind === 'monthly') {
-    const ym = today.slice(0, 7), month = RO_MONTHS[+ym.slice(5) - 1];
-    const events = anniversariesIn(members, ym);
-    const n = events.length;
-    const subject = `Aniversări în club în ${month}: ${n} ${n === 1 ? 'membru' : 'membri'}`;
-    const byDay = [...new Set(events.map((e) => e.date))].map((d) => ({ t: roDay(d), lines: events.filter((e) => e.date === d).map((e) => `🎉 ${e.name}, ${yrs(e.years)} în club`) }));
-    return Object.assign({ key: 'reminder:month:' + ym, events, to, subject }, mailBody(hi, `Iată cine împlinește ani în club în ${month}.`, byDay));
-  }
-  const days = weekAhead(today);
-  const events = birthdaysIn(members, days);
-  const d0 = utc(days[0]), d6 = utc(days[6]);
-  const range = d0.getUTCMonth() === d6.getUTCMonth() ? `${d0.getUTCDate()}–${d6.getUTCDate()} ${RO_MONTHS[d6.getUTCMonth()]}`
-    : `${d0.getUTCDate()} ${RO_MONTHS[d0.getUTCMonth()]} – ${d6.getUTCDate()} ${RO_MONTHS[d6.getUTCMonth()]}`;
-  const n = events.length;
-  const subject = `Zile de naștere ${range}: ${n} ${n === 1 ? 'membru' : 'membri'}`;
-  const byDay = [...new Set(events.map((e) => e.date))].map((d) => ({ t: roDay(d), lines: events.filter((e) => e.date === d).map((e) => `🎂 ${e.name}`) }));
-  return Object.assign({ key: 'reminder:week:' + days[0], days, events, to, subject }, mailBody(hi, `Iată cine are zi de naștere săptămâna viitoare (${range}).`, byDay));
-}
-async function sendReminder(req, res, kind) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || !safeEqual(String(req.headers.authorization || ''), `Bearer ${secret}`)) return res.status(401).json({ error: 'Neautorizat.' });
-  if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
-  const plan = await reminderPlan(kind);
-  if (!plan.events.length) return res.status(200).json({ ok: true, skipped: 'nothing this time' });   // no email when there is no one
-  if (!plan.to.length) { console.error('reminder: no recipient (REMINDER_TO or the VPM email)'); return res.status(500).json({ error: 'Niciun destinatar.' }); }
-  // Once per period, even if the cron is retried
-  const [first] = await pipeline([['SET', k(plan.key), Date.now(), 'NX', 'EX', 40 * 86400]]);
-  if (first !== 'OK') return res.status(200).json({ ok: true, skipped: 'already sent' });
-  const ok = await sendMail({ to: plan.to, subject: plan.subject, text: plan.text, html: plan.html });
-  if (!ok) await pipeline([['DEL', k(plan.key)]]);
-  return res.status(ok ? 200 : 502).json({ ok, events: plan.events.length });
-}
 async function requestCode(req, res) {
   if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
   const email = str(parseBody(req).email, 120).toLowerCase();
@@ -312,7 +200,7 @@ const slugOf = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/
 async function seedRoster(req, res) {
   if (ENV === 'production') return res.status(404).json({ error: 'Not found' });
   const t = String(req.query.t || '');
-  if (!t || !(safeEqual(t, devToken()) || safeEqual(sha256(t), DEV_TOKEN_SHA256))) return res.status(403).json({ error: 'Link invalid.' });
+  if (!t || !(safeEqual(t, devToken()) || DEV_TOKEN_SHA256.some((h) => safeEqual(sha256(t), h)))) return res.status(403).json({ error: 'Link invalid.' });
   let list = null;
   try { list = JSON.parse(Buffer.from(process.env.DASH_SEED_ROSTER || '', 'base64').toString('utf8')); } catch (e) { list = null; }
   if (!Array.isArray(list) || !list.length) return res.status(400).json({ error: 'DASH_SEED_ROSTER lipsește sau e gol.' });
@@ -829,8 +717,6 @@ module.exports = async function handler(req, res) {
   const action = String(req.query.action || '');
   try {
     if (action === 'dev' && req.method === 'GET') return devLogin(req, res);
-    if (action === 'weekly-reminder' && req.method === 'GET') return await sendReminder(req, res, 'weekly');
-    if (action === 'monthly-reminder' && req.method === 'GET') return await sendReminder(req, res, 'monthly');
     if (action === 'seed' && req.method === 'GET') return await seedRoster(req, res);
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
     if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
