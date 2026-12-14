@@ -260,15 +260,19 @@ async function writeRoster(r) {
 
 // Saves one profile. Only the editable fields change; each one changed is remembered as edited.
 async function saveMember(req, res) {
-  const body = parseBody(req);
+  const [code, out] = await saveMemberCore(parseBody(req));
+  return res.status(code).json(out);
+}
+// Shared with the club dashboard (VPM): returns [http status, json]
+async function saveMemberCore(body) {
   const input = body.member && typeof body.member === 'object' ? body.member : {};
   const r = await readRoster();
   const id = str(body.id, 80);
   const i = id ? r.members.findIndex((x) => x.id === id) : -1;
-  if (id && i < 0) return res.status(404).json({ error: 'Membrul nu există.' });
-  if (!id && r.members.length >= MAX_MEMBERS) return res.status(400).json({ error: 'Lista e plină.' });
+  if (id && i < 0) return [404, { error: 'Membrul nu există.' }];
+  if (!id && r.members.length >= MAX_MEMBERS) return [400, { error: 'Lista e plină.' }];
   const before = i >= 0 ? r.members[i] : cleanMember({ name: input.name });
-  if (!before) return res.status(400).json({ error: 'Scrie numele membrului.' });
+  if (!before) return [400, { error: 'Scrie numele membrului.' }];
   const next = Object.assign({}, before);
   const edited = new Set(before.edited || []);
   EDITABLE.forEach((f) => {
@@ -278,9 +282,9 @@ async function saveMember(req, res) {
     if (typed && (val === '' || (Array.isArray(val) && !val.length && Array.isArray(typed) && typed.length))) return; // not valid: keep what was there
     if (JSON.stringify(val) !== JSON.stringify(before[f]) || i < 0) { next[f] = val; edited.add(f); }
   });
-  if (!next.name) return res.status(400).json({ error: 'Numele nu poate fi gol.' });
+  if (!next.name) return [400, { error: 'Numele nu poate fi gol.' }];
   const dupe = r.members.find((x, k2) => k2 !== i && nameKey(x.name) === nameKey(next.name));
-  if (dupe) return res.status(409).json({ error: 'Există deja un membru cu numele ' + dupe.name + '.' });
+  if (dupe) return [409, { error: 'Există deja un membru cu numele ' + dupe.name + '.' }];
   next.edited = [...edited];
   if (i < 0) {
     // a new member: an id that no one else has
@@ -297,7 +301,7 @@ async function saveMember(req, res) {
   await writeRoster(r);
   if (i >= 0 && before.name !== next.name) await renameInHistory([[before.name, next.name]]);
   if (i < 0 || before.name !== next.name) await syncAgendaMembers(r.members);
-  return res.status(200).json({ ok: true, member: withPathways(next) });
+  return [200, { ok: true, member: withPathways(next) }];
 }
 
 // The planner history keeps names; a renamed member takes their roles along. pairs: [[old name, new name]]
@@ -311,17 +315,20 @@ async function renameInHistory(pairs) {
 }
 
 async function deleteMember(req, res) {
-  const body = parseBody(req);
+  const [code, out] = await deleteMemberCore(parseBody(req));
+  return res.status(code).json(out);
+}
+async function deleteMemberCore(body) {
   const r = await readRoster();
   const m = r.members.find((x) => x.id === str(body.id, 80));
-  if (!m) return res.status(404).json({ error: 'Membrul nu există.' });
+  if (!m) return [404, { error: 'Membrul nu există.' }];
   r.members = r.members.filter((x) => x !== m);
   r.members.forEach((x) => { if (x.mentor === m.name) x.mentor = ''; });
   // the next import starts with them unticked, like the ones left out on import
   r.leftOut = [...new Set([...(r.leftOut || []), nameKey(m.fullName || m.name)])].slice(0, MAX_MEMBERS);
   await writeRoster(r);
   await syncAgendaMembers(r.members);
-  return res.status(200).json({ ok: true });
+  return [200, { ok: true, name: m.name }];
 }
 
 // One field for many members at once (a column pasted from Excel, matched to members in the browser)
@@ -388,5 +395,10 @@ module.exports = async function handler(req, res) {
 };
 // The dashboard home reuses the club overview for the role counts (saved agendas + planner history)
 module.exports.clubOverview = clubOverview;
+module.exports.saveMemberCore = saveMemberCore;
+module.exports.deleteMemberCore = deleteMemberCore;
+module.exports.readRoster = readRoster;
+module.exports.withPathways = withPathways;
+module.exports.PATHS = PATHS;
 module.exports.allMeetings = allMeetings;
 module.exports.rolesFor = rolesFor;

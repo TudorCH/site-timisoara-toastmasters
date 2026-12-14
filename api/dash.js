@@ -39,6 +39,10 @@
 //   POST ?action=my-save { my }                 own goals, path, achievements
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
+//   GET  ?action=members                        officer: the club list with profiles and role counts (emails only for VPM/admins)
+//   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
+//                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
+//   POST ?action=member-delete { id }           VPM or admin
 //   POST ?action=feedback { text, anon }        goes to the President's dashboard, "Sugestii de la membri"
 //
 // Storage: Upstash Redis (see _lib/store.js). Agendas use the same keys as /admin/agenda, so a role
@@ -436,6 +440,48 @@ async function reviewSignups(req, res, s, all) {
   }
   if (cmds.length) await pipeline(cmds);
   return res.status(200).json({ ok: true, approved, rejected, meetings: await meetings(s) });
+}
+
+// ── Members (VPM): the club list, profiles, adding and removing members ─────────────────────────
+const canManageMembers = (s, officers) => s.role === 'admin' || posOf(s, officers) === 'vpm';
+async function membersView(s) {
+  const M = require('./members');
+  const [{ officers }, r, ov] = await Promise.all([roster(), M.readRoster(), M.clubOverview().catch(() => ({ members: [] }))]);
+  const can = canManageMembers(s, officers);
+  const stats = {};
+  ov.members.forEach((m) => { stats[m.id] = m; });
+  const today = day();
+  const members = r.members.map((m) => {
+    const x = M.withPathways(m), st = stats[m.id] || {};
+    const out = { id: m.id, name: m.name, fullName: m.fullName || '', position: m.position || '', memberSince: m.memberSince || '', joined: m.joined || '',
+      paidUntil: m.paidUntil || '', status: m.status || '', mentor: m.mentor || '', birthday: m.birthday || '', edu: m.edu || [], notes: can ? m.notes || '' : '',
+      pathways: x.pathways, added: !!m.added, roles: st.roles || 0, speeches: st.speeches || 0, lastRole: st.lastRole || '', nextRole: st.nextRole || '',
+      paid: m.paidUntil ? m.paidUntil >= today : null };
+    if (can) out.emails = m.emails || [];
+    return out;
+  }).sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+  return { can, members, updated: r.updated || 0, officers, paths: Object.entries(M.PATHS).map(([code, p]) => ({ code, name: p.name, current: p.current })) };
+}
+async function memberEdit(req, res, s, del) {
+  const { officers } = await roster();
+  if (!canManageMembers(s, officers)) return res.status(403).json({ error: 'Doar VPM gestionează membrii.' });
+  const M = require('./members');
+  const b = parseBody(req);
+  const [code, out] = del ? await M.deleteMemberCore(b) : await M.saveMemberCore(b);
+  if (code !== 200) return res.status(code).json(out);
+  const effects = [];
+  if (!del && !b.id && b.onboard) {
+    // A new member starts onboarding, the same as a row added in "Membri noi și onboarding"
+    const all = await allWorkspaces(officers);
+    const m = out.member, f = { nume: m.name, inscris: m.joined || m.memberSince || day(), status: 'înscris' };
+    if (m.mentor) f.mentor = m.mentor;
+    addRow(all.vpm, 'noi', f, s.name);
+    addRow(all.treas, 'cotizatii', { membru: m.name, status: 'de plătit' }, s.name);
+    addRow(all.vpe, 'mentorat', Object.assign({ mentee: m.name, status: m.mentor ? 'activ' : 'de alocat mentor' }, m.mentor ? { mentor: m.mentor } : {}), s.name);
+    await saveWorkspaces({ vpm: all.vpm, treas: all.treas, vpe: all.vpe });
+    effects.push('onboarding la VPM', 'cotizație la Trezorier', 'mentorat la VPE');
+  }
+  return res.status(200).json(Object.assign(await membersView(s), { effects, saved: del ? out.name : out.member.name, id: del ? '' : out.member.id }));
 }
 
 // ── Home ───────────────────────────────────────────────────────────────────────────────────
@@ -1015,6 +1061,11 @@ module.exports = async function handler(req, res) {
       else await pipeline([['HSET', k('dash:speeches'), sp.id, JSON.stringify(Object.assign(sp, { status: 'confirmat', by: s.name, ok: Date.now() }))]]);
       return res.status(200).json({ ok: true });
     }
+    if (action === 'members' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii văd lista membrilor.' });
+      return res.status(200).json(await membersView(s));
+    }
+    if ((action === 'member-save' || action === 'member-delete') && req.method === 'POST') return await memberEdit(req, res, s, action === 'member-delete');
     if (action === 'feedback' && req.method === 'POST') {
       const b = parseBody(req);
       const t = text(b.text, 1500);

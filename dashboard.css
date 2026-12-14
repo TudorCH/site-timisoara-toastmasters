@@ -570,3 +570,11 @@ button.who:hover { background: var(--soft); }
   .prof-actions #prof-out { order: 3; flex: 1 0 100%; } .prof-actions .grow { display: none; }
   .prof-actions [data-close] { display: none; } .prof-actions .btn-gold { flex: 1; }
 }
+
+/* Membri (VPM): on a phone the dues and role count go under the name */
+.mb-row { cursor: pointer; }
+.mb-under { display: none; }
+@media (max-width: 900px) {
+  .mb-side { display: none; }
+  .mb-under { display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
+}

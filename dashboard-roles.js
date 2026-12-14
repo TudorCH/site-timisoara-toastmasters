@@ -40,7 +40,7 @@
   };
   D.vpm = {
     t: 'Dashboard VPM', d: 'Vice President Membership: recrutare, integrare și retenție',
-    quick: [['Adaugă invitat', 'invitati'], ['Înregistrează membru', 'noi'], ['Programează follow-up', 'invitati', { etapa: 'a venit' }], ['Inițiază onboarding', 'noi', { status: 'înscris' }]],
+    quick: [['Gestionează membrii', '#membri'], ['Adaugă invitat', 'invitati'], ['Înregistrează membru', 'noi'], ['Programează follow-up', 'invitati', { etapa: 'a venit' }], ['Inițiază onboarding', 'noi', { status: 'înscris' }]],
     s: [
       { key: 'kpi', w: 'memberStats', t: 'Statistici', d: 'Membri, invitați, conversie și prezență' },
       { key: 'funnel', w: 'funnel', t: 'Membership funnel', d: 'Etapele invitaților până devin membri' },
