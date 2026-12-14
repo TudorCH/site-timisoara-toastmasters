@@ -72,6 +72,10 @@
     .speech.free .pw { display: none; }
     .speech.free .row-path { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .speech .check { margin: 2px 0 10px; }
+    .speech .checks { display: flex; flex-wrap: wrap; column-gap: 22px; }
+    .speech .checks .check { display: inline-flex; }
+    .ev-f.off { opacity: .5; }
+    .ev-f.off select, .ev-f.off input { cursor: not-allowed; }
     textarea.input { resize: vertical; line-height: 1.5; font-size: 13px; }
     .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
     .check input { width: 16px; height: 16px; accent-color: var(--gold); }
@@ -490,7 +494,11 @@
   var num = function (v, d) { return (v === '' || v == null || isNaN(+v)) ? d : +v; };
 
   // ── Model ──
-  function blankSpeech() { return { speaker: '', title: '', min: 7, free: false, path: '', level: 1, project: '', note: '', evaluator: '' }; }
+  function blankSpeech() { return { speaker: '', title: '', min: 7, free: false, edu: false, path: '', level: 1, project: '', note: '', evaluator: '' }; }
+  // "Moment educațional" exists only for Discursul 2 (index 1): that speech has no evaluator
+  var EDU_AT = 1;
+  var noEval = function (s, i) { return i === EDU_AT && !!(s && s.edu); };
+  function eduOnlyAt2(list) { (list || []).forEach(function (s, i) { if (i !== EDU_AT && s) s.edu = false; }); }
   // Extra item at the end of the meeting (business meeting, a birthday...): what, who leads it, minutes
   function blankExtra() { return { text: '', name: '', min: 10 }; }
   function clubDefaults() { return clone((settings && settings.club) || DEFAULT_CLUB); }
@@ -514,6 +522,8 @@
     ['roles', 'dur', 'vote'].forEach(function (k) { out[k] = Object.assign(base[k], a[k] || {}); });
     out.club = Object.assign(clubDefaults(), a.club || {});    out.club.officers = Object.assign({}, DEFAULT_CLUB.officers, (a.club && a.club.officers) || {});
     out.speeches = (Array.isArray(a.speeches) ? a.speeches : []).map(function (s) { return Object.assign(blankSpeech(), s || {}); });
+    eduOnlyAt2(out.speeches);
+    out.speeches.forEach(function (s, i) { if (noEval(s, i)) s.evaluator = ''; });
     out.extras = (Array.isArray(a.extras) ? a.extras : []).map(function (x) { return Object.assign(blankExtra(), x || {}); });
     return out;
   }
@@ -529,8 +539,9 @@
     var sp = a.speeches, n = sp.length;
     var sum = sp.reduce(function (s, x) { return s + num(x.min, 0); }, 0);
     var autoSp = n ? ceil5(sum + 3 * n) : 0;                       // speeches + ~3' intro/applause each
-    var evRoles = n + 4;                                           // speech evaluators + Ah-Counter, Grammarian, Timer, GE
-    var evSum = n * EV.evaluator + EV.ah + EV.gram + EV.timer + EV.ge;
+    var nEv = sp.filter(function (x, i) { return !noEval(x, i); }).length;   // an educational moment has no evaluator
+    var evRoles = nEv + 4;                                         // speech evaluators + Ah-Counter, Grammarian, Timer, GE
+    var evSum = nEv * EV.evaluator + EV.ah + EV.gram + EV.timer + EV.ge;
     var autoEv = ceil5(evSum + evRoles);                           // + ~1' hand-over per report
     // Every time on the agenda falls on a 5-minute mark: the start and each section's length are
     // rounded up to the next multiple of 5.
@@ -621,7 +632,8 @@
     rows += row('', fmt(T.tt), l.tt, who(a.roles.ttm));
     rows += row('', fmt(T.ge), l.ge, who(a.roles.ge));
     // numbered after the speech it evaluates: "Evaluator discurs 1", "2", ...
-    a.speeches.forEach(function (s, i) { rows += row('sub', '', '(' + EV.evaluator + '\') ' + l.evaluator + ' ' + (i + 1), who(s.evaluator), 'chat'); });
+    // Discursul 2 as an educational moment: no "Evaluator 2" row at all
+    a.speeches.forEach(function (s, i) { if (!noEval(s, i)) rows += row('sub', '', '(' + EV.evaluator + '\') ' + l.evaluator + ' ' + (i + 1), who(s.evaluator), 'chat'); });
     rows += row('sub', '', '(' + EV.ah + '\') ' + l.ah, who(a.roles.ah), 'star');
     rows += row('sub', '', '(' + EV.gram + '\') ' + l.gram, who(a.roles.gram), 'book');
     rows += row('sub', '', '(' + EV.timer + '\') ' + l.timer, who(a.roles.timer), 'timer');
@@ -769,9 +781,10 @@
         '<button type="button" class="mini" data-move="' + i + ':1" aria-label="Mută mai jos"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
         '<button type="button" class="mini bad" data-remove="' + i + '" aria-label="Șterge discursul">✕</button></div>' +
         '<div class="row2"><label class="f">Vorbitor<input class="input" data-k="' + p + 'speaker" list="names" value="' + esc(s.speaker) + '" /></label>' +
-        '<label class="f">Evaluator<input class="input" data-k="' + p + 'evaluator" list="names" value="' + esc(s.evaluator) + '" /></label></div>' +
+        '<label class="f ev-f">Evaluator<input class="input" data-k="' + p + 'evaluator" list="names" value="' + esc(noEval(s, i) ? '' : s.evaluator) + '"' + (noEval(s, i) ? ' disabled' : '') + ' /></label></div>' +
         '<label class="f">Titlul discursului<input class="input" data-k="' + p + 'title" value="' + esc(s.title) + '" /></label>' +
-        '<label class="check"><input type="checkbox" data-k="' + p + 'free"' + (s.free ? ' checked' : '') + ' /> Discurs liber (în afara Pathways)</label>' +
+        '<div class="checks"><label class="check"><input type="checkbox" data-k="' + p + 'free"' + (s.free ? ' checked' : '') + ' /> Discurs liber (în afara Pathways)</label>' +
+        (i === EDU_AT ? '<label class="check"><input type="checkbox" data-k="' + p + 'edu"' + (s.edu ? ' checked' : '') + ' /> Moment educațional</label>' : '') + '</div>' +
         '<div class="row-path"><label class="f pw">Traseu Pathways<input class="input" data-k="' + p + 'path" data-choice="paths" value="' + esc(s.path) + '" /></label>' +
         '<label class="f pw">Nivel<select class="input" data-k="' + p + 'level" data-num>' + [1, 2, 3, 4, 5].map(function (v) { return '<option' + (+s.level === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' +
         '<label class="f">Minute (max)<input class="input" type="number" min="1" max="45" data-k="' + p + 'min" data-num value="' + esc(s.min) + '" /></label></div>' +
@@ -779,6 +792,19 @@
         '<label class="f">Notă (opțional)<input class="input" data-k="' + p + 'note" placeholder="ex. moment educațional" value="' + esc(s.note) + '" /></label></div>';
     }).join('');
     enhancePeople(box);
+    box.querySelectorAll('.ev-f input[disabled]').forEach(function (inp) { setEvalDisabled(inp, true); });
+  }
+  // The evaluator picker of a speech, on or off (the select that enhancePeople puts in front of the input too)
+  function setEvalDisabled(inp, off) {
+    inp.disabled = off;
+    var wrap = inp.closest('.pick');
+    if (wrap) {
+      var sel = wrap.querySelector('select');
+      if (off) { inp.value = ''; syncPick(wrap); }
+      sel.disabled = off;
+      wrap.classList.toggle('off', off);
+    }
+    var lbl = inp.closest('.ev-f'); if (lbl) lbl.classList.toggle('off', off);
   }
   // Levels 1–2: a list of the path's projects; Level 3+ (or a path not in the list): free text.
   function projectField(s, i) {
@@ -803,6 +829,14 @@
         var slot = document.querySelector('.proj-slot[data-i="' + pl[1] + '"]');
         if (slot) { slot.innerHTML = projectField(sp, +pl[1]); enhancePeople(slot); }
       }
+    }
+    // "Moment educațional" (Discursul 2): no evaluator; a name already picked is cleared
+    var ed = /^speeches\.(\d+)\.edu$/.exec(k);
+    if (ed) {
+      var spE = state.speeches[+ed[1]];
+      if (v) spE.evaluator = '';
+      var evIn = document.querySelector('[data-k="speeches.' + ed[1] + '.evaluator"]');
+      if (evIn) setEvalDisabled(evIn, !!v);
     }
     // "Discurs liber" ticked: hide the Pathways fields of that speech
     var fr = /^speeches\.(\d+)\.free$/.exec(k);
@@ -832,6 +866,7 @@
       var p = b.getAttribute('data-move').split(':'), a = +p[0], to = a + +p[1];
       var x = state.speeches.splice(a, 1)[0]; state.speeches.splice(to, 0, x);
     }
+    eduOnlyAt2(state.speeches);
     renderSpeeches(); changed();
   });
   $('add-speech').addEventListener('click', function () { state.speeches.push(blankSpeech()); renderSpeeches(); changed(); });
