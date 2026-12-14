@@ -66,7 +66,9 @@
     lastFocus = document.activeElement;
     $('modal-title').textContent = title; $('modal-body').innerHTML = html; $('modal').hidden = false;
     if (onMount) onMount($('modal-body'));
-    var f = $('modal-body').querySelector('input,textarea,select,button'); if (f) f.focus();
+    // Forms put the cursor in the first field; views like the profile focus the title (no phone keyboard)
+    var f = $('modal-body').querySelector('[data-nofocus]') ? null : $('modal-body').querySelector('input,textarea,select,button');
+    if (f) f.focus(); else { $('modal-title').tabIndex = -1; $('modal-title').focus(); }
   }
   swipeClose(document.querySelector('.modal-card'), function () { closeModal(); });
   function closeModal() { $('modal').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
@@ -209,12 +211,12 @@
   });
   $('b-back').addEventListener('click', function () { $('f-code').hidden = true; $('f-email').hidden = false; $('in-code').value = ''; $('in-email').focus(); });
   // Light / dark theme, shared with the site through tm-theme
-  $('b-theme').addEventListener('click', function () {
-    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  function setTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
     document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0d10' : '#f4f6f9';
     try { localStorage.setItem('tm-theme', t); } catch (e) {}
-  });
+  }
+  $('b-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
   function applyViewAs() {
     var o = realMe.officers || {}, n = viewAs && viewAs !== 'membru' ? o[viewAs] : '';
@@ -226,6 +228,48 @@
     $('viewas').classList.toggle('on', !!viewAs);
     cache = {}; WMORE = {};
   }
+  /* ── Profile: click your photo (sidebar or top bar) ── */
+  function openProfile() {
+    var load = PM ? Promise.resolve(PM) : api('my').then(function (r) { PM = r; return r; });
+    load.then(function () {
+      var m = PM.my, p = PM.me || {}, th = document.documentElement.getAttribute('data-theme');
+      var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0];
+      var info = [
+        p.since ? ['Membru din', fmtDate(p.since)] : null,
+        p.mentor ? ['Mentor', p.mentor] : null,
+        p.paidUntil ? ['Cotizație plătită până la', fmtDate(p.paidUntil)] : null,
+        club ? ['Din exportul clubului', club.name + ' L' + club.completed] : null,
+      ].filter(Boolean);
+      modal('Profilul meu', '<form class="stack prof" id="prof-f" data-nofocus>' +
+        '<div class="prof-head"><span class="avatar prof-av">' + face(me.name) + '</span><div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></div></div>' +
+        (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+        '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
+        '<div class="grid g2"><label class="lbl">Path Pathways<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option' + (x === m.path ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<label class="lbl">Nivel finalizat<select class="in" name="level">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === m.level ? ' selected' : '') + '>' + (i || '-') + '</option>'; }).join('') + '</select></label></div>' +
+        '<div class="lbl prof-theme">Tema<div class="seg" role="radiogroup" aria-label="Tema">' + [['light', 'Luminoasă'], ['dark', 'Întunecată']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (th === t[0]) + '" data-th="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+        '<p class="muted small">Numele, emailul și poza le actualizează secretarul clubului.</p>' +
+        '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
+        el.querySelectorAll('[data-th]').forEach(function (b) {
+          b.onclick = function () {
+            setTheme(b.dataset.th);
+            el.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+          };
+        });
+        el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
+        el.querySelector('#prof-f').onsubmit = function (e) {
+          e.preventDefault();
+          var f = new FormData(this), my = Object.assign({}, PM.my, { bio: f.get('bio'), path: f.get('path'), level: +f.get('level') || 0 });
+          api('my-save', { my: my }).then(function (r) {
+            PM.my = r.my; closeModal(); toast('Profil salvat.');
+            var v = (location.hash || '#home').slice(1).split('/')[0];
+            if (v === 'home' || v === 'parcurs') route();
+          }).catch(fail);
+        };
+      });
+    }).catch(fail);
+  }
+  $('who-btn').addEventListener('click', openProfile);
+  $('top-av').addEventListener('click', openProfile);
   $('sel-viewas').addEventListener('change', function () {
     viewAs = this.value === 'admin' ? '' : this.value;
     try { sessionStorage.setItem('tm-viewas', viewAs); } catch (e) { /* private mode */ }

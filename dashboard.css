@@ -545,3 +545,28 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .kpi b { font-size: 28px; line-height: 1; letter-spacing: -0.02em; }
 .kpi[title] { cursor: help; }
 @media (max-width: 900px) { .kpi { min-height: 74px; padding: 12px; gap: 8px; } .kpi b { font-size: 22px; } }
+
+/* Profile: your photo opens it */
+button.who { width: 100%; background: none; border: 0; padding: 6px; margin: -6px; border-radius: 12px; text-align: left; cursor: pointer; color: inherit; font: inherit; transition: background-color .15s; }
+button.who:hover { background: var(--soft); }
+.av-btn { border: 0; padding: 0; cursor: pointer; }
+.prof-head { display: flex; align-items: center; gap: 14px; }
+.prof-av { width: 64px !important; height: 64px !important; border-radius: 18px !important; overflow: hidden; font-size: 20px; }
+.prof-head b { display: block; font: 700 18px/1.2 'Plus Jakarta Sans', sans-serif; }
+.prof-head small { display: block; color: var(--text-3); font-size: 12.5px; margin-top: 2px; }
+.prof-info { margin: 0; border: 1px solid var(--hair); border-radius: 14px; background: var(--well); padding: 2px 14px; }
+.prof-info div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hair); min-width: 0; }
+.prof-info div:last-child { border-bottom: 0; }
+.prof-info dt { font-size: 13px; color: var(--text-3); flex-shrink: 0; }
+.prof-info dd { margin: 0; font-weight: 600; font-size: 14px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prof-theme { display: grid; gap: 0; }
+#modal-title:focus { outline: none; }
+.seg { display: inline-grid; grid-auto-flow: column; gap: 4px; padding: 4px; margin-top: 6px; border-radius: 999px; background: var(--well); border: 1px solid var(--hair); width: max-content; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+.seg button[aria-checked="true"] { background: var(--blue); color: var(--blue-ink); }
+.prof-actions { margin-top: 4px; }
+@media (max-width: 900px) {
+  .prof-actions { position: sticky; bottom: -20px; background: var(--modal-bg); padding: 10px 0 4px; margin-bottom: -4px; }
+  .prof-actions #prof-out { order: 3; flex: 1 0 100%; } .prof-actions .grow { display: none; }
+  .prof-actions [data-close] { display: none; } .prof-actions .btn-gold { flex: 1; }
+}

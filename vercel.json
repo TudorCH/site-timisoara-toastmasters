@@ -30,6 +30,10 @@
     { "source": "/membri", "destination": "/membri.html" },
     { "source": "/dashboard", "destination": "/dashboard.html" }
   ],
+  "crons": [
+    { "path": "/api/dash?action=weekly-reminder", "schedule": "0 7 * * 0" },
+    { "path": "/api/dash?action=monthly-reminder", "schedule": "0 7 1 * *" }
+  ],
   "functions": {
     "api/*.js": {
       "memory": 256,
