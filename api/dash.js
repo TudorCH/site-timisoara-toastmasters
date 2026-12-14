@@ -286,7 +286,8 @@ function slotsOf(a) {
   sp.forEach((s, i) => {
     s = s || {};
     out.push({ slot: `speeches.${i}.speaker`, label: `Vorbitor ${i + 1}`, name: s.speaker || '', title: s.title || '', path: s.path || '', level: s.level || '', project: s.project || '' });
-    out.push({ slot: `speeches.${i}.evaluator`, label: `Evaluator ${i + 1}`, name: s.evaluator || '' });
+    // Discursul 2 marked "Moment educațional" in the agenda maker has no evaluator role
+    if (!(i === 1 && s.edu)) out.push({ slot: `speeches.${i}.evaluator`, label: `Evaluator ${i + 1}`, name: s.evaluator || '' });
   });
   return out;
 }
@@ -327,6 +328,7 @@ function setSlot(a, slot, value, extra) {
   a.speeches = Array.isArray(a.speeches) ? a.speeches : [];
   while (a.speeches.length <= i) a.speeches.push({});
   a.speeches[i] = a.speeches[i] || {};
+  if (m[2] === 'evaluator' && i === 1 && a.speeches[i].edu) return null;   // educational moment: no evaluator
   const prev = a.speeches[i][m[2]] || '';
   a.speeches[i][m[2]] = value;
   if (m[2] === 'speaker') {
