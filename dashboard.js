@@ -33,6 +33,10 @@
     return (me && me.role) || 'membru';
   };
   var officer = function () { return role() === 'admin' || role() === 'ofiter'; };
+  // Diplomas belong to the President, VPE and VPM (and to admins signed in without a position, e.g. the board password)
+  var DIPLOMA_POS = ['pres', 'vpe', 'vpm'];
+  var canDiplomas = function () { return me && (DIPLOMA_POS.indexOf(me.pos) >= 0 || (!me.pos && role() === 'admin')); };
+  var allowed = function (r) { return (!r.off || officer()) && (!r.dip || canDiplomas()); };
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
   // Avatar content: the member's photo when there is one (member-photos.js), else the initials
   var face = function (n) { return (window.TM_PHOTOS && window.TM_PHOTOS.img(n)) || initials(n); };
@@ -104,7 +108,7 @@
     { id: 'formulare', t: 'Formulare roluri', short: 'Formulare', ic: 'forms', tab: 1 },
     { id: 'calendar', t: 'Calendar', ic: 'cal', tab: 1 },
     { id: 'parcurs', t: 'Parcursul meu', short: 'Parcurs', ic: 'path2', tab: 1 },
-    { id: 'diplome', t: 'Diplome', ic: 'dip' },
+    { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
     { sep: 'Ofițeri', off: 1 },
     { id: 'rol', t: 'Dashboard de rol', ic: 'stats', off: 1 },
     { id: 'board', t: 'Board idei', ic: 'board', off: 1 },
@@ -112,7 +116,7 @@
     { id: 'setari', t: 'Setări', ic: 'cog', off: 1 },
   ];
   function renderNav(cur) {
-    var nav = ROUTES.filter(function (r) { return !r.off || officer(); }).map(function (r) {
+    var nav = ROUTES.filter(allowed).map(function (r) {
       if (r.sep) return '<div class="sep">' + r.sep + '</div>';
       return '<a href="#' + r.id + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + r.t + '</a>';
     }).join('');
@@ -133,7 +137,7 @@
   /* ── Phone menu: a sheet that rises from the dock ── */
   function openSheet() {
     var cur = (location.hash || '#home').slice(1).split('/')[0];
-    var items = ROUTES.filter(function (r) { return !r.off || officer(); }).map(function (r) {
+    var items = ROUTES.filter(allowed).map(function (r) {
       if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid">';
       return '<a href="#' + r.id + (r.id === 'rol' && me.pos ? '/' + me.pos : '') + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
     }).join('');
@@ -161,7 +165,7 @@
   swipeClose(document.querySelector('.sheet-card'), closeSheet);
   function route() {
     var id = (location.hash || '#home').slice(1).split('/')[0];
-    var r = ROUTES.filter(function (x) { return x.id === id && (!x.off || officer()); })[0] || ROUTES[0];
+    var r = ROUTES.filter(function (x) { return x.id === id && allowed(x); })[0] || ROUTES[0];
     renderNav(r.id);
     if (!$('sheet').hidden) closeSheet();
     $('page-title').textContent = r.t;
@@ -296,10 +300,10 @@
         ['#formulare', 'forms', 'Formulare roluri', 'Cronometru, Ah-counter, gramatician, vot'],
         ['#calendar', 'cal', 'Calendar', 'Ședințe, evenimente, zile de naștere'],
         ['#parcurs', 'path2', 'Parcursul meu', 'Obiective, discursuri, cotizație și mentorat'],
-        ['#diplome', 'dip', 'Diplome', 'Șabloane și text generat cu AI'],
         ['/admin/agenda', 'agenda', 'Agenda maker', 'Agenda ședinței, cu 5 teme vizuale'],
         ['/admin/cuvant', 'word', 'Cuvântul serii', 'Alege cuvântul pentru gramatician'],
       ];
+      if (canDiplomas()) tiles.push(['#diplome', 'dip', 'Diplome', 'Șabloane și text generat cu AI']);
       if (officer()) tiles = tiles.concat([
         ['#rol' + (me.pos ? '/' + me.pos : ''), 'stats', me.pos ? 'Dashboard ' + window.TM_ROLES.POS_SHORT[me.pos] : 'Dashboarduri de rol', 'Secțiunile, acțiunile și aprobările funcției tale'],
         ['#board', 'board', 'Board idei', h.board ? h.board.open + ' carduri deschise' : 'Idei și sarcini pentru ofițeri'],
@@ -1020,7 +1024,7 @@
         '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label>' +
         '<div class="row"><button class="btn btn-gold" id="s-save">Salvează</button></div></div>' +
         '<div class="stack" style="gap:14px">' + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
-        '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Președinte, VP Educație și emailurile din ADMIN_EMAILS. Tot, plus statistici și „Vezi ca”.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică dashboardul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">Acasă, înscriere la roluri, formulare, calendar, diplome și „Parcursul meu”, unde își vede doar datele proprii.</span></div></div></div></div></div>';
+        '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Președinte, VP Educație și emailurile din ADMIN_EMAILS. Tot, plus statistici și „Vezi ca”.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică dashboardul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">Acasă, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.</span></div></div></div></div></div>';
       $('s-save').onclick = function () {
         var forms = { theme: $('s-theme').value, roles: {}, timer: {}, fillers: $('s-fill').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean), vote: $('s-vote').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) };
         view.querySelectorAll('[data-r]').forEach(function (c) { forms.roles[c.dataset.r] = c.checked; });

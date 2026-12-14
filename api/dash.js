@@ -823,7 +823,12 @@ module.exports = async function handler(req, res) {
       for (let i = 0; Array.isArray(h) && i < h.length; i += 2) { const v = parseJson(h[i + 1]); if (v) out.push(v); }
       return res.status(200).json({ date, results: out });
     }
-    if (action === 'diploma-ai' && req.method === 'POST') return await diplomaAi(req, res, s);
+    if (action === 'diploma-ai' && req.method === 'POST') {
+      // Diplomas belong to the President, VPE and VPM (admins without a position too, e.g. the board password)
+      const dpos = s.pos || posOf(s, (await roster()).officers);
+      if (!['pres', 'vpe', 'vpm'].includes(dpos) && !(s.role === 'admin' && !dpos)) return res.status(403).json({ error: 'Diplomele le fac Președintele, VPE și VPM.' });
+      return await diplomaAi(req, res, s);
+    }
 
     if (action === 'ws' && req.method === 'GET') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });
