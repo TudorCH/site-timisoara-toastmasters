@@ -20,6 +20,7 @@
 //   POST ?action=signup-review { date, slot, ok }    VPE or admin: approve (written into the agenda) or reject one request
 //   GET  ?action=reminder-preview               admin: both emails as JSON, nothing sent
 //   POST ?action=signup-review-all { date? }         VPE or admin: approve every request (of one meeting, or all upcoming)
+//   POST ?action=assign { date, slot, name, speech? } VPE or admin: puts someone in a free role (drops a waiting request)
 //   GET  ?action=events                        club calendar
 //   POST ?action=event-save   { event }         officer
 //   POST ?action=event-delete { id }            officer
@@ -379,6 +380,30 @@ async function signup(req, res, s, take) {
   return res.status(200).json({ ok: true, meetings: await meetings(s) });
 }
 
+// VPE (or an admin) puts a member straight into a free role. A request waiting for that role is dropped.
+async function assignRole(req, res, s) {
+  const { officers, members } = await roster();
+  if (!canReview(s, officers)) return res.status(403).json({ error: 'Doar VPE asignează roluri.' });
+  const b = parseBody(req);
+  const { date, slot, speech } = b;
+  const name = str(b.name, 80);
+  if (!isDate(date) || !nextMeetings(12).includes(date)) return res.status(400).json({ error: 'Alege una dintre ședințele următoare.' });
+  if (name.length < 2) return res.status(400).json({ error: 'Alege pe cine pui în rol.' });
+  const m = members.find((x) => nameKey(x.name) === nameKey(name));
+  const who = m ? m.name : name;
+  const [raw] = await pipeline([['GET', k('agenda:' + date)]]);
+  const a = parseJson(raw) || blankAgenda(date, officers);
+  const found = slotsOf(a).find((x) => x.slot === slot);
+  if (!found) return res.status(400).json({ error: 'Rol necunoscut.' });
+  if (found.name && nameKey(found.name) !== nameKey(who)) return res.status(409).json({ error: `Rolul e deja luat de ${found.name}. Eliberează-l întâi.` });
+  const [pend] = await pendingFor([date]);
+  const sp = speech && typeof speech === 'object' ? speech : (pend[slot] && nameKey(pend[slot].name) === nameKey(who) ? pend[slot] : null);
+  if (pend[slot]) { delete pend[slot]; await pipeline([savePending(date, pend)]); }
+  if (setSlot(a, slot, who, sp) === null) return res.status(400).json({ error: 'Rol necunoscut.' });
+  await saveAgenda(a);
+  return res.status(200).json({ ok: true, name: who, meetings: await meetings(s) });
+}
+
 // VPE (or an admin) approves requests, which writes them into the agenda, or rejects them
 async function reviewSignups(req, res, s, all) {
   const { officers } = await roster();
@@ -642,7 +667,7 @@ async function workspaceContext(s) {
   speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
   return {
     officers, today, members: members.length,
-    meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), slots: i ? undefined : m.slots.map((x) => ({ label: x.label, name: x.name })) })),
+    meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '' } : undefined })) })),
     events: (parseJson(rawEvents) || []).filter((e) => e.date >= today).slice(0, 6),
     board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
     people, speeches: speeches.slice(0, 80),
@@ -879,6 +904,7 @@ module.exports = async function handler(req, res) {
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
     if (action === 'signup' && req.method === 'POST') return await signup(req, res, s, true);
     if (action === 'unsign' && req.method === 'POST') return await signup(req, res, s, false);
+    if (action === 'assign' && req.method === 'POST') return await assignRole(req, res, s);
     if ((action === 'signup-review' || action === 'signup-review-all') && req.method === 'POST') return await reviewSignups(req, res, s, action === 'signup-review-all');
 
     if (action === 'events' && req.method === 'GET') {

@@ -310,7 +310,7 @@
       var first = me.name.split(' ')[0];
       var next = h.meetings[0];
       var mine = [];
-      h.meetings.forEach(function (m) { m.mine.forEach(function (r) { mine.push({ date: m.date, role: r }); }); });
+      h.meetings.forEach(function (m) { m.slots.forEach(function (x) { if (x.name && nk(x.name) === nk(me.name)) mine.push({ date: m.date, role: x.label, slot: x.slot }); }); });
       var tiles = [
         ['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 'Proiectele tale Pathways, pe site-ul Toastmasters', 1],
         ['#roluri', 'roles', 'Înscriere la roluri', 'Iei un rol și apare direct în agendă'],
@@ -337,7 +337,7 @@
         '<div class="date">' + esc(fmtDate(next.date, true)) + ', 19:30</div>' +
         '<p class="muted">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + (next.mine.length ? ' · tu ești <b style="color:var(--text)">' + esc(next.mine.join(', ')) + '</b>' : '') + '</p>' +
         '<div class="row"><a class="btn btn-gold" href="#roluri">' + (next.open ? 'Ia un rol' : 'Vezi rolurile') + '</a>' + (officer() ? '<a class="btn btn-ghost" href="/admin/agenda">Deschide agenda</a>' : '') + '<a class="btn btn-ghost" href="#formulare">Formulare</a></div></div>' : '';
-      var mineHtml = mine.length ? mine.map(function (x) { return '<div class="li"><div class="d"><b>' + new Date(x.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(x.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(x.role) + '</div></div>'; }).join('')
+      var mineHtml = mine.length ? mine.map(function (x) { return '<div class="li"><div class="d"><b>' + new Date(x.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(x.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(x.role) + '</div>' + rvBtns(x.date, x.slot, x.role, me.name) + '</div>'; }).join('')
         : '<div class="empty">Nu ai niciun rol în următoarele ședințe.<br><a href="#roluri">Alege unul</a></div>';
       var evHtml = h.events.length ? h.events.map(function (e) { return '<div class="li"><div class="d"><b>' + new Date(e.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(e.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow"><b>' + esc(e.title) + '</b><div class="muted small">' + esc([e.time, e.place].filter(Boolean).join(' · ')) + '</div></div></div>'; }).join('')
         : '<div class="empty">Niciun eveniment programat.' + (officer() ? '<br><a href="#calendar">Adaugă unul</a>' : '') + '</div>';
@@ -384,7 +384,7 @@
   function drawMeetings(ms) {
     var mk = me.name.toLowerCase(), rv = reviewer();
     var waiting = ms.reduce(function (n, m) { return n + (m.waiting || 0); }, 0);
-    var intro = rv ? 'Cererile membrilor apar ca „în așteptare”. Ce aprobi intră automat în agenda ședinței; rolurile pe care le iei tu intră direct.'
+    var intro = rv ? 'Cererile membrilor apar ca „în așteptare”. Ce aprobi intră automat în agenda ședinței. Un rol liber îl poți asigna direct cuiva, iar pe oricine îl poți scoate din rol.'
       : 'Alegi un rol, VPE îl aprobă, apoi apare automat în agenda ședinței. Dacă nu mai poți ajunge, renunță din timp.';
     var queue = rv && waiting ? '<section class="card review-bar"><div class="grow"><b>' + waiting + (waiting === 1 ? ' cerere așteaptă' : ' cereri așteaptă') + ' aprobarea ta</b><p class="muted small">Aprobă sau respinge fiecare rol mai jos, sau pe toate odată.</p></div><button class="btn btn-gold" data-approve-all="">Aprobă tot</button></section>' : '';
     view.innerHTML = '<p class="muted" style="margin-bottom:14px">' + intro + '</p>' + queue +
@@ -397,9 +397,9 @@
           '<div class="slots">' + m.slots.map(function (s) {
             var p = s.pending, who = s.name || (p && p.name) || '';
             var mine = who && who.toLowerCase() === mk, key = m.date + '|' + s.slot;
-            var btn = !who ? '<button class="btn btn-gold btn-xs" data-take="' + key + '">' + (phone() ? 'Iau' : 'Iau rolul') + '</button>'
+            var btn = !who ? (rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-ghost btn-xs" data-rasg="' + esc(key + '|' + s.label) + '">Asignează</button><button class="btn btn-gold btn-xs" data-take="' + key + '">Iau</button></span>' : '<button class="btn btn-gold btn-xs" data-take="' + key + '">' + (phone() ? 'Iau' : 'Iau rolul') + '</button>')
               : p && rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-gold btn-xs" data-ok="' + key + '">Aprobă</button><button class="btn btn-ghost btn-xs ico-btn" data-no="' + key + '" aria-label="Respinge cererea lui ' + esc(who) + '" title="Respinge">✕</button></span>'
-              : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + key + '">' + (mine ? 'Renunț' : p ? 'Retrage' : 'Eliberează') + '</button>' : '';
+              : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + key + '">' + (mine ? 'Renunț' : p ? 'Retrage' : rv ? 'Scoate' : 'Eliberează') + '</button>' : '';
             var src = p || s;
             var extra = src.title ? '<small>„' + esc(src.title) + '”' + (src.path ? ' · ' + esc(src.path) + (src.level ? ' L' + esc(src.level) : '') : '') + '</small>' : '';
             var av = who ? '<span class="avatar" style="overflow:hidden">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
@@ -454,6 +454,65 @@
     var p = v.split('|');
     api('unsign', { date: p[0], slot: p[1] }).then(function (r) { if (r.meetings) { cache.meetings = r.meetings; drawMeetings(r.meetings); } toast('Rolul e din nou liber.'); }).catch(fail);
   }
+
+  /* ── VPE: approve, remove and assign roles from every list that shows them ── */
+  var nk = function (n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  // Redraws the current page in place (no skeleton, same scroll position)
+  function redraw() {
+    var id = (location.hash || '#home').slice(1).split('/')[0], y = window.scrollY;
+    return (VIEWS[id] || VIEWS.home)().then(function () { window.scrollTo(0, y); }).catch(fail);
+  }
+  function meetingsNow() { return api('meetings').then(function (r) { cache.meetings = r.meetings; return r.meetings; }); }
+  // The agenda slot behind a role from someone's history (role key from the agendas, n for evaluators)
+  function slotOf(date, name, role, n) {
+    var m = (cache.meetings || []).filter(function (x) { return x.date === date; })[0];
+    if (!m) return null;
+    var want = ['tme', 'ttm', 'ge', 'timer', 'ah', 'gram'].indexOf(role) >= 0 ? 'roles.' + role : role === 'evaluator' && n ? 'speeches.' + (n - 1) + '.evaluator' : null;
+    var s = m.slots.filter(function (x) { return x.name && nk(x.name) === nk(name) && (want ? x.slot === want : role === 'speaker' ? /speaker$/.test(x.slot) : role === 'evaluator' && /evaluator$/.test(x.slot)); })[0];
+    return s ? s.slot : null;
+  }
+  // Buttons for one slot: a waiting request (approve / reject), a taken role (remove) or a free one (assign)
+  function rvBtns(date, slot, label, name, pending) {
+    if (!reviewer() || !slot) return '';
+    var k = esc(date + '|' + slot);
+    if (pending) return '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-gold btn-xs" data-rok="' + k + '">Aprobă</button><button class="btn btn-ghost btn-xs ico-btn" data-rno="' + k + '" aria-label="Respinge cererea lui ' + esc(pending) + '" title="Respinge">✕</button></span>';
+    if (name) return '<button class="btn btn-ghost btn-xs ico-btn" data-rdel="' + k + '|' + esc(name) + '" aria-label="Scoate-l pe ' + esc(name) + ' din rol" title="Scoate din rol">✕</button>';
+    return '<button class="btn btn-ghost btn-xs" data-rasg="' + k + '|' + esc(label) + '">Asignează</button>';
+  }
+  function peopleNames() {
+    var l = (realMe && realMe.people) || (WS && WS.ctx && WS.ctx.people) || [];
+    return l.map(function (p) { return p.name; }).filter(Boolean).sort(function (a, b) { return a.localeCompare(b, 'ro'); });
+  }
+  function assign(date, slot, label, after) {
+    var sp = /speaker$/.test(slot);
+    modal(label + ', ' + fmtDate(date), '<form class="stack" id="as-f"><label class="lbl">Cine ia rolul<input class="in" name="name" list="dl-asg" autocomplete="off" required placeholder="scrie numele" /></label>' +
+      '<datalist id="dl-asg">' + peopleNames().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      (sp ? '<label class="lbl">Titlul discursului<input class="in" name="title" maxlength="120" placeholder="se poate completa și mai târziu" /></label>' +
+        '<div class="grid g2"><label class="lbl">Path<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>' +
+        '<label class="lbl">Proiect<input class="in" name="project" maxlength="120" placeholder="ex. Ice Breaker" /></label>' : '') +
+      '<p class="muted small">Intră direct în agenda ședinței, fără cerere.</p>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Asignează</button></div></form>', function (el) {
+      el.querySelector('#as-f').onsubmit = function (e) {
+        e.preventDefault(); var f = new FormData(this), b = this.querySelector('.btn-gold'); b.disabled = true;
+        api('assign', { date: date, slot: slot, name: f.get('name'), speech: sp ? { title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') } : null }).then(function (r) {
+          closeModal(); cache.meetings = r.meetings; toast(r.name + ' e în agenda din ' + fmtDate(date) + ', ' + label + '.'); return after ? after(r) : redraw();
+        }).catch(function (er) { b.disabled = false; fail(er); });
+      };
+      setTimeout(function () { el.querySelector('[name=name]').focus(); }, 50);
+    });
+  }
+  view.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rok],[data-rno],[data-rdel],[data-rasg],[data-rsp]');
+    if (!b || !view.contains(b)) return;
+    e.stopPropagation();
+    var d = b.dataset, p;
+    if (d.rasg) { p = d.rasg.split('|'); return assign(p[0], p[1], p[2]); }
+    if (d.rsp) { p = d.rsp.split('|'); b.disabled = true; return api('speech-confirm', { id: p[0], ok: p[1] === '1' }).then(function () { toast(p[1] === '1' ? 'Discurs confirmat.' : 'Discurs șters.'); return redraw(); }).catch(function (er) { b.disabled = false; fail(er); }); }
+    if (d.rdel) { p = d.rdel.split('|'); if (!confirm('Îl scoți pe ' + p[2] + ' din rol? Rolul devine liber în agendă.')) return; b.disabled = true; return api('unsign', { date: p[0], slot: p[1] }).then(function (r) { if (r.meetings) cache.meetings = r.meetings; toast('Rolul e din nou liber.'); return redraw(); }).catch(function (er) { b.disabled = false; fail(er); }); }
+    var ok = !!d.rok; p = (d.rok || d.rno).split('|'); b.disabled = true;
+    api('signup-review', { date: p[0], slot: p[1], ok: ok }).then(function (r) { cache.meetings = r.meetings; toast(ok ? 'Aprobat. Rolul e în agendă.' : 'Cererea a fost respinsă.'); return redraw(); }).catch(function (er) { b.disabled = false; fail(er); });
+  }, true);
 
   /* ═════════ Role forms ═════════ */
   var FORM_TABS = [['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['tt', 'Table Topics'], ['eval', 'Evaluator'], ['ge', 'Evaluator general'], ['vote', 'Vot']];
@@ -1156,7 +1215,7 @@
         (list.length ? '<div class="list">' + list.slice(0, 10).map(function (p) { return '<div class="li">' + who(p.name, 26) + '<span class="grow"></span>' + pillOf(p.paidUntil < todayYmd() ? 'întârziat' : 'de plătit').replace('</span>', ' · ' + esc(fmtDate(p.paidUntil)) + '</span>') + '</div>'; }).join('') + '</div>' : '<div class="empty">Nicio cotizație nu expiră în următoarele 30 de zile.</div>');
     },
     openRoles: function () {
-      return '<div class="list">' + WS.ctx.meetings.map(function (m) { return '<div class="li"><div class="d"><b>' + new Date(m.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(m.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + (m.open ? '<b>' + m.open + ' libere</b> din ' + m.total + '<div class="muted small clip1">' + esc(m.free.join(', ')) + '</div>' : '<span class="pill good">complet</span>') + '</div>' + (m.lang === 'en' ? '<span class="pill">EN</span>' : '') + '</div>'; }).join('') + '</div>';
+      return '<div class="list">' + WS.ctx.meetings.map(function (m, mi) { return '<div class="li"><div class="d"><b>' + new Date(m.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(m.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + (m.open ? '<b>' + m.open + ' libere</b> din ' + m.total + (reviewer() && m.freeSlots && mi < 2 ? '<div class="row" style="gap:6px;margin-top:6px">' + m.freeSlots.map(function (f) { return '<button class="btn btn-ghost btn-xs" data-rasg="' + esc(m.date + '|' + f.slot + '|' + f.label) + '" title="Asignează">+ ' + esc(f.label) + '</button>'; }).join('') + '</div>' : '<div class="muted small clip1">' + esc(m.free.join(', ')) + '</div>') : '<span class="pill good">complet</span>') + '</div>' + (m.lang === 'en' ? '<span class="pill">EN</span>' : '') + '</div>'; }).join('') + '</div>';
     },
     speechQueue: function () {
       var sp = WS.ctx.speeches, wait = sp.filter(function (x) { return x.status === 'declarat'; }), ok = sp.filter(function (x) { return x.status === 'confirmat'; }).length,
@@ -1164,7 +1223,7 @@
       var can = WS.pos === 'vpe' || me.role === 'admin';
       return '<p class="muted small" style="margin-bottom:8px">' + (histN + ok) + ' confirmate în total (' + histN + ' din agendele clubului, deja confirmate' + (ok ? ', ' + ok + ' declarate și confirmate' : '') + '). Aici apar doar discursurile declarate în plus de membri.</p>' + (wait.length ? '<div class="list">' + wait.map(function (x) {
         return '<div class="li">' + who(x.name, 26) + '<div class="grow small">„' + esc(x.title || 'fără titlu') + '”<div class="muted">' + esc(fmtDate(x.date)) + (x.path ? ' · ' + esc(x.path) + ' L' + x.level : '') + (x.project ? ' · ' + esc(x.project) : '') + '</div></div>' +
-          (can ? '<button class="btn btn-gold btn-xs" data-sp="' + x.id + '|1">Confirmă</button><button class="btn btn-ghost btn-xs" data-sp="' + x.id + '|0">Respinge</button>' : '') + '</div>';
+          (can ? '<button class="btn btn-gold btn-xs" data-rsp="' + x.id + '|1">Confirmă</button><button class="btn btn-ghost btn-xs" data-rsp="' + x.id + '|0">Respinge</button>' : '') + '</div>';
       }).join('') + '</div>' : '<div class="empty">Niciun discurs de confirmat.</div>');
     },
     roleLeaders: function () {
@@ -1284,7 +1343,8 @@
       var m = WS.ctx.meetings[0];
       if (!m || !m.slots) return '';
       return '<h3 class="sig-t">Agenda următoarei ședințe <span class="pill' + (m.open ? ' gold' : ' good') + '">' + (m.open ? m.open + ' roluri libere' : 'completă') + '</span></h3><div class="agenda-mini">' + m.slots.map(function (x) {
-        return '<div class="am-row"><span class="muted small">' + esc(x.label) + '</span><span class="grow">' + (x.name ? who(x.name, 20) : '<i class="muted">liber</i>') + '</span>' + (x.name ? '<span class="pill good">Confirmat</span>' : '<span class="pill gold">Disponibil</span>') + '</div>';
+        var pn = x.pending && x.pending.name;
+        return '<div class="am-row"><span class="muted small">' + esc(x.label) + '</span><span class="grow">' + (x.name ? who(x.name, 20) : pn ? who(pn, 20) : '<i class="muted">liber</i>') + '</span>' + (x.name ? '<span class="pill good">Confirmat</span>' : pn ? '<span class="pill wait">Așteaptă</span>' : '<span class="pill gold">Disponibil</span>') + rvBtns(m.date, x.slot, x.label, x.name, pn) + '</div>';
       }).join('') + '</div>';
     },
     vppr: function () { return '<h3 class="sig-t">Content pipeline</h3>' + WIDGETS.contentPipeline(); },
@@ -1471,7 +1531,7 @@
   var PM = null;
   /* ═════════ Mentor dashboard: one tab per mentee ═════════ */
   var MT = null, MTI = 0;
-  VIEWS.mentor = function () { return api('mentor').then(function (r) { MT = r; drawMentor(); }); };
+  VIEWS.mentor = function () { return Promise.all([api('mentor'), reviewer() ? meetingsNow().catch(function () { return null; }) : null]).then(function (r) { MT = r[0]; drawMentor(); }); };
   function mentorSave(body, msg) {
     body.mentee = MT.mentees[MTI].name;
     return api('mentor-save', body).then(function (r) { MT = r; closeModal(); drawMentor(); if (msg) toast(msg); }).catch(fail);
@@ -1525,8 +1585,9 @@
         return '<div class="li"><span class="pill ' + (g.done ? 'good' : '') + '">' + (g.done ? 'atins' : esc(g.kind)) + '</span><div class="grow"' + (g.done ? ' style="color:var(--text-3)"' : '') + '>' + esc(g.t) + '<div class="muted small">' + [g.due ? 'până la ' + fmtShort(g.due) : '', g.from ? 'propus de ' + g.from.split(' ')[0] : ''].filter(Boolean).map(esc).join(' · ') + '</div></div></div>';
       }).join('') : '<div class="empty">Niciun obiectiv. Propune-i unul și îl vede în „Parcursul meu”.</div>') + '</div></section>' +
       // Speeches and roles
-      '<section class="card ws-sec"><h2>Discursuri și roluri</h2><div class="list">' + (x.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + (+u.date.slice(8)) + '</b><small>' + MONTHS[+u.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill gold">urmează</span></div>'; }).join('') +
-        x.speeches.filter(function (v) { return v.status === 'declarat'; }).map(function (v) { return '<div class="li"><div class="d"><b>' + (+v.date.slice(8)) + '</b><small>' + MONTHS[+v.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">„' + esc(v.title || 'fără titlu') + '”<div class="muted small">' + esc([v.path, v.project].filter(Boolean).join(' · ')) + '</div></div>' + pillOf('declarat') + '</div>'; }).join('') +
+      '<section class="card ws-sec"><h2>Discursuri și roluri</h2><div class="list">' + (x.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + (+u.date.slice(8)) + '</b><small>' + MONTHS[+u.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill gold">urmează</span>' + rvBtns(u.date, slotOf(u.date, x.name, u.role, u.n), ROLE_LABEL[u.role] || u.role, x.name) + '</div>'; }).join('') +
+        (reviewer() ? (cache.meetings || []).reduce(function (out, m) { m.slots.forEach(function (sl) { if (sl.pending && nk(sl.pending.name) === nk(x.name)) out.push('<div class="li"><div class="d"><b>' + (+m.date.slice(8)) + '</b><small>' + MONTHS[+m.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(sl.label) + (sl.pending.title ? '<div class="muted small">„' + esc(sl.pending.title) + '”</div>' : '') + '</div>' + '<span class="pill wait">în așteptare</span>' + rvBtns(m.date, sl.slot, sl.label, '', sl.pending.name) + '</div>'); }); return out; }, []).join('') : '') +
+        x.speeches.filter(function (v) { return v.status === 'declarat'; }).map(function (v) { return '<div class="li"><div class="d"><b>' + (+v.date.slice(8)) + '</b><small>' + MONTHS[+v.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">„' + esc(v.title || 'fără titlu') + '”<div class="muted small">' + esc([v.path, v.project].filter(Boolean).join(' · ')) + '</div></div>' + pillOf('declarat') + (reviewer() ? '<button class="btn btn-gold btn-xs" data-rsp="' + esc(v.id) + '|1">Confirmă</button><button class="btn btn-ghost btn-xs ico-btn" data-rsp="' + esc(v.id) + '|0" aria-label="Șterge discursul" title="Șterge">✕</button>' : '') + '</div>'; }).join('') +
         x.history.slice(0, WMORE.mthist ? 30 : 6).map(function (h) { return '<div class="li"><div class="d"><b>' + (+h.date.slice(8)) + '</b><small>' + MONTHS[+h.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[h.role] || h.role) + (h.title ? '<div class="muted small">„' + esc(h.title) + '”</div>' : '') + '</div></div>'; }).join('') || '<div class="empty">Niciun rol încă. Un rol de funcție e un început bun.</div>') +
         (x.history.length > 6 && !WMORE.mthist ? '<button class="btn btn-ghost btn-xs" id="mt-hist">Tot istoricul (' + x.history.length + ')</button>' : '') + '</div></section>' +
       '</div>';
@@ -1554,7 +1615,7 @@
     };
   }
 
-  VIEWS.parcurs = function () { return api('my').then(function (r) { PM = r; drawMy(); }); };
+  VIEWS.parcurs = function () { return Promise.all([api('my'), reviewer() ? meetingsNow().catch(function () { return null; }) : null]).then(function (r) { PM = r[0]; drawMy(); }); };
   // Speeches: everything in the club history (saved agendas and the 2025-2026 planner) is already confirmed;
   // only speeches a member declares later wait for VPE. Same speech on the same date counts once.
   function mySpeeches() {
@@ -1597,7 +1658,7 @@
         (club ? '<p class="muted small">Din exportul clubului: ' + PM.pathways.paths.map(function (p) { return esc(p.name) + ' L' + p.completed; }).join(', ') + (PM.pathways.titles && PM.pathways.titles.length ? ' · ' + esc(PM.pathways.titles.join(', ')) : '') + '</p>' : '') +
         '<div class="grid g2"><label class="lbl">Path<select class="in" id="my-path"><option value="">alege</option>' + PM.paths.map(function (p) { return '<option' + (p === m.path ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label><label class="lbl">Nivel finalizat<select class="in" id="my-level">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === m.level ? ' selected' : '') + '>' + (i || '-') + '</option>'; }).join('') + '</select></label></div>' +
         '<div class="row"><a class="btn btn-ghost btn-sm" href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">Pathways Basecamp ↗</a></div></div></section>' +
-      '<section class="card ws-sec"><h2>Următoarele mele roluri <a class="btn btn-ghost btn-xs" href="#roluri">Înscrie-te</a></h2><div class="list">' + (PM.upcoming.length ? PM.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + new Date(u.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(u.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill good">confirmat</span></div>'; }).join('') : '<div class="empty">Niciun rol programat.<br><a href="#roluri">Alege unul</a></div>') + '</div></section>' +
+      '<section class="card ws-sec"><h2>Următoarele mele roluri <a class="btn btn-ghost btn-xs" href="#roluri">Înscrie-te</a></h2><div class="list">' + (PM.upcoming.length ? PM.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + new Date(u.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(u.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill good">confirmat</span>' + rvBtns(u.date, slotOf(u.date, me.name, u.role, u.n), ROLE_LABEL[u.role] || u.role, me.name) + '</div>'; }).join('') : '<div class="empty">Niciun rol programat.<br><a href="#roluri">Alege unul</a></div>') + '</div></section>' +
       '<section class="card ws-sec"><h2>Obiectivele mele <button class="btn btn-ghost btn-xs" id="my-goal">+ Obiectiv</button></h2><div class="list">' + (m.goals.length ? m.goals.map(function (g) {
         return '<label class="check"><input type="checkbox" data-goal="' + g.id + '"' + (g.done ? ' checked' : '') + ' /><span class="grow"' + (g.done ? ' style="text-decoration:line-through;color:var(--text-3)"' : '') + '>' + esc(g.t) + (g.due ? ' <span class="muted small">până la ' + esc(fmtDate(g.due)) + '</span>' : '') + (g.from ? ' <span class="muted small">· propus de mentorul tău, ' + esc(g.from.split(' ')[0]) + '</span>' : '') + '</span><span class="pill">' + esc(g.kind) + '</span><button type="button" class="btn btn-ghost btn-xs" data-gdel="' + g.id + '" aria-label="Șterge">×</button></label>';
       }).join('') : '<div class="empty">Ce vrei să reușești în club? De exemplu: „Ice Breaker până în martie”.</div>') + '</div></section>' +
