@@ -198,6 +198,13 @@
       .catch(function (er) { $('login-err').textContent = er.message; });
   });
   $('b-back').addEventListener('click', function () { $('f-code').hidden = true; $('f-email').hidden = false; $('in-code').value = ''; $('in-email').focus(); });
+  // Light / dark theme, shared with the site through tm-theme
+  $('b-theme').addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0d10' : '#f4f6f9';
+    try { localStorage.setItem('tm-theme', t); } catch (e) {}
+  });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
   function applyViewAs() {
     var o = realMe.officers || {}, n = viewAs && viewAs !== 'membru' ? o[viewAs] : '';
@@ -252,7 +259,7 @@
       var nextHtml = next ? '<div class="card next stack">' +
         '<div class="row"><span class="pill gold">Următoarea ședință</span><span class="pill">' + (next.lang === 'en' ? 'în engleză' : 'în română') + '</span>' + (next.theme ? '<span class="pill">Tema: ' + esc(next.theme) + '</span>' : '') + '</div>' +
         '<div class="date">' + esc(fmtDate(next.date, true)) + ', 19:30</div>' +
-        '<p class="muted">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + (next.mine.length ? ' · tu ești <b style="color:#fff">' + esc(next.mine.join(', ')) + '</b>' : '') + '</p>' +
+        '<p class="muted">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + (next.mine.length ? ' · tu ești <b style="color:var(--text)">' + esc(next.mine.join(', ')) + '</b>' : '') + '</p>' +
         '<div class="row"><a class="btn btn-gold" href="#roluri">' + (next.open ? 'Ia un rol' : 'Vezi rolurile') + '</a>' + (officer() ? '<a class="btn btn-ghost" href="/admin/agenda">Deschide agenda</a>' : '') + '<a class="btn btn-ghost" href="#formulare">Formulare</a></div></div>' : '';
       var mineHtml = mine.length ? mine.map(function (x) { return '<div class="li"><div class="d"><b>' + new Date(x.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(x.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(x.role) + '</div></div>'; }).join('')
         : '<div class="empty">Nu ai niciun rol în următoarele ședințe.<br><a href="#roluri">Alege unul</a></div>';
@@ -793,11 +800,11 @@
   var nameKey = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' '); };
   VIEWS.membri = function () {
     view.innerHTML = '<div class="grid g2"><div class="card stack"><h2>Importă lista clubului (Excel)</h2>' +
-      '<p class="muted">Alege fișierul cu lista de membri (foaia cu coloanele Nume, Zile naștere, De când este în club, E-mail, Mentor, Cale educațională). Fișierul se citește aici, în browser. <b style="color:#fff">Coloana cu telefoane e ignorată și nu ajunge pe server.</b> Emailurile servesc doar la logarea cu cod.</p>' +
+      '<p class="muted">Alege fișierul cu lista de membri (foaia cu coloanele Nume, Zile naștere, De când este în club, E-mail, Mentor, Cale educațională). Fișierul se citește aici, în browser. <b style="color:var(--text)">Coloana cu telefoane e ignorată și nu ajunge pe server.</b> Emailurile servesc doar la logarea cu cod.</p>' +
       '<input type="file" class="in" id="mx-file" accept=".xlsx,.xls,.csv" /><div id="mx-out"></div></div>' +
       '<div class="card stack"><h2>Alte unelte pentru membri</h2><div class="list">' +
       [['/membri', 'Profiluri și progres Pathways', 'cine n-a mai avut rol, cotizații, mentori'], ['/admin/membri', 'Import din exportul Toastmasters', 'funcții în club, credențiale, plăți'], ['/admin/ecusoane', 'Ecusoane', 'pentru ședință'], ['/admin/cuvant', 'Cuvântul serii', 'pentru gramatician']].map(function (x) {
-        return '<a class="li" href="' + x[0] + '" style="color:#fff;text-decoration:none"><div class="grow"><b>' + x[1] + '</b><div class="muted small">' + x[2] + '</div></div>' + svg('ext').replace('<svg', '<svg width="16" height="16"') + '</a>';
+        return '<a class="li" href="' + x[0] + '" style="color:var(--text);text-decoration:none"><div class="grow"><b>' + x[1] + '</b><div class="muted small">' + x[2] + '</div></div>' + svg('ext').replace('<svg', '<svg width="16" height="16"') + '</a>';
       }).join('') + '</div></div></div>';
     $('mx-file').onchange = function () { if (this.files[0]) readExcel(this.files[0]); };
     return Promise.resolve();
@@ -1192,7 +1199,7 @@
     var mp = ws ? mandateProgress() : null;
     var prep = PREP[pos] || ['#formulare', 'Formulare roluri'];
     var nextCard = next ? '<div class="hero-card"><small>Următoarea ședință</small><b>' + esc(fmtShort(next.date)) + ' · 19:30</b>' +
-      '<span class="muted small">' + (next.mine.length ? 'Rolul tău: <b style="color:#fff">' + esc(next.mine.join(', ')) + '</b> <span class="pill good">Confirmat</span>' : next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + '</span>' +
+      '<span class="muted small">' + (next.mine.length ? 'Rolul tău: <b style="color:var(--text)">' + esc(next.mine.join(', ')) + '</b> <span class="pill good">Confirmat</span>' : next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + '</span>' +
       '<span class="row" style="gap:6px;margin-top:6px"><a class="btn btn-gold btn-xs" href="' + (officer() ? '/admin/agenda' : '#roluri') + '">Agenda</a><a class="btn btn-ghost btn-xs" href="' + prep[0] + '">' + (pos ? 'Pregătire' : 'Ia un rol') + '</a></span></div>' : '';
     var third = '';
     if (ws) third = '<div class="hero-card"><small>Progres obiective mandat</small><b>' + (mp == null ? '-' : mp + '%') + '</b><div class="stat-bar"><i style="width:' + (mp || 0) + '%"></i></div><span class="muted small">' + (mp == null ? '<a href="#rol/pres">Adaugă obiective în Club Success Plan</a>' : (wsItems('pres', 'obiective') || []).length + ' obiective în Club Success Plan') + '</span></div>';
