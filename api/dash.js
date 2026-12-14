@@ -43,6 +43,10 @@
 //   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
 //                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
 //   POST ?action=member-delete { id }           VPM or admin
+//   POST ?action=sheet-push { secret, grid }      from the Apps Script in the club's Google Sheet (see _lib/sheet.js):
+//                                               changed cells become role requests that wait for VPE
+//   GET  ?action=sheet-setup                    admin: sync status and the script to paste in the sheet
+//   POST ?action=sheet-config { url }           admin: the script's web app URL (tested with a ping); url '' turns sync off
 //   POST ?action=feedback { text, anon }        goes to the President's dashboard, "Sugestii de la membri"
 //
 // Storage: Upstash Redis (see _lib/store.js). Agendas use the same keys as /admin/agenda, so a role
@@ -51,6 +55,7 @@ const crypto = require('crypto');
 const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('./_lib/store');
 const { sign: signBoard, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
 const { sendMail, reminderPlan } = require('./_lib/reminders');
+const SH = require('./_lib/sheet');
 
 const COOKIE = 'tm_dash';
 const SESSION_DAYS = 30;
@@ -304,7 +309,8 @@ async function meetings(s, n = 8) {
   return dates.map((date, i) => {
     const a = ags[i] || {};
     const slots = slotsOf(a);
-    slots.forEach((x) => { const p = pend[i][x.slot]; if (p && !x.name) x.pending = p; });
+    // A request for a free role, or one from the Google Sheet that replaces or clears a taken role
+    slots.forEach((x) => { const p = pend[i][x.slot]; if (p && (!x.name || p.replace || p.remove)) x.pending = p; });
     return { date, lang: a.lang || (isLastWednesday(date) ? 'en' : 'ro'), theme: a.theme || '', word: a.word || '', saved: !!ags[i],
       president: (a.roles && a.roles.president) || '', slots, open: slots.filter((x) => !x.name && !x.pending).length,
       waiting: slots.filter((x) => x.pending).length,
@@ -338,6 +344,7 @@ async function saveAgenda(a) {
   const cmds = [['SET', k('agenda:' + a.date), JSON.stringify(a)], ['ZADD', k('agenda:index'), Date.parse(a.date), a.date]];
   if (names.length) cmds.push(['SADD', k('agenda:names'), ...new Set(names)]);
   await pipeline(cmds);
+  await SH.pushAgendas([a], slotsOf);
 }
 async function signup(req, res, s, take) {
   const { date, slot, speech } = parseBody(req);
@@ -418,7 +425,7 @@ async function reviewSignups(req, res, s, all) {
   if (!dates.every((d) => isDate(d) && upcoming.includes(d))) return res.status(400).json({ error: 'Alege una dintre ședințele următoare.' });
   const [ags, pend] = await Promise.all([agendasFor(dates), pendingFor(dates)]);
   let approved = 0, rejected = 0;
-  const cmds = [];
+  const cmds = [], revert = [];
   for (let i = 0; i < dates.length; i++) {
     const p = pend[i];
     const slots = all ? Object.keys(p) : [str(b.slot, 40)];
@@ -429,15 +436,18 @@ async function reviewSignups(req, res, s, all) {
       const r = p[slot];
       if (!r) continue;
       delete p[slot];
-      if (!all && b.ok === false) { rejected++; continue; }
+      if (!all && b.ok === false) { rejected++; if (r.from === 'sheet' && !revert.includes(a)) revert.push(a); continue; }
       const cur = (slotsOf(a).find((x) => x.slot === slot) || {}).name;
-      if (cur) { rejected++; continue; }               // someone was placed there meanwhile
+      if (r.remove) { if (cur) { setSlot(a, slot, '', null); touched = true; } approved++; continue; }
+      if (cur && !r.replace) { rejected++; continue; }   // someone was placed there meanwhile
       if (setSlot(a, slot, r.name, r) === null) continue;
       touched = true; approved++;
     }
-    cmds.push(savePending(dates[i], p));
+    await pipeline([savePending(dates[i], p)]);   // before the agenda: the sheet push reads what still waits
     if (touched) await saveAgenda(a);
   }
+  // A rejected change from the sheet: the sheet gets the agenda's value back
+  if (revert.length) await SH.pushAgendas(revert, slotsOf);
   if (cmds.length) await pipeline(cmds);
   return res.status(200).json({ ok: true, approved, rejected, meetings: await meetings(s) });
 }
@@ -482,6 +492,70 @@ async function memberEdit(req, res, s, del) {
     effects.push('onboarding la VPM', 'cotizație la Trezorier', 'mentorat la VPE');
   }
   return res.status(200).json(Object.assign(await membersView(s), { effects, saved: del ? out.name : out.member.name, id: del ? '' : out.member.id }));
+}
+
+// ── Google Sheet sync (see _lib/sheet.js) ────────────────────────────────────────────────────
+async function sheetPush(req, res) {
+  const b = parseBody(req);
+  if (!safeEqual(String(b.secret || ''), SH.sheetSecret())) return res.status(403).json({ error: 'secret greșit' });
+  const grid = SH.parseGrid(b.grid);
+  const { members, officers } = await roster();
+  const { cfg, snap } = await SH.readCfg();
+  const dates = nextMeetings(12).filter((d) => grid[d]);
+  const [ags, pend] = await Promise.all([agendasFor(dates), pendingFor(dates)]);
+  let changes = 0;
+  const cmds = [], fill = [];
+  dates.forEach((d, i) => {
+    const cur = {};
+    slotsOf(ags[i] || blankAgenda(d, officers)).forEach((x) => { cur[x.slot] = x.name; });
+    const p = pend[i];
+    let touched = false;
+    Object.entries(grid[d]).forEach(([slot, txt]) => {
+      const prev = (snap[d] || {})[slot];
+      if (prev !== undefined && SH.same(prev, txt)) return;          // this cell did not change in the sheet
+      const name = SH.matchName(txt, members);
+      // First time this meeting is seen: an empty cell where the agenda has someone is filled from the site
+      if (prev === undefined && !name && cur[slot]) { if (!fill.includes(i)) fill.push(i); return; }
+      if (SH.same(name, cur[slot])) {                                  // the sheet now says what the agenda says
+        if (p[slot] && p[slot].from === 'sheet') { delete p[slot]; touched = true; }
+        return;
+      }
+      // The newest change wins: it replaces any earlier request for this role
+      p[slot] = { name, from: 'sheet', at: Date.now(), replace: !!(cur[slot] && name), remove: !name };
+      changes++; touched = true;
+    });
+    if (touched) cmds.push(savePending(d, p));
+    snap[d] = grid[d];
+  });
+  cfg.in = { at: Date.now(), changes, dates: dates.length };
+  cmds.push(['SET', k('sheet:cfg'), JSON.stringify(cfg)], ['SET', k('sheet:snap'), JSON.stringify(snap)]);
+  await pipeline(cmds);
+  if (fill.length) await SH.pushAgendas(fill.map((i) => ags[i]).filter(Boolean), slotsOf);
+  return res.status(200).json({ ok: true, changes, meetings: dates.length, filled: fill.length });
+}
+async function sheetSetup(req, res, s) {
+  if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
+  const { cfg } = await SH.readCfg();
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  // On dev the script must reach the branch's fixed address, not one deployment
+  const site = ENV === 'preview' && process.env.VERCEL_BRANCH_URL ? process.env.VERCEL_BRANCH_URL : host;
+  return res.status(200).json({ url: cfg.url || '', in: cfg.in || null, out: cfg.out || null, env: ENV, site, script: SH.scriptText(`https://${site}/api/dash?action=sheet-push`, 'Planificare') });
+}
+async function sheetConfig(req, res, s) {
+  if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
+  const url = str(parseBody(req).url, 300);
+  const { cfg } = await SH.readCfg();
+  if (!url) { delete cfg.url; await pipeline([['SET', k('sheet:cfg'), JSON.stringify(cfg)]]); return res.status(200).json({ ok: true, off: true }); }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return res.status(400).json({ error: 'Linkul trebuie să fie URL-ul web app-ului, de forma https://script.google.com/macros/s/.../exec' });
+  let j = null;
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ secret: SH.sheetSecret(), ping: true }), redirect: 'follow' });
+    j = await r.json().catch(() => null);
+  } catch (e) { return res.status(502).json({ error: 'Nu am putut ajunge la script: ' + String(e.message || e).slice(0, 120) }); }
+  if (!j || !j.ok) return res.status(400).json({ error: 'Scriptul a răspuns, dar nu a acceptat: ' + ((j && j.error) || 'răspuns neașteptat') + '. Verifică dacă e scriptul copiat de aici și deploy-ul e „Anyone”.' });
+  cfg.url = url;
+  await pipeline([['SET', k('sheet:cfg'), JSON.stringify(cfg)]]);
+  return res.status(200).json({ ok: true, sheet: j.sheet });
 }
 
 // ── Home ───────────────────────────────────────────────────────────────────────────────────
@@ -713,7 +787,7 @@ async function workspaceContext(s) {
   speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
   return {
     officers, today, members: members.length,
-    meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '' } : undefined })) })),
+    meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '', from: x.pending.from || '', replace: !!x.pending.replace, remove: !!x.pending.remove } : undefined })) })),
     events: (parseJson(rawEvents) || []).filter((e) => e.date >= today).slice(0, 6),
     board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
     people, speeches: speeches.slice(0, 80),
@@ -895,6 +969,7 @@ module.exports = async function handler(req, res) {
   try {
     if (action === 'dev' && req.method === 'GET') return devLogin(req, res);
     if (action === 'seed' && req.method === 'GET') return await seedRoster(req, res);
+    if (action === 'sheet-push' && req.method === 'POST') return configured() ? await sheetPush(req, res) : res.status(503).json({ error: 'fără bază de date' });
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
     if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
     if (action === 'verify' && req.method === 'POST') return await verifyCode(req, res);
@@ -1061,6 +1136,8 @@ module.exports = async function handler(req, res) {
       else await pipeline([['HSET', k('dash:speeches'), sp.id, JSON.stringify(Object.assign(sp, { status: 'confirmat', by: s.name, ok: Date.now() }))]]);
       return res.status(200).json({ ok: true });
     }
+    if (action === 'sheet-setup' && req.method === 'GET') return await sheetSetup(req, res, s);
+    if (action === 'sheet-config' && req.method === 'POST') return await sheetConfig(req, res, s);
     if (action === 'members' && req.method === 'GET') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii văd lista membrilor.' });
       return res.status(200).json(await membersView(s));
@@ -1084,3 +1161,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Eroare pe server. Mai încearcă o dată.' });
   }
 };
+
+module.exports.slotsOf = slotsOf;

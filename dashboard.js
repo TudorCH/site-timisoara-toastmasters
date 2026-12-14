@@ -395,15 +395,19 @@
           '<span class="pill ' + (m.open ? 'gold' : 'good') + '">' + (m.open ? m.open + ' libere' : 'complet') + '</span>' +
           (rv && m.waiting > 1 ? '<button class="btn btn-ghost btn-xs" data-approve-all="' + m.date + '">Aprobă tot</button>' : '') + '</div></div>' +
           '<div class="slots">' + m.slots.map(function (s) {
-            var p = s.pending, who = s.name || (p && p.name) || '';
+            var p = s.pending;
+            if (p && (p.replace || p.remove) && !rv) p = null;   // only VPE sees changes from the sheet to taken roles
+            var who = s.name || (p && p.name) || '';
             var mine = who && who.toLowerCase() === mk, key = m.date + '|' + s.slot;
             var btn = !who ? (rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-ghost btn-xs" data-rasg="' + esc(key + '|' + s.label) + '">Asignează</button><button class="btn btn-gold btn-xs" data-take="' + key + '">Iau</button></span>' : '<button class="btn btn-gold btn-xs" data-take="' + key + '">' + (phone() ? 'Iau' : 'Iau rolul') + '</button>')
               : p && rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-gold btn-xs" data-ok="' + key + '">Aprobă</button><button class="btn btn-ghost btn-xs ico-btn" data-no="' + key + '" aria-label="Respinge cererea lui ' + esc(who) + '" title="Respinge">✕</button></span>'
               : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + key + '">' + (mine ? 'Renunț' : p ? 'Retrage' : rv ? 'Scoate' : 'Eliberează') + '</button>' : '';
             var src = p || s;
             var extra = src.title ? '<small>„' + esc(src.title) + '”' + (src.path ? ' · ' + esc(src.path) + (src.level ? ' L' + esc(src.level) : '') : '') + '</small>' : '';
+            if (p && p.remove) extra = '<small class="wait-t">Sheet: rol golit</small>';
+            else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
             var av = who ? '<span class="avatar" style="overflow:hidden">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
-            return '<div class="slot' + (!who ? ' open' : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">așteaptă VPE</span>' : '') + '</small>' +
+            return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
               (who ? '<b>' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
@@ -1045,7 +1049,7 @@
       '<label class="lbl">Nume complet (ca în exportul Toastmasters)<input class="in" name="fullName" maxlength="80" value="' + esc(m.fullName) + '"' + dis + ' placeholder="opțional" /></label>' +
       (can ? '<label class="lbl span2">Email (pentru logarea cu cod; mai multe, separate prin virgulă)<input class="in" name="emails" type="text" inputmode="email" value="' + esc((m.emails || []).join(', ')) + '" /></label>' : '') +
       '<label class="lbl">Funcție în club<input class="in" name="position" maxlength="60" value="' + esc(m.position) + '" list="dl-pos"' + dis + ' placeholder="ex. Vice President Membership" /></label>' +
-      '<label class="lbl">Mentor<input class="in" name="mentor" maxlength="60" value="' + esc(m.mentor) + '" list="dl-mb" autocomplete="off"' + dis + ' placeholder="nimeni" /></label>' +
+      '<label class="lbl">Mentor<select class="in" name="mentor"' + dis + '><option value="">nimeni</option>' + (m.mentor && others.indexOf(m.mentor) < 0 ? [m.mentor] : []).concat(others).map(function (n) { return '<option' + (n === m.mentor ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
       '<label class="lbl">Membru din<input class="in" name="memberSince" type="date" value="' + esc(m.memberSince) + '"' + dis + ' /></label>' +
       '<label class="lbl">Data înscrierii (ultima)<input class="in" name="joined" type="date" value="' + esc(m.joined) + '"' + dis + ' /></label>' +
       '<label class="lbl">Cotizație plătită până la<input class="in" name="paidUntil" type="date" value="' + esc(m.paidUntil) + '"' + dis + ' /></label>' +
@@ -1207,8 +1211,8 @@
 
   /* ═════════ Settings (officers) ═════════ */
   VIEWS.setari = function () {
-    return Promise.all([api('forms'), role() === 'admin' && me.env !== 'production' ? api('devlink').catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) {
-      var f = r[0].forms, dev = r[1];
+    return Promise.all([api('forms'), role() === 'admin' && me.env !== 'production' ? api('devlink').catch(function () { return null; }) : Promise.resolve(null), role() === 'admin' ? api('sheet-setup').catch(function () { return null; }) : null]).then(function (r) {
+      var f = r[0].forms, dev = r[1], sh = r[2];
       var timerRows = Object.keys(f.timer).map(function (k) { return '<tr><td>' + esc(TIMER_LABEL[k] || k) + '</td>' + [0, 1, 2].map(function (i) { return '<td><input class="in in-sm" type="number" step="0.25" min="0.25" max="30" data-t="' + k + '|' + i + '" value="' + f.timer[k][i] + '" style="width:76px" /></td>'; }).join('') + '</tr>'; }).join('');
       view.innerHTML = '<div class="grid g2" style="align-items:start"><div class="card stack"><h2>Formularele de roluri</h2>' +
         '<label class="lbl">Tema formularelor<select class="in" id="s-theme">' + [['navy', 'Navy'], ['maroon', 'Maroon'], ['gold', 'Auriu'], ['light', 'Luminos'], ['contrast', 'Contrast mare']].map(function (t) { return '<option value="' + t[0] + '"' + (f.theme === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
@@ -1217,7 +1221,7 @@
         '<label class="lbl">Cuvinte de umplutură pentru Ah-counter (separate prin virgulă)<input class="in" id="s-fill" value="' + esc(f.fillers.join(', ')) + '" /></label>' +
         '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label>' +
         '<div class="row"><button class="btn btn-gold" id="s-save">Salvează</button></div></div>' +
-        '<div class="stack" style="gap:14px">' + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
+        '<div class="stack" style="gap:14px">' + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
         '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Președinte, VP Educație și emailurile din ADMIN_EMAILS. Tot, plus statistici și „Vezi ca”.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică dashboardul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">Acasă, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.</span></div></div></div></div></div>';
       $('s-save').onclick = function () {
         var forms = { theme: $('s-theme').value, roles: {}, timer: {}, fillers: $('s-fill').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean), vote: $('s-vote').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) };
@@ -1226,8 +1230,32 @@
         api('forms-save', { forms: forms }).then(function () { toast('Setările formularelor sunt salvate.'); }).catch(fail);
       };
       if ($('s-copy')) $('s-copy').onclick = function () { navigator.clipboard.writeText($('s-dev').value).then(function () { toast('Link copiat.'); }); };
+      if (sh) bindSheet(sh);
     });
   };
+  // Google Sheet ("Planificare 2027") ↔ agendas: setup and status
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'acum' : m < 60 ? 'acum ' + m + ' min' : m < 1440 ? 'acum ' + Math.round(m / 60) + ' h' : new Date(t).toLocaleString('ro-RO'); }
+  function sheetCard(sh) {
+    var st = sh.url ? '<span class="pill good">conectat</span>' : '<span class="pill">neconectat</span>';
+    var inn = sh.in ? 'Ultima citire din sheet: ' + ago(sh.in.at) + (sh.in.changes ? ', ' + sh.in.changes + (sh.in.changes === 1 ? ' schimbare trimisă la VPE' : ' schimbări trimise la VPE') : ', nimic nou') + '.' : 'Sheet-ul nu a trimis încă nimic.';
+    var out = sh.out ? 'Ultima scriere în sheet: ' + ago(sh.out.at) + (sh.out.ok ? ', reușită.' : ', <b style="color:var(--bad-text)">eșuată</b> (' + esc(sh.out.error) + ').') : '';
+    return '<div class="card stack"><h2>Sincronizare cu Google Sheets ' + st + '</h2>' +
+      '<p class="muted small">Rolurile din „Planificare 2027” și agendele de pe site se țin la zi în ambele sensuri. Ce scrie cineva în sheet ajunge la VPE ca cerere și intră în agendă abia după aprobare. Ce aprobă sau asignează VPE pe site se scrie în sheet. Dacă VPE respinge, celula din sheet revine la ce e în agendă. Cea mai recentă schimbare înlocuiește cererea mai veche pentru același rol.</p>' +
+      (sh.env !== 'production' ? '<p class="small" style="margin:0"><b>Atenție:</b> ești pe dev. Un sheet legat de aici primește datele de test de pe dev. Pentru test, folosește o copie a sheet-ului.</p>' : '') +
+      '<p class="small muted" style="margin:0">' + inn + (out ? '<br>' + out : '') + '</p>' +
+      '<ol class="small" style="margin:0;padding-left:18px;line-height:1.6"><li>Deschide sheet-ul, Extensii → Apps Script, șterge ce e acolo și lipește scriptul.</li><li>Salvează și rulează o dată funcția <b>setup</b>. Acceptă permisiunile.</li><li>Deploy → New deployment → Web app. Execute as: <b>Me</b>, Who has access: <b>Anyone</b>. Copiază URL-ul aici.</li></ol>' +
+      '<div class="row"><button class="btn btn-ghost btn-sm" id="sh-copy">Copiază scriptul</button></div>' +
+      '<label class="lbl">URL-ul web app-ului<input class="in" id="sh-url" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(sh.url) + '" /></label>' +
+      '<div class="row"><button class="btn btn-gold btn-sm" id="sh-save">' + (sh.url ? 'Salvează și testează' : 'Conectează') + '</button>' + (sh.url ? '<button class="btn btn-ghost btn-sm" id="sh-off">Deconectează</button>' : '') + '</div></div>';
+  }
+  function bindSheet(sh) {
+    $('sh-copy').onclick = function () { navigator.clipboard.writeText(sh.script).then(function () { toast('Scriptul e copiat. Lipește-l în Apps Script.'); }, function () { modal('Scriptul pentru sheet', '<textarea class="in" rows="16" readonly style="font-family:monospace;font-size:12px">' + esc(sh.script) + '</textarea>'); }); };
+    $('sh-save').onclick = function () {
+      var b = this; b.disabled = true;
+      api('sheet-config', { url: $('sh-url').value.trim() }).then(function (r) { toast(r.off ? 'Sincronizarea e oprită.' : 'Conectat la sheet-ul „' + r.sheet + '”.'); return redraw(); }).catch(function (e) { b.disabled = false; fail(e); });
+    };
+    if ($('sh-off')) $('sh-off').onclick = function () { if (confirm('Oprești sincronizarea cu sheet-ul?')) api('sheet-config', { url: '' }).then(function () { toast('Sincronizarea e oprită.'); return redraw(); }).catch(fail); };
+  }
 
   /* ═════════ Role dashboards (spec in /dashboard-roles.js, data from /api/dash?action=ws) ═════════ */
   var RS = window.TM_ROLES, WS = null, WPOS = '', WMORE = {};
@@ -1460,8 +1488,9 @@
       var m = WS.ctx.meetings[0];
       if (!m || !m.slots) return '';
       return '<h3 class="sig-t">Agenda următoarei ședințe <span class="pill' + (m.open ? ' gold' : ' good') + '">' + (m.open ? m.open + ' roluri libere' : 'completă') + '</span></h3><div class="agenda-mini">' + m.slots.map(function (x) {
-        var pn = x.pending && x.pending.name;
-        return '<div class="am-row"><span class="muted small">' + esc(x.label) + '</span><span class="grow">' + (x.name ? who(x.name, 20) : pn ? who(pn, 20) : '<i class="muted">liber</i>') + '</span>' + (x.name ? '<span class="pill good">Confirmat</span>' : pn ? '<span class="pill wait">Așteaptă</span>' : '<span class="pill gold">Disponibil</span>') + rvBtns(m.date, x.slot, x.label, x.name, pn) + '</div>';
+        var P = x.pending, pn = P ? (P.name || x.name || 'golire') : '';
+        var note = P && P.remove ? '<div class="muted small">Sheet: rol golit</div>' : P && P.replace ? '<div class="muted small">Sheet: ' + esc(P.name) + ' în loc</div>' : '';
+        return '<div class="am-row"><span class="muted small">' + esc(x.label) + '</span><span class="grow">' + (x.name ? who(x.name, 20) : P ? who(P.name, 20) : '<i class="muted">liber</i>') + note + '</span>' + (P ? '<span class="pill wait">' + (P.from === 'sheet' ? 'Din sheet' : 'Așteaptă') + '</span>' : x.name ? '<span class="pill good">Confirmat</span>' : '<span class="pill gold">Disponibil</span>') + rvBtns(m.date, x.slot, x.label, x.name, pn) + '</div>';
       }).join('') + '</div>';
     },
     vppr: function () { return '<h3 class="sig-t">Content pipeline</h3>' + WIDGETS.contentPipeline(); },
@@ -1585,7 +1614,11 @@
     it = it || { f: Object.assign({}, preset || {}) };
     var fld = function (fd) {
       var k = fd[0], v = it.f[k] == null ? '' : it.f[k], dis = can ? '' : ' disabled', t = fd[2];
-      var input = t === 'l' ? '<textarea class="in" name="' + k + '" rows="3"' + dis + '>' + esc(v) + '</textarea>'
+      // A person: a drop-down with the club's members; "Altcineva" turns it into a text box (guests, trainers)
+      var mem = t === 'n' ? WS.ctx.people.map(function (x) { return x.name; }).sort(function (a, b) { return a.localeCompare(b, 'ro'); }) : null;
+      if (mem && v && mem.indexOf(v) < 0) mem.unshift(v);
+      var input = mem ? '<select class="in" name="' + k + '" data-person' + dis + '><option value="">alege</option>' + mem.map(function (n) { return '<option' + (n === v ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="__alt">Altcineva (scriu numele)</option></select>'
+        : t === 'l' ? '<textarea class="in" name="' + k + '" rows="3"' + dis + '>' + esc(v) + '</textarea>'
         : t === 's' ? '<select class="in" name="' + k + '"' + dis + '><option value="">alege</option>' + fd[3].map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'
         : '<input class="in" name="' + k + '" value="' + esc(v) + '"' + (t === 'd' ? ' type="date"' : t === 'num' || t === 'm' ? ' type="number" step="any" inputmode="decimal"' : t === 'n' ? ' list="dl-mem" autocomplete="off"' : '') + dis + ' />';
       return '<label class="lbl' + (t === 'l' ? ' span2' : '') + '">' + esc(fd[1]) + (t === 'm' ? ' (lei)' : '') + input + '</label>';
@@ -1594,6 +1627,13 @@
       (it.by ? '<p class="muted small">Ultima modificare: ' + esc(it.by) + (it.at ? ', ' + esc(new Date(it.at).toLocaleDateString('ro-RO')) : '') + '</p>' : '') +
       '<div class="row" style="justify-content:space-between">' + (it.id && can ? '<button type="button" class="btn btn-danger" id="ws-del">Șterge</button>' : '<span></span>') +
       '<span class="row"><button type="button" class="btn btn-ghost" data-close>' + (can ? 'Anulează' : 'Închide') + '</button>' + (can ? '<button class="btn btn-gold">Salvează</button>' : '') + '</span></div></form>', function () {
+      $('ws-f').querySelectorAll('[data-person]').forEach(function (sel) {
+        sel.onchange = function () {
+          if (sel.value !== '__alt') return;
+          var i = document.createElement('input'); i.className = 'in'; i.name = sel.name; i.maxLength = 80; i.placeholder = 'numele persoanei';
+          sel.replaceWith(i); i.focus();
+        };
+      });
       $('ws-f').onsubmit = function (e) {
         e.preventDefault(); var fd = new FormData(this), f = {};
         sec.f.forEach(function (x) { f[x[0]] = fd.get(x[0]) || ''; });
@@ -1703,7 +1743,7 @@
       }).join('') : '<div class="empty">Niciun obiectiv. Propune-i unul și îl vede în „Parcursul meu”.</div>') + '</div></section>' +
       // Speeches and roles
       '<section class="card ws-sec"><h2>Discursuri și roluri</h2><div class="list">' + (x.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + (+u.date.slice(8)) + '</b><small>' + MONTHS[+u.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill gold">urmează</span>' + rvBtns(u.date, slotOf(u.date, x.name, u.role, u.n), ROLE_LABEL[u.role] || u.role, x.name) + '</div>'; }).join('') +
-        (reviewer() ? (cache.meetings || []).reduce(function (out, m) { m.slots.forEach(function (sl) { if (sl.pending && nk(sl.pending.name) === nk(x.name)) out.push('<div class="li"><div class="d"><b>' + (+m.date.slice(8)) + '</b><small>' + MONTHS[+m.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(sl.label) + (sl.pending.title ? '<div class="muted small">„' + esc(sl.pending.title) + '”</div>' : '') + '</div>' + '<span class="pill wait">în așteptare</span>' + rvBtns(m.date, sl.slot, sl.label, '', sl.pending.name) + '</div>'); }); return out; }, []).join('') : '') +
+        (reviewer() ? (cache.meetings || []).reduce(function (out, m) { m.slots.forEach(function (sl) { if (sl.pending && sl.pending.name && nk(sl.pending.name) === nk(x.name)) out.push('<div class="li"><div class="d"><b>' + (+m.date.slice(8)) + '</b><small>' + MONTHS[+m.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(sl.label) + (sl.pending.title ? '<div class="muted small">„' + esc(sl.pending.title) + '”</div>' : '') + '</div>' + '<span class="pill wait">în așteptare</span>' + rvBtns(m.date, sl.slot, sl.label, '', sl.pending.name) + '</div>'); }); return out; }, []).join('') : '') +
         x.speeches.filter(function (v) { return v.status === 'declarat'; }).map(function (v) { return '<div class="li"><div class="d"><b>' + (+v.date.slice(8)) + '</b><small>' + MONTHS[+v.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">„' + esc(v.title || 'fără titlu') + '”<div class="muted small">' + esc([v.path, v.project].filter(Boolean).join(' · ')) + '</div></div>' + pillOf('declarat') + (reviewer() ? '<button class="btn btn-gold btn-xs" data-rsp="' + esc(v.id) + '|1">Confirmă</button><button class="btn btn-ghost btn-xs ico-btn" data-rsp="' + esc(v.id) + '|0" aria-label="Șterge discursul" title="Șterge">✕</button>' : '') + '</div>'; }).join('') +
         x.history.slice(0, WMORE.mthist ? 30 : 6).map(function (h) { return '<div class="li"><div class="d"><b>' + (+h.date.slice(8)) + '</b><small>' + MONTHS[+h.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[h.role] || h.role) + (h.title ? '<div class="muted small">„' + esc(h.title) + '”</div>' : '') + '</div></div>'; }).join('') || '<div class="empty">Niciun rol încă. Un rol de funcție e un început bun.</div>') +
         (x.history.length > 6 && !WMORE.mthist ? '<button class="btn btn-ghost btn-xs" id="mt-hist">Tot istoricul (' + x.history.length + ')</button>' : '') + '</div></section>' +

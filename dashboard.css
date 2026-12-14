@@ -578,3 +578,9 @@ button.who:hover { background: var(--soft); }
   .mb-side { display: none; }
   .mb-under { display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
 }
+
+/* VPE: a free role has two buttons (assign, take); on the wide grid they go under the label */
+@media (min-width: 901px) {
+  .slot.rvfree { flex-wrap: wrap; }
+  .slot.rvfree .review-btns { width: 100%; justify-content: flex-end; }
+}
