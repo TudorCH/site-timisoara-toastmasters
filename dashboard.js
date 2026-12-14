@@ -9,7 +9,7 @@
   // Dev links open straight into "Vezi ca" (/dashboard?as=vpe); the server still checks the real rights
   var asQ = new URLSearchParams(location.search).get('as');
   if (asQ !== null) {
-    viewAs = /^[a-z]{2,6}$/.test(asQ) ? asQ : '';
+    viewAs = /^[a-z]{2,6}$/.test(asQ) || /^m:[\w-]{1,80}$/.test(asQ) ? asQ : '';
     try { sessionStorage.setItem('tm-viewas', viewAs); } catch (e) { /* private mode */ }
     history.replaceState(null, '', location.pathname + location.hash);
   }
@@ -27,8 +27,15 @@
   var phone = function () { return window.matchMedia('(max-width: 900px)').matches; };
   var todayYmd = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }); };
   // "Vezi ca" (admin only): a position (pres, vpe, ...) or "membru"; the server applies the same rights
+  // or "m:<id>", one specific member with that person's own role
+  var person = function () {
+    if (!/^m:/.test(viewAs) || !realMe || !realMe.people) return null;
+    var id = viewAs.slice(2);
+    return realMe.people.filter(function (p) { return p.id === id; })[0] || null;
+  };
   var role = function () {
     if (viewAs === 'membru') return 'membru';
+    if (/^m:/.test(viewAs)) { var p = person(); return p ? p.role : 'membru'; }
     if (viewAs) return viewAs === 'pres' || viewAs === 'vpe' ? 'admin' : 'ofiter';
     return (me && me.role) || 'membru';
   };
@@ -195,7 +202,11 @@
       var o = m.officers || {};
       $('sel-viewas').innerHTML = '<option value="admin">eu (' + esc(ROLE_NAME[m.role]) + ')</option><optgroup label="Ofițeri">' + window.TM_ROLES.POS.filter(function (p) { return o[p]; }).map(function (p) {
         return '<option value="' + p + '">' + window.TM_ROLES.POS_SHORT[p] + ' · ' + esc(o[p]) + '</option>';
-      }).join('') + '</optgroup><option value="membru">membru obișnuit</option>';
+      }).join('') + '</optgroup><option value="membru">membru obișnuit</option>' +
+        ((m.people || []).length ? '<optgroup label="Oricine din club">' + m.people.map(function (p) {
+          return '<option value="m:' + esc(p.id) + '">' + esc(p.name) + (p.pos ? ' · ' + window.TM_ROLES.POS_SHORT[p.pos] : '') + '</option>';
+        }).join('') + '</optgroup>' : '');
+      if (/^m:/.test(viewAs) && !person()) viewAs = '';
       $('sel-viewas').value = viewAs || 'admin';
     }
     applyViewAs();
@@ -225,10 +236,12 @@
   $('b-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
   function applyViewAs() {
-    var o = realMe.officers || {}, n = viewAs && viewAs !== 'membru' ? o[viewAs] : '';
-    me = Object.assign({}, realMe, viewAs ? { name: n || realMe.name, role: role(), pos: viewAs === 'membru' ? '' : viewAs } : {});
+    var o = realMe.officers || {}, pp = person();
+    var n = pp ? pp.name : viewAs && viewAs !== 'membru' ? o[viewAs] : '';
+    var pos = pp ? pp.pos || '' : viewAs === 'membru' ? '' : viewAs;
+    me = Object.assign({}, realMe, viewAs ? { name: n || realMe.name, role: role(), pos: pos } : {});
     $('who-name').textContent = me.name;
-    $('who-role').textContent = viewAs ? 'test ca ' + (viewAs === 'membru' ? 'membru' : window.TM_ROLES.POS_SHORT[viewAs]) : ROLE_NAME[realMe.role] + (realMe.via === 'dev' ? ' · link dev' : realMe.via === 'password' ? ' · parolă board' : '');
+    $('who-role').textContent = viewAs ? 'test ca ' + (pp ? (pp.pos ? window.TM_ROLES.POS_SHORT[pp.pos] : ROLE_NAME[pp.role].toLowerCase()) : viewAs === 'membru' ? 'membru' : window.TM_ROLES.POS_SHORT[viewAs]) : ROLE_NAME[realMe.role] + (realMe.via === 'dev' ? ' · link dev' : realMe.via === 'password' ? ' · parolă board' : '');
     if (window.TM_PHOTOS) window.TM_PHOTOS.fill($('who-av'), me.name, initials(me.name)); else $('who-av').textContent = initials(me.name);
     $('top-av').innerHTML = face(me.name);
     $('viewas').classList.toggle('on', !!viewAs);
@@ -282,7 +295,7 @@
     viewAs = this.value === 'admin' ? '' : this.value;
     try { sessionStorage.setItem('tm-viewas', viewAs); } catch (e) { /* private mode */ }
     applyViewAs();
-    if (/^#rol/.test(location.hash)) location.hash = viewAs && viewAs !== 'membru' ? '#rol/' + viewAs : '#home';
+    if (/^#rol/.test(location.hash)) location.hash = me.pos ? '#rol/' + me.pos : '#home';
     route();
   });
 

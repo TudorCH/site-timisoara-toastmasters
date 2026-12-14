@@ -5,7 +5,8 @@
 //   POST ?action=verify    { email, code }    checks it, sets the session; officers also get the board cookie
 //   POST ?action=logout
 //   GET  ?action=me                           who is signed in (or 401)
-//   GET  ?action=dev&t=TOKEN                  preview deployments only: signs in as admin without a password
+//   GET  ?action=dev&t=TOKEN[&as=X]           preview deployments only: signs in as admin without a password;
+//                                             as = a position (vpe, treas...), membru, or a member id (opens as that person)
 //   GET  ?action=devlink                      admin only, preview only: the link above, to copy
 //   GET  ?action=seed&t=TOKEN                 preview only: imports the member list from DASH_SEED_ROSTER
 //   The board password (tm_admin cookie from /admin) also counts as an admin session.
@@ -190,8 +191,8 @@ function devLogin(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   // ?as=vpe (any position) or ?as=membru opens the dashboard already in "Vezi ca" for that person
   const as = String(req.query.as || '');
-  const view = as === 'membru' || ROLES.POS.includes(as) ? as : '';
-  res.setHeader('Location', '/dashboard' + (view ? '?as=' + view : ''));
+  const view = as === 'membru' || ROLES.POS.includes(as) ? as : /^[\w-]{1,80}$/.test(as) ? 'm:' + as : '';
+  res.setHeader('Location', '/dashboard' + (view ? '?as=' + encodeURIComponent(view) : ''));
   return res.status(302).end();
 }
 
@@ -835,7 +836,13 @@ module.exports = async function handler(req, res) {
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
     if (action === 'me') {
       const officers = configured() ? (await roster()).officers : DEFAULT_OFFICERS;
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, mentees: configured() ? await menteeCount(s) : 0 });
+      let people;
+      if (s.role === 'admin' && configured()) {
+        const { members } = await roster();
+        people = members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name, role: roleOf(m, officers), pos: posOf(m, officers) }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+      }
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0 });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
@@ -851,11 +858,17 @@ module.exports = async function handler(req, res) {
     }
     if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
 
-    // Admin testing: "Vezi ca" sends X-View-As (a position like "treas", or "membru"). Every action below then runs
-    // with exactly that person's rights and name, so the admin sees and saves what they would.
+    // Admin testing: "Vezi ca" sends X-View-As (a position like "treas", "membru", or "m:<member id>" for one
+    // specific person). Every action below then runs with exactly that person's rights, name and own data
+    // ("Parcursul meu", roles, profile), so the admin sees and saves what they would.
     const as = String(req.headers['x-view-as'] || '');
     if (s.role === 'admin' && as) {
       if (as === 'membru') s = { id: s.id, name: s.name, role: 'membru', via: 'test', real: s.name };
+      else if (/^m:[\w-]{1,80}$/.test(as)) {
+        const { members, officers } = await roster();
+        const m = members.find((x) => x.id === as.slice(2));
+        if (m) s = { id: m.id, name: m.name, role: roleOf(m, officers), via: 'test', real: s.name };
+      }
       else if (ROLES.POS.includes(as)) {
         const { officers } = await roster();
         if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: as === 'pres' || as === 'vpe' ? 'admin' : 'ofiter', via: 'test', real: s.name, pos: as };
