@@ -8,6 +8,7 @@
 //   POST ?action=fill { field, items: [{ id, value }] }   sets one field for many members (from Excel)
 //   GET  ?action=weekly-reminder       Vercel Cron, Sundays: birthdays of the coming week (only if any)
 //   GET  ?action=monthly-reminder      Vercel Cron, 1st of the month: who reaches N years in the club
+//   POST ?action=reminder-test { kind }   board: sends one of them now, marked [TEST]
 //   GET  ?action=history               what the role history from the club planner holds (dates, count)
 //   POST ?action=history { meetings }   adds / replaces meetings from the club planner (who had which role),
 //                                       for the years before the agenda builder; a saved agenda wins on its date
@@ -21,7 +22,7 @@
 const { configured, pipeline, k, day } = require('./_lib/store');
 const { isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
 const { PATHS, pathwaysFor } = require('./_lib/pathways');
-const { sendReminder } = require('./_lib/reminders');
+const { sendReminder, sendTest } = require('./_lib/reminders');
 
 const ROSTER = 'members:roster';
 const HISTORY = 'roles:history';   // { updated, meetings: [{ date, lang, theme, roles: [{ name, role, n?, kind? }] }] }
@@ -362,6 +363,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ updated: r.updated, members: r.members.map(withPathways), leftOut: r.leftOut || [] });
     }
     if (action === 'import' && req.method === 'POST') return await importRoster(req, res);
+    if (action === 'reminder-test' && req.method === 'POST') {
+      const r = await sendTest(parseBody(req).kind);
+      return res.status(r.ok ? 200 : 502).json(r);
+    }
     if (action === 'club' && req.method === 'GET') return res.status(200).json(await clubOverview());
     if (action === 'save' && req.method === 'POST') return await saveMember(req, res);
     if (action === 'delete' && req.method === 'POST') return await deleteMember(req, res);
