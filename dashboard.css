@@ -525,3 +525,23 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .theme-btn .i-sun { display: none; }
 [data-theme="dark"] .theme-btn .i-sun { display: block; }
 [data-theme="dark"] .theme-btn .i-moon { display: none; }
+
+/* Role requests waiting for VPE */
+.pill.wait { background: var(--blue-soft); border-color: var(--hover-line); color: var(--blue-text); }
+.slot.pending { border-style: dashed; border-color: var(--hover-line); background: var(--blue-soft); }
+.slot .wait-t { color: var(--blue-text); font-weight: 600; }
+.review-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; border-color: var(--hover-line); background: linear-gradient(135deg, var(--blue-soft), transparent 70%), var(--card); }
+.review-bar b { font-size: 15px; }
+@media (max-width: 900px) { .review-bar { flex-wrap: wrap; } .review-bar .btn { width: 100%; } }
+.slot.pending { flex-wrap: wrap; row-gap: 8px; }
+.slot.pending .t small { white-space: normal; }
+.slot.pending .review-btns { flex: 1 0 100%; justify-content: flex-end; }
+@media (max-width: 900px) {
+  .meet-head .row:has(.pill.wait) .pill.lang, .meet-head [data-approve-all] { display: none; }
+}
+
+/* KPI tiles: label on top, number at the bottom, same height everywhere */
+.kpi { align-content: space-between; gap: 10px; min-height: 86px; padding: 14px 16px; }
+.kpi b { font-size: 28px; line-height: 1; letter-spacing: -0.02em; }
+.kpi[title] { cursor: help; }
+@media (max-width: 900px) { .kpi { min-height: 74px; padding: 12px; gap: 8px; } .kpi b { font-size: 22px; } }

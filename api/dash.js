@@ -14,8 +14,10 @@
 // Modules (every action needs a session; "officer" means ofiter or admin):
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
 //   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
-//   POST ?action=signup    { date, slot, speech? }   takes a role, written straight into that date's agenda
-//   POST ?action=unsign    { date, slot }            gives it back (own role; officers can free any)
+//   POST ?action=signup    { date, slot, speech? }   asks for a role; VPE/admin approve it before it reaches the agenda
+//   POST ?action=unsign    { date, slot }            withdraws the request or gives the role back (officers can free any)
+//   POST ?action=signup-review { date, slot, ok }    VPE or admin: approve (written into the agenda) or reject one request
+//   POST ?action=signup-review-all { date? }         VPE or admin: approve every request (of one meeting, or all upcoming)
 //   GET  ?action=events                        club calendar
 //   POST ?action=event-save   { event }         officer
 //   POST ?action=event-delete { id }            officer
@@ -269,10 +271,12 @@ function blankAgenda(date, officers) {
     vote: { on: false, name: officers.vpm || '' }, extras: [], social: '',
   };
 }
+const SPEECH_PAIRS = 3;        // 6 roles + 3 speakers + 3 evaluators = 12 roles a meeting
 function slotsOf(a) {
   const roles = a.roles || {};
   const out = ROLE_SLOTS.map(([kk, label]) => ({ slot: 'roles.' + kk, label, name: roles[kk] || '' }));
-  const sp = Array.isArray(a.speeches) && a.speeches.length ? a.speeches : [{}, {}];
+  const sp = Array.isArray(a.speeches) ? a.speeches.slice() : [];
+  while (sp.length < SPEECH_PAIRS) sp.push({});
   sp.forEach((s, i) => {
     s = s || {};
     out.push({ slot: `speeches.${i}.speaker`, label: `Vorbitor ${i + 1}`, name: s.speaker || '', title: s.title || '', path: s.path || '', level: s.level || '', project: s.project || '' });
@@ -284,16 +288,27 @@ async function agendasFor(dates) {
   const [raws] = await pipeline([['MGET', ...dates.map((d) => k('agenda:' + d))]]);
   return dates.map((d, i) => parseJson((raws || [])[i]));
 }
+// Role requests waiting for VPE: one JSON object per meeting, { [slot]: { name, title, path, level, project, at } }
+const pendKey = (date) => k('signups:' + date);
+async function pendingFor(dates) {
+  const [raws] = await pipeline([['MGET', ...dates.map(pendKey)]]);
+  return dates.map((d, i) => parseJson((raws || [])[i]) || {});
+}
+const savePending = (date, p) => (Object.keys(p).length ? ['SET', pendKey(date), JSON.stringify(p), 'EX', 90 * 86400] : ['DEL', pendKey(date)]);
+const canReview = (s, officers) => s.role === 'admin' || posOf(s, officers) === 'vpe';
 async function meetings(s, n = 8) {
   const dates = nextMeetings(n);
-  const ags = await agendasFor(dates);
+  const [ags, pend] = await Promise.all([agendasFor(dates), pendingFor(dates)]);
   const mine = nameKey(s.name);
   return dates.map((date, i) => {
     const a = ags[i] || {};
     const slots = slotsOf(a);
+    slots.forEach((x) => { const p = pend[i][x.slot]; if (p && !x.name) x.pending = p; });
     return { date, lang: a.lang || (isLastWednesday(date) ? 'en' : 'ro'), theme: a.theme || '', word: a.word || '', saved: !!ags[i],
-      president: (a.roles && a.roles.president) || '', slots, open: slots.filter((x) => !x.name).length,
-      mine: slots.filter((x) => x.name && nameKey(x.name) === mine).map((x) => x.label) };
+      president: (a.roles && a.roles.president) || '', slots, open: slots.filter((x) => !x.name && !x.pending).length,
+      waiting: slots.filter((x) => x.pending).length,
+      mine: slots.filter((x) => x.name && nameKey(x.name) === mine).map((x) => x.label),
+      minePending: slots.filter((x) => x.pending && nameKey(x.pending.name) === mine).map((x) => x.label) };
   });
 }
 function setSlot(a, slot, value, extra) {
@@ -329,17 +344,77 @@ async function signup(req, res, s, take) {
   const [raw] = await pipeline([['GET', k('agenda:' + date)]]);
   const { officers } = await roster();
   const a = parseJson(raw) || blankAgenda(date, officers);
-  const current = (slotsOf(a).find((x) => x.slot === slot) || {}).name || '';
+  const found = slotsOf(a).find((x) => x.slot === slot);
+  if (!found) return res.status(400).json({ error: 'Rol necunoscut.' });
+  const current = found.name || '';
+  const [pend] = await pendingFor([date]);
+  const req0 = pend[slot];
+  const me = nameKey(s.name);
   if (take) {
-    if (current && nameKey(current) !== nameKey(s.name)) return res.status(409).json({ error: `Rolul e deja luat de ${current}.` });
+    if (current && nameKey(current) !== me) return res.status(409).json({ error: `Rolul e deja luat de ${current}.` });
+    if (current) return res.status(200).json({ ok: true, meetings: await meetings(s) });
+    if (req0 && nameKey(req0.name) !== me) return res.status(409).json({ error: `${req0.name} a cerut deja rolul; așteaptă aprobarea VPE.` });
+    if (!canReview(s, officers)) {
+      // A member's request waits for VPE; it reaches the agenda only once approved
+      const sp = speech && typeof speech === 'object' ? speech : {};
+      pend[slot] = { name: s.name, at: Date.now() };
+      if (/speaker$/.test(slot)) {
+        ['title', 'path', 'project'].forEach((f) => { if (sp[f]) pend[slot][f] = str(sp[f], 120); });
+        if (sp.level) pend[slot].level = Math.min(5, Math.max(1, +sp.level || 1));
+      }
+      await pipeline([savePending(date, pend)]);
+      return res.status(200).json({ ok: true, pending: true, meetings: await meetings(s) });
+    }
+    // VPE and admins skip their own approval
+    if (req0) { delete pend[slot]; await pipeline([savePending(date, pend)]); }
     if (setSlot(a, slot, s.name, speech) === null) return res.status(400).json({ error: 'Rol necunoscut.' });
   } else {
+    if (!current && req0) {
+      if (nameKey(req0.name) !== me && !isOfficer(s)) return res.status(403).json({ error: 'Poți retrage doar cererile tale.' });
+      delete pend[slot];
+      await pipeline([savePending(date, pend)]);
+      return res.status(200).json({ ok: true, meetings: await meetings(s) });
+    }
     if (!current) return res.status(200).json({ ok: true });
     if (nameKey(current) !== nameKey(s.name) && !isOfficer(s)) return res.status(403).json({ error: 'Poți elibera doar rolurile tale.' });
     setSlot(a, slot, '', null);
   }
   await saveAgenda(a);
   return res.status(200).json({ ok: true, meetings: await meetings(s) });
+}
+
+// VPE (or an admin) approves requests, which writes them into the agenda, or rejects them
+async function reviewSignups(req, res, s, all) {
+  const { officers } = await roster();
+  if (!canReview(s, officers)) return res.status(403).json({ error: 'Doar VPE aprobă rolurile.' });
+  const b = parseBody(req);
+  const upcoming = nextMeetings(12);
+  const dates = all ? (isDate(b.date) ? [b.date] : upcoming) : [b.date];
+  if (!dates.every((d) => isDate(d) && upcoming.includes(d))) return res.status(400).json({ error: 'Alege una dintre ședințele următoare.' });
+  const [ags, pend] = await Promise.all([agendasFor(dates), pendingFor(dates)]);
+  let approved = 0, rejected = 0;
+  const cmds = [];
+  for (let i = 0; i < dates.length; i++) {
+    const p = pend[i];
+    const slots = all ? Object.keys(p) : [str(b.slot, 40)];
+    if (!slots.some((x) => p[x])) continue;
+    const a = ags[i] || blankAgenda(dates[i], officers);
+    let touched = false;
+    for (const slot of slots) {
+      const r = p[slot];
+      if (!r) continue;
+      delete p[slot];
+      if (!all && b.ok === false) { rejected++; continue; }
+      const cur = (slotsOf(a).find((x) => x.slot === slot) || {}).name;
+      if (cur) { rejected++; continue; }               // someone was placed there meanwhile
+      if (setSlot(a, slot, r.name, r) === null) continue;
+      touched = true; approved++;
+    }
+    cmds.push(savePending(dates[i], p));
+    if (touched) await saveAgenda(a);
+  }
+  if (cmds.length) await pipeline(cmds);
+  return res.status(200).json({ ok: true, approved, rejected, meetings: await meetings(s) });
 }
 
 // ── Home ───────────────────────────────────────────────────────────────────────────────────
@@ -687,6 +762,7 @@ module.exports = async function handler(req, res) {
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
     if (action === 'signup' && req.method === 'POST') return await signup(req, res, s, true);
     if (action === 'unsign' && req.method === 'POST') return await signup(req, res, s, false);
+    if ((action === 'signup-review' || action === 'signup-review-all') && req.method === 'POST') return await reviewSignups(req, res, s, action === 'signup-review-all');
 
     if (action === 'events' && req.method === 'GET') {
       const [raw] = await pipeline([['GET', k('dash:events')]]);
