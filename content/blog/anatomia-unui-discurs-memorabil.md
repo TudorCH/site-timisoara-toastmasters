@@ -3,7 +3,7 @@ title: "Anatomia unui discurs memorabil: de la „Ce să spun?” la „Cum să 
 date: 2026-12-15
 category: ghiduri
 author: "Adriana Stamatin"
-cover: https://res.cloudinary.com/dnxcej0q5/image/upload/c_fill,ar_16:9,g_north,w_1600,q_auto,f_auto/IMG_8899_sv1ole
+cover: Adriana1_vwrkux
 excerpt: "Mesaj, structură, trei acte, șapte tipare narative și câteva mecanisme ale umorului: cum construim, concret, un discurs care rămâne în mintea publicului."
 title_en: "Anatomy of a Memorable Speech: From “What Do I Say?” to “How Do I Say It?”"
 excerpt_en: "Message, structure, three acts, seven basic plots and a few mechanics of humour: how to build a speech that stays with the audience."
