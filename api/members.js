@@ -3,6 +3,8 @@
 //   POST ?action=import { members, leftOut, syncAgenda }   replaces the roster (board only)
 //   GET  ?action=profile&id=<id>      one member: profile, Pathways, roles from saved agendas
 //   GET  ?action=club                 club overview: members (no emails), agendas, roles per member
+//   GET  ?action=weekly-reminder       Vercel Cron, Sundays: birthdays of the coming week (only if any)
+//   GET  ?action=monthly-reminder      Vercel Cron, 1st of the month: who reaches N years in the club
 // Only these fields are stored: name, emails, credentials, club position, membership dates and status,
 // mentor, birthday (day.month) and the paths the club sheet lists. Phones and addresses never reach the
 // server (the import page drops them in the browser).
@@ -10,6 +12,7 @@
 const { configured, pipeline, k, day } = require('./_lib/store');
 const { isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
 const { pathwaysFor } = require('./_lib/pathways');
+const { sendReminder } = require('./_lib/reminders');
 
 const ROSTER = 'members:roster';
 const MAX_MEMBERS = 200;
@@ -141,6 +144,9 @@ module.exports = async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex');
   const action = req.query.action;
   try {
+    // Vercel Cron (Bearer CRON_SECRET): birthdays of the coming week, club anniversaries of the month
+    if (action === 'weekly-reminder' && req.method === 'GET') return await sendReminder(req, res, 'weekly');
+    if (action === 'monthly-reminder' && req.method === 'GET') return await sendReminder(req, res, 'monthly');
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Origine invalidă.' });
     if (!isAuthed(req)) return res.status(401).json({ error: 'Neautentificat.' });
     if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
