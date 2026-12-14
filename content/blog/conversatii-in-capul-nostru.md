@@ -3,8 +3,7 @@ title: "Câte conversații importante avem doar în capul nostru?"
 date: 2026-12-15
 order: 2
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "Replicile perfecte care ne vin după ce s-a terminat discuția, nemulțumirile strânse o lună și aprecierile pe care nu le spunem niciodată cu voce tare."
 featured: false
 draft: false

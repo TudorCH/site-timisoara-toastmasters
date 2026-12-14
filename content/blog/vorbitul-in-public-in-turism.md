@@ -3,6 +3,7 @@ title: "Vorbitul în public, un skill necesar în turism"
 date: 2026-12-15
 category: povesti
 author: "Robert Cernea"
+cover: /Images/blog/robert1.jpg
 excerpt: "Fiecare zi este o șansă de a atrage un nou client... sau de a gestiona o situație cu un client nou. Acestea sunt provocările unui antreprenor din domeniul turismului, unde răspunsul prompt poate influența orice recenzie."
 featured: false
 draft: false

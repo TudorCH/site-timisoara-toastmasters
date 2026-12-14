@@ -3,8 +3,7 @@ title: "Luxul de a greși în fața unor oameni care îți vor binele"
 date: 2026-12-15
 order: 7
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "De ce e un lux, ca adult, să ai un loc unde poți încerca, greși și primi feedback de la oameni care vor să crești."
 featured: false
 draft: false

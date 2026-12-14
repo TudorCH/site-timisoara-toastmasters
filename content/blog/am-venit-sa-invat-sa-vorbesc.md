@@ -3,8 +3,7 @@ title: "Am venit să învăț să vorbesc. Am descoperit că trebuie să învă�
 date: 2026-12-15
 order: 3
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "Despre cinci-șapte minute de discurs, pauzele din stand-up și ce înseamnă să fii cu adevărat atent la omul care vorbește."
 featured: false
 draft: false

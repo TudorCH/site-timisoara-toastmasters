@@ -3,8 +3,7 @@ title: "Cât de bine cunoaștem oamenii pe care îi cunoaștem?"
 date: 2026-12-15
 order: 9
 category: povesti
-author: "Bianca Cancel (Teliban)"
-author_photo: /Profile%20Pictures/membri/bianca-teliban.webp
+author: "Bianca Teliban"
 excerpt: "Patru răspunsuri la „Cu ce te ocupi?”, un jurnal alimentar cu o pizza la ora zece și tot ce nu știm despre oamenii pe care îi vedem zilnic."
 featured: false
 draft: false
