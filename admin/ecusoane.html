@@ -99,6 +99,10 @@
     .badge .pill span { display: block; overflow: hidden; font-size: 1.5em; font-weight: 800; letter-spacing: .067em; text-transform: uppercase; white-space: nowrap; }
     .badge .tag { width: 86%; overflow: hidden; margin-bottom: .5em; font-size: 1.2em; font-weight: 700; letter-spacing: .125em; text-transform: uppercase; color: var(--tag); white-space: nowrap; }
 
+    .save-sheet { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .75); display: flex; align-items: flex-end; justify-content: center; }
+    .save-card { width: 100%; max-width: 480px; background: #0b1b26; border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+    .save-card img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; -webkit-touch-callout: default; }
+    .save-card .btn { justify-content: center; min-height: 48px; font-size: 16px; }
     @media print {
       @page { size: A4; margin: 0; }
       html, body { background: #fff !important; }
@@ -360,11 +364,13 @@
     var svgs = [].map.call(el.querySelectorAll('img.wm, img.frame'), function (im) { return im.getAttribute('src'); })
       .filter(function (src) { return /^data:image\/svg/.test(src); });
     var pngs = {};
-    return loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(function () {
+    return loadScript('/vendor/html2canvas.min.js').then(function () {
       return Promise.all(svgs.map(function (src) { return toPng(src).then(function (p) { pngs[src] = p; }); }));
     }).then(function () {
       // the preview's scaling is undone in the copy html2canvas renders
-      return window.html2canvas(el, { scale: scale || 5, backgroundColor: null, onclone: function (doc) {
+      // phones cap canvas memory: stay under ~12 million pixels
+      var r = el.getBoundingClientRect(), k = Math.min(scale || 5, Math.sqrt(12e6 / Math.max(1, r.width * r.height)) || 5);
+      return window.html2canvas(el, { scale: k, backgroundColor: null, onclone: function (doc) {
         doc.getElementById('pages').style.transform = 'none';
         // html2canvas renders inset shadows as grey washes; they are too subtle to miss
         var st = doc.createElement('style');
@@ -378,11 +384,32 @@
     btn.disabled = true; status('Se pregătește imaginea…');
     capture(i).then(function (canvas) {
       canvas.toBlob(function (blob) {
+        if (phone()) { saveOnPhone(blob, 'ecuson-' + slug(state.items[i].name) + '.png'); status('Imaginea e gata.'); return; }
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ecuson-' + slug(state.items[i].name) + '.png';
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
         status('Imagine descărcată.');
       }, 'image/png');
     }).catch(function () { status('Nu am putut crea imaginea.'); }).then(function () { btn.disabled = false; });
+  }
+
+  // Phones: a download started after the image is drawn is blocked, so the image opens in a sheet
+  // with a Save button (share sheet: "Salvează imaginea") and long-press as a fallback.
+  var phone = function () { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); };
+  function saveOnPhone(blob, name) {
+    var url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'image/png' });
+    var canShare = navigator.canShare && navigator.canShare({ files: [file] });
+    var ov = document.createElement('div');
+    ov.className = 'save-sheet';
+    ov.innerHTML = '<div class="save-card"><img alt="Ecuson" src="' + url + '" /><button type="button" class="btn gold" id="sv-go">' + (canShare ? 'Salvează imaginea' : 'Descarcă') + '</button>' +
+      '<p class="preview-hint" style="margin:0">Dacă nu se salvează, ține degetul apăsat pe imagine și alege „Salvează imaginea”.</p><button type="button" class="btn" id="sv-x">Închide</button></div>';
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); URL.revokeObjectURL(url); };
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    ov.querySelector('#sv-x').onclick = close;
+    ov.querySelector('#sv-go').onclick = function () {
+      if (canShare) navigator.share({ files: [file], title: name }).catch(function () { /* cancelled */ });
+      else { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    };
   }
 
   // ── Start ──

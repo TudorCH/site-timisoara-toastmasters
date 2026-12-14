@@ -990,7 +990,7 @@
   });
   function exportPng(btn, doneMsg) {
     btn.disabled = true; setStatus('Se pregătește imaginea…');
-    loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(function () {
+    loadScript('/vendor/html2canvas.min.js').then(function () {
       // High quality: 4x the A4 sheet (3176 x 4492 px, about 385 dpi). The QR is redrawn with large
       // modules in the copy, since html2canvas smooths small images when it scales them up.
       return window.html2canvas($('sheet'), { scale: 4, backgroundColor: '#ffffff', useCORS: true,
