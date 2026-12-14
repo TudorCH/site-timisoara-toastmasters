@@ -32,6 +32,8 @@
 //   GET  ?action=ws                             officer: the 8 role dashboards (see /dashboard-roles.js) + data for widgets
 //   POST ?action=ws-save { pos, section, item | id+del | id+status | state }   one row at a time
 //   GET  ?action=my                             "Parcursul meu": goals, speeches, roles, dues, mentoring
+//   GET  ?action=mentor                         mentor dashboard: each mentee's progress + the mentor's private log
+//   POST ?action=mentor-save { mentee, note | delNote | next | focus | plan | goal }
 //   POST ?action=my-save { my }                 own goals, path, achievements
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
@@ -650,7 +652,7 @@ async function workspaceContext(s) {
 const myKey = (s) => k('dash:my:' + (s.id && s.id !== 'dev' && !/^test-/.test(s.id) ? s.id : nameKey(s.name).replace(/\s/g, '-')));
 function cleanMy(d) {
   d = d || {};
-  const goals = (Array.isArray(d.goals) ? d.goals : []).slice(0, 40).map((g) => ({ id: /^[a-f0-9]{12}$/.test(g.id || '') ? g.id : id(), t: str(g.t, 160), kind: ['vorbire', 'leadership', 'personal'].includes(g.kind) ? g.kind : 'vorbire', due: isDate(g.due) ? g.due : '', done: isDate(g.done) ? g.done : '' })).filter((g) => g.t);
+  const goals = (Array.isArray(d.goals) ? d.goals : []).slice(0, 40).map((g) => ({ id: /^[a-f0-9]{12}$/.test(g.id || '') ? g.id : id(), t: str(g.t, 160), kind: ['vorbire', 'leadership', 'personal'].includes(g.kind) ? g.kind : 'vorbire', due: isDate(g.due) ? g.due : '', done: isDate(g.done) ? g.done : '', from: str(g.from, 60) })).filter((g) => g.t);
   const wins = (Array.isArray(d.wins) ? d.wins : []).slice(0, 60).map((w) => ({ id: /^[a-f0-9]{12}$/.test(w.id || '') ? w.id : id(), t: str(w.t, 160), date: isDate(w.date) ? w.date : '' })).filter((w) => w.t);
   return { path: ROLES.PATHS.includes(d.path) ? d.path : '', level: Math.min(5, Math.max(0, parseInt(d.level, 10) || 0)), bio: text(d.bio, 600), goals, wins };
 }
@@ -681,6 +683,109 @@ async function myView(s) {
 }
 function cleanSpeech(b, s) {
   return { date: isDate(b.date) ? b.date : day(), title: str(b.title, 140), path: ROLES.PATHS.includes(b.path) ? b.path : '', level: Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project: str(b.project, 120), name: s.name, nk: nameKey(s.name) };
+}
+
+// ── Mentor dashboard: each mentor manages their mentees ────────────────────────────────────
+// A mentee is anyone whose "mentor" in the club list is this person, or a VPE mentoring row with this
+// mentor that is not finished. The mentor sees the mentee's progress (roles, speeches, Pathways, goals)
+// and keeps a private log: dash:mentor:<mentor> = { <mentee nameKey>: { notes: [], next, focus, plan: { step: date } } }
+const MENTOR_PLAN = [
+  ['meet', 'Prima întâlnire de cunoaștere'],
+  ['path', 'Path ales în Basecamp'],
+  ['func', 'Primul rol de funcție (cronometror, Ah-counter, gramatician)'],
+  ['ice', 'Ice Breaker'],
+  ['tt', 'Primul Table Topic'],
+  ['eval', 'Primul rol de evaluator'],
+  ['l1', 'Level 1 terminat'],
+  ['l2', 'Level 2 terminat'],
+  ['lead', 'Primul rol de conducere (Toastmaster, TTM, evaluator general)'],
+];
+const mentorKey = (s) => k('dash:mentor:' + nameKey(s.name).replace(/\s/g, '-'));
+const myKeyOf = (member, name) => k('dash:my:' + (member && member.id ? member.id : nameKey(name).replace(/\s/g, '-')));
+async function menteesOf(s, members, officers) {
+  const nk = nameKey(s.name);
+  const out = new Map();
+  members.forEach((m) => { if (m.mentor && nameKey(m.mentor) === nk) out.set(nameKey(m.name), { name: m.name, member: m, status: 'activ', goals: '' }); });
+  const vpe = withSeeds('vpe', parseJson((await pipeline([['GET', k('dash:ws:vpe')]]))[0]), officers);
+  (vpe.sec.mentorat || []).forEach((x) => {
+    if (!x.f.mentee || nameKey(x.f.mentor) !== nk || x.f.status === 'încheiat') return;
+    const key = nameKey(x.f.mentee);
+    const prev = out.get(key);
+    out.set(key, { name: prev ? prev.name : x.f.mentee, member: prev ? prev.member : members.find((m) => nameKey(m.name) === key) || null, status: x.f.status || 'activ', goals: x.f.obiective || '' });
+  });
+  return [...out.values()];
+}
+async function mentorView(s) {
+  const { members, officers } = await roster();
+  const list = await menteesOf(s, members, officers);
+  if (!list.length) return { mentees: [], plan: MENTOR_PLAN };
+  const M = require('./members');
+  const [all, ov, [rawLog, rawSp, ...rawMy]] = await Promise.all([
+    M.allMeetings().catch(() => []), M.clubOverview().catch(() => ({ members: [] })),
+    pipeline([['GET', mentorKey(s)], ['HGETALL', k('dash:speeches')]].concat(list.map((x) => ['GET', myKeyOf(x.member, x.name)]))),
+  ]);
+  const log = parseJson(rawLog) || {};
+  const sp = [];
+  for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) sp.push(v); }
+  return {
+    plan: MENTOR_PLAN,
+    mentees: list.map((x, i) => {
+      const key = nameKey(x.name);
+      const r = x.member ? M.rolesFor(x.member, all) : { history: [], upcoming: [] };
+      const o = ov.members.find((m) => nameKey(m.name) === key);
+      const my = cleanMy(parseJson(rawMy[i]));
+      const mine = log[key] || {};
+      return {
+        name: x.name, status: x.status, vpeGoals: x.goals,
+        since: x.member ? x.member.memberSince || '' : '',
+        pathways: o ? o.pathways : null, path: my.path, level: my.level,
+        history: r.history.slice(0, 30), upcoming: r.upcoming,
+        speeches: sp.filter((v) => v.nk === key).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20),
+        goals: my.goals,
+        notes: Array.isArray(mine.notes) ? mine.notes : [], next: mine.next || '', focus: mine.focus || '', plan: mine.plan || {},
+      };
+    }),
+  };
+}
+async function mentorSave(req, res, s) {
+  const b = parseBody(req);
+  const { members, officers } = await roster();
+  const list = await menteesOf(s, members, officers);
+  const mentee = list.find((x) => nameKey(x.name) === nameKey(b.mentee));
+  if (!mentee) return res.status(403).json({ error: 'Nu ești mentorul acestei persoane.' });
+  const key = nameKey(mentee.name);
+  if (b.goal) {
+    // A goal the mentor proposes lands in the mentee's own goals ("Parcursul meu")
+    const mk = myKeyOf(mentee.member, mentee.name);
+    const my = cleanMy(parseJson((await pipeline([['GET', mk]]))[0]));
+    my.goals.push({ id: id(), t: str(b.goal.t, 160), kind: b.goal.kind, due: b.goal.due, done: '', from: s.name });
+    const clean = cleanMy(my);
+    clean.goals[clean.goals.length - 1].from = s.name;
+    await pipeline([['SET', mk, JSON.stringify(clean)]]);
+    return res.status(200).json(await mentorView(s));
+  }
+  const [raw] = await pipeline([['GET', mentorKey(s)]]);
+  const log = parseJson(raw) || {};
+  const cur = log[key] || { notes: [], plan: {} };
+  if (b.next !== undefined) cur.next = isDate(b.next) ? b.next : '';
+  if (b.focus !== undefined) cur.focus = text(b.focus, 1000);
+  if (b.plan && typeof b.plan === 'object') {
+    const plan = {};
+    MENTOR_PLAN.forEach(([pk]) => { if (isDate(b.plan[pk])) plan[pk] = b.plan[pk]; });
+    cur.plan = plan;
+  }
+  if (b.note) {
+    const t = text(b.note.text, 2000);
+    if (!t) return res.status(400).json({ error: 'Scrie notița.' });
+    cur.notes = [{ id: id(), date: isDate(b.note.date) ? b.note.date : day(), kind: b.note.kind === 'întâlnire' ? 'întâlnire' : 'notă', text: t }].concat(cur.notes || []).slice(0, 200);
+  }
+  if (b.delNote) cur.notes = (cur.notes || []).filter((n) => n.id !== b.delNote);
+  log[key] = cur;
+  await pipeline([['SET', mentorKey(s), JSON.stringify(log)]]);
+  return res.status(200).json(await mentorView(s));
+}
+async function menteeCount(s) {
+  try { const { members, officers } = await roster(); return (await menteesOf(s, members, officers)).length; } catch (e) { return 0; }
 }
 
 // ── Diploma wording with AI ────────────────────────────────────────────────────────────────
@@ -730,7 +835,7 @@ module.exports = async function handler(req, res) {
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
     if (action === 'me') {
       const officers = configured() ? (await roster()).officers : DEFAULT_OFFICERS;
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, mentees: configured() ? await menteeCount(s) : 0 });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
@@ -841,6 +946,9 @@ module.exports = async function handler(req, res) {
       return await workspaceSave(req, res, s);
     }
     if (action === 'my' && req.method === 'GET') return res.status(200).json(await myView(s));
+    if (action === 'mentor' && req.method === 'GET') return res.status(200).json(await mentorView(s));
+    if (action === 'mentor-n' && req.method === 'GET') return res.status(200).json({ n: await menteeCount(s) });
+    if (action === 'mentor-save' && req.method === 'POST') return await mentorSave(req, res, s);
     if (action === 'my-save' && req.method === 'POST') {
       const my = cleanMy(parseBody(req).my);
       await pipeline([['SET', myKey(s), JSON.stringify(my)]]);
