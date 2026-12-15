@@ -106,7 +106,8 @@ async function reminderPlan(kind, today = day(), extra = []) {
     const n = events.length;
     const subject = `Aniversări în club în ${month}: ${n} ${n === 1 ? 'membru' : 'membri'}`;
     return Object.assign({ key: 'reminder:month:' + ym, events, to, subject },
-      mailBody(hi, `Iată cine împlinește ani în club în ${month}.`, groupsOf(events, (e) => `🎉 ${e.name}, ${yrs(e.years)} în club`)));
+      // one group for the whole month: "membru din" counts by month, the day carries no meaning
+      mailBody(hi, `Iată cine împlinește ani în club în ${month}.`, n ? [{ t: month.charAt(0).toUpperCase() + month.slice(1), lines: events.map((e) => `🎉 ${e.name}, ${yrs(e.years)} în club`) }] : []));
   }
   const days = weekAhead(today);
   const events = birthdaysIn(members, days);
