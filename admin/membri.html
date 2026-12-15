@@ -283,7 +283,7 @@
         '<td><input type="text" data-f="display" value="' + esc(m.display) + '" aria-label="Nume afișat" /></td>' +
         '<td>' + esc(m.name !== m.sheetName && m.sheetName && m.src === 'both' ? m.name + ' / ' + m.sheetName : m.name) + '</td>' +
         '<td>' + esc(m.credentials || '') + (m.enrolled ? '<br><span class="hint">' + esc(m.enrolled.replace(/\n/g, ', ')) + '</span>' : '') + '</td>' +
-        '<td>' + esc(m.position || '') + '</td><td>' + esc(fmtDate(m.memberSince)) + '</td>' +
+        '<td>' + esc(m.position || '') + '</td><td>' + esc(m.memberSince ? m.memberSince.slice(5, 7) + '.' + m.memberSince.slice(0, 4) : '') + '</td>' +
         '<td>' + esc(fmtDate(m.paidUntil)) + (late ? ' <span class="tag late">expirată</span>' : '') + '</td>' +
         '<td>' + esc(m.mentor || '') + '</td><td>' + esc(m.birthday || '') + '</td>' +
         '<td><span class="tag ' + SRC[m.src][0] + '">' + SRC[m.src][1] + '</span></td></tr>';

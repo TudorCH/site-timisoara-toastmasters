@@ -9,7 +9,7 @@
 //   GET  ?action=weekly-reminder       Vercel Cron, Sundays: birthdays of the coming week (only if any)
 //   GET  ?action=monthly-reminder      Vercel Cron, 1st of the month: who reaches N years in the club
 //   POST ?action=reminder-test { kind }   board: sends one of them now, marked [TEST]
-//   GET  ?action=history               what the role history from the club planner holds (dates, count)
+//   GET  ?action=history               what the role history from the club planner holds (dates, count); &full=1 the whole file
 //   POST ?action=history { meetings }   adds / replaces meetings from the club planner (who had which role),
 //                                       for the years before the agenda builder; a saved agenda wins on its date
 // A field the board edited by hand is remembered (member.edited), so the next import of the
@@ -378,7 +378,12 @@ module.exports = async function handler(req, res) {
     if (action === 'save' && req.method === 'POST') return await saveMember(req, res);
     if (action === 'delete' && req.method === 'POST') return await deleteMember(req, res);
     if (action === 'fill' && req.method === 'POST') return await fillField(req, res);
-    if (action === 'history' && req.method === 'GET') return res.status(200).json(historyInfo(await readHistory()));
+    if (action === 'history' && req.method === 'GET') {
+      const h = await readHistory();
+      // ?full=1: the whole history as the same file the import takes, to move it to another deployment
+      if (req.query.full === '1') return res.status(200).json({ kind: 'tm-roles-history', meetings: h.meetings });
+      return res.status(200).json(historyInfo(h));
+    }
     if (action === 'history' && req.method === 'POST') return await saveHistory(req, res);
     if (action === 'profile' && req.method === 'GET') {
       const r = await readRoster();
