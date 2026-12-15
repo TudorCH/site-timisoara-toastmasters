@@ -36,6 +36,7 @@
 //   GET  ?action=my                             "Parcursul meu": goals, speeches, roles, dues, mentoring
 //   GET  ?action=mentor                         mentor dashboard: each mentee's progress + the mentor's private log
 //   POST ?action=mentor-save { mentee, note | delNote | next | focus | plan | goal }
+//   GET  ?action=links / POST ?action=links-save { links }   Drive links for the dashboards (Setări)
 //   POST ?action=my-save { my }                 own goals, path, achievements
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
@@ -117,7 +118,7 @@ async function roster() {
   const r = parseJson(raw) || { members: [] };
   const settings = parseJson(rawSettings) || {};
   const officers = Object.assign({}, DEFAULT_OFFICERS, (settings.club && settings.club.officers) || {});
-  return { members: Array.isArray(r.members) ? r.members : [], officers, settings };
+  return { members: Array.isArray(r.members) ? r.members : [], officers, settings, updated: r.updated || 0 };
 }
 function roleOf(member, officers) {
   const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
@@ -562,9 +563,12 @@ async function sheetConfig(req, res, s) {
 
 // ── Home ───────────────────────────────────────────────────────────────────────────────────
 async function home(s) {
-  const [ms, { members, officers }, [rawEvents, rawBoard]] = await Promise.all([
-    meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')]]),
+  const [ms, { members, officers }, [rawEvents, rawBoard, rawPres]] = await Promise.all([
+    meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')], ['GET', k('dash:ws:pres')]]),
   ]);
+  // DCP progress for Acasă: goals whose "realizat" reached the target, from the President's dashboard
+  const dcpRows = withSeeds('pres', parseJson(rawPres), officers).sec.dcp || [];
+  const dcp = { done: dcpRows.filter((x) => +x.f.tinta && +x.f.realizat >= +x.f.tinta).length, total: 10 };
   const today = day();
   const events = (parseJson(rawEvents) || []).filter((e) => e.date >= today).sort((a, b) => (a.date + (a.time || '') < b.date + (b.time || '') ? -1 : 1)).slice(0, 5);
   // Birthdays in the next 30 days: name and day.month only
@@ -594,7 +598,7 @@ async function home(s) {
   } catch (e) { console.error('dash roleStats:', e); }
   return {
     me: { name: s.name, role: s.role, via: s.via || 'email', mentor: me ? me.mentor : '', enrolled: me ? me.enrolled : '', memberSince: me ? me.memberSince : '' },
-    meetings: ms, events, birthdays, officers, members: members.length, roleStats,
+    meetings: ms, events, birthdays, officers, members: members.length, roleStats, dcp,
     board: isOfficer(s) && board ? { open: (board.cards || []).filter((c) => c.col !== 'done').length } : null,
     pathways: process.env.PATHWAYS_URL || 'https://www.toastmasters.org/pathways-overview',
     basecamp: 'https://basecamp.toastmasters.org/',
@@ -645,6 +649,20 @@ function cleanForms(f) {
     fillers: (Array.isArray(f.fillers) ? f.fillers : DEFAULT_FORMS.fillers).map((x) => str(x, 24)).filter(Boolean).slice(0, 20),
     vote: (Array.isArray(f.vote) ? f.vote : DEFAULT_FORMS.vote).map((x) => str(x, 60)).filter(Boolean).slice(0, 6),
   };
+}
+
+// ── Drive links (Setări): one list the dashboards and the mentor page open ──────────────────
+async function readLinks() {
+  const [raw] = await pipeline([['GET', k('dash:links')]]);
+  return cleanLinks(parseJson(raw));
+}
+function cleanLinks(v) {
+  const out = {};
+  ROLES.LINKS.forEach(([key]) => {
+    const u = str(v && v[key], 500);
+    if (/^https:\/\/[^\s"<>]+$/.test(u)) out[key] = u;
+  });
+  return out;
 }
 
 // ── Officer dashboards (one per club position, spec in /dashboard-roles.js) ────────────────
@@ -758,7 +776,7 @@ async function workspaceSave(req, res, s) {
     }
   }
   await saveWorkspaces(touched);
-  return res.status(200).json(Object.assign(await workspaceView(s, officers, all), { effects }));
+  return res.status(200).json(Object.assign(await workspaceView(s, officers, all), { effects, links: await readLinks() }));
 }
 async function workspaceView(s, officers, all) {
   s.pos = s.pos || posOf(s, officers);
@@ -774,21 +792,21 @@ async function workspaceView(s, officers, all) {
 }
 // What the widgets need from the rest of the club's data
 async function workspaceContext(s) {
-  const [ms, { members, officers }, [rawEvents, rawBoard, rawSp]] = await Promise.all([
+  const [ms, { members, officers, updated }, [rawEvents, rawBoard, rawSp]] = await Promise.all([
     meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')], ['HGETALL', k('dash:speeches')]]),
   ]);
   const today = day();
   let people = [];
   try {
     const ov = await require('./members').clubOverview();
-    people = ov.members.map((m) => ({ name: m.name, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole, nextRole: m.nextRole, since: m.memberSince || '', paidUntil: m.paidUntil || '' }));
+    people = ov.members.map((m) => ({ name: m.name, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole, nextRole: m.nextRole, since: m.memberSince || '', paidUntil: m.paidUntil || '', pathways: m.pathways || null, mentor: m.mentor || '' }));
   } catch (e) { console.error('dash ws people:', e); people = members.map((m) => ({ name: m.name, roles: 0, speeches: 0, lastRole: '', nextRole: '' })); }
   const board = parseJson(rawBoard) || { cols: BOARD_COLS.map(([i, t]) => ({ id: i, title: t })), cards: [] };
   const speeches = [];
   for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) speeches.push(v); }
   speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
   return {
-    officers, today, members: members.length,
+    officers, today, members: members.length, rosterAt: updated,
     meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '', from: x.pending.from || '', replace: !!x.pending.replace, remove: !!x.pending.remove } : undefined })) })),
     events: (parseJson(rawEvents) || []).filter((e) => e.date >= today).slice(0, 6),
     board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
@@ -866,7 +884,8 @@ async function menteesOf(s, members, officers) {
 async function mentorView(s) {
   const { members, officers } = await roster();
   const list = await menteesOf(s, members, officers);
-  if (!list.length) return { mentees: [], plan: MENTOR_PLAN };
+  const links = await readLinks();
+  if (!list.length) return { mentees: [], plan: MENTOR_PLAN, links };
   const M = require('./members');
   const [all, ov, [rawLog, rawSp, ...rawMy]] = await Promise.all([
     M.allMeetings().catch(() => []), M.clubOverview().catch(() => ({ members: [] })),
@@ -876,7 +895,7 @@ async function mentorView(s) {
   const sp = [];
   for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) sp.push(v); }
   return {
-    plan: MENTOR_PLAN,
+    plan: MENTOR_PLAN, links,
     mentees: list.map((x, i) => {
       const key = nameKey(x.name);
       const r = x.member ? M.rolesFor(x.member, all) : { history: [], upcoming: [] };
@@ -1101,8 +1120,15 @@ module.exports = async function handler(req, res) {
     if (action === 'ws' && req.method === 'GET') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });
       const { officers } = await roster();
-      const [view, ctx] = await Promise.all([workspaceView(s, officers), workspaceContext(s)]);
-      return res.status(200).json(Object.assign(view, { ctx }));
+      const [view, ctx, links] = await Promise.all([workspaceView(s, officers), workspaceContext(s), readLinks()]);
+      return res.status(200).json(Object.assign(view, { ctx, links }));
+    }
+    if (action === 'links' && req.method === 'GET') return res.status(200).json({ links: await readLinks() });
+    if (action === 'links-save' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii schimbă linkurile Drive.' });
+      const links = cleanLinks(parseBody(req).links);
+      await pipeline([['SET', k('dash:links'), JSON.stringify(links)]]);
+      return res.status(200).json({ links });
     }
     if (action === 'ws-save' && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });

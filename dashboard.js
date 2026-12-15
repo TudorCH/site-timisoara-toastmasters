@@ -388,27 +388,20 @@
       var next = h.meetings[0];
       var mine = [];
       h.meetings.forEach(function (m) { m.slots.forEach(function (x) { if (x.name && nk(x.name) === nk(me.name)) mine.push({ date: m.date, role: x.label, slot: x.slot }); }); });
-      var tiles = [
-        ['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 'Proiectele tale Pathways, pe site-ul Toastmasters', 1],
-        ['#roluri', 'roles', 'Înscriere la roluri', 'Iei un rol și apare direct în agendă'],
-        ['#formulare', 'forms', 'Formulare roluri', 'Cronometru, Ah-counter, gramatician, vot'],
-        ['#calendar', 'cal', 'Calendar', 'Ședințe, evenimente, zile de naștere'],
-        ['#parcurs', 'path2', 'Parcursul meu', 'Obiective, discursuri, cotizație și mentorat'],
-        ['/admin/agenda', 'agenda', 'Agenda maker', 'Agenda ședinței, cu 5 teme vizuale'],
-        ['/admin/cuvant', 'word', 'Cuvântul serii', 'Alege cuvântul pentru gramatician'],
-      ];
-      if (me.mentees > 0) tiles.unshift(['#mentor', 'mentor', 'Menteii mei', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees') + ': plan, jurnal, obiective']);
-      if (canDiplomas()) tiles.push(['#diplome', 'dip', 'Diplome', 'Șabloane și text generat cu AI']);
-      if (officer()) tiles = tiles.concat([
-        ['#rol' + (me.pos ? '/' + me.pos : ''), 'stats', me.pos ? 'Dashboard ' + window.TM_ROLES.POS_SHORT[me.pos] : 'Dashboarduri de rol', 'Secțiunile, acțiunile și aprobările funcției tale'],
-        ['#board', 'board', 'Board idei', h.board ? h.board.open + ' carduri deschise' : 'Idei și sarcini pentru ofițeri'],
-        ['/admin/ecusoane', 'badge', 'Ecusoane', 'Ecusoane cu nume pentru ședință'],
-        ['#membri', 'users', 'Membri', me.pos === 'vpm' || role() === 'admin' ? 'Adaugă membri și editează profiluri' : 'Lista clubului'],
-      ]);
-      if (role() === 'admin') tiles.push(['/admin/stats', 'stats', 'Statistici site', 'Vizite și formulare de pe site']);
-      var tilesHtml = tiles.map(function (t) {
-        return '<a class="tile" href="' + t[0] + '"' + (t[4] ? ' target="_blank" rel="noopener"' : '') + '><span class="ic">' + svg(t[1]) + '</span><b>' + t[2] + (t[4] ? ' ↗' : '') + '</b><small>' + t[3] + '</small></a>';
-      }).join('');
+      // Everything is in the side menu, so Acasă keeps four shortcuts: tools, mentees, the person's dashboard, members
+      var short = [['@tools', 'grid', 'Unelte', 'Agenda, cuvântul serii, Basecamp']];
+      if (me.mentees > 0) short.push(['#mentor', 'mentor', 'Menteii mei', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees')]);
+      short.push(officer() ? ['#rol' + (me.pos ? '/' + me.pos : ''), 'stats', me.pos ? 'Dashboard ' + window.TM_ROLES.POS_SHORT[me.pos] : 'Dashboarduri', 'Secțiunile funcției tale'] : ['#parcurs', 'path2', 'Parcursul meu', 'Discursuri, obiective, cotizație']);
+      short.push(officer() ? ['#membri', 'users', 'Membri', 'Lista clubului'] : ['#calendar', 'cal', 'Calendar', 'Ședințe și evenimente']);
+      var tilesHtml = '<div class="tiles tiles-compact">' + short.map(function (t) {
+        return (t[0] === '@tools' ? '<button type="button" class="tile" id="home-tools">' : '<a class="tile" href="' + t[0] + '">') + '<span class="ic">' + svg(t[1]) + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small>' + (t[0] === '@tools' ? '</button>' : '</a>');
+      }).join('') + '</div>';
+      var tools = [['/admin/agenda', 'agenda', 'Agenda maker'], ['/admin/cuvant', 'word', 'Cuvântul serii']];
+      if (officer()) tools.push(['/admin/ecusoane', 'badge', 'Ecusoane']);
+      if (canDiplomas()) tools.push(['#diplome', 'dip', 'Diplome']);
+      tools.push(['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 1]);
+      if (role() === 'admin') tools.push(['/admin/stats', 'stats', 'Statistici site']);
+      var dcpHtml = dcpCard(h.dcp, h.members);
       var nextHtml = next ? '<div class="card next stack">' +
         '<div class="row"><span class="pill gold">Următoarea ședință</span><span class="pill">' + (next.lang === 'en' ? 'în engleză' : 'în română') + '</span>' + (next.theme ? '<span class="pill">Tema: ' + esc(next.theme) + '</span>' : '') + '</div>' +
         '<div class="date">' + esc(fmtDate(next.date, true)) + ', 19:30</div>' +
@@ -433,7 +426,7 @@
       var waitHtml = waitN ? '<section class="card review-bar"><div class="grow"><b>' + waitN + (waitN === 1 ? ' cerere de rol așteaptă' : ' cereri de roluri așteaptă') + ' aprobarea ta</b><p class="muted small">Ce aprobi intră automat în agendă.</p></div><a class="btn btn-gold" href="#roluri">Vezi cererile</a></section>' : '';
       view.innerHTML =
         heroHtml(h, first, next, officer() && rr[1]) + waitHtml +
-        '<div class="home"><div class="stack" style="gap:16px"><div class="tiles">' + tilesHtml + '</div></div>' +
+        '<div class="home"><div class="stack" style="gap:16px">' + dcpHtml + tilesHtml + '</div>' +
         '<div class="stack" style="gap:16px"><div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>' +
         '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>' +
         '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>' +
@@ -446,6 +439,11 @@
           api('ws-save', { pos: 'saa', section: 'checklist', state: { date: WS.ctx.meetings[0].date, done: done } }).then(function (r) { var ctx = WS.ctx; WS = r; WS.ctx = ctx; toast(done.length + ' bifate.'); }).catch(fail);
         };
       });
+      $('home-tools').onclick = function () {
+        modal('Unelte', '<div class="list">' + tools.map(function (t) { return '<a class="li tool-li" href="' + t[0] + '"' + (t[3] ? ' target="_blank" rel="noopener"' : '') + '><span class="ic">' + svg(t[1]) + '</span><span class="grow">' + t[2] + (t[3] ? ' ↗' : '') + '</span></a>'; }).join('') + '</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-ghost" data-close>Închide</button></div>', function (el) {
+          el.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { closeModal(); }); });
+        });
+      };
       if ($('rs-all')) $('rs-all').onclick = function () { modal('Roluri făcute de fiecare membru', '<div class="list">' + rsList.map(statRow).join('') + '</div>'); };
     });
   };
@@ -1288,8 +1286,8 @@
 
   /* ═════════ Settings (officers) ═════════ */
   VIEWS.setari = function () {
-    return Promise.all([api('forms'), role() === 'admin' && me.env !== 'production' ? api('devlink').catch(function () { return null; }) : Promise.resolve(null), role() === 'admin' ? api('sheet-setup').catch(function () { return null; }) : null]).then(function (r) {
-      var f = r[0].forms, dev = r[1], sh = r[2];
+    return Promise.all([api('forms'), role() === 'admin' && me.env !== 'production' ? api('devlink').catch(function () { return null; }) : Promise.resolve(null), role() === 'admin' ? api('sheet-setup').catch(function () { return null; }) : null, api('links').catch(function () { return { links: {} }; })]).then(function (r) {
+      var f = r[0].forms, dev = r[1], sh = r[2], lk = r[3].links || {};
       var timerRows = Object.keys(f.timer).map(function (k) { return '<tr><td>' + esc(TIMER_LABEL[k] || k) + '</td>' + [0, 1, 2].map(function (i) { return '<td><input class="in in-sm" type="number" step="0.25" min="0.25" max="30" data-t="' + k + '|' + i + '" value="' + f.timer[k][i] + '" style="width:76px" /></td>'; }).join('') + '</tr>'; }).join('');
       view.innerHTML = '<div class="grid g2" style="align-items:start"><div class="card stack"><h2>Formularele de roluri</h2>' +
         '<label class="lbl">Tema formularelor<select class="in" id="s-theme">' + [['navy', 'Navy'], ['maroon', 'Maroon'], ['gold', 'Auriu'], ['light', 'Luminos'], ['contrast', 'Contrast mare']].map(function (t) { return '<option value="' + t[0] + '"' + (f.theme === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
@@ -1298,7 +1296,7 @@
         '<label class="lbl">Cuvinte de umplutură pentru Ah-counter (separate prin virgulă)<input class="in" id="s-fill" value="' + esc(f.fillers.join(', ')) + '" /></label>' +
         '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label>' +
         '<div class="row"><button class="btn btn-gold" id="s-save">Salvează</button></div></div>' +
-        '<div class="stack" style="gap:14px">' + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
+        '<div class="stack" style="gap:14px">' + linksCard(lk) + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
         '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Președinte, VP Educație și emailurile din ADMIN_EMAILS. Tot, plus statistici și „Vezi ca”.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică dashboardul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">Acasă, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.</span></div></div></div></div></div>';
       $('s-save').onclick = function () {
         var forms = { theme: $('s-theme').value, roles: {}, timer: {}, fillers: $('s-fill').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean), vote: $('s-vote').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) };
@@ -1308,8 +1306,20 @@
       };
       if ($('s-copy')) $('s-copy').onclick = function () { navigator.clipboard.writeText($('s-dev').value).then(function () { toast('Link copiat.'); }); };
       if (sh) bindSheet(sh);
+      $('lk-save').onclick = function () {
+        var b = this, links = {};
+        view.querySelectorAll('[data-lk]').forEach(function (i) { links[i.dataset.lk] = i.value.trim(); });
+        b.disabled = true;
+        api('links-save', { links: links }).then(function (r) { if (WS) WS.links = r.links; toast('Linkurile Drive sunt salvate.'); b.disabled = false; }).catch(function (e) { b.disabled = false; fail(e); });
+      };
     });
   };
+  // Drive folders and files the dashboards open. One list: when a folder moves in Drive, it changes here.
+  function linksCard(lk) {
+    return '<div class="card stack" id="links"><h2>Linkuri Drive</h2><p class="muted small" style="margin:0">Fiecare link apare ca buton „Drive ↗” pe dashboardurile care îl folosesc. Lipește linkul de partajare al folderului sau al fișierului.</p>' +
+      window.TM_ROLES.LINKS.map(function (l) { return '<label class="lbl">' + esc(l[1]) + ' <span class="muted small">(' + esc(l[2]) + ')</span><input class="in" type="url" data-lk="' + l[0] + '" placeholder="https://drive.google.com/..." value="' + esc(lk[l[0]] || '') + '" /></label>'; }).join('') +
+      '<div class="row"><button class="btn btn-gold" id="lk-save">Salvează linkurile</button></div></div>';
+  }
   // Google Sheet ("Planificare 2027") ↔ agendas: setup and status
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'acum' : m < 60 ? 'acum ' + m + ' min' : m < 1440 ? 'acum ' + Math.round(m / 60) + ' h' : new Date(t).toLocaleString('ro-RO'); }
   function sheetCard(sh) {
@@ -1459,14 +1469,56 @@
         return '<div class="pcol"><div class="col-head"><span>' + esc(s) + '</span><span class="pill">' + col.length + '</span></div>' + col.slice(0, 4).map(function (x) { return '<button class="pitem" data-row="vppr|content|' + x.id + '">' + esc(x.f.titlu || 'postare') + (x.f.canal ? '<small>' + esc(x.f.canal) + (x.f.data ? ' · ' + esc(fmtDate(x.f.data)) : '') + '</small>' : '') + '</button>'; }).join('') + '</div>';
       }).join('') + '</div>';
     },
-    budget: function () {
-      var plan = wsItems('treas', 'buget'), reg = wsItems('treas', 'registru');
-      if (plan === null) return privNote('treas');
-      if (!plan.length) return '';
-      return plan.map(function (b) {
-        var real = (reg || []).filter(function (x) { return x.f.categorie === b.f.categorie && x.f.tip === 'cheltuială'; }).reduce(function (s, x) { return s + (+x.f.suma || 0); }, 0), p = +b.f.planificat || 0;
-        return '<div class="hbar"><div class="stat-top"><span>' + esc(b.f.categorie || '?') + '</span><b>' + lei(real) + ' / ' + lei(p) + '</b></div><div class="stat-bar' + (p && real > p ? ' over' : '') + '"><i style="width:' + (p ? Math.min(100, Math.max(3, Math.round(real / p * 100))) : 0) + '%"></i></div></div>';
+    mandate: function () {
+      var ob = wsItems('pres', 'obiective') || [];
+      if (!ob.length) return '<div class="empty">Președintele nu a adăugat încă obiectivele în Club Success Plan.</div>';
+      return ob.slice(0, 6).map(function (x) { var v = x.f.status === 'atins' ? 100 : Math.min(100, +x.f.progres || 0); return bar(esc(x.f.titlu || 'obiectiv') + (x.f.resp ? ' <span class="muted small">' + esc(x.f.resp) + '</span>' : ''), v, 100).replace('<b>' + v + '</b>', '<b>' + v + '%</b>'); }).join('') +
+        (ob.length > 6 ? '<p class="muted small" style="margin:6px 0 0">și încă ' + (ob.length - 6) + '</p>' : '');
+    },
+    // One row per member: current path and level, from the club export and the profiles edited in Membri
+    pathRoster: function () {
+      var ppl = WS.ctx.people.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ro'); });
+      if (!ppl.length) return '<div class="empty">Lista de membri nu e încă importată.</div>';
+      var withPath = 0;
+      var rows = ppl.map(function (p) {
+        var ps = (p.pathways && p.pathways.paths) || [], cur = ps[0];
+        if (cur) withPath++;
+        var lvl = cur ? cur.completed : 0;
+        return '<tr><td data-l="Membru">' + who(p.name) + '</td>' +
+          '<td data-l="Path">' + (cur ? esc(cur.name) + (ps.length > 1 ? ' <span class="muted small">+' + (ps.length - 1) + '</span>' : '') : '<span class="muted">fără path</span>') + '</td>' +
+          '<td data-l="Nivel">' + (cur ? '<span class="lvl lvl-sm">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</span> <span class="small">' + lvl + '/5</span>' : '<span class="muted">-</span>') + '</td></tr>';
       }).join('');
+      var at = WS.ctx.rosterAt ? 'Actualizat ' + esc(fmtDate(new Date(WS.ctx.rosterAt).toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }))) + '. ' : '';
+      return '<p class="muted small" style="margin:0 0 8px">' + withPath + ' din ' + ppl.length + ' membri au un path. ' + at + 'Nivelul arată câte niveluri sunt finalizate.</p>' +
+        '<div class="tscroll"><table class="table ws-table path-roster"><thead><tr><th>Membru</th><th>Path</th><th>Nivel</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    },
+    // Mentors written on members' profiles (Membri) that the list below does not have yet
+    mentorPairs: function () {
+      var list = wsItems('vpe', 'mentorat') || [];
+      var have = function (p) { return list.some(function (x) { return nk(x.f.mentee) === nk(p.name); }); };
+      var extra = WS.ctx.people.filter(function (p) { return p.mentor && !have(p); }).sort(function (a, b) { return a.mentor.localeCompare(b.mentor, 'ro'); });
+      if (!extra.length) return '';
+      return '<div class="muted small" style="margin-bottom:4px">Din profilurile membrilor</div><div class="tscroll"><table class="table ws-table"><thead><tr><th>Mentor</th><th>Mentee</th></tr></thead><tbody>' +
+        extra.map(function (p) { return '<tr><td data-l="Mentor">' + who(p.mentor) + '</td><td data-l="Mentee">' + who(p.name) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    },
+    // The open cards of the idea board, grouped by the officer who owns them
+    tasksByRole: function () {
+      var o = WS.ctx.officers, today = todayYmd(), groups = {}, other = [];
+      WS.ctx.board.cards.forEach(function (c) {
+        if (c.col === 'done') return;
+        var pos = RS.POS.filter(function (p) { return o[p] && c.owner && nk(o[p]) === nk(c.owner); })[0];
+        if (pos) (groups[pos] = groups[pos] || []).push(c); else other.push(c);
+      });
+      var card = function (c, showOwner) {
+        return '<div class="li"><div class="grow small">' + esc(c.title) + (showOwner ? '<div class="muted">' + esc(c.owner || 'fără responsabil') + '</div>' : '') + '</div>' +
+          (c.due ? '<span class="pill' + (c.due < today ? ' bad' : '') + '">' + esc(fmtDate(c.due)) + '</span>' : '') + '</div>';
+      };
+      var grp = function (label, sub, list, showOwner) {
+        return '<div class="task-grp"><div class="task-h"><span class="pill">' + label + '</span>' + (sub ? ' <span class="small">' + esc(sub) + '</span>' : '') + ' <span class="muted small">' + list.length + '</span></div><div class="list">' + list.map(function (c) { return card(c, showOwner); }).join('') + '</div></div>';
+      };
+      var html = RS.POS.filter(function (p) { return groups[p]; }).map(function (p) { return grp(RS.POS_SHORT[p], o[p], groups[p], false); }).join('') +
+        (other.length ? grp('Alții', '', other, true) : '');
+      return html || '<div class="empty">Board-ul nu are carduri deschise.</div>';
     },
     checklist: function () {
       var items = wsItems('saa', 'checklist') || [], m = WS.ctx.meetings[0];
@@ -1515,7 +1567,7 @@
     vpe: function () {
       var m0 = WS.ctx.meetings[0] || { open: 0 };
       return [kpi('Discursuri susținute', WS.ctx.people.reduce(function (s, p) { return s + (p.speeches || 0); }, 0), 'din agende și istoric'),
-        kpi('Niveluri finalizate', (wsItems('vpe', 'pathways') || []).filter(function (x) { return x.f.status === 'confirmat'; }).length, 'confirmate în Pathways tracker'),
+        kpi('Niveluri finalizate', WS.ctx.people.reduce(function (s, p) { return s + ((p.pathways && p.pathways.paths) || []).reduce(function (t, x) { return t + (x.completed || 0); }, 0); }, 0), 'pe toate path-urile membrilor'),
         kpi('Roluri disponibile', m0.open, m0.date ? 'la ședința din ' + esc(fmtDate(m0.date)) : ''),
         kpi('Mentorate active', (wsItems('vpe', 'mentorat') || []).filter(function (x) { return x.f.status === 'activ'; }).length, (wsItems('vpe', 'mentorat') || []).filter(function (x) { return x.f.status === 'de alocat mentor'; }).length + ' fără mentor')];
     },
@@ -1541,7 +1593,7 @@
     },
     sec: function () {
       var pv = wsItems('sec', 'pv') || [], dec = wsItems('sec', 'decizii') || [], soon = ymdOf(new Date(Date.now() + 14 * 86400000));
-      return [kpi('Procese verbale', pv.length, pv.filter(function (x) { return x.f.status === 'ciornă'; }).length + ' ciorne'),
+      return [kpi('Minute', pv.length, pv.filter(function (x) { return x.f.status === 'ciornă'; }).length + ' ciorne'),
         kpi('Documente oficiale', (wsItems('sec', 'documente') || []).length),
         kpi('Decizii board', dec.filter(function (x) { return x.f.status !== 'gata'; }).length, 'în lucru, din ' + dec.length),
         kpi('Termene administrative', dec.filter(function (x) { return x.f.termen && x.f.termen <= soon && x.f.status !== 'gata'; }).length, 'în 14 zile sau depășite')];
@@ -1550,7 +1602,7 @@
       var h = wsItems('ipp', 'handover') || [];
       return [kpi('Istoric mandate', (wsItems('ipp', 'istoric') || []).length),
         kpi('Progres handover', pct(h.filter(function (x) { return x.f.status === 'gata'; }).length, h.length), h.length + ' pași'),
-        kpi('Viitori lideri', (wsItems('ipp', 'pipeline') || []).length, 'în leadership pipeline'),
+        kpi('Succesiune', (wsItems('ipp', 'succesiune') || []).length, 'funcții discutate pentru mandatul următor'),
         kpi('Recomandări', (wsItems('ipp', 'recomandari') || []).length, (wsItems('ipp', 'recomandari') || []).filter(function (x) { return x.f.status === 'implementată'; }).length + ' implementate')];
     },
   };
@@ -1571,7 +1623,6 @@
       }).join('') + '</div>';
     },
     vppr: function () { return '<h3 class="sig-t">Content pipeline</h3>' + WIDGETS.contentPipeline(); },
-    treas: function () { return '<h3 class="sig-t">Buget planificat față de realizat</h3>' + (WIDGETS.budget() || '<div class="empty">Adaugă bugetul pe categorii.</div>'); },
     saa: function (inWs) { return '<h3 class="sig-t">Checklist logistică ședință' + (inWs && canEditWs('saa') ? ' <button class="btn btn-ghost btn-xs" data-add="checklist" style="margin-left:auto">+ Pas</button>' : '') + '</h3>' + WIDGETS.checklist(); },
     sec: function () {
       var dec = (wsItems('sec', 'decizii') || []).filter(function (x) { return x.f.status !== 'gata'; }).slice(0, 6);
@@ -1590,6 +1641,20 @@
   // Top of "Acasă": the common frame from the mock-ups (greeting, mandate, next meeting, mandate progress)
   // and, under it, the person's own dashboard: the role's 4 indicators and its picture, or the member's journey.
   var PREP = { saa: ['#rol/saa', 'Checklist logistică'], vpe: ['#rol/vpe', 'Rolurile libere'], vppr: ['#rol/vppr', 'Promovarea ședinței'], sec: ['#formulare', 'Prezență și formulare'], treas: ['#rol/treas', 'Cotizații'], vpm: ['#rol/vpm', 'Invitați și follow-up'], pres: ['#rol/pres', 'Aprobări'], ipp: ['#rol/ipp', 'Handover'] };
+  // DCP on Acasă: goals met out of 10 and how many are missing for the next level
+  var DCP_LEVELS = [[5, 'Distinguished'], [7, 'Select Distinguished'], [9, 'President’s Distinguished']];
+  function dcpCard(dcp, members) {
+    if (!dcp) return '';
+    var n = dcp.done, nxt = DCP_LEVELS.filter(function (l) { return n < l[0]; })[0], got = DCP_LEVELS.filter(function (l) { return n >= l[0]; }).pop();
+    var cells = '';
+    for (var i = 1; i <= 10; i++) cells += '<i class="' + (i <= n ? 'on' : '') + (DCP_LEVELS.some(function (l) { return l[0] === i; }) ? ' mark' : '') + '"></i>';
+    return '<section class="card dcp-card"><h2><span>Progres DCP</span>' + (officer() ? '<a class="btn btn-ghost btn-xs" href="#rol/pres">Detalii</a>' : '') + '</h2>' +
+      '<div class="dcp-big"><b>' + n + '</b><span class="muted">/10 obiective atinse' + (got ? ' · nivel <b style="color:var(--text)">' + got[1] + '</b>' : '') + '</span></div>' +
+      '<div class="dcp-cells" aria-hidden="true">' + cells + '</div>' +
+      '<div class="dcp-legend muted small">' + DCP_LEVELS.map(function (l) { return '<span' + (n >= l[0] ? ' class="ok"' : '') + '>' + l[0] + ': ' + l[1].replace(' Distinguished', '') + '</span>'; }).join('') + '</div>' +
+      '<p class="dcp-next">' + (nxt ? 'Mai ' + (nxt[0] - n === 1 ? 'lipsește <b>1 obiectiv</b>' : 'lipsesc <b>' + (nxt[0] - n) + ' obiective</b>') + ' până la <b>' + nxt[1] + '</b>.' : 'Toate cele trei niveluri sunt atinse.') + '</p>' +
+      '<p class="muted small" style="margin:0">Pe lângă obiective: minimum 20 de membri sau +5 membri noi net la final de an. Acum: ' + members + ' membri.</p></section>';
+  }
   function heroHtml(h, first, next, ws) {
     var pos = ws ? (ws.pos || 'pres') : '';
     var roleT = pos ? RS.D[pos].t.replace('Dashboard ', '') : (role() === 'admin' ? 'Admin' : 'Membru');
@@ -1648,7 +1713,7 @@
         var isLink = /^[#\/]/.test(q[1]);
         return (isLink || can) ? '<button class="btn ' + (i ? 'btn-ghost' : 'btn-gold') + ' btn-sm" data-q="' + i + '">' + esc(q[0]) + '</button>' : '';
       }).join('') + '</div></div>';
-    var sig = SIGNATURE[pos] ? '<section class="card ws-sec wide sig">' + SIGNATURE[pos](true) + '</section>' : '';
+    var sig = SIGNATURE[pos] && !d.sigHome ? '<section class="card ws-sec wide sig">' + SIGNATURE[pos](true) + '</section>' : '';
     var secs = sig + d.s.filter(function (sec) { return !(sec.w && ['clubStats', 'memberStats', 'funnel', 'contentPipeline', 'checklist'].indexOf(sec.w) >= 0); }).map(function (sec) { return secHtml(pos, sec, can); }).join('');
     view.innerHTML = switcher + head + '<div class="ws-grid">' + secs + '</div>' +
       '<datalist id="dl-mem">' + c.people.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('') + '</datalist>';
@@ -1656,24 +1721,32 @@
   }
   function secHtml(pos, sec, can) {
     var items = sec.f ? wsItems(pos, sec.key) : undefined;
-    var SIGW = { vpm: 'funnel', vppr: 'contentPipeline', saa: 'checklist', treas: 'budget' }, showW = sec.w && SIGW[pos] !== sec.w;
+    var SIGW = { vpm: 'funnel', vppr: 'contentPipeline', saa: 'checklist' }, showW = sec.w && SIGW[pos] !== sec.w;
     var btns = '';
     if (sec.f && items && can) btns += '<button class="btn btn-ghost btn-xs" data-add="' + sec.key + '">+ Adaugă</button>';
     if (sec.f && items && items.length) btns += '<button class="btn btn-ghost btn-xs" data-csv="' + sec.key + '" title="Export CSV">CSV</button>';
-    if (sec.link) btns += '<a class="btn btn-ghost btn-xs" href="' + sec.link + '">Deschide</a>';
+    if (sec.link) btns += '<a class="btn btn-ghost btn-xs" href="' + sec.link + '">' + esc(sec.linkT || 'Deschide') + '</a>';
+    if (sec.drive) btns += driveBtn(sec.drive);
     var body = '';
     if (items === null) body = privNote(pos);
     else {
       if (showW) body += '<div class="ws-w">' + WIDGETS[sec.w](sec) + '</div>';
       if (sec.f && (sec.w !== 'checklist' || !showW)) body += tableHtml(pos, sec, items, can);
     }
-    var wide = sec.w === 'contentPipeline' || sec.w === 'clubStats' || sec.w === 'memberStats' || (sec.f && colsOf(sec).length >= 4);
+    var wide = sec.w === 'pathRoster' || sec.w === 'tasksByRole' || sec.w === 'clubStats' || sec.w === 'memberStats' || (sec.f && colsOf(sec).length >= 4);
     return '<section class="card ws-sec' + (wide ? ' wide' : '') + '" id="sec-' + sec.key + '"><h2><span>' + esc(sec.t) + (items && items.length ? ' <span class="muted">' + items.length + '</span>' : '') + '</span><span class="row" style="gap:6px">' + btns + '</span></h2>' +
       '<p class="muted small" style="margin:-4px 0 10px">' + esc(sec.d) + '</p>' + body + '</section>';
   }
+  // A Drive folder or file from Setări; without a link yet, the way to add one
+  function driveBtn(key, cls) {
+    var url = (WS && WS.links || {})[key];
+    return url ? '<a class="btn btn-gold btn-xs' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">Drive ↗</a>'
+      : '<a class="btn btn-ghost btn-xs' + (cls || '') + '" href="#setari" title="Linkul se pune o singură dată, în Setări">+ Link Drive</a>';
+  }
   function tableHtml(pos, sec, items, can) {
     if (!items.length) return '<div class="empty">Nimic încă.' + (can ? ' Apasă „+ Adaugă”.' : '') + '</div>';
-    var cols = colsOf(sec), lim = WMORE[pos + sec.key] ? 500 : 6;
+    var cols = colsOf(sec), lim = WMORE[pos + sec.key] || sec.all ? 500 : 6;
+    if (sec.sort) items = items.slice().sort(function (a, b) { return String(a.f[sec.sort] || '~').localeCompare(String(b.f[sec.sort] || '~'), 'ro'); });
     var heads = cols.map(function (k) { return '<th>' + esc((sec.f.filter(function (x) { return x[0] === k; })[0] || [0, k])[1]) + '</th>'; }).join('');
     return '<div class="tscroll"><table class="table ws-table"><thead><tr>' + heads + '</tr></thead><tbody>' + items.slice(0, lim).map(function (it) {
       return '<tr data-row="' + pos + '|' + sec.key + '|' + it.id + '" tabindex="0">' + cols.map(function (k) { return '<td data-l="' + esc((sec.f.filter(function (x) { return x[0] === k; })[0] || [0, k])[1]) + '">' + cellOf(sec, it, k) + '</td>'; }).join('') + '</tr>';
@@ -1784,7 +1857,9 @@
     return a;
   }
   function drawMentor() {
-    if (!MT.mentees.length) { view.innerHTML = '<div class="card empty">Nu ai niciun mentee în acest moment. VPE alocă mentorii, din dashboardul de VPE, secțiunea Mentorat.</div>'; return; }
+    var man = MT.links && MT.links.manualMentor;
+    var manual = man ? '<a class="btn btn-gold btn-sm" href="' + esc(man) + '" target="_blank" rel="noopener">Manualul mentorului ↗</a>' : officer() ? '<a class="btn btn-ghost btn-sm" href="#setari">+ Link la manualul mentorului</a>' : '';
+    if (!MT.mentees.length) { view.innerHTML = '<div class="card empty">Nu ai niciun mentee în acest moment. VPE alocă mentorii, din dashboardul de VPE, secțiunea Mentorat.' + (manual ? '<div style="margin-top:12px">' + manual + '</div>' : '') + '</div>'; return; }
     if (MTI >= MT.mentees.length) MTI = 0;
     var x = MT.mentees[MTI], today = todayYmd(), auto = autoPlan(x);
     var done = MT.plan.filter(function (p) { return x.plan[p[0]] || auto[p[0]]; }).length;
@@ -1793,7 +1868,7 @@
     var club = x.pathways && x.pathways.paths && x.pathways.paths[0], path = x.path || (club ? club.name : ''), lvl = Math.max(x.level || 0, club ? club.completed : 0);
     var last = x.history[0], nextRole = x.upcoming[0];
     var tabs = MT.mentees.length > 1 ? '<div class="rtabs" role="tablist" aria-label="Menteii mei">' + MT.mentees.map(function (m, i) { return '<button class="rtab" role="tab" aria-selected="' + (i === MTI) + '" data-mt="' + i + '">' + esc(m.name.split(' ')[0]) + '</button>'; }).join('') + '</div>' : '';
-    view.innerHTML = '<div class="card ws-head"><div class="row" style="gap:14px"><div class="grow"><h2 style="margin:0;font-size:19px;display:block">Dashboardul meu de mentor</h2><p class="muted head-sub">' + MT.mentees.length + (MT.mentees.length === 1 ? ' mentee' : ' mentees') + ' · mandat 2026-2027</p></div></div>' +
+    view.innerHTML = '<div class="card ws-head"><div class="row" style="gap:14px"><div class="grow"><h2 style="margin:0;font-size:19px;display:block">Dashboardul meu de mentor</h2><p class="muted head-sub">' + MT.mentees.length + (MT.mentees.length === 1 ? ' mentee' : ' mentees') + ' · mandat 2026-2027</p></div>' + manual + '</div>' +
       '<div class="kpis kpis4" style="margin-top:14px">' + kpi('Mentees', MT.mentees.length) + kpi('Întâlniri luna asta', meets, 'notate în jurnal') + kpi('Plan ' + esc(x.name.split(' ')[0]), done + '/' + MT.plan.length, 'pași făcuți') + kpi('Următoarea întâlnire', nexts[0] ? esc(fmtShort(nexts[0])) : '-', nexts[0] ? '' : 'nicio dată pusă') + '</div></div>' +
       tabs +
       '<div class="ws-grid">' +

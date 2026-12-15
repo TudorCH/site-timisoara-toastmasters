@@ -625,3 +625,26 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @media (prefers-reduced-motion: reduce) {
   .view.view-in > *, .modal, .modal.closing, .modal.closing .modal-card { animation: none !important; }
 }
+
+/* ── Acasă: compact shortcuts and DCP progress ── */
+.tiles-compact { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tiles-compact .tile { min-height: 0; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; font: inherit; text-align: left; cursor: pointer; }
+.tiles-compact .tile > b { flex: 0 1 auto; }
+.tiles-compact .tile small { display: none; }
+.tool-li { color: var(--text); text-decoration: none; gap: 12px; }
+.tool-li .ic { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold-soft); color: var(--gold-text); flex-shrink: 0; }
+.tool-li .ic svg { width: 17px; height: 17px; }
+.dcp-big { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.dcp-big > b { font-size: 34px; line-height: 1; font-family: 'Plus Jakarta Sans', Inter, sans-serif; }
+.dcp-cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 12px 0 6px; }
+.dcp-cells i { height: 10px; border-radius: 99px; background: var(--soft-2); position: relative; }
+.dcp-cells i.on { background: linear-gradient(90deg, var(--gold), #f7ea99); }
+.dcp-cells i.mark::after { content: ''; position: absolute; right: -3.5px; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--text-3); }
+.dcp-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+.dcp-legend .ok { color: var(--good-text, var(--good)); font-weight: 600; }
+.dcp-next { margin: 10px 0 4px; }
+/* Role dashboards: Pathways roster and tasks by role */
+.lvl.lvl-sm { display: inline-grid; grid-template-columns: repeat(5, 12px); gap: 3px; vertical-align: middle; }
+.lvl.lvl-sm i { height: 7px; }
+.task-grp + .task-grp { margin-top: 12px; }
+.task-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }

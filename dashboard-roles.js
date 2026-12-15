@@ -4,6 +4,8 @@
  *   a list   { key, t, d, f: [[field, label, type, options]], cols?, priv?, seed? }
  *   a link   { key, t, d, link, w? }            opens another page of the dashboard or /admin
  *   a widget { key, t, d, w }                   computed from data the club already has
+ * Any section can also carry drive: '<key>', a button to a Drive folder or file. The links live in Setări
+ * (one list, LINKS below), so a folder moved in Drive is changed once for every dashboard.
  * Field types: t text, l long text, d date, n member name, num number, m money (lei), s select (options).
  * priv: only the owner, the President and admins see the section (money, guests' contacts, consents).
  * A list whose fields include "status" shows it as a coloured pill; "de aprobat" goes to the President's approvals.
@@ -18,22 +20,22 @@
   var D = {};
   D.pres = {
     t: 'Dashboard Președinte', d: 'Management strategic și monitorizarea clubului',
+    // sigHome: the objectives picture shows on Acasă only; on the dashboard it is the "Obiectivele mandatului" section
+    sigHome: 1,
     quick: [['Adaugă obiectiv', 'obiective'], ['Delegă task', '#board'], ['Planifică ședință de board', 'sedinte'], ['Generează raport', 'rapoarte']],
     s: [
       { key: 'kpi', w: 'clubStats', t: 'Statistici club', d: 'Membri, roluri libere, prezență și evenimente' },
-      { key: 'aprobari', w: 'approvals', t: 'Aprobări interne', d: 'Tot ce așteaptă aprobare în dashboardurile ofițerilor' },
-      { key: 'obiective', t: 'Club Success Plan', d: 'Obiective, responsabili, termene și progres',
-        f: [['titlu', 'Obiectiv', 't'], ['resp', 'Responsabil', 'n'], ['termen', 'Termen', 'd'], ['progres', 'Progres %', 'num'], ['status', 'Status', 's', ['planificat', 'în lucru', 'atins', 'amânat']]] },
+      { key: 'rapoarte', w: 'approvals', t: 'Rapoarte și aprobări', d: 'Ce așteaptă aprobarea ta în dashboardurile ofițerilor, apoi rapoartele lunare și de final de mandat',
+        f: [['titlu', 'Raport', 't'], ['perioada', 'Perioada', 't'], ['link', 'Link', 't'], ['note', 'Note', 'l']] },
       { key: 'dcp', t: 'Distinguished Club Program', d: 'Cele 10 obiective DCP, realizat față de țintă',
         f: [['obiectiv', 'Obiectiv DCP', 't'], ['realizat', 'Realizat', 'num'], ['tinta', 'Țintă', 'num'], ['note', 'Note', 'l']], cols: ['obiectiv', 'realizat', 'tinta'],
         seed: [['Level 1: 4 membri', 0, 4], ['Level 2: 2 membri', 0, 2], ['Încă 2 membri Level 2', 0, 2], ['Level 3: 2 membri', 0, 2], ['Level 4, Path Completion sau DTM: 1 membru', 0, 1], ['Încă 1 membru Level 4+', 0, 1], ['4 membri noi', 0, 4], ['Încă 4 membri noi', 0, 4], ['Training ofițeri: 4 în fiecare rundă', 0, 4], ['Cotizații și raportul de ofițeri la timp', 0, 1]].map(function (x) { return { obiectiv: x[0], realizat: String(x[1]), tinta: String(x[2]) }; }) },
-      { key: 'board', link: '#board', w: 'boardByOwner', t: 'Management board', d: 'Sarcinile fiecărui ofițer din board-ul de idei' },
-      { key: 'sedinte', t: 'Ședințe de board', d: 'Agende, decizii și procese verbale',
-        f: [['data', 'Data', 'd'], ['agenda', 'Agenda', 'l'], ['decizii', 'Decizii', 'l'], ['pv', 'Link proces verbal', 't']], cols: ['data', 'agenda'] },
-      { key: 'financiar', w: 'finance', t: 'Situație financiară', d: 'Venituri, cheltuieli și sold, din registrul trezorierului', priv: 1 },
+      { key: 'board', link: '#board', w: 'boardByOwner', t: 'Taskurile ofițerilor', d: 'Sarcinile fiecărui ofițer din board-ul de idei' },
       { key: 'calendar', link: '#calendar', w: 'events', t: 'Calendar strategic', d: 'Concursuri, traininguri și workshopuri' },
-      { key: 'rapoarte', t: 'Rapoarte', d: 'Rapoarte lunare și de final de mandat',
-        f: [['titlu', 'Raport', 't'], ['perioada', 'Perioada', 't'], ['link', 'Link', 't'], ['note', 'Note', 'l']] },
+      { key: 'obiective', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
+        f: [['titlu', 'Obiectiv', 't'], ['resp', 'Responsabil', 'n'], ['termen', 'Termen', 'd'], ['progres', 'Progres %', 'num'], ['status', 'Status', 's', ['planificat', 'în lucru', 'atins', 'amânat']]] },
+      { key: 'sedinte', t: 'Ședințe de board', d: 'Agende, decizii și minute',
+        f: [['data', 'Data', 'd'], ['agenda', 'Agenda', 'l'], ['decizii', 'Decizii', 'l'], ['pv', 'Link minută', 't']], cols: ['data', 'agenda'] },
       { key: 'sugestii', t: 'Sugestii de la membri', d: 'Ce trimit membrii din „Parcursul meu”',
         f: [['text', 'Sugestie', 'l'], ['de_la', 'De la', 't'], ['status', 'Status', 's', ['nouă', 'discutată', 'implementată', 'respinsă']]], cols: ['text', 'de_la', 'status'] },
     ],
@@ -60,29 +62,25 @@
   };
   D.vpe = {
     t: 'Dashboard VPE', d: 'Vice President Education: educație și dezvoltarea membrilor',
-    quick: [['Creează agendă', '/admin/agenda'], ['Asignează mentor', 'mentorat'], ['Actualizează progres', 'pathways'], ['Programează workshop', 'workshopuri']],
+    quick: [['Creează agendă', '/admin/agenda'], ['Asignează mentor', 'mentorat'], ['Actualizează Pathways', '#membri'], ['Programează workshop', '#calendar/nou']],
     s: [
+      { key: 'pathways', link: '#membri', w: 'pathRoster', t: 'Pathways tracker', d: 'Fiecare membru, cu path-ul și nivelul curent. Se corectează din Membri.' },
+      { key: 'mentorat', w: 'mentorPairs', t: 'Perechi mentor/mentee', d: 'Cine pe cine mentorează. Membrii noi de la VPM apar aici automat.',
+        f: [['mentor', 'Mentor', 'n'], ['mentee', 'Mentee', 'n'], ['obiective', 'Obiective', 'l'], ['status', 'Status', 's', ['de alocat mentor', 'activ', 'încheiat']]],
+        cols: ['mentor', 'mentee', 'status'], all: 1, sort: 'mentor' },
       { key: 'agende', link: '/admin/agenda', w: 'openRoles', t: 'Agende și distribuirea rolurilor', d: 'Rolurile libere din următoarele ședințe' },
       { key: 'discursuri', w: 'speechQueue', t: 'Speech tracker', d: 'Discursurile declarate de membri, de confirmat' },
       { key: 'roluri', link: '#home', w: 'roleLeaders', t: 'Role tracker', d: 'Cine a făcut cele mai multe roluri' },
-      { key: 'pathways', t: 'Pathways tracker', d: 'Path, nivel, proiect și progres confirmat',
-        f: [['membru', 'Membru', 'n'], ['path', 'Path', 's', PATHS], ['nivel', 'Nivel', 'num'], ['proiect', 'Proiect', 't'], ['status', 'Status', 's', ['declarat', 'confirmat']]],
-        cols: ['membru', 'path', 'nivel', 'status'] },
-      { key: 'mentorat', t: 'Mentorat', d: 'Perechi mentor și mentee, obiective și progres',
-        f: [['mentee', 'Mentee', 'n'], ['mentor', 'Mentor', 'n'], ['obiective', 'Obiective', 'l'], ['status', 'Status', 's', ['de alocat mentor', 'activ', 'încheiat']]],
-        cols: ['mentee', 'mentor', 'status'] },
       { key: 'obiective', t: 'Obiective educaționale', d: 'Planul individual de dezvoltare',
         f: [['membru', 'Membru', 'n'], ['obiectiv', 'Obiectiv', 't'], ['termen', 'Termen', 'd'], ['status', 'Status', 's', ['planificat', 'în lucru', 'atins']]] },
-      { key: 'concursuri', t: 'Concursuri', d: 'Participanți, eligibilitate și rezultate',
-        f: [['concurs', 'Concurs', 't'], ['data', 'Data', 'd'], ['participanti', 'Participanți', 'l'], ['rezultate', 'Rezultate', 'l']], cols: ['concurs', 'data'] },
-      { key: 'workshopuri', t: 'Workshopuri', d: 'Calendar, traineri și materiale',
-        f: [['titlu', 'Workshop', 't'], ['data', 'Data', 'd'], ['trainer', 'Trainer', 'n'], ['materiale', 'Link materiale', 't']] },
-      { key: 'evaluari', link: '#formulare', t: 'Evaluări și formulare', d: 'Rezultatele formularelor de rol, pe ședințe' },
+      { key: 'concursuri', drive: 'concursuri', t: 'Concursuri', d: 'Participanți, eligibilitate și rezultate' },
+      { key: 'workshopuri', drive: 'workshopuri', t: 'Workshopuri', d: 'Calendar, traineri și materiale' },
+      { key: 'evaluari', link: '#formulare', linkT: 'Rezultate', drive: 'formulare', t: 'Evaluări și formulare', d: 'Formularele în Drive, rezultatele pe ședințe aici' },
     ],
   };
   D.vppr = {
     t: 'Dashboard VPPR', d: 'Vice President Public Relations: marketing, comunicare și imagine',
-    quick: [['Adaugă postare', 'content'], ['Publică eveniment', '#calendar/nou'], ['Încarcă material', 'media'], ['Creează campanie', 'campanii']],
+    quick: [['Adaugă postare', 'content'], ['Publică eveniment', '#calendar/nou'], ['Creează campanie', 'campanii']],
     s: [
       { key: 'pipeline', w: 'contentPipeline', t: 'Content pipeline', d: 'Idee, redactare, design, aprobare, publicare' },
       { key: 'content', t: 'Content calendar', d: 'Planul editorial pe canale',
@@ -92,40 +90,26 @@
         f: [['nume', 'Campanie', 't'], ['canale', 'Canale', 't'], ['buget', 'Buget', 'm'], ['perioada', 'Perioada', 't'], ['rezultate', 'Rezultate', 'l']] },
       { key: 'site', link: '/admin', t: 'Administrare site', d: 'Articole, evenimente și pagini publice' },
       { key: 'analytics', link: '/admin/stats', t: 'Analytics', d: 'Vizite pe site și formulare trimise' },
-      { key: 'media', t: 'Media library', d: 'Fotografii, video și materiale grafice',
-        f: [['titlu', 'Material', 't'], ['link', 'Link', 't'], ['data', 'Data', 'd'], ['acord', 'Acord media', 's', ['da', 'de verificat', 'nu']]], cols: ['titlu', 'data', 'acord'] },
-      { key: 'consimtamant', t: 'Consimțământ media', d: 'Acordurile pentru folosirea imaginilor', priv: 1,
-        f: [['persoana', 'Persoana', 'n'], ['data', 'Data acordului', 'd'], ['tip', 'Pentru', 's', ['foto', 'video', 'foto și video', 'refuzat']], ['pana', 'Valabil până', 'd']] },
-      { key: 'brand', t: 'Brand kit', d: 'Logo, fonturi, culori și template-uri',
-        f: [['nume', 'Element', 't'], ['link', 'Link', 't'], ['note', 'Note', 'l']] },
-      { key: 'parteneri', t: 'Parteneriate', d: 'Colaboratori, presă și sponsori',
-        f: [['nume', 'Partener', 't'], ['tip', 'Tip', 's', ['presă', 'sponsor', 'colaborator', 'locație']], ['contact', 'Contact', 't'], ['status', 'Status', 's', ['de contactat', 'în discuții', 'activ', 'încheiat']]] },
+      { key: 'media', drive: 'media', t: 'Media library', d: 'Fotografii, video și materiale grafice' },
+      { key: 'consimtamant', drive: 'consimtamant', t: 'Consimțământ media', d: 'Acordurile pentru folosirea imaginilor' },
+      { key: 'brand', drive: 'brand', t: 'Brand kit', d: 'Logo, fonturi, culori și template-uri' },
+      { key: 'parteneri', drive: 'parteneri', t: 'Parteneriate', d: 'Colaboratori, presă și sponsori' },
     ],
   };
   D.treas = {
     t: 'Dashboard Trezorier', d: 'Management financiar',
     quick: [['Înregistrează plată', 'registru', { tip: 'venit' }], ['Adaugă cheltuială', 'registru', { tip: 'cheltuială' }], ['Solicită aprobare', 'deconturi', { status: 'de aprobat' }], ['Generează raport', '@csv:registru']],
     s: [
-      { key: 'kpi', w: 'finance', t: 'Situație financiară', d: 'Venituri, cheltuieli și sold', priv: 1 },
+      { key: 'evidenta', drive: 'finante', t: 'Evidența financiară', d: 'Fișierul complet: registru, buget, cotizații TMI, cheltuieli recurente, bugete de evenimente și sponsorizări' },
       { key: 'registru', t: 'Registru financiar', d: 'Toate tranzacțiile clubului', priv: 1,
         f: [['data', 'Data', 'd'], ['descriere', 'Descriere', 't'], ['tip', 'Tip', 's', ['venit', 'cheltuială']], ['suma', 'Sumă', 'm'], ['categorie', 'Categorie', 's', ['cotizații', 'TMI', 'locație', 'materiale', 'evenimente', 'sponsorizări', 'altele']], ['document', 'Document', 't']],
         cols: ['data', 'descriere', 'tip', 'suma'] },
-      { key: 'buget', w: 'budget', t: 'Buget anual', d: 'Planificat față de realizat, pe categorii', priv: 1,
-        f: [['categorie', 'Categorie', 's', ['cotizații', 'TMI', 'locație', 'materiale', 'evenimente', 'sponsorizări', 'altele']], ['planificat', 'Planificat', 'm'], ['note', 'Note', 'l']] },
       { key: 'cotizatii', t: 'Cotizații membri', d: 'Sumă, termen și status. Membrul își vede statusul în „Parcursul meu”.', priv: 1,
         f: [['membru', 'Membru', 'n'], ['perioada', 'Perioada', 't'], ['suma', 'Sumă', 'm'], ['termen', 'Termen', 'd'], ['status', 'Status', 's', ['de plătit', 'plătit', 'întârziat', 'scutit']]],
         cols: ['membru', 'termen', 'status'] },
       { key: 'deconturi', t: 'Deconturi și solicitări', d: 'Cereri, aprobări și documente. Achizițiile cerute de Sergent apar aici.', priv: 1,
         f: [['solicitant', 'Solicitant', 'n'], ['ce', 'Pentru ce', 't'], ['suma', 'Sumă', 'm'], ['status', 'Status', 's', ['de aprobat', 'aprobat', 'respins', 'plătit']], ['document', 'Document', 't']],
         cols: ['solicitant', 'ce', 'suma', 'status'] },
-      { key: 'tmi', t: 'Cotizații TMI', d: 'Plățile către Toastmasters International', priv: 1,
-        f: [['perioada', 'Perioada', 't'], ['suma', 'Sumă', 'm'], ['data', 'Data plății', 'd'], ['status', 'Status', 's', ['de plătit', 'plătit']]] },
-      { key: 'recurente', t: 'Cheltuieli recurente', d: 'Locație, materiale și abonamente', priv: 1,
-        f: [['ce', 'Cheltuială', 't'], ['suma', 'Sumă', 'm'], ['frecventa', 'Frecvență', 's', ['lunar', 'semestrial', 'anual']], ['urmatoarea', 'Următoarea plată', 'd']] },
-      { key: 'evenimente', t: 'Bugete evenimente', d: 'Concursuri, workshopuri și bootcampuri', priv: 1,
-        f: [['eveniment', 'Eveniment', 't'], ['buget', 'Buget', 'm'], ['cheltuit', 'Cheltuit', 'm'], ['note', 'Note', 'l']] },
-      { key: 'sponsorizari', t: 'Sponsorizări', d: 'Contribuțiile financiare primite', priv: 1,
-        f: [['sponsor', 'Sponsor', 't'], ['suma', 'Sumă', 'm'], ['data', 'Data', 'd'], ['note', 'Note', 'l']] },
     ],
   };
   D.saa = {
@@ -153,26 +137,25 @@
   };
   D.sec = {
     t: 'Dashboard Secretar', d: 'Administrare, documentație și evidență oficială',
-    quick: [['Creează proces verbal', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
+    quick: [['Creează minută', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
     s: [
-      { key: 'pv', t: 'Procese verbale', d: 'Redactare, aprobare și arhivare',
+      { key: 'pv', t: 'Minute', d: 'Redactare, aprobare și arhivare',
         f: [['data', 'Data', 'd'], ['tip', 'Ședința', 's', ['board', 'club', 'adunare generală']], ['link', 'Link document', 't'], ['status', 'Status', 's', ['ciornă', 'aprobat', 'trimis']]] },
       { key: 'decizii', t: 'Registrul deciziilor', d: 'Fiecare decizie cu responsabil devine automat card în board-ul de idei',
         f: [['decizie', 'Decizie', 't'], ['data', 'Data', 'd'], ['resp', 'Responsabil', 'n'], ['termen', 'Termen', 'd'], ['status', 'Status', 's', ['de făcut', 'în lucru', 'gata']]], cols: ['decizie', 'resp', 'status'] },
+      { key: 'taskuri', link: '#board', w: 'tasksByRole', t: 'Taskurile ofițerilor', d: 'Cardurile deschise din board-ul de idei, grupate pe rol' },
       { key: 'prezenta', t: 'Prezență', d: 'Participarea la ședințe. VPM vede cifrele în statistici.',
         f: [['data', 'Ședința', 'd'], ['membri', 'Membri prezenți', 'num'], ['invitati', 'Invitați', 'num'], ['note', 'Note', 'l']], cols: ['data', 'membri', 'invitati'] },
       { key: 'documente', t: 'Documente oficiale', d: 'Regulamente, statut și formulare',
         f: [['titlu', 'Document', 't'], ['tip', 'Tip', 's', ['statut', 'regulament', 'cod de conduită', 'ghid', 'formular', 'altul']], ['link', 'Link', 't']] },
-      { key: 'corespondenta', t: 'Corespondență', d: 'Comunicări oficiale primite și trimise',
-        f: [['data', 'Data', 'd'], ['subiect', 'Subiect', 't'], ['cu', 'De la sau către', 't'], ['directie', 'Direcție', 's', ['primită', 'trimisă']]], cols: ['data', 'subiect', 'directie'] },
       { key: 'mandate', t: 'Registrul mandatelor', d: 'Componența boardului, pe mandate',
         f: [['mandat', 'Mandat', 't'], ['functie', 'Funcție', 't'], ['persoana', 'Persoana', 'n']], seed: 'board' },
       { key: 'alegeri', t: 'Alegeri', d: 'Candidați și rezultate',
         f: [['data', 'Data', 'd'], ['functie', 'Funcție', 't'], ['candidat', 'Candidat', 'n'], ['rezultat', 'Rezultat', 's', ['ales', 'neales']]] },
       { key: 'istoric', t: 'Istoricul clubului', d: 'Evenimente și momente importante',
         f: [['data', 'Data', 'd'], ['eveniment', 'Ce s-a întâmplat', 't'], ['note', 'Note', 'l']] },
-      { key: 'arhiva', t: 'Arhivă', d: 'Documente organizate pe mandate',
-        f: [['titlu', 'Document', 't'], ['mandat', 'Mandat', 't'], ['link', 'Link', 't']] },
+      { key: 'corespondenta', drive: 'corespondenta', t: 'Corespondență', d: 'Comunicări oficiale primite și trimise' },
+      { key: 'arhiva', drive: 'arhiva', t: 'Arhivă', d: 'Documente organizate pe mandate' },
     ],
   };
   D.ipp = {
@@ -188,8 +171,6 @@
         f: [['ce', 'Lecția', 't'], ['tip', 'Tip', 's', ['a funcționat', 'de îmbunătățit']], ['mandat', 'Mandat', 't']] },
       { key: 'mentorat', t: 'Mentorat board', d: 'Sprijin pentru echipa actuală',
         f: [['ofiter', 'Ofițer', 'n'], ['subiect', 'Subiect', 't'], ['data', 'Data', 'd'], ['note', 'Note', 'l']], cols: ['ofiter', 'subiect', 'data'] },
-      { key: 'pipeline', t: 'Leadership pipeline', d: 'Membri care pot deveni viitori ofițeri',
-        f: [['membru', 'Membru', 'n'], ['rol', 'Rol potrivit', 't'], ['pasi', 'Următorii pași', 'l'], ['status', 'Status', 's', ['identificat', 'în pregătire', 'pregătit']]], cols: ['membru', 'rol', 'status'] },
       { key: 'succesiune', t: 'Succesiune', d: 'Pregătirea tranziției către mandatul următor',
         f: [['functie', 'Funcție', 't'], ['candidat', 'Candidat', 'n'], ['pregatire', 'Pregătire', 'l'], ['status', 'Status', 's', ['de discutat', 'a acceptat', 'în pregătire']]], cols: ['functie', 'candidat', 'status'] },
       { key: 'istoric', t: 'Istoric mandate', d: 'Obiective, rezultate și rapoarte anterioare',
@@ -199,12 +180,28 @@
     ],
   };
 
+  // "Obiectivele mandatului" on every officer's dashboard (the President edits them in his)
+  POS.forEach(function (p) {
+    // After the role's first section; on the VPE dashboard after the Pathways tracker and the mentor pairs
+    if (p !== 'pres') D[p].s.splice(p === 'vpe' ? 2 : 1, 0, { key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Club Success Plan', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Progresul obiectivelor din Club Success Plan' });
+  });
+
+  // Drive links, edited once in Setări: [key, label, who uses it]
+  var LINKS = [
+    ['actionPlan', 'Action Plan', 'toți ofițerii'],
+    ['concursuri', 'Concursuri', 'VPE'], ['workshopuri', 'Workshopuri', 'VPE'], ['formulare', 'Evaluări și formulare', 'VPE'],
+    ['media', 'Media library', 'VPPR'], ['consimtamant', 'Consimțământ media', 'VPPR'], ['brand', 'Brand kit', 'VPPR'], ['parteneri', 'Parteneriate', 'VPPR'],
+    ['finante', 'Evidența financiară', 'Trezorier'],
+    ['corespondenta', 'Corespondență', 'Secretar'], ['arhiva', 'Arhivă', 'Secretar'],
+    ['manualMentor', 'Manualul mentorului', 'Mentorat'],
+  ];
+
   // Status values that read as done, waiting or a problem (pill colours)
   var GOOD = ['atins', 'plătit', 'aprobat', 'gata', 'integrat', 'confirmat', 'publicat', 'implementată', 'acceptată', 'membru', 'rezolvat', 'scutit', 'cumpărat', 'activ', 'pregătit', 'ales', 'trimis', 'da', 'bună'];
   var BAD = ['întârziat', 'respins', 'pierdut', 'defectă', 'deschis', 'nu', 'refuzat', 'respinsă', 'amânat'];
   var WAIT = ['de aprobat', 'de plătit', 'de alocat mentor', 'de făcut', 'nouă', 'de verificat', 'aprobare'];
 
-  var api = { D: D, POS: POS, POS_SHORT: POS_SHORT, PATHS: PATHS, GOOD: GOOD, BAD: BAD, WAIT: WAIT };
+  var api = { D: D, LINKS: LINKS, POS: POS, POS_SHORT: POS_SHORT, PATHS: PATHS, GOOD: GOOD, BAD: BAD, WAIT: WAIT };
   api.section = function (pos, key) { var d = D[pos]; return d ? d.s.filter(function (x) { return x.key === key; })[0] || null : null; };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TM_ROLES = api;
 })(typeof window !== 'undefined' ? window : this);
