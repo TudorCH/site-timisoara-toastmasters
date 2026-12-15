@@ -9,7 +9,8 @@
 //                                             as = a position (vpe, treas...), membru, or a member id (opens as that person)
 //   GET  ?action=devlink                      admin only, preview only: the link above, to copy
 //   GET  ?action=seed&t=TOKEN                 preview only: imports the member list from DASH_SEED_ROSTER
-//   The board password (tm_admin cookie from /admin) also counts as an admin session.
+//   On test deploys the board password (tm_admin cookie from /admin) also counts as an admin session;
+//   on the public site only the email code signs in.
 // Roles: admin (President, VP Education, or an email in ADMIN_EMAILS), ofiter (any club position), membru.
 //
 // Modules (every action needs a session; "officer" means ofiter or admin):
@@ -97,7 +98,8 @@ function readSession(req) {
     const s = parseJson(Buffer.from(m[1], 'base64url').toString());
     if (s && s.exp > Date.now()) return s;
   }
-  if (isBoard(req)) return { name: 'Board', role: 'admin', via: 'password' };
+  // Test deploys only: on the public site the dashboard is reached with the email code alone
+  if (ENV !== 'production' && isBoard(req)) return { name: 'Board', role: 'admin', via: 'password' };
   return null;
 }
 function setSession(res, s, withBoard) {
