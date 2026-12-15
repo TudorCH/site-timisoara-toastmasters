@@ -140,6 +140,7 @@ html.a11y-motion, html.a11y-motion *, html.a11y-motion *::before, html.a11y-moti
 /* Footer: links easier to read and to tap */
 footer .footer-link, footer a.text-white\/50 { display: inline-block; padding-block: 5px; color: rgba(255,255,255,.72); }
 footer .footer-link:hover { color: #fff; }
+footer .footer-link.inline-flex { display: inline-flex; }
 footer .text-white\/35 { color: rgba(255,255,255,.58); }
 
 /* Cards that open on tap (meeting format, Pathways, leadership): on touch screens a clear "+" in a circle

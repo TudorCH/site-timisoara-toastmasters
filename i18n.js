@@ -33,6 +33,7 @@
     'footer-nav-blog':       'Blog',
     'footer-nav-gallery':    'Gallery',
     'footer-nav-contact':    'Contact',
+    'footer-nav-members':    'Members area',
     'footer-where-title':    'Where & when',
     'footer-where-venue':    'ASIROM Building, 8th floor',
     'footer-when-day':       'Every Wednesday',

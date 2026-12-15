@@ -64,6 +64,9 @@ const SESSION_DAYS = 30;
 const BOARD_DAYS = 7;
 const CODE_TTL = 600;          // a code lasts 10 minutes
 const CODE_TRIES = 5;
+// The club's own address (public, on every page of the site) signs in as admin without being in the roster.
+const CLUB_EMAILS = ['toastmasterstimisoara1@gmail.com'];
+const CLUB_ID = 'club';
 const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
 const ROLE_SLOTS = [
   ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics Master'], ['ge', 'Evaluator general'],
@@ -155,7 +158,8 @@ async function requestCode(req, res) {
   if (await limited('em:' + hmac(secret(), email).slice(0, 16), 3, 900)) return res.status(429).json({ error: 'Ți-am trimis deja coduri. Verifică emailul sau încearcă peste 15 minute.' });
   if (!process.env.RESEND_API_KEY) return res.status(503).json({ error: 'Trimiterea emailurilor nu e configurată încă (lipsește RESEND_API_KEY în Vercel).' });
   const { members } = await roster();
-  const member = members.find((m) => (m.emails || []).includes(email));
+  const member = CLUB_EMAILS.includes(email) ? { id: CLUB_ID, name: 'Timișoara Toastmasters' }
+    : members.find((m) => (m.emails || []).includes(email));
   // Same answer whether or not the email is in the roster, so the form doesn't reveal who is a member.
   if (member) {
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
@@ -181,6 +185,10 @@ async function verifyCode(req, res) {
     return res.status(401).json({ error: 'Cod greșit.' });
   }
   await pipeline([['DEL', ck]]);
+  if (c.id === CLUB_ID && CLUB_EMAILS.includes(email)) {
+    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club' }, true);
+    return res.status(200).json({ ok: true, name: 'Timișoara Toastmasters', role: 'admin' });
+  }
   const { members, officers } = await roster();
   const m = members.find((x) => x.id === c.id);
   if (!m) return res.status(401).json({ error: 'Nu te mai găsim în lista clubului.' });
