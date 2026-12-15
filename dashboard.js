@@ -1484,12 +1484,21 @@
         var ps = (p.pathways && p.pathways.paths) || [], cur = ps[0];
         if (cur) withPath++;
         var lvl = cur ? cur.completed : 0;
-        return '<tr><td data-l="Membru">' + who(p.name) + '</td>' +
+        return '<tr data-pr-name="' + esc(nk(p.name)) + '" data-pr-path="' + esc(cur ? cur.code : '') + '" data-pr-lvl="' + (cur ? lvl : '') + '"><td data-l="Membru">' + who(p.name) + '</td>' +
           '<td data-l="Path">' + (cur ? esc(cur.name) + (ps.length > 1 ? ' <span class="muted small">+' + (ps.length - 1) + '</span>' : '') : '<span class="muted">fără path</span>') + '</td>' +
           '<td data-l="Nivel">' + (cur ? '<span class="lvl lvl-sm">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</span> <span class="small">' + lvl + '/5</span>' : '<span class="muted">-</span>') + '</td></tr>';
       }).join('');
       var at = WS.ctx.rosterAt ? 'Actualizat ' + esc(fmtDate(new Date(WS.ctx.rosterAt).toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }))) + '. ' : '';
-      return '<p class="muted small" style="margin:0 0 8px">' + withPath + ' din ' + ppl.length + ' membri au un path. ' + at + 'Nivelul arată câte niveluri sunt finalizate.</p>' +
+      // Filters: name, path, level (done in the browser, see bindPathRoster)
+      var codes = {};
+      ppl.forEach(function (p) { ((p.pathways && p.pathways.paths) || []).slice(0, 1).forEach(function (x) { codes[x.code] = x.name; }); });
+      var opts = Object.keys(codes).sort(function (a, b) { return codes[a].localeCompare(codes[b], 'ro'); }).map(function (c) { return '<option value="' + esc(c) + '">' + esc(codes[c]) + '</option>'; }).join('');
+      var filters = '<div class="pr-filters">' +
+        '<input class="in" type="search" data-pr="name" placeholder="Caută după nume" aria-label="Caută după nume" />' +
+        '<select class="in" data-pr="path" aria-label="Path"><option value="">Toate path-urile</option>' + opts + '<option value="-">Fără path</option></select>' +
+        '<select class="in" data-pr="lvl" aria-label="Nivel"><option value="">Toate nivelurile</option>' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '">' + i + '/5 finalizate</option>'; }).join('') + '</select></div>';
+      return '<p class="muted small" style="margin:0 0 8px">' + withPath + ' din ' + ppl.length + ' membri au un path. ' + at + 'Nivelul arată câte niveluri sunt finalizate.</p>' + filters +
+        '<p class="muted small pr-none" hidden style="margin:8px 0">Niciun membru nu se potrivește filtrelor.</p>' +
         '<div class="tscroll"><table class="table ws-table path-roster"><thead><tr><th>Membru</th><th>Path</th><th>Nivel</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     },
     // Mentors written on members' profiles (Membri) that the list below does not have yet
@@ -1801,6 +1810,22 @@
     a.download = RS.POS_SHORT[pos].toLowerCase() + '-' + key + '-' + todayYmd() + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
   }
+  // Pathways tracker filters: name (without diacritics), current path, levels finished
+  function bindPathRoster(box) {
+    var card = box.parentNode, get = function (k) { return box.querySelector('[data-pr="' + k + '"]'); };
+    var run = function () {
+      var q = nk(get('name').value), path = get('path').value, lvl = get('lvl').value, shown = 0;
+      card.querySelectorAll('tr[data-pr-name]').forEach(function (tr) {
+        var ok = (!q || (' ' + tr.dataset.prName).indexOf(' ' + q) > -1) &&
+          (!path || (path === '-' ? !tr.dataset.prPath : tr.dataset.prPath === path)) &&
+          (lvl === '' || tr.dataset.prLvl === lvl);
+        tr.hidden = !ok; if (ok) shown++;
+      });
+      card.querySelector('.pr-none').hidden = shown > 0;
+      var tbl = card.querySelector('.path-roster'); if (tbl) tbl.hidden = !shown;
+    };
+    ['name', 'path', 'lvl'].forEach(function (k) { get(k).addEventListener(k === 'name' ? 'input' : 'change', run); });
+  }
   function bindWs(pos, d, can) {
     view.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { history.replaceState(null, '', '#rol/' + b.dataset.pos); WPOS = b.dataset.pos; drawWs(); window.scrollTo(0, 0); }; });
     view.querySelectorAll('[data-q]').forEach(function (b) {
@@ -1813,6 +1838,7 @@
       };
     });
     view.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { editRow(pos, b.dataset.add, null, {}); }; });
+    view.querySelectorAll('.pr-filters').forEach(bindPathRoster);
     view.querySelectorAll('[data-csv]').forEach(function (b) { b.onclick = function () { csv(pos, b.dataset.csv); }; });
     view.querySelectorAll('[data-more]').forEach(function (b) { b.onclick = function () { WMORE[b.dataset.more] = 1; drawWs(); }; });
     view.querySelectorAll('[data-row]').forEach(function (r) {

@@ -648,3 +648,5 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .lvl.lvl-sm i { height: 7px; }
 .task-grp + .task-grp { margin-top: 12px; }
 .task-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.pr-filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+@media (max-width: 900px) { .pr-filters { grid-template-columns: minmax(0, 1fr); } }
