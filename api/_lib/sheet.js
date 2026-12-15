@@ -111,10 +111,10 @@ async function pushAgendas(agendas, slotsOf) {
 
 // The Apps Script to paste in the sheet (Extensions → Apps Script)
 function scriptText(endpoint, sheetName) {
-  return `// Sincronizare roluri: Google Sheet <-> dashboardul Timișoara Toastmasters
+  return `// Sincronizare roluri: Google Sheet <-> MyToast (Timișoara Toastmasters)
 // 1. Lipește tot codul în Extensii → Apps Script, salvează.
 // 2. Rulează o dată funcția setup (butonul Run) și acceptă permisiunile.
-// 3. Deploy → New deployment → Web app: Execute as „Me”, Who has access „Anyone”. Copiază URL-ul în dashboard, la Setări.
+// 3. Deploy → New deployment → Web app: Execute as „Me”, Who has access „Anyone”. Copiază URL-ul în MyToast, la Setări.
 const SITE = ${JSON.stringify(endpoint)};
 const SECRET = ${JSON.stringify(sheetSecret())};
 const SHEET = ${JSON.stringify(sheetName)};

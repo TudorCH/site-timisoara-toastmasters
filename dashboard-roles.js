@@ -19,13 +19,13 @@
 
   var D = {};
   D.pres = {
-    t: 'Dashboard Președinte', d: 'Management strategic și monitorizarea clubului',
+    t: 'MyToast Președinte', d: 'Management strategic și monitorizarea clubului',
     // sigHome: the objectives picture shows on Acasă only; on the dashboard it is the "Obiectivele mandatului" section
     sigHome: 1,
     quick: [['Adaugă obiectiv', 'obiective'], ['Delegă task', '#board'], ['Planifică ședință de board', 'sedinte'], ['Generează raport', 'rapoarte']],
     s: [
       { key: 'kpi', w: 'clubStats', t: 'Statistici club', d: 'Membri, roluri libere, prezență și evenimente' },
-      { key: 'rapoarte', w: 'approvals', t: 'Rapoarte și aprobări', d: 'Ce așteaptă aprobarea ta în dashboardurile ofițerilor, apoi rapoartele lunare și de final de mandat',
+      { key: 'rapoarte', w: 'approvals', t: 'Rapoarte și aprobări', d: 'Ce așteaptă aprobarea ta în MyToast-urile ofițerilor, apoi rapoartele lunare și de final de mandat',
         f: [['titlu', 'Raport', 't'], ['perioada', 'Perioada', 't'], ['link', 'Link', 't'], ['note', 'Note', 'l']] },
       { key: 'dcp', t: 'Distinguished Club Program', d: 'Cele 10 obiective DCP, realizat față de țintă',
         f: [['obiectiv', 'Obiectiv DCP', 't'], ['realizat', 'Realizat', 'num'], ['tinta', 'Țintă', 'num'], ['note', 'Note', 'l']], cols: ['obiectiv', 'realizat', 'tinta'],
@@ -41,7 +41,7 @@
     ],
   };
   D.vpm = {
-    t: 'Dashboard VPM', d: 'Vice President Membership: recrutare, integrare și retenție',
+    t: 'MyToast VPM', d: 'Vice President Membership: recrutare, integrare și retenție',
     quick: [['Gestionează membrii', '#membri'], ['Adaugă invitat', 'invitati'], ['Înregistrează membru', 'noi'], ['Programează follow-up', 'invitati', { etapa: 'a venit' }], ['Inițiază onboarding', 'noi', { status: 'înscris' }]],
     s: [
       { key: 'kpi', w: 'memberStats', t: 'Statistici', d: 'Membri, invitați, conversie și prezență' },
@@ -53,7 +53,7 @@
         f: [['nume', 'Nume', 't'], ['inscris', 'Data înscrierii', 'd'], ['mentor', 'Mentor', 'n'], ['status', 'Pas', 's', ['înscris', 'kit primit', 'mentor alocat', 'Ice Breaker făcut', 'integrat']], ['note', 'Note', 'l']],
         cols: ['nume', 'inscris', 'status'] },
       { key: 'retentie', w: 'inactive', t: 'Retenție', d: 'Membri fără niciun rol în ultimele 60 de zile' },
-      { key: 'reinnoiri', w: 'renewals', t: 'Reînnoiri', d: 'Statusul cotizațiilor, din dashboardul trezorierului' },
+      { key: 'reinnoiri', w: 'renewals', t: 'Reînnoiri', d: 'Statusul cotizațiilor, din MyToast-ul trezorierului' },
       { key: 'feedback', t: 'Feedback', d: 'Motive de înscriere, de plecare și satisfacție',
         f: [['nume', 'Cine', 't'], ['tip', 'Tip', 's', ['motiv înscriere', 'motiv plecare', 'satisfacție']], ['note', 'Ce a spus', 'l']] },
       { key: 'campanii', t: 'Campanii de recrutare', d: 'Obiective și rezultate',
@@ -61,7 +61,7 @@
     ],
   };
   D.vpe = {
-    t: 'Dashboard VPE', d: 'Vice President Education: educație și dezvoltarea membrilor',
+    t: 'MyToast VPE', d: 'Vice President Education: educație și dezvoltarea membrilor',
     quick: [['Creează agendă', '/admin/agenda'], ['Asignează mentor', 'mentorat'], ['Actualizează Pathways', '#membri'], ['Programează workshop', '#calendar/nou']],
     s: [
       { key: 'pathways', link: '#membri', w: 'pathRoster', t: 'Pathways tracker', d: 'Fiecare membru, cu path-ul și nivelul curent. Se corectează din Membri.' },
@@ -79,7 +79,7 @@
     ],
   };
   D.vppr = {
-    t: 'Dashboard VPPR', d: 'Vice President Public Relations: marketing, comunicare și imagine',
+    t: 'MyToast VPPR', d: 'Vice President Public Relations: marketing, comunicare și imagine',
     quick: [['Adaugă postare', 'content'], ['Publică eveniment', '#calendar/nou'], ['Creează campanie', 'campanii']],
     s: [
       { key: 'pipeline', w: 'contentPipeline', t: 'Content pipeline', d: 'Idee, redactare, design, aprobare, publicare' },
@@ -97,7 +97,7 @@
     ],
   };
   D.treas = {
-    t: 'Dashboard Trezorier', d: 'Management financiar',
+    t: 'MyToast Trezorier', d: 'Management financiar',
     quick: [['Înregistrează plată', 'registru', { tip: 'venit' }], ['Adaugă cheltuială', 'registru', { tip: 'cheltuială' }], ['Solicită aprobare', 'deconturi', { status: 'de aprobat' }], ['Generează raport', '@csv:registru']],
     s: [
       { key: 'evidenta', drive: 'finante', t: 'Evidența financiară', d: 'Fișierul complet: registru, buget, cotizații TMI, cheltuieli recurente, bugete de evenimente și sponsorizări' },
@@ -113,7 +113,7 @@
     ],
   };
   D.saa = {
-    t: 'Dashboard Sergent', d: 'Sergeant at Arms: logistică și organizare',
+    t: 'MyToast Sergent', d: 'Sergeant at Arms: logistică și organizare',
     quick: [['Adaugă obiect', 'inventar'], ['Solicită achiziție', 'achizitii', { status: 'de aprobat' }], ['Rezervă locație', 'locatii'], ['Raportează incident', 'incidente', { status: 'deschis' }]],
     s: [
       { key: 'checklist', w: 'checklist', t: 'Checklist logistică ședință', d: 'Bifezi pașii pentru următoarea ședință',
@@ -136,7 +136,7 @@
     ],
   };
   D.sec = {
-    t: 'Dashboard Secretar', d: 'Administrare, documentație și evidență oficială',
+    t: 'MyToast Secretar', d: 'Administrare, documentație și evidență oficială',
     quick: [['Creează minută', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
     s: [
       { key: 'pv', t: 'Minute', d: 'Redactare, aprobare și arhivare',
@@ -159,8 +159,8 @@
     ],
   };
   D.ipp = {
-    t: 'Dashboard IPP', d: 'Immediate Past President: continuitate, consultanță și succesiune',
-    note: 'IPP vede dashboardurile celorlalți ofițeri în mod consultativ, fără drept de modificare.',
+    t: 'MyToast IPP', d: 'Immediate Past President: continuitate, consultanță și succesiune',
+    note: 'IPP vede MyToast-urile celorlalți ofițeri în mod consultativ, fără drept de modificare.',
     quick: [['Adaugă recomandare', 'recomandari', { status: 'propusă' }], ['Actualizează handover', 'handover'], ['Înregistrează lecție învățată', 'lectii']],
     s: [
       { key: 'handover', t: 'Handover', d: 'Checklist de predare și primire pentru fiecare funcție',

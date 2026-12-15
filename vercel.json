@@ -10,8 +10,10 @@
     { "source": "/blog.html",       "destination": "/blog",      "permanent": true },
     { "source": "/links.html",      "destination": "/links",     "permanent": true },
     { "source": "/bio",             "destination": "/links",     "permanent": false },
-    { "source": "/membri",          "destination": "/dashboard", "permanent": false },
-    { "source": "/membri.html",     "destination": "/dashboard", "permanent": false }
+    { "source": "/membri",          "destination": "/mytoast",   "permanent": false },
+    { "source": "/membri.html",     "destination": "/mytoast",   "permanent": false },
+    { "source": "/dashboard",       "destination": "/mytoast",   "permanent": true },
+    { "source": "/dashboard.html",  "destination": "/mytoast",   "permanent": true }
   ],
   "rewrites": [
     { "source": "/",           "destination": "/home.html"      },
@@ -29,7 +31,7 @@
     { "source": "/admin/ecusoane", "destination": "/admin/ecusoane.html" },
     { "source": "/admin/membri", "destination": "/admin/membri.html" },
     { "source": "/admin/cuvant", "destination": "/admin/cuvant.html" },
-    { "source": "/dashboard", "destination": "/dashboard.html" }
+    { "source": "/mytoast", "destination": "/dashboard.html" }
   ],
   "crons": [
     { "path": "/api/members?action=weekly-reminder", "schedule": "0 7 * * 0" },

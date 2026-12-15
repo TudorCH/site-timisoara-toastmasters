@@ -72,7 +72,7 @@
   <div class="wrap">
     <a class="brand" href="/"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Membri</span></span></a>
     <span class="spacer"></span>
-    <a class="btn" href="/dashboard">Dashboard</a>
+    <a class="btn" href="/mytoast">MyToast</a>
     <a class="btn" href="/admin/agenda">Agende</a>
     <a class="btn" href="/admin/stats">Statistici</a>
   </div>
@@ -82,12 +82,19 @@
   <section id="login" class="center" hidden>
     <div class="card">
       <h1 style="font-size:22px">Membri</h1>
-      <p class="hint">Doar pentru board. Parola de la statistici.</p>
+      <p class="hint">Doar pentru administratorii site-ului.</p>
       <form id="login-form">
         <input id="pw" class="input" type="password" autocomplete="current-password" required style="margin-top:14px" aria-label="Parolă" />
         <div id="login-error" class="error" role="alert"></div>
         <button class="btn gold" type="submit" style="width:100%;padding:11px">Intră</button>
       </form>
+      <script>
+        // Public site: no board password; the page opens after signing in to the dashboard with the email code
+        if (/(^|\.)timisoaratoastmasters\.ro$/.test(location.hostname)) (function () {
+          var f = document.getElementById('login-form'); f.hidden = true;
+          f.insertAdjacentHTML('afterend', '<p style="margin:14px 0">Intră în MyToast cu codul primit pe email. Administrarea e deschisă doar pentru administratorii site-ului.</p><a href="/mytoast" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#f2df74;color:#0b1b26;font-weight:700;text-decoration:none">Intră cu codul pe email</a>');
+        })();
+      </script>
     </div>
   </section>
 
@@ -115,7 +122,7 @@
 
     <div class="card" id="preview" hidden>
       <h2>Verifică înainte să salvezi <span class="hint" id="preview-count"></span></h2>
-      <p class="hint">„Nume afișat” e cel din agende și din dashboard. Debifează pe cine nu vrei în listă.</p>
+      <p class="hint">„Nume afișat” e cel din agende și din MyToast. Debifează pe cine nu vrei în listă.</p>
       <div class="tbl-wrap">
         <table>
           <thead><tr><th></th><th>Nume afișat</th><th>Din export</th><th>Pathways</th><th>Funcție</th><th>Membru din</th><th>Cotizație până</th><th>Mentor</th><th>Zi naștere</th><th>Sursa</th></tr></thead>
@@ -144,7 +151,7 @@
       <h2>Membri salvați</h2>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Nume</th><th>Pathways</th><th>Funcție</th><th>Cotizație până</th><th></th></tr></thead>
+          <thead><tr><th>Nume</th><th>Pathways</th><th>Funcție</th><th>Cotizație până</th><th>Mentor</th><th>Ziua</th><th></th></tr></thead>
           <tbody id="list"></tbody>
         </table>
       </div>
@@ -160,6 +167,7 @@
   var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
   var known = window.TM_CLUB.members.slice();   // names already used in agendas (replaced by the saved list below)
   var lastName = {};                             // export name key -> the display name given at the last import
+  var savedFull = [];                            // the saved list as stored, base for a club-sheet-only import
   var savedMembers = [];                         // the saved list: { name, fullName }, for matching the role history
   var lastLeftOut = [];                          // export name keys the board unticked at the last import
   var files = {};                                // { export: rows, sheet: rows }
@@ -220,7 +228,12 @@
   // Export rows are the source of truth; the club sheet adds mentor, birthday and paths, matched by
   // email, then by name, then by a surname only one exported member has.
   function merge() {
-    var exp = (files.export || []).map(function (m) { return Object.assign({ src: 'exp' }, m); });
+    // Only the club sheet dropped: it completes the saved list (mentors, birthdays, paths) instead of replacing it
+    var base = files.export || (files.sheet && savedFull.length ? savedFull.map(function (m) {
+      // name: as the export spells it (fullName), so the display name and the next import still match
+      var o = Object.assign({}, m, { name: m.fullName || m.name, emails: (m.emails || []).slice() }); delete o.pathways; return o;
+    }) : []);
+    var exp = base.map(function (m) { return Object.assign({ src: 'exp' }, m); });
     var sheet = files.sheet || [];
     var byEmail = {};
     exp.forEach(function (m) { m.emails.forEach(function (e) { byEmail[e.toLowerCase()] = m; }); });
@@ -233,7 +246,7 @@
         if (cands.length === 1 && !cands[0].sheetName) hit = cands[0];
       }
       if (hit) {
-        hit.src = 'both'; hit.sheetName = s.name; hit.mentor = s.mentor; hit.birthday = s.birthday; hit.enrolled = s.enrolled;
+        hit.src = 'both'; hit.sheetName = s.name; hit.mentor = s.mentor; hit.birthday = s.birthday; hit.enrolled = s.enrolled || hit.enrolled || '';
         s.emails.forEach(function (e) { if (hit.emails.map(function (x) { return x.toLowerCase(); }).indexOf(e.toLowerCase()) === -1) hit.emails.push(e); });
       } else {
         exp.push({ src: 'sheet', name: s.name, sheetName: s.name, emails: s.emails, memberSince: s.since, mentor: s.mentor, birthday: s.birthday, enrolled: s.enrolled, credentials: '', status: '' });
@@ -424,6 +437,7 @@
     return api('/api/members?action=roster').then(function (j) {
       if (j.members.length) known = j.members.map(function (m) { return m.name; });
       savedMembers = j.members.map(function (m) { return { name: m.name, fullName: m.fullName || '' }; });
+      savedFull = j.members;
       lastName = {}; j.members.forEach(function (m) { if (m.fullName) lastName[nameKey(m.fullName)] = m.name; });
       lastLeftOut = j.leftOut || [];
       $('roster-info').textContent = j.members.length
@@ -435,7 +449,8 @@
         var late = m.paidUntil && m.paidUntil < today;
         return '<tr><td style="color:#fff;font-weight:600">' + esc(m.name) + '</td><td>' + esc(p) + '</td><td>' + esc(m.position) + '</td>' +
           '<td>' + esc(fmtDate(m.paidUntil)) + (late ? ' <span class="tag late">expirată</span>' : '') + '</td>' +
-          '<td><a class="lnk" href="/dashboard?as=' + encodeURIComponent('m:' + m.id) + '">Dashboard</a></td></tr>';
+          '<td>' + esc(m.mentor || '') + '</td><td>' + esc(m.birthday || '') + '</td>' +
+          '<td><a class="lnk" href="/mytoast?as=' + encodeURIComponent('m:' + m.id) + '">MyToast</a></td></tr>';
       }).join('');
     });
   }
