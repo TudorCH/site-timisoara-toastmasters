@@ -36,7 +36,7 @@
   var role = function () {
     if (viewAs === 'membru') return 'membru';
     if (/^m:/.test(viewAs)) { var p = person(); return p ? p.role : 'membru'; }
-    if (viewAs) return viewAs === 'pres' || viewAs === 'vpe' ? 'admin' : 'ofiter';
+    if (viewAs) return viewAs === 'pres' ? 'admin' : 'ofiter';
     return (me && me.role) || 'membru';
   };
   var officer = function () { return role() === 'admin' || role() === 'ofiter'; };
