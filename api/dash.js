@@ -125,14 +125,18 @@ async function roster() {
   const officers = Object.assign({}, DEFAULT_OFFICERS, (settings.club && settings.club.officers) || {});
   return { members: Array.isArray(r.members) ? r.members : [], officers, settings, updated: r.updated || 0 };
 }
+// Admins: the President (by position, so it follows the board), the club's address (CLUB_EMAILS) and
+// these people, kept as SHA-256 of their email because the repo is public. ADMIN_EMAILS in Vercel adds more.
+const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu (site)
 function roleOf(member, officers) {
   const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
-  if ((member.emails || []).some((e) => emails.includes(e))) return 'admin';
+  const mine = (member.emails || []).map((e) => String(e).toLowerCase());
+  if (mine.some((e) => emails.includes(e) || ADMIN_EMAIL_SHA256.includes(sha256(e)))) return 'admin';
   let pos = '';
   for (const [re, kk] of POSITIONS) if (re.test(member.position || '')) { pos = kk; break; }
   const mk = nameKey(member.name);
   for (const [kk, n] of Object.entries(officers)) if (n && nameKey(n) === mk) { pos = pos || kk; }
-  if (pos === 'pres' || pos === 'vpe') return 'admin';
+  if (pos === 'pres') return 'admin';
   return pos ? 'ofiter' : 'membru';
 }
 
@@ -1049,7 +1053,7 @@ module.exports = async function handler(req, res) {
       }
       else if (ROLES.POS.includes(as)) {
         const { officers } = await roster();
-        if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: as === 'pres' || as === 'vpe' ? 'admin' : 'ofiter', via: 'test', real: s.name, pos: as };
+        if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: as === 'pres' ? 'admin' : 'ofiter', via: 'test', real: s.name, pos: as };
       }
     }
 

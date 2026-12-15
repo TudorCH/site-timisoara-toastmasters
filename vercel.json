@@ -9,7 +9,9 @@
     { "source": "/cookies.html",    "destination": "/cookies",   "permanent": true },
     { "source": "/blog.html",       "destination": "/blog",      "permanent": true },
     { "source": "/links.html",      "destination": "/links",     "permanent": true },
-    { "source": "/bio",             "destination": "/links",     "permanent": false }
+    { "source": "/bio",             "destination": "/links",     "permanent": false },
+    { "source": "/membri",          "destination": "/dashboard", "permanent": false },
+    { "source": "/membri.html",     "destination": "/dashboard", "permanent": false }
   ],
   "rewrites": [
     { "source": "/",           "destination": "/home.html"      },
@@ -27,7 +29,6 @@
     { "source": "/admin/ecusoane", "destination": "/admin/ecusoane.html" },
     { "source": "/admin/membri", "destination": "/admin/membri.html" },
     { "source": "/admin/cuvant", "destination": "/admin/cuvant.html" },
-    { "source": "/membri", "destination": "/membri.html" },
     { "source": "/dashboard", "destination": "/dashboard.html" }
   ],
   "crons": [
