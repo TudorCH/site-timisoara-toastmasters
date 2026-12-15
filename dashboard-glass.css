@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    MyToast, stilul „Sticlă” (branch dev-glass).
    Un strat peste dashboard.css: se aplică doar când <html data-skin="glass">.
-   Fundal în gradient albastru, panouri de sticlă mată, text alb, titluri mari.
+   Fundal în gradient navy Toastmasters (#004165), cu un reflex maroon, panouri de sticlă mată, text alb, titluri mari.
    Alb = selecție și acțiunea de aprobare; auriul clubului rămâne pentru CTA-ul principal.
    Blur doar pe containerele mari (carduri, meniu, bara de sus, dock, dialoguri);
    rândurile din interior (sloturi, liste, hero-card) au doar nuanțe, ca să nu încetinească telefoanele.
@@ -11,14 +11,14 @@
 html[data-skin="glass"],
 html[data-skin="glass"] .formwrap:not(.theme-light) {
   color-scheme: dark;
-  --g-bg: radial-gradient(120% 80% at 85% 110%, rgba(214, 140, 170, .38), transparent 60%),
-          radial-gradient(90% 70% at 0% 0%, rgba(40, 70, 190, .9), transparent 70%),
-          linear-gradient(160deg, #2747b8 0%, #3b62c4 45%, #5d7fcf 100%);
-  --g-panel: rgba(255, 255, 255, .13);
-  --g-panel-solid: #3d5fb8;
+  --g-bg: radial-gradient(110% 75% at 90% 110%, rgba(119, 36, 50, .55), transparent 60%),
+          radial-gradient(80% 60% at 10% -10%, rgba(0, 110, 160, .55), transparent 70%),
+          linear-gradient(160deg, #002d47 0%, #004165 50%, #00537f 100%);
+  --g-panel: rgba(255, 255, 255, .1);
+  --g-panel-solid: #0b4b70;
   --g-blur: blur(22px) saturate(150%);
-  --g-row: rgba(14, 30, 86, .34);
-  --g-row-hover: rgba(14, 30, 86, .46);
+  --g-row: rgba(0, 20, 34, .38);
+  --g-row-hover: rgba(0, 20, 34, .5);
   --g-edge: rgba(255, 255, 255, .24);
   --g-edge-soft: rgba(255, 255, 255, .14);
   --g-teal: rgba(130, 232, 214, .16);
@@ -29,36 +29,36 @@ html[data-skin="glass"] .formwrap:not(.theme-light) {
   --field: rgba(255, 255, 255, .12); --field-line: rgba(255, 255, 255, .28);
   --text: #ffffff; --text-2: rgba(255, 255, 255, .86); --text-3: rgba(255, 255, 255, .74);
   --soft: rgba(255, 255, 255, .08); --soft-2: rgba(255, 255, 255, .16); --well: var(--g-row); --muted-dot: rgba(255, 255, 255, .4);
-  --blue: #ffffff; --blue-ink: #17306f; --blue-text: #ffffff; --blue-soft: rgba(255, 255, 255, .2); --blue-ring: rgba(255, 255, 255, .35); --blue-dot: #ffffff;
+  --blue: #ffffff; --blue-ink: #004165; --blue-text: #ffffff; --blue-soft: rgba(255, 255, 255, .2); --blue-ring: rgba(255, 255, 255, .35); --blue-dot: #ffffff;
   --link: #ffffff; --hover-line: rgba(255, 255, 255, .5);
   --gold-text: #F7E68F; --gold-soft: rgba(242, 223, 116, .2); --gold-line: rgba(242, 223, 116, .55); --gold-glow: rgba(242, 223, 116, .14);
   --good: #34c759; --warn: #ffc56b; --bad: #ff9b8a; --good-text: #c9f7d6; --bad-text: #ffd6cf;
   --c-blue: #dbe7ff; --c-pink: #ffd9ec; --c-orange: #ffe0c2;
   --next-bg: linear-gradient(135deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .08)); --next-line: var(--g-edge);
   --avatar-bg: linear-gradient(145deg, #ffd9a0, #f6b56b); --avatar-ink: #4a2a00;
-  --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .16); --modal-bg: rgba(46, 72, 160, .82); --overlay: rgba(10, 20, 60, .45);
-  --toast-bg: rgba(255, 255, 255, .95); --toast-ink: #17306f; --grab: rgba(255, 255, 255, .4); --node-hover: rgba(255, 255, 255, .2);
-  --card-shadow: 0 1px 0 rgba(255, 255, 255, .22) inset, 0 18px 50px rgba(10, 25, 80, .18);
-  --shadow-lg: 0 30px 80px rgba(8, 18, 60, .45);
-  --dock-shadow: 0 18px 44px rgba(8, 18, 60, .35), inset 0 1px 0 rgba(255, 255, 255, .35);
+  --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .16); --modal-bg: rgba(0, 54, 84, .86); --overlay: rgba(0, 12, 22, .5);
+  --toast-bg: rgba(255, 255, 255, .95); --toast-ink: #004165; --grab: rgba(255, 255, 255, .4); --node-hover: rgba(255, 255, 255, .2);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 18px 50px rgba(0, 15, 28, .25);
+  --shadow-lg: 0 30px 80px rgba(0, 12, 22, .5);
+  --dock-shadow: 0 18px 44px rgba(0, 12, 22, .4), inset 0 1px 0 rgba(255, 255, 255, .35);
   --r: 22px;
 }
 /* Tema întunecată, în stilul Sticlă: același limbaj, gradient de noapte */
 html[data-skin="glass"][data-theme="dark"] {
-  --g-bg: radial-gradient(120% 80% at 85% 110%, rgba(150, 80, 130, .35), transparent 60%),
-          radial-gradient(90% 70% at 0% 0%, rgba(20, 40, 120, .95), transparent 70%),
-          linear-gradient(160deg, #0f1d52 0%, #1b2f72 50%, #2c3f86 100%);
-  --g-panel: rgba(255, 255, 255, .09);
-  --g-panel-solid: #1d2d68;
-  --g-row: rgba(4, 10, 40, .4);
-  --modal-bg: rgba(24, 38, 96, .86);
-  --blue-ink: #0f1d52;
+  --g-bg: radial-gradient(110% 75% at 90% 110%, rgba(92, 26, 37, .5), transparent 60%),
+          radial-gradient(80% 60% at 10% -10%, rgba(0, 83, 127, .45), transparent 70%),
+          linear-gradient(160deg, #00151f 0%, #001c2d 45%, #002d47 100%);
+  --g-panel: rgba(255, 255, 255, .07);
+  --g-panel-solid: #032c45;
+  --g-row: rgba(0, 8, 14, .45);
+  --modal-bg: rgba(0, 36, 56, .9);
+  --blue-ink: #001c2d;
 }
 
 /* Fundalul: un strat fix, pictat o singură dată (nu se repictează la scroll pe telefon) */
-html[data-skin="glass"] { background: #2f50b8; }
+html[data-skin="glass"] { background: #004165; }
 html[data-skin="glass"] body { background: transparent; }
-html[data-skin="glass"][data-theme="dark"] { background: #16265f; }
+html[data-skin="glass"][data-theme="dark"] { background: #001c2d; }
 html[data-skin="glass"] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--g-bg); pointer-events: none; }
 html[data-skin="glass"] .login { background: transparent; }
 
@@ -95,14 +95,14 @@ html[data-skin="glass"] .btn-ghost { background: rgba(255, 255, 255, .14); borde
 html[data-skin="glass"] .btn-ghost:hover { background: rgba(255, 255, 255, .22); border-color: rgba(255, 255, 255, .5); }
 html[data-skin="glass"] .btn-gold { box-shadow: 0 6px 18px rgba(242, 223, 116, .25); }
 /* Aprobarea e albă, ca „Allow”; respingerea e translucidă, ca „No” */
-html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: #17306f; border-color: #fff; box-shadow: 0 6px 18px rgba(8, 18, 60, .2); }
+html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: #004165; border-color: #fff; box-shadow: 0 6px 18px rgba(0, 12, 22, .25); }
 html[data-skin="glass"] [data-no] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .34); color: #fff; }
 html[data-skin="glass"] .in { border-radius: 14px; }
 html[data-skin="glass"] .in::placeholder { color: rgba(255, 255, 255, .55); }
-html[data-skin="glass"] select.in option { background: #2b4aa8; color: #fff; }
+html[data-skin="glass"] select.in option { background: #004165; color: #fff; }
 html[data-skin="glass"] .seg { background: rgba(255, 255, 255, .1); border-color: var(--g-edge); }
-html[data-skin="glass"] .seg button[aria-checked="true"] { background: #fff; color: #17306f; }
-html[data-skin="glass"] .env-pill { background: rgba(255, 255, 255, .9); color: #17306f; }
+html[data-skin="glass"] .seg button[aria-checked="true"] { background: #fff; color: #004165; }
+html[data-skin="glass"] .env-pill { background: rgba(255, 255, 255, .9); color: #004165; }
 
 /* ── Acasă: un titlu mare și o cifră mare, ca în „Your data. Your price.” ── */
 html[data-skin="glass"] .hero { background: none; border: 0; box-shadow: none; padding: 6px 0 10px; margin-bottom: 18px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
@@ -150,11 +150,11 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 
 @media (max-width: 900px) {
   html[data-skin="glass"] { --g-blur: blur(14px) saturate(140%); --r: 20px; }
-  html[data-skin="glass"] .top { background: rgba(40, 66, 170, .55); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--g-edge-soft); }
-  html[data-skin="glass"][data-theme="dark"] .top { background: rgba(15, 29, 82, .6); }
+  html[data-skin="glass"] .top { background: rgba(0, 54, 84, .6); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--g-edge-soft); }
+  html[data-skin="glass"][data-theme="dark"] .top { background: rgba(0, 24, 38, .65); }
   html[data-skin="glass"] .tabbar.dock { border: 1px solid var(--g-edge); border-radius: 28px; }
   html[data-skin="glass"] .tabbar.dock a, html[data-skin="glass"] .tabbar.dock button { color: rgba(255, 255, 255, .8); }
-  html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: #17306f; }
+  html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: #004165; }
   html[data-skin="glass"] .hero { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 2px; }
   html[data-skin="glass"] .hello { font-size: 34px !important; }
   html[data-skin="glass"] .hero-big { justify-items: start; text-align: left; grid-auto-flow: column; align-items: baseline; gap: 10px; }
@@ -173,7 +173,7 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
   html[data-skin="glass"] .top { background: var(--g-panel-solid) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-skin="glass"] { --g-panel: var(--g-panel-solid); --g-row: rgba(8, 20, 70, .55); --dock-bg: var(--g-panel-solid); --modal-bg: var(--g-panel-solid); }
+  html[data-skin="glass"] { --g-panel: var(--g-panel-solid); --g-row: rgba(0, 16, 28, .6); --dock-bg: var(--g-panel-solid); --modal-bg: var(--g-panel-solid); }
   html[data-skin="glass"] :is(.card, .login-card, .side, .tile, .hero-card, .modal-card, .sheet-card, .tabbar.dock, .top) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media print {

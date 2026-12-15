@@ -329,7 +329,7 @@
   }
   function themeColor() {
     var h = document.documentElement, t = h.getAttribute('data-theme'), k = h.getAttribute('data-skin');
-    document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#0f1d52' : '#2b4aa8') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
+    document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#001c2d' : '#004165') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
   }
   // Stilul Sticlă / Clasic (tm-skin), independent de tema luminoasă / întunecată
   function setSkin(k) {
