@@ -61,6 +61,28 @@
     .stack { display: grid; gap: 16px; align-content: start; }
     @media (max-width: 900px) { .g2, .g2e, .g4 { grid-template-columns: minmax(0, 1fr); } }
     @media (min-width: 560px) and (max-width: 900px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Phones: facts two by two, the edit button under the name, role tiles three per row */
+    @media (max-width: 559px) {
+      .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .fact { padding: 14px; }
+      .fact .lbl { font-size: 10.5px; }
+      .fact .val { font-size: 15px; }
+      .fact .val.big { font-size: 22px; }
+      /* the profile's four facts: one card, label left and value right */
+      .grid.facts.facts { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2px 16px; }
+      .facts > .fact.fact { border-left: 0; }
+      .facts > .fact.fact { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; align-items: baseline; background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 12px 0; }
+      .facts > .fact.fact:first-child { border-top: 0; }
+      .facts > .fact .lbl { grid-row: 1 / span 2; font-size: 10.5px; line-height: 1.5; letter-spacing: .03em; }
+      .facts > .fact.fact .val { margin-top: 0; font-size: 15px; }
+      .facts > .fact .sub:empty { display: none; }
+      .hero { position: relative; gap: 14px; align-items: flex-start; }
+      .hero > div:nth-child(2) { flex: 1; min-width: 0; padding-right: 78px; }
+      .hero h1 { font-size: 22px; }
+      .hero > .btn.edit-btn { position: absolute; top: 0; right: 0; margin: 0; padding: 6px 10px; font-size: 12px; }
+      .hide-sm { display: none; }
+      #stats .rstats { grid-template-columns: minmax(0, 1fr); }
+    }
 
     /* Profile */
     .hero { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
@@ -92,8 +114,19 @@
     .legacy { font-size: 11px; color: var(--text-3); font-weight: 600; }
 
     /* Lists */
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
-    .stat { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--hair); }
+    .rtotal { display: flex; align-items: baseline; gap: 8px; margin: -2px 0 10px; }
+    .rtotal b { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
+    .rtotal span { color: var(--text-2); font-size: 13.5px; }
+    .rstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .rrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 10px; padding: 8px 0 7px; border-top: 1px solid var(--hair); }
+    .rrow .l { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rrow .n { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+    .rrow .bar { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: rgba(255,255,255,.06); overflow: hidden; }
+    .rrow .bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b8922b, #f2df74); }
+    .rrow.zero .l, .rrow.zero .n { color: var(--text-3); }
+    .stale > li { align-items: center; }
+    .stale .ago { font-size: 12.5px; color: var(--text-3); text-align: right; }
+    .stale .never { color: var(--gold); }
     .stat .num { font-size: 20px; font-weight: 800; display: block; line-height: 1.1; }
     .stat span:last-child { font-size: 12px; color: var(--text-3); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -103,6 +136,10 @@
     .list > li:first-child { border-top: 0; }
     .list .d { color: var(--text-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
     .list .r { font-weight: 600; }
+    .who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .pic { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #00273E; background: linear-gradient(135deg, #f8ea9a, #dcb84f); }
+    .pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .tbl .pic { width: 24px; height: 24px; font-size: 10px; }
     .list .x { color: var(--text-3); font-size: 12.5px; }
     .list.two > li { grid-template-columns: minmax(0, 1fr) auto; }
     .empty { color: var(--text-3); font-size: 13px; }
@@ -149,6 +186,40 @@
     .tool span { color: var(--text-3); font-size: 12.5px; }
     .center { max-width: 380px; margin: 12vh auto 0; }
     .error { color: var(--bad); font-size: 13px; min-height: 20px; margin-top: 8px; }
+
+    /* Profile editor and "fill from Excel" (board) */
+    .hero .edit-btn { margin-left: auto; align-self: flex-start; gap: 0; }
+    .hero .edit-btn .hide-sm { margin-left: .3em; }
+    /* The profile's four facts: one slim strip, columns split by hairlines */
+    .grid.facts { gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .facts > .fact { background: none; border: 0; border-radius: 0; padding: 14px 18px; border-left: 1px solid var(--hair); }
+    .facts > .fact:first-child { border-left: 0; }
+    .facts > .fact .val { font-size: 16px; }
+    @media (min-width: 560px) and (max-width: 900px) {
+      .facts > .fact:nth-child(odd) { border-left: 0; }
+      .facts > .fact:nth-child(n+3) { border-top: 1px solid var(--hair); }
+    }
+    .btn.danger { color: var(--bad); border-color: rgba(248,113,113,.4); }
+    dialog.sheet { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--line); border-radius: 18px; background: #031c2b; color: var(--text); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+    dialog.sheet::backdrop { background: rgba(0,10,18,.7); }
+    .sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #031c2b; border-bottom: 1px solid var(--hair); }
+    .sheet-head h2 { margin: 0; font-size: 17px; flex: 1; }
+    .sheet-body { padding: 16px 18px; display: grid; gap: 14px; }
+    .sheet-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 18px; background: #031c2b; border-top: 1px solid var(--hair); }
+    .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .fgrid label, .sheet-body > label { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); font-weight: 500; }
+    .fgrid .wide { grid-column: 1 / -1; }
+    .fgrid label > .hint, .sheet-body > label > .hint { display: inline; }
+    @media (max-width: 600px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
+    .sec-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); margin: 4px 0 -4px; }
+    .bday { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
+    .edu-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px; align-items: center; }
+    .edu-list { display: grid; gap: 8px; }
+    .fill-tbl td, .fill-tbl th { padding: 6px 8px; }
+    .fill-tbl td:last-child { white-space: nowrap; }
+    .fill-tbl select { width: auto; min-width: 190px; }
+    .m-ok { color: var(--good); } .m-maybe { color: var(--warn); } .m-no { color: var(--bad); }
+    .notes-card p { white-space: pre-wrap; margin: 0; color: var(--text-2); }
   </style>
 </head>
 <body>
@@ -178,6 +249,9 @@
     <div class="preview-bar" id="preview-bar">
       <span>Previzualizare board: vezi dashboard-ul ca</span>
       <select id="who" class="input" aria-label="Membru"></select>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="m-new">+ Membru nou</button>
+      <button class="btn" type="button" id="m-fill">Completează din Excel</button>
     </div>
 
     <div id="empty" class="card" hidden>
@@ -199,10 +273,11 @@
         <div class="hero">
           <div class="avatar" id="avatar"></div>
           <div><h1 id="p-name"></h1><div class="meta" id="p-meta"></div></div>
+          <button class="btn gold edit-btn" type="button" id="m-edit">Editează<span class="hide-sm">profilul</span></button>
         </div>
-        <div class="grid g4" style="margin-bottom:16px">
+        <div class="grid g4 facts" style="margin-bottom:16px">
           <div class="card fact"><div class="lbl">Membru din</div><div class="val" id="f-since">—</div><div class="sub" id="f-since-sub"></div></div>
-          <div class="card fact"><div class="lbl">Cotizație plătită până la</div><div class="val" id="f-paid">—</div><div class="sub" id="f-paid-sub"></div></div>
+          <div class="card fact"><div class="lbl">Cotizație<span class="hide-sm"> plătită până la</span></div><div class="val" id="f-paid">—</div><div class="sub" id="f-paid-sub"></div></div>
           <div class="card fact"><div class="lbl">Mentor</div><div class="val" id="f-mentor">—</div><div class="sub" id="f-mentees"></div></div>
           <div class="card fact"><div class="lbl">Ziua de naștere</div><div class="val" id="f-bday">—</div><div class="sub" id="f-bday-sub"></div></div>
         </div>
@@ -214,9 +289,12 @@
               <p class="hint" style="margin-top:10px">Nivelurile vin din exportul clubului de pe toastmasters.org: un nivel apare după ce l-ai terminat în Base Camp.</p>
             </div>
             <div class="card">
-              <h2>Ce am făcut în club</h2>
-              <div class="stats" id="stats"></div>
-              <ul class="list" id="history" style="margin-top:12px"></ul>
+              <h2>Ce am făcut în club <span class="hint" id="hist-sum"></span></h2>
+              <div id="stats"></div>
+            </div>
+            <div class="card notes-card" id="notes-card" hidden>
+              <h2>Note <span class="hint">vizibile doar pentru board</span></h2>
+              <p id="p-notes"></p>
             </div>
           </div>
           <div class="stack">
@@ -225,11 +303,16 @@
               <ul class="list" id="upcoming"></ul>
             </div>
             <div class="card">
-              <h2>Roluri pe care nu le-am încercat</h2>
-              <div class="chips" id="untried"></div>
-              <p class="hint" style="margin-top:10px">Spune-i VP Educație ce rol vrei să încerci la una dintre ședințele următoare.</p>
+              <h2>Roluri pe care nu le-am mai făcut de mult</h2>
+              <ul class="list two stale" id="stale"></ul>
+              <p class="hint" style="margin-top:10px">Spune-i VP Educație dacă vrei unul dintre ele la o ședință următoare.</p>
             </div>
           </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Rolurile mele, de la cel mai recent</h2>
+          <ul class="list" id="history"></ul>
+          <button class="btn" type="button" id="hist-more" hidden style="margin-top:10px">Arată tot istoricul</button>
         </div>
       </div>
 
@@ -351,13 +434,82 @@
       </div>
     </div>
   </section>
+
+  <!-- Profile editor (board): one member's details -->
+  <dialog class="sheet" id="ed" aria-labelledby="ed-title">
+    <form method="dialog" id="ed-form">
+      <div class="sheet-head"><h2 id="ed-title">Editează profilul</h2><button class="btn" type="button" data-close>Închide</button></div>
+      <div class="sheet-body">
+        <p class="sec-title">Date personale</p>
+        <div class="fgrid">
+          <label>Numele afișat pe site și în agende<input class="input" id="ed-name" maxlength="60" required /></label>
+          <label>Numele din exportul oficial<input class="input" id="ed-fullName" maxlength="80" /></label>
+          <label class="wide">E-mail <span class="hint">(mai multe, despărțite prin virgulă)</span><input class="input" id="ed-emails" maxlength="400" /></label>
+          <label>Ziua de naștere
+            <span class="bday"><select class="input" id="ed-bday-d"></select><select class="input" id="ed-bday-m"></select></span></label>
+          <label>Funcția în club<input class="input" id="ed-position" maxlength="60" list="positions" placeholder="ex. Vice President Education" /></label>
+        </div>
+        <p class="sec-title">Clubul</p>
+        <div class="fgrid">
+          <label>Membru al clubului din<input class="input" type="date" id="ed-memberSince" /></label>
+          <label>Prima dată în Toastmasters<input class="input" type="date" id="ed-joined" /></label>
+          <label>Cotizație plătită până la<input class="input" type="date" id="ed-paidUntil" /></label>
+          <label>Mentor<select class="input" id="ed-mentor"></select></label>
+        </div>
+        <p class="sec-title">Calea educațională (Pathways)</p>
+        <div class="edu-list" id="ed-edu"></div>
+        <div><button class="btn" type="button" id="ed-edu-add">+ Adaugă traseu</button></div>
+        <p class="hint">Nivelurile din exportul de pe toastmasters.org apar aici; ce schimbi tu rămâne și după următorul import.</p>
+        <label>Note pentru board <span class="hint">(nu le vede membrul)</span><textarea class="input" id="ed-notes" maxlength="1000" rows="3" placeholder="ex. vrea să încerce rolul de Toastmaster al serii"></textarea></label>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn gold" type="submit" id="ed-save">Salvează</button>
+        <button class="btn" type="button" data-close>Anulează</button>
+        <span class="status" id="ed-status" role="status"></span>
+        <span class="spacer"></span>
+        <button class="btn danger" type="button" id="ed-delete">Șterge membrul</button>
+      </div>
+    </form>
+  </dialog>
+  <datalist id="positions"><option>Club President</option><option>Vice President Education</option><option>Vice President Membership</option><option>Vice President Public Relations</option><option>Secretary</option><option>Treasurer</option><option>Sergeant at Arms</option><option>Immediate Past President</option></datalist>
+
+  <!-- Fill one field for many members from two columns pasted from Excel -->
+  <dialog class="sheet" id="fill" aria-labelledby="fill-title">
+    <div class="sheet-head"><h2 id="fill-title">Completează din Excel</h2><button class="btn" type="button" data-close>Închide</button></div>
+    <div class="sheet-body">
+      <label>Ce completezi
+        <select class="input" id="fill-field">
+          <option value="memberSince">Membru al clubului din</option>
+          <option value="joined">Prima dată în Toastmasters</option>
+          <option value="paidUntil">Cotizație plătită până la</option>
+          <option value="birthday">Ziua de naștere</option>
+          <option value="mentor">Mentor</option>
+        </select></label>
+      <label>Lipește din Excel coloanele cu numele și cu valoarea (poate fi și cu coloana de număr în față)
+        <textarea class="input" id="fill-text" rows="7" placeholder="Tudor Chiu	February 01, 2025&#10;Corina Thorsnes	February 01, 2026"></textarea></label>
+      <div><button class="btn" type="button" id="fill-match">Potrivește cu membrii</button> <span class="status" id="fill-status" role="status"></span></div>
+      <div class="tbl-wrap" id="fill-out" hidden><table class="tbl fill-tbl"><thead><tr><th></th><th>Din Excel</th><th>Valoare</th><th>Membrul</th></tr></thead><tbody id="fill-rows"></tbody></table></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn gold" type="button" id="fill-save" disabled>Salvează</button>
+      <button class="btn" type="button" data-close>Anulează</button>
+      <span class="hint">Verde: potrivire sigură. Galben: verifică numele ales. Roșu: alege tu membrul sau lasă rândul nebifat.</span>
+    </div>
+  </dialog>
 </main>
 
+<script src="/admin/club-data.js"></script>
+<script src="/member-photos.js"></script>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // Round photo (member-photos.js) or initials, put before a name in the club lists
+  var pic = function (name) {
+    var h = window.TM_PHOTOS ? window.TM_PHOTOS.img(name) : '';
+    return '<span class="pic">' + (h || esc(String(name || '?').split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase())) + '</span>';
+  };
   var TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
   var MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
   var parse = function (iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); };
@@ -369,14 +521,28 @@
   var isLastWed = function (s) { return parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth(); };
   var nextWed = function (from, after) { var d = parse(from), add = (3 - d.getUTCDay() + 7) % 7; if (after && !add) add = 7; return addDays(from, add); };
   var daysBetween = function (a, b) { return Math.round((parse(b) - parse(a)) / 864e5); };
-  var POS = [[/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
+  var ago = function (s) {
+    var d = daysBetween(s, TODAY);
+    if (d < 1) return 'azi';
+    if (d < 31) return 'acum ' + d + (d === 1 ? ' zi' : ' zile');
+    var m = Math.round(d / 30.44);
+    if (m < 12) return 'acum ' + m + (m === 1 ? ' lună' : ' luni');
+    var y = Math.round(d / 365.25 * 10) / 10;
+    return y < 1.5 ? 'acum un an' : 'acum ' + String(Math.round(y)) + ' ani';
+  };
+  var POS = [[/past president|\bipp\b/i, 'IPP · fost președinte'], [/president/i, 'Președinte'], [/education/i, 'VP Educație'], [/membership/i, 'VP Membri'], [/public relations|\bpr\b/i, 'VP Relații Publice'],
     [/treasurer/i, 'Trezorier'], [/secretary/i, 'Secretar'], [/sergeant/i, 'Sergent']];
   var position = function (p) { var hit = POS.find(function (x) { return x[0].test(p || ''); }); return hit ? hit[1] : (p || ''); };
   var ROLE = { president: 'Deschide și închide ședința', tme: 'Toastmaster-ul serii', ttm: 'Maestrul discursurilor improvizate', ge: 'Evaluator general',
-    ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator discurs', vote: 'Conduce votarea' };
-  var SHORT = { president: 'Președinte', tme: 'Toastmaster', ttm: 'Table Topics', ge: 'Evaluator general', ah: 'Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator', vote: 'Votare' };
+    ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator discurs', vote: 'Conduce votarea',
+    edu: 'Moment educațional', greeter: 'Întâmpinarea invitaților' };
+  var SHORT = { president: 'Președinte', tme: 'Toastmaster', ttm: 'Table Topics', ge: 'Evaluator general', ah: 'Ă-uri', gram: 'Gramatician', timer: 'Cronometru', speaker: 'Discurs', evaluator: 'Evaluator', vote: 'Votare', edu: 'Moment educațional', greeter: 'Întâmpinare' };
   var TRY = ['speaker', 'evaluator', 'tme', 'ttm', 'ge', 'gram', 'ah', 'timer'];
-  var STAT = [['speaker', 'discursuri'], ['evaluator', 'evaluări'], ['tme', 'ca Toastmaster'], ['ttm', 'Table Topics'], ['ge', 'evaluator general'], ['other', 'alte roluri']];
+  // Role totals on the profile: the main roles always (0 included), the others when they happened
+  var STAT = [['speaker', 'Discursuri'], ['evaluator', 'Evaluări de discurs'], ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics'], ['ge', 'Evaluator general'],
+    ['gram', 'Gramatician'], ['ah', 'Numărătorul de Ă-uri'], ['timer', 'Cronometru'], ['edu', 'Moment educațional'], ['greeter', 'Întâmpinarea invitaților'],
+    ['president', 'Deschide ședința'], ['vote', 'Conduce votarea']];
+  var STAT_MAIN = 8;
 
   var roster = [], club = null, profile = null, words = {}, current = null, isBoard = true;
 
@@ -403,15 +569,15 @@
 
   // ── Profile ──
   function itemText(it) {
-    if (it.role === 'speaker') return { r: 'Discurs' + (it.title ? ': „' + it.title + '”' : ''), x: it.free ? 'Discurs liber' : [it.path, it.level ? 'Nivel ' + it.level : '', it.project].filter(Boolean).join(', ') };
-    if (it.role === 'evaluator') return { r: 'Evaluator discurs ' + it.n, x: it.of ? 'pentru ' + it.of : '' };
+    if (it.role === 'speaker') return { r: 'Discurs' + (it.title ? ': „' + it.title + '”' : ''), x: it.free ? 'Discurs liber' : it.kind === 'icebreaker' ? 'Icebreaker' : [it.path, it.level ? 'Nivel ' + it.level : '', it.project].filter(Boolean).join(', ') };
+    if (it.role === 'evaluator') return { r: 'Evaluator discurs' + (it.n ? ' ' + it.n : ''), x: it.of ? 'pentru ' + it.of : '' };
     return { r: ROLE[it.role] || it.role, x: '' };
   }
   function roleList(el, items, emptyText, limit) {
     el.innerHTML = items.length ? items.slice(0, limit || 50).map(function (it) {
       var t = itemText(it);
       return '<li><span class="d">' + shortDate(it.date) + (it.lang === 'en' ? ' · EN' : '') + '</span><span><span class="r">' + esc(t.r) + '</span>' + (t.x ? '<br><span class="x">' + esc(t.x) + '</span>' : '') + '</span>' +
-        '<a class="btn" href="/admin/agenda?date=' + it.date + '" title="Deschide agenda">Agenda</a></li>';
+        (it.plan ? '<span></span></li>' : '<a class="btn" href="/admin/agenda?date=' + it.date + '" title="Deschide agenda">Agenda</a></li>');
     }).join('') : '<li class="empty" style="display:block">' + emptyText + '</li>';
   }
   function levelsHtml(p) {
@@ -421,7 +587,7 @@
   function renderProfile(j) {
     profile = j;
     var m = j.member;
-    $('avatar').textContent = m.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+    window.TM_PHOTOS.fill($('avatar'), m.name, m.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase());
     $('p-name').textContent = m.name;
     var meta = [];
     if (m.position) meta.push('<span class="badge">' + esc(position(m.position)) + '</span>');
@@ -453,13 +619,36 @@
 
     var counts = { other: 0 };
     j.history.forEach(function (it) { if (STAT.some(function (s) { return s[0] === it.role; })) counts[it.role] = (counts[it.role] || 0) + 1; else counts.other++; });
-    $('stats').innerHTML = STAT.filter(function (s) { return counts[s[0]]; }).map(function (s) { return '<div class="stat"><span class="num">' + counts[s[0]] + '</span><span>' + s[1] + '</span></div>'; }).join('');
-    roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', 30);
+    var rows = STAT.filter(function (s, i) { return i < STAT_MAIN || counts[s[0]]; }).map(function (s, i) { return { l: s[1], n: counts[s[0]] || 0, i: i }; });
+    if (counts.other) rows.push({ l: 'Alte roluri', n: counts.other, i: 99 });
+    rows.sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+    var top = rows.length ? rows[0].n : 0;
+    var first = j.history.length ? j.history[j.history.length - 1].date : '';
+    $('hist-sum').textContent = j.history.length ? 'din ' + MONTHS[+first.slice(5, 7) - 1] + ' ' + first.slice(0, 4) : '';
+    $('stats').innerHTML = !j.history.length ? '<p class="empty">Încă niciun rol în agendele salvate.</p>' :
+      '<div class="rtotal"><b>' + j.history.length + '</b><span>' + (j.history.length === 1 ? 'rol' : (j.history.length % 100 >= 1 && j.history.length % 100 <= 19 ? 'roluri' : 'de roluri')) + ' în total</span></div><div class="rstats">' +
+      rows.map(function (r) {
+        return '<div class="rrow' + (r.n ? '' : ' zero') + '"><span class="l">' + esc(r.l) + '</span><span class="n">' + r.n + '</span>' +
+          '<span class="bar"><i style="width:' + (top ? Math.round(r.n / top * 100) : 0) + '%"></i></span></div>';
+      }).join('') + '</div>';
+    var HIST = 10;
+    roleList($('history'), j.history, 'Încă nu apari în agendele salvate. Rolurile tale apar aici după fiecare ședință.', HIST);
+    $('hist-more').hidden = j.history.length <= HIST;
+    $('hist-more').textContent = 'Arată tot istoricul (' + j.history.length + ')';
+    $('hist-more').onclick = function () { roleList($('history'), j.history, '', 1000); this.hidden = true; };
     roleList($('upcoming'), j.upcoming, 'Niciun rol în agendele următoare. Spune-i VP Educație ce rol vrei data viitoare.');
-    var done = {};
-    j.history.concat(j.upcoming).forEach(function (it) { done[it.role] = 1; });
-    var untried = TRY.filter(function (r) { return !done[r]; });
-    $('untried').innerHTML = untried.length ? untried.map(function (r) { return '<span class="chip">' + esc(ROLE[r]) + '</span>'; }).join('') : '<span class="empty">Ai încercat deja toate rolurile principale. Bravo!</span>';
+    // The 3 main roles not done for the longest time (never done first); one already planned doesn't count
+    var last = {}, planned = {};
+    j.history.forEach(function (it) { if (!last[it.role] || it.date > last[it.role]) last[it.role] = it.date; });
+    j.upcoming.forEach(function (it) { planned[it.role] = 1; });
+    var stale = TRY.filter(function (r) { return !planned[r]; }).sort(function (a, b) { return (last[a] || '') < (last[b] || '') ? -1 : (last[a] || '') > (last[b] || '') ? 1 : 0; }).slice(0, 3);
+    $('stale').innerHTML = stale.map(function (r) {
+      return '<li><span class="r">' + esc(ROLE[r]) + '</span>' + (last[r]
+        ? '<span class="ago">ultima dată ' + shortDate(last[r]) + '<br>' + ago(last[r]) + '</span>'
+        : '<span class="ago never">încă nu l-am făcut</span>') + '</li>';
+    }).join('');
+    $('notes-card').hidden = !m.notes;
+    $('p-notes').textContent = m.notes || '';
     if (club) renderAgendas();
   }
 
@@ -493,7 +682,7 @@
     // Who hasn't had a role in the longest time (nobody scheduled first)
     var idle = ms.filter(function (m) { return !m.nextRole; }).sort(function (a, b) { return (a.lastRole || '0') < (b.lastRole || '0') ? -1 : 1; }).slice(0, 10);
     $('idle').innerHTML = idle.length ? idle.map(function (m) {
-      return '<li><span><span class="r">' + esc(m.name) + '</span><br><span class="x">' + (m.lastRole ? 'Ultimul rol: ' + shortDate(m.lastRole) + ' (acum ' + daysBetween(m.lastRole, TODAY) + ' zile)' : 'Niciun rol în agendele salvate') + '</span></span>' +
+      return '<li><span class="who">' + pic(m.name) + '<span><span class="r">' + esc(m.name) + '</span><br><span class="x">' + (m.lastRole ? 'Ultimul rol: ' + shortDate(m.lastRole) + ' (acum ' + daysBetween(m.lastRole, TODAY) + ' zile)' : 'Niciun rol în agendele salvate') + '</span></span></span>' +
         '<span class="x">' + m.roles + (m.roles === 1 ? ' rol' : ' roluri') + '</span></li>';
     }).join('') : '<li class="empty" style="display:block">Toți membrii au un rol în agendele următoare.</li>';
 
@@ -501,7 +690,7 @@
     ms.forEach(function (m) { m.pathways.paths.forEach(function (p) { prog.push({ m: m, p: p }); }); });
     prog.sort(function (a, b) { return b.p.completed - a.p.completed || a.m.name.localeCompare(b.m.name, 'ro'); });
     $('progress').innerHTML = prog.length ? prog.map(function (x) {
-      return '<tr><td class="n">' + esc(x.m.name) + '</td><td>' + esc(x.p.name) + (x.p.current ? '' : ' <span class="legacy">(vechi)</span>') + '</td><td><span class="mini-lv">' +
+      return '<tr><td class="n"><span class="who">' + pic(x.m.name) + esc(x.m.name) + '</span></td><td>' + esc(x.p.name) + (x.p.current ? '' : ' <span class="legacy">(vechi)</span>') + '</td><td><span class="mini-lv">' +
         [1, 2, 3, 4, 5].map(function (n) { return '<i class="' + (n <= x.p.completed ? 'on' : '') + '"></i>'; }).join('') + '</span> ' + x.p.completed + '/5</td></tr>';
     }).join('') : '<tr><td colspan="3" class="empty">Nicio informație Pathways încă.</td></tr>';
 
@@ -512,19 +701,19 @@
       return { m: m, d: d, in: daysBetween(TODAY, d) };
     }).filter(function (x) { return x.in <= 30; }).sort(function (a, b) { return a.in - b.in; });
     $('bdays').innerHTML = bd.length ? bd.map(function (x) {
-      return '<li><span class="r">' + esc(x.m.name) + '</span><span class="x">' + (x.in === 0 ? '<span class="badge">azi</span>' : dayMonth(x.d) + (x.in === 1 ? ', mâine' : ', în ' + x.in + ' zile')) + '</span></li>';
+      return '<li><span class="who">' + pic(x.m.name) + '<span class="r">' + esc(x.m.name) + '</span></span><span class="x">' + (x.in === 0 ? '<span class="badge">azi</span>' : dayMonth(x.d) + (x.in === 1 ? ', mâine' : ', în ' + x.in + ' zile')) + '</span></li>';
     }).join('') : '<li class="empty" style="display:block">Nicio zi de naștere în următoarele 30 de zile.</li>';
 
     var dues = late.concat(soon);
     $('dues').innerHTML = dues.length ? dues.map(function (m) {
       var l = m.paidUntil < TODAY;
-      return '<li><span class="r">' + esc(m.name) + '</span><span class="badge ' + (l ? 'red' : 'amber') + '">' + (l ? 'expirată ' : 'până la ') + shortDate(m.paidUntil) + '</span></li>';
+      return  '<li><span class="who">' + pic(m.name) + '<span class="r">' + esc(m.name) + '</span></span><span class="badge ' + (l ? 'red' : 'amber') + '">' + (l ? 'expirată ' : 'până la ') + shortDate(m.paidUntil) + '</span></li>';
     }).join('') : '<li class="empty" style="display:block">Toate cotizațiile sunt la zi pentru următoarele 60 de zile.</li>';
 
     var byMentor = {};
     ms.forEach(function (m) { if (m.mentor) (byMentor[m.mentor] = byMentor[m.mentor] || []).push(m.name); });
     var mk = Object.keys(byMentor).sort(function (a, b) { return byMentor[b].length - byMentor[a].length || a.localeCompare(b, 'ro'); });
-    $('mentors').innerHTML = mk.length ? mk.map(function (k) { return '<li><span><span class="r">' + esc(k) + '</span><br><span class="x">' + esc(byMentor[k].join(', ')) + '</span></span><span class="x">' + byMentor[k].length + '</span></li>'; }).join('')
+    $('mentors').innerHTML = mk.length ? mk.map(function (k) { return '<li><span class="who">' + pic(k) + '<span><span class="r">' + esc(k) + '</span><br><span class="x">' + esc(byMentor[k].join(', ')) + '</span></span></span><span class="x">' + byMentor[k].length + '</span></li>'; }).join('')
       : '<li class="empty" style="display:block">Niciun mentor trecut în tabelul clubului.</li>';
   }
 
@@ -606,6 +795,197 @@
     $('w-word').value = s.word; $('w-def').value = s.definition; $('w-ex').value = s.example;
     wordStatus('Verifică și apasă Salvează.');
   });
+
+  // ── Editing profiles (board) ──
+  var PATH_NAMES = [['DL', 'Dynamic Leadership'], ['EH', 'Engaging Humor'], ['MS', 'Motivational Strategies'], ['PI', 'Persuasive Influence'], ['PM', 'Presentation Mastery'], ['VC', 'Visionary Communication'],
+    ['EC', 'Effective Coaching (vechi)'], ['IP', 'Innovative Planning (vechi)'], ['LD', 'Leadership Development (vechi)'], ['SR', 'Strategic Relationships (vechi)'], ['TC', 'Team Collaboration (vechi)']];
+  var MONTH_RO = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+  var editing = null; // the member being edited, or {} for a new one
+  var opt = function (v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(label) + '</option>'; };
+  function eduRow(code, done) {
+    var row = document.createElement('div');
+    row.className = 'edu-row';
+    row.innerHTML = '<select class="input" data-edu="code" aria-label="Traseu">' + PATH_NAMES.map(function (p) { return opt(p[0], p[1], p[0] === code); }).join('') + '</select>' +
+      '<select class="input" data-edu="done" aria-label="Niveluri terminate" title="Niveluri terminate">' + [0, 1, 2, 3, 4, 5].map(function (n) { return opt(n, n === 0 ? 'Niciun nivel' : n === 5 ? '5 (traseu gata)' : n + (n === 1 ? ' nivel' : ' niveluri'), n === done); }).join('') + '</select>' +
+      '<button class="btn" type="button" data-edu-del aria-label="Scoate traseul">✕</button>';
+    $('ed-edu').appendChild(row);
+  }
+  $('ed-edu-add').addEventListener('click', function () {
+    var used = [].map.call($('ed-edu').querySelectorAll('[data-edu="code"]'), function (x) { return x.value; });
+    var free = PATH_NAMES.filter(function (p) { return used.indexOf(p[0]) < 0; })[0];
+    if (free) eduRow(free[0], 0);
+  });
+  $('ed-edu').addEventListener('click', function (e) { var b = e.target.closest('[data-edu-del]'); if (b) b.parentNode.remove(); });
+
+  function openEditor(m) {
+    editing = m || {};
+    var isNew = !m;
+    $('ed-title').textContent = isNew ? 'Membru nou' : 'Editează profilul: ' + m.name;
+    $('ed-delete').hidden = isNew;
+    ['name', 'fullName', 'position', 'memberSince', 'joined', 'paidUntil', 'notes'].forEach(function (k) { $('ed-' + k).value = editing[k] || ''; });
+    $('ed-emails').value = (editing.emails || []).join(', ');
+    var b = (editing.birthday || '').split('.');
+    $('ed-bday-d').innerHTML = opt('', '—') + Array.from({ length: 31 }, function (_, i) { var d = String(i + 1).padStart(2, '0'); return opt(d, String(i + 1), d === b[0]); }).join('');
+    $('ed-bday-m').innerHTML = opt('', '—') + MONTH_RO.map(function (n, i) { var mm = String(i + 1).padStart(2, '0'); return opt(mm, n, mm === b[1]); }).join('');
+    $('ed-mentor').innerHTML = opt('', 'Fără mentor') + roster.filter(function (x) { return x.id !== editing.id; }).map(function (x) { return opt(x.name, x.name, x.name === editing.mentor); }).join('');
+    $('ed-edu').innerHTML = '';
+    ((editing.pathways && editing.pathways.paths) || []).forEach(function (p) { eduRow(p.code, p.completed); });
+    $('ed-status').textContent = '';
+    $('ed').showModal();
+    $('ed-name').focus();
+  }
+  $('m-edit').addEventListener('click', function () { if (profile) openEditor(profile.member); });
+  $('m-new').addEventListener('click', function () { openEditor(null); });
+  document.querySelectorAll('dialog [data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
+
+  function edStatus(t, err) { $('ed-status').textContent = t; $('ed-status').className = 'status' + (err ? ' err' : ''); }
+  $('ed-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = $('ed-bday-d').value, mo = $('ed-bday-m').value;
+    if ((d && !mo) || (!d && mo)) { edStatus('Alege și ziua, și luna nașterii (sau niciuna).', true); return; }
+    var member = {
+      name: $('ed-name').value.trim(), fullName: $('ed-fullName').value.trim(), position: $('ed-position').value.trim(),
+      emails: $('ed-emails').value.split(/[,;\s]+/).filter(Boolean),
+      memberSince: $('ed-memberSince').value, joined: $('ed-joined').value, paidUntil: $('ed-paidUntil').value,
+      mentor: $('ed-mentor').value, birthday: d && mo ? d + '.' + mo : '', notes: $('ed-notes').value.trim(),
+      edu: [].map.call($('ed-edu').querySelectorAll('.edu-row'), function (r) { return { code: r.querySelector('[data-edu="code"]').value, completed: +r.querySelector('[data-edu="done"]').value }; }),
+    };
+    if (!member.name) { edStatus('Scrie numele.', true); return; }
+    edStatus('Se salvează…');
+    api('/api/members?action=save', { method: 'POST', body: JSON.stringify({ id: editing.id || '', member: member }) }).then(function (j) {
+      $('ed').close();
+      reload(j.member.id);
+    }, function (err) { edStatus(err.message, true); });
+  });
+  $('ed-delete').addEventListener('click', function () {
+    if (!editing.id || !confirm('Ștergi profilul lui ' + editing.name + ' din lista de membri? Agendele salvate rămân neschimbate.')) return;
+    api('/api/members?action=delete', { method: 'POST', body: JSON.stringify({ id: editing.id }) }).then(function () {
+      $('ed').close();
+      reload();
+    }, function (err) { edStatus(err.message, true); });
+  });
+
+  // ── Fill a field from Excel ──
+  var nameKey = function (s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' ');
+  };
+  var MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  var monthOf = function (w) {
+    w = nameKey(w);
+    var i = MONTHS_EN.findIndex(function (m) { return m.indexOf(w) === 0 && w.length >= 3; });
+    if (i < 0) i = MONTH_RO.findIndex(function (m) { return nameKey(m).indexOf(w) === 0 && w.length >= 3; });
+    return i < 0 ? 0 : i + 1;
+  };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  // "February 01, 2025", "1 februarie 2025", "01.02.2025", "2025-02-01" → "2025-02-01"
+  function parseDate(v) {
+    var t = String(v || '').trim(), m;
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);
+    if ((m = /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(t))) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
+    if ((m = /^([a-zăâîșț]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(t)) && monthOf(m[1])) return m[3] + '-' + pad(monthOf(m[1])) + '-' + pad(m[2]);
+    if ((m = /^(\d{1,2})\s+([a-zăâîșț]+)\.?\s+(\d{4})$/i.exec(t)) && monthOf(m[2])) return m[3] + '-' + pad(monthOf(m[2])) + '-' + pad(m[1]);
+    return '';
+  }
+  function parseValue(field, v) {
+    if (field === 'mentor') { var hit = matchMember(v); return hit.m ? hit.m.name : ''; }
+    if (field === 'birthday') {
+      var t = String(v || '').trim(), m = /^(\d{1,2})\.(\d{1,2})$/.exec(t);
+      if (m) return pad(m[1]) + '.' + pad(m[2]);
+      var iso = parseDate(t);
+      if (!iso && (m = /^(\d{1,2})\s+([a-zăâîșț]+)$/i.exec(t)) && monthOf(m[2])) return pad(m[1]) + '.' + pad(monthOf(m[2]));
+      return iso ? iso.slice(8) + '.' + iso.slice(5, 7) : '';
+    }
+    return parseDate(v);
+  }
+  // The export's spellings the board renamed ("Anca Peca" → Rebeca Peca), by fingerprint (admin/club-data.js)
+  var aliasMap = {};
+  function loadAliases(names) {
+    var A = (window.TM_CLUB && window.TM_CLUB.importAliases) || {};
+    if (!window.crypto || !crypto.subtle) return Promise.resolve();
+    return Promise.all(names.map(function (n) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode('tm-name:' + nameKey(n))).then(function (buf) {
+        var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 16);
+        if (A[hex]) aliasMap[nameKey(n)] = A[hex];
+      });
+    }));
+  }
+  // Member for a name: exact (any word order, no diacritics), an alias, then the words in common
+  // (a word cut short in Excel, like "Kovacs-Czicze", still counts)
+  function matchMember(name) {
+    var key = nameKey(name);
+    if (!key) return { m: null, how: 'no' };
+    var exact = roster.find(function (x) { return nameKey(x.name) === key || (x.fullName && nameKey(x.fullName) === key); });
+    if (exact) return { m: exact, how: 'ok' };
+    if (aliasMap[key]) { var a = roster.find(function (x) { return x.name === aliasMap[key]; }); if (a) return { m: a, how: 'ok' }; }
+    var words = key.split(' ');
+    var same = function (a, b) { return a === b || (Math.min(a.length, b.length) >= 5 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)); };
+    var scored = roster.map(function (x) {
+      var theirs = (nameKey(x.name) + ' ' + nameKey(x.fullName || '')).split(' ').filter(Boolean);
+      return { m: x, n: words.filter(function (w) { return w.length >= 3 && theirs.some(function (t) { return same(w, t); }); }).length };
+    }).filter(function (s2) { return s2.n; }).sort(function (a, b) { return b.n - a.n; });
+    if (scored.length && (scored.length === 1 || scored[0].n > scored[1].n)) return { m: scored[0].m, how: scored[0].n >= 2 ? 'ok' : 'maybe' };
+    return { m: null, how: 'no' };
+  }
+  var fillRows = [];
+  $('m-fill').addEventListener('click', function () { $('fill-out').hidden = true; $('fill-save').disabled = true; $('fill-status').textContent = ''; $('fill').showModal(); $('fill-text').focus(); });
+  $('fill-match').addEventListener('click', function () {
+    var field = $('fill-field').value;
+    // rows of cells (tabs from Excel, or two or more spaces); skip headers and empty rows
+    var lines = $('fill-text').value.split(/\r?\n/).map(function (l) { return l.split(/\t| {2,}/).map(function (c) { return c.trim(); }).filter(Boolean); })
+      .filter(function (cells) { return cells.length >= 2; });
+    var rows = lines.map(function (cells) {
+      var nameCell = cells.find(function (c) { return /[a-zăâîșț]{2,}/i.test(c) && !parseDate(c) && !/^(nr|name|nume|date|data)\b/i.test(c); });
+      var value = cells[cells.length - 1];
+      return nameCell && value !== nameCell ? { name: nameCell, raw: value } : null;
+    }).filter(Boolean);
+    if (!rows.length) { $('fill-status').textContent = 'N-am găsit rânduri cu nume și valoare. Copiază două coloane din Excel.'; $('fill-status').className = 'status err'; return; }
+    loadAliases(rows.map(function (r) { return r.name; })).then(function () {
+      fillRows = rows.map(function (r) { var hit = matchMember(r.name); return { name: r.name, raw: r.raw, value: parseValue(field, r.raw), m: hit.m, how: hit.how }; });
+      $('fill-rows').innerHTML = fillRows.map(function (r, i) {
+        var ok = r.m && r.value;
+        return '<tr><td><input type="checkbox" data-row="' + i + '"' + (ok && r.how !== 'no' ? ' checked' : '') + (r.value ? '' : ' disabled') + ' aria-label="Include rândul"></td>' +
+          '<td>' + esc(r.name) + '</td><td>' + (r.value ? esc(field === 'birthday' || field === 'mentor' ? r.value : longDate(r.value)) : '<span class="m-no">nu înțeleg „' + esc(r.raw) + '”</span>') + '</td>' +
+          '<td><span class="m-' + r.how + '">●</span> <select class="input" data-pick="' + i + '">' + opt('', '— alege —') + roster.map(function (x) { return opt(x.id, x.name, r.m && r.m.id === x.id); }).join('') + '</select></td></tr>';
+      }).join('');
+      $('fill-out').hidden = false;
+      var sure = fillRows.filter(function (r) { return r.how === 'ok'; }).length;
+      $('fill-status').textContent = fillRows.length + ' rânduri: ' + sure + ' potriviri sigure' + (fillRows.length - sure ? ', ' + (fillRows.length - sure) + ' de verificat' : '') + '.';
+      $('fill-status').className = 'status';
+      $('fill-save').disabled = false;
+    });
+  });
+  $('fill-rows').addEventListener('change', function (e) {
+    var sel = e.target.closest('[data-pick]');
+    if (!sel) return;
+    var i = +sel.getAttribute('data-pick');
+    fillRows[i].m = roster.find(function (x) { return x.id === sel.value; }) || null;
+    var box = $('fill-rows').querySelector('[data-row="' + i + '"]');
+    if (box && fillRows[i].value) box.checked = !!fillRows[i].m;
+  });
+  $('fill-save').addEventListener('click', function () {
+    var field = $('fill-field').value;
+    var items = fillRows.filter(function (r, i) { var b = $('fill-rows').querySelector('[data-row="' + i + '"]'); return b && b.checked && r.m && r.value; })
+      .map(function (r) { return { id: r.m.id, value: r.value }; });
+    if (!items.length) { $('fill-status').textContent = 'Bifează cel puțin un rând.'; $('fill-status').className = 'status err'; return; }
+    $('fill-save').disabled = true;
+    api('/api/members?action=fill', { method: 'POST', body: JSON.stringify({ field: field, items: items }) }).then(function (j) {
+      $('fill-status').textContent = 'Salvat la ' + j.changed + (j.changed === 1 ? ' membru' : ' membri') + ' (ceilalți aveau deja aceeași valoare).';
+      reload(current && current.id);
+    }, function (err) { $('fill-status').textContent = err.message; $('fill-status').className = 'status err'; $('fill-save').disabled = false; });
+  });
+
+  // after a change: the roster, the club overview and the profile again
+  function reload(id) {
+    return api('/api/members?action=roster').then(function (j) {
+      roster = j.members;
+      if (!roster.length) { $('main').hidden = true; $('empty').hidden = false; return; }
+      $('who').innerHTML = roster.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('');
+      var pick = roster.some(function (m) { return m.id === id; }) ? id : roster[0].id;
+      $('who').value = pick;
+      return api('/api/members?action=club').then(function (c) { club = c; renderClub(); showMember(pick); });
+    });
+  }
 
   // ── Loading ──
   function showMember(id) {

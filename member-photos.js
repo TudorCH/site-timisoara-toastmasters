@@ -1,0 +1,41 @@
+// Members' profile photos, used by /membri and /dashboard. Each file is "Profile Pictures/membri/<slug>.webp",
+// a 400x400 crop, where <slug> is the club name without diacritics (e.g. "Anca Bac" -> anca-bac). Only names
+// listed here get a photo, so members without one show their initials without a failed request.
+(function () {
+  var HAVE = [
+    'adriana-stamatin', 'anca-bac', 'andrada-roman', 'andrei-hleba', 'bianca-teliban', 'casian-pera',
+    'corina-thorsnes', 'david-duca', 'george-olteanu', 'ionut-cornean', 'isabela-boncila',
+    'lavinia-borza', 'loredana-velica', 'lucian-corcodel', 'mihaela-bobei', 'mihaela-cristina',
+    'olga-lancea', 'raul-nistor', 'rebeca-peca', 'robert-cernea', 'serban-blidariu', 'sergiu-foca',
+    'sergiu-spatar', 'sorin-salistean', 'tudor-chiu', 'valentin-deleanu'
+  ];
+  var slug = function (s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  };
+  // Finds the photo for a name as written anywhere (agenda, roster, forms): exact slug first, then first + last
+  // word, so "Adriana M. Stamatin", "Stamatin Adriana" or "Ionut Cornean" still match their file.
+  var find = function (name) {
+    var s = slug(name);
+    if (!s) return '';
+    if (HAVE.indexOf(s) !== -1) return s;
+    var w = s.split('-');
+    if (w.length < 2) return '';
+    var tries = [w[0] + '-' + w[w.length - 1], w[w.length - 1] + '-' + w[0]];
+    for (var i = 0; i < tries.length; i++) if (HAVE.indexOf(tries[i]) !== -1) return tries[i];
+    return '';
+  };
+  var url = function (name) { var s = find(name); return s ? '/Profile%20Pictures/membri/' + s + '.webp' : ''; };
+  window.TM_PHOTOS = {
+    url: url,
+    // <img> filling an avatar box, or '' when the member has no photo
+    img: function (name) {
+      var u = url(name);
+      return u ? '<img src="' + u + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" />' : '';
+    },
+    // Puts the photo (or the initials) into an avatar element
+    fill: function (el, name, initials) {
+      var h = this.img(name);
+      if (h) { el.innerHTML = h; el.style.overflow = 'hidden'; } else { el.textContent = initials; el.style.overflow = ''; }
+    }
+  };
+})();

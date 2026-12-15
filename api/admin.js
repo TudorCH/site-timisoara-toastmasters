@@ -179,6 +179,7 @@ async function agendaSave(req, res) {
   const names = namesIn(agenda);
   if (names.length) cmds.push(['SADD', k('agenda:names'), ...names]);
   await pipeline(cmds);
+  await require('./_lib/sheet').pushAgendas([agenda], require('./dash').slotsOf);   // the column in the club's Google Sheet
   return res.status(200).json({ ok: true, updated: agenda.updated });
 }
 async function agendaDelete(req, res) {

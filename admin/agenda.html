@@ -143,6 +143,35 @@
     .r .tm { position: relative; display: block; margin-top: -.45mm; padding: .45mm 0; border-radius: 99px; background: #f6ead0; color: #161616; text-align: center; font-size: calc(12pt * var(--s)); }
     .r .tm::after { content: ''; position: absolute; left: calc(100% + 2.25mm); top: 50%; width: 1.7mm; height: 1.7mm; margin: -.85mm 0 0 -.85mm; border-radius: 50%; background: #772432; z-index: 1; }
     .tl-line { position: absolute; z-index: 0; left: calc(12mm + 2.25mm - .2mm); width: .4mm; background: #772432; opacity: .85; }
+
+    /* ── Agenda themes (field "look"): header, date band, time pills, timeline and icons ── */
+    .sheet.th-maroon .sh-head { background: linear-gradient(115deg, #4a1520 0%, #772432 55%, #9a3446 100%); }
+    .sheet.th-maroon .sh-date { background: #c9a227; }
+    .sheet.th-maroon .r .tm { background: #f5e4e6; }
+    .sheet.th-gold .sh-head { background: linear-gradient(115deg, #001c2d 0%, #00324f 60%, #0a4566 100%); }
+    .sheet.th-gold .sh-date { background: #d8bf45; }
+    .sheet.th-gold .r .tm { background: #fbf1c4; }
+    .sheet.th-gold .r .tm::after, .sheet.th-gold .tl-line { background: #b8962a; }
+    .sheet.th-gold .sh-title .th b { color: #8a6d12; }
+    .sheet.th-gold .sh-side svg, .sheet.th-gold .sh-main svg { stroke: #8a6d12; }
+    .sheet.th-slate .sh-head { background: linear-gradient(115deg, #1f2a33 0%, #33434f 60%, #4a5d6b 100%); }
+    .sheet.th-slate .sh-date { background: #004165; }
+    .sheet.th-slate .r .tm { background: #e7edf1; }
+    .sheet.th-slate .r .tm::after, .sheet.th-slate .tl-line { background: #004165; }
+    .sheet.th-slate .sh-title .th b { color: #004165; }
+    .sheet.th-slate .sh-side svg, .sheet.th-slate .sh-main svg { stroke: #004165; }
+    /* black and white: prints cleanly on an office printer */
+    .sheet.th-mono .sh-head { background: #1a1a1a; }
+    .sheet.th-mono .sh-head::before { opacity: .08; filter: grayscale(1); }
+    .sheet.th-mono .sh-head .hl small i { color: #fff; }
+    .sheet.th-mono .sh-date { background: #6b6b6b; }
+    .sheet.th-mono .r .tm { background: #ececec; }
+    .sheet.th-mono .r .tm::after, .sheet.th-mono .tl-line { background: #333; }
+    .sheet.th-mono .sh-title .th b { color: #111; }
+    .sheet.th-mono .sh-side svg, .sheet.th-mono .sh-main svg { stroke: #333; }
+    .sheet.th-mono .sh-head .deco { filter: grayscale(1); opacity: .6; }
+    .sheet.th-mono .sh-head .hl > span { color: #fff !important; }
+    .sheet.th-mono .sh-head .hc img { filter: grayscale(1) drop-shadow(0 1mm 1.5mm rgba(0,0,0,.35)); }
     /* small maroon icons in front of the speeches and the evaluation roles */
     .r .x.ic { display: flex; align-items: flex-start; gap: 1.8mm; }
     .r .x.ic > div { min-width: 0; }
@@ -258,6 +287,9 @@
         </div>
         <p class="hint" id="lang-hint"></p>
         <label class="f">Titlu<input class="input" data-k="title" data-ph-title /></label>
+        <label class="f">Tema vizuală a agendei
+          <select class="input" data-k="look"><option value="">Clasic (navy)</option><option value="maroon">Maroon și auriu</option><option value="gold">Navy și auriu</option><option value="slate">Gri ardezie</option><option value="mono">Alb-negru (pentru imprimantă)</option></select>
+        </label>
         <div class="row2">
           <label class="f">Tema serii (opțional)<input class="input" data-k="theme" placeholder="ex. Curajul" /></label>
           <label class="f">Cuvântul zilei (opțional)<input class="input" data-k="word" placeholder="ex. Reziliență" /></label>
@@ -606,6 +638,7 @@
 
   function renderSheet() {
     var a = state, l = L[a.lang] || L.ro, tl = timeline(a), T = tl.T, c = a.club;
+    $('sheet').className = 'sheet' + (/^(maroon|gold|slate|mono)$/.test(a.look || '') ? ' th-' + a.look : '');
     var side = '';
     side += '<div>' + icon('users') + '<h4>' + l.officers + '</h4>' + OFFICERS.map(function (k) {
       return '<div class="role">' + l.roles[k] + '</div><div>' + who(c.officers[k]) + '</div>';
@@ -992,7 +1025,7 @@
   });
   function exportPng(btn, doneMsg) {
     btn.disabled = true; setStatus('Se pregătește imaginea…');
-    loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(function () {
+    loadScript('/vendor/html2canvas.min.js').then(function () {
       // High quality: 4x the A4 sheet (3176 x 4492 px, about 385 dpi). The QR is redrawn with large
       // modules in the copy, since html2canvas smooths small images when it scales them up.
       return window.html2canvas($('sheet'), { scale: 4, backgroundColor: '#ffffff', useCORS: true,
