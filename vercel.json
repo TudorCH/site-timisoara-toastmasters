@@ -34,6 +34,7 @@
     { "path": "/api/members?action=weekly-reminder", "schedule": "0 7 * * 0" },
     { "path": "/api/members?action=monthly-reminder", "schedule": "0 7 1 * *" }
   ],
+  "regions": ["fra1"],
   "functions": {
     "api/*.js": {
       "memory": 256,
