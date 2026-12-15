@@ -324,8 +324,23 @@
       themeT = setTimeout(function () { h.classList.remove('theme-anim'); }, 400);
     }
     h.setAttribute('data-theme', t);
-    document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0d10' : '#f4f6f9';
+    themeColor();
     try { localStorage.setItem('tm-theme', t); } catch (e) {}
+  }
+  function themeColor() {
+    var h = document.documentElement, t = h.getAttribute('data-theme'), k = h.getAttribute('data-skin');
+    document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#0f1d52' : '#2b4aa8') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
+  }
+  // Stilul Sticlă / Clasic (tm-skin), independent de tema luminoasă / întunecată
+  function setSkin(k) {
+    var h = document.documentElement;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      h.classList.add('theme-anim'); clearTimeout(themeT);
+      themeT = setTimeout(function () { h.classList.remove('theme-anim'); }, 400);
+    }
+    h.setAttribute('data-skin', k);
+    themeColor();
+    try { localStorage.setItem('tm-skin', k); } catch (e) {}
   }
   $('b-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
@@ -347,7 +362,7 @@
   function openProfile() {
     var load = PM ? Promise.resolve(PM) : api('my').then(function (r) { PM = r; return r; });
     load.then(function () {
-      var m = PM.my, p = PM.me || {}, th = document.documentElement.getAttribute('data-theme');
+      var m = PM.my, p = PM.me || {}, th = document.documentElement.getAttribute('data-theme'), sk = document.documentElement.getAttribute('data-skin');
       var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0];
       var info = [
         p.since ? ['Membru din', fmtMonth(p.since)] : null,
@@ -362,12 +377,19 @@
         '<div class="grid g2"><label class="lbl">Path Pathways<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option' + (x === m.path ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
         '<label class="lbl">Nivel finalizat<select class="in" name="level">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === m.level ? ' selected' : '') + '>' + (i || '-') + '</option>'; }).join('') + '</select></label></div>' +
         '<div class="lbl prof-theme">Tema<div class="seg" role="radiogroup" aria-label="Tema">' + [['light', 'Luminoasă'], ['dark', 'Întunecată']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (th === t[0]) + '" data-th="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="lbl prof-theme">Stil<div class="seg" role="radiogroup" aria-label="Stil">' + [['glass', 'Sticlă'], ['classic', 'Clasic']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (sk === t[0]) + '" data-sk="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
         '<p class="muted small">Numele, emailul și poza le actualizează secretarul clubului.</p>' +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
         el.querySelectorAll('[data-th]').forEach(function (b) {
           b.onclick = function () {
             setTheme(b.dataset.th);
             el.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+          };
+        });
+        el.querySelectorAll('[data-sk]').forEach(function (b) {
+          b.onclick = function () {
+            setSkin(b.dataset.sk);
+            el.querySelectorAll('[data-sk]').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
           };
         });
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
@@ -1696,7 +1718,10 @@
       var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0], path = PM.my.path || (club ? club.name : ''), lvl = PM.my.level || (club ? club.completed : 0);
       third = '<div class="hero-card"><small>Parcursul meu educațional</small><b>' + esc(path || 'Alege path-ul') + '</b><div class="lvl">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</div><span class="muted small">' + lvl + '/5 niveluri · <a href="#parcurs">continuă</a></span></div>';
     }
-    var hero = '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted">Mandat 2026-2027 · ' + esc(roleT) + '</p></div></div>' +
+    // Cifra mare din dreapta (vizibilă doar în stilul Sticlă): rolurile făcute de tine
+    var rsMine = h.roleStats && h.roleStats.mine;
+    var big = rsMine ? '<div class="hero-big"><small>Roluri făcute</small><b>' + rsMine.roles + '</b></div>' : '';
+    var hero = '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted">Mandat 2026-2027 · ' + esc(roleT) + '</p></div></div>' + big +
       '<div class="hero-cards">' + nextCard + third + '</div></section>';
     var mine = '';
     if (ws) {

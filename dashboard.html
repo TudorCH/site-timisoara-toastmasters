@@ -13,7 +13,11 @@
       var t = null; try { t = localStorage.getItem('tm-theme'); } catch (e) {}
       if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
-      document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0d10' : '#f4f6f9';
+      // Stilul: „glass” (implicit pe dev-glass) sau „classic”; cheie separată de tm-theme, ca site-ul public să nu fie atins
+      var k = null; try { k = localStorage.getItem('tm-skin'); } catch (e) {}
+      if (k !== 'classic') k = 'glass';
+      document.documentElement.setAttribute('data-skin', k);
+      document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#0f1d52' : '#2b4aa8') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
     })();
   </script>
   <link rel="manifest" href="/dashboard.webmanifest" />
@@ -26,6 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/dashboard-glass.css" />
 </head>
 <body>
   <!-- ═════════ Sign-in ═════════ -->
