@@ -1,9 +1,12 @@
 // Board session shared by the admin endpoints: the tm_admin cookie set by /api/admin?action=login,
 // signed with a key derived from ADMIN_PASSWORD (changing the password logs everyone out).
+// On the public site the cookie comes only from the dashboard's email code, for SITE_ADMIN_SHA256 in dash.js.
+// Bump KEY_VERSION to sign everyone out of /admin.
 const crypto = require('crypto');
 const { hmac, secret } = require('./store');
 
-const signingKey = () => crypto.createHash('sha256').update('tm-admin:' + secret() + ':' + (process.env.ADMIN_PASSWORD || '')).digest();
+const KEY_VERSION = 2;
+const signingKey = () => crypto.createHash('sha256').update('tm-admin:v' + KEY_VERSION + ':' + secret() + ':' + (process.env.ADMIN_PASSWORD || '')).digest();
 const sign = exp => `${exp}.${hmac(signingKey(), 'session:' + exp)}`;
 const safeEqual = (a, b) => {
   const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest();

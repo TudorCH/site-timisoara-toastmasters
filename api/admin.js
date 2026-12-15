@@ -22,6 +22,8 @@ const COOKIE = 'tm_admin';
 const SESSION_DAYS = 7;
 
 async function login(req, res) {
+  // Public site: no password; /admin opens after the dashboard's email code, for the site admins only
+  if (ENV === 'production') return res.status(403).json({ error: 'Pe site, administrarea se deschide doar după logarea cu cod pe email din MyToast.' });
   if (!process.env.ADMIN_PASSWORD) return res.status(503).json({ error: 'ADMIN_PASSWORD nu e setat în Vercel.' });
   // At most 10 attempts per IP every 15 minutes (only when Redis is connected).
   const rl = k('rl:login:' + hmac(secret(), clientIp(req)).slice(0, 16));

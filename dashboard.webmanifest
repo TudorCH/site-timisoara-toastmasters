@@ -1,9 +1,9 @@
 {
-  "name": "Dashboard Timișoara Toastmasters",
-  "short_name": "TM Dashboard",
-  "description": "Dashboardul membrilor și ofițerilor clubului Timișoara Toastmasters.",
+  "name": "MyToast | Timișoara Toastmasters",
+  "short_name": "MyToast",
+  "description": "MyToast, aplicația membrilor și ofițerilor clubului Timișoara Toastmasters.",
   "id": "/dashboard",
-  "start_url": "/dashboard",
+  "start_url": "/mytoast",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

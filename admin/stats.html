@@ -125,6 +125,7 @@
     <a class="btn" href="/admin/agenda" title="Agendele ședințelor">Agende</a>
     <a class="btn" href="/admin/ecusoane" title="Ecusoane pentru board și membri">Ecusoane</a>
     <a class="btn" href="/admin" title="Editorul de articole">Blog</a>
+    <a class="btn" href="/admin/membri" title="Lista de membri și importul din Club Central">Membri</a>
     <button id="logout" class="btn" type="button" hidden>Ieșire</button>
   </div>
 </header>
@@ -142,6 +143,13 @@
         <div id="login-error" class="error" role="alert"></div>
         <button class="btn gold" type="submit" style="width:100%;justify-content:center;padding:11px">Intră</button>
       </form>
+      <script>
+        // Public site: no board password; the page opens after signing in to the dashboard with the email code
+        if (/(^|\.)timisoaratoastmasters\.ro$/.test(location.hostname)) (function () {
+          var f = document.getElementById('login-form'); f.hidden = true;
+          f.insertAdjacentHTML('afterend', '<p style="margin:14px 0">Intră în MyToast cu codul primit pe email. Administrarea e deschisă doar pentru administratorii site-ului.</p><a href="/mytoast" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#f2df74;color:#0b1b26;font-weight:700;text-decoration:none">Intră cu codul pe email</a>');
+        })();
+      </script>
     </div>
   </section>
 

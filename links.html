@@ -197,6 +197,10 @@
       <button type="button" role="switch" data-lang-switch onclick="setLang(tmtLang() === 'en' ? 'ro' : 'en')" aria-checked="false" aria-label="English" title="Română / English" class="tm-lang-btn">
         <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#002B7F 33%,#FCD116 33% 66%,#CE1126 66%)"></span><span class="tm-flag-en" style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#012169"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span>
       </button>
+      <!-- MyToast sign-in: profile-style avatar -->
+      <a href="/mytoast" class="icon-btn flex-shrink-0" data-link="membri" aria-label="Zona membrilor" data-i18n-aria="footer-nav-members" title="Zona membrilor" data-i18n-title="footer-nav-members">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.6a6.6 6.6 0 0 1 11.6 0"/></svg>
+      </a>
     </header>
 
     <!-- Main call to action -->
@@ -267,9 +271,6 @@
     <footer class="pt-1 flex flex-col items-center gap-2 text-center text-[11px] leading-relaxed text-slate-400 rise" style="animation-delay:.25s">
       <div class="flex items-center justify-center gap-2">
         <a href="/" class="glass rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap" data-link="site"><span class="max-[389px]:hidden"><span data-i18n="lk-site-t">Website oficial</span> · </span>timisoaratoastmasters.ro ↗</a>
-        <a href="/dashboard" class="icon-btn flex-shrink-0" data-link="membri" aria-label="Zona membrilor" data-i18n-aria="footer-nav-members" title="Zona membrilor" data-i18n-title="footer-nav-members">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        </a>
         <button type="button" id="share" class="icon-btn flex-shrink-0" aria-label="Distribuie pagina" data-i18n-aria="lk-share" title="Distribuie" data-i18n-title="lk-share">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
         </button>

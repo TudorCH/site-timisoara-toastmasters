@@ -11,7 +11,7 @@
 //   GET  ?action=seed&t=TOKEN                 preview only: imports the member list from DASH_SEED_ROSTER
 //   On test deploys the board password (tm_admin cookie from /admin) also counts as an admin session;
 //   on the public site only the email code signs in.
-// Roles: admin (President, VP Education, or an email in ADMIN_EMAILS), ofiter (any club position), membru.
+// Roles: admin (President, the club address, ADMIN_EMAIL_SHA256 or ADMIN_EMAILS), ofiter (any club position), membru.
 //
 // Modules (every action needs a session; "officer" means ofiter or admin):
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
@@ -108,7 +108,7 @@ function readSession(req) {
 function setSession(res, s, withBoard) {
   const exp = Date.now() + SESSION_DAYS * 86400000;
   const cookies = [`${COOKIE}=${signSession(Object.assign({}, s, { exp }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`];
-  // Officers also get the board cookie, so /admin/agenda, /admin/membri and /membri open without the password.
+  // Site admins (SITE_ADMIN_SHA256) also get the board cookie: /admin, /admin/stats and /admin/membri open without a password.
   if (withBoard) {
     const bexp = Date.now() + BOARD_DAYS * 86400000;
     cookies.push(`tm_admin=${signBoard(bexp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`);
@@ -127,6 +127,9 @@ async function roster() {
 }
 // Admins: the President (by position, so it follows the board), the club's address (CLUB_EMAILS) and
 // these people, kept as SHA-256 of their email because the repo is public. ADMIN_EMAILS in Vercel adds more.
+// Who also gets /admin (blog, stats, member import) after the email code: Tudor and Robert. Officers no longer do.
+const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', 'ad0d01e824973f6ee870498107af6a19017570be466e44e824692e66a6c57592'];
+const isSiteAdmin = (m) => (m.emails || []).some((e) => SITE_ADMIN_SHA256.includes(sha256(String(e).toLowerCase())));
 const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu (site)
 function roleOf(member, officers) {
   const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
@@ -149,8 +152,8 @@ async function limited(bucket, max, seconds) {
 }
 function sendCode(email, code, name) {
   return sendMail({
-    to: [email], subject: `Codul tău pentru dashboard: ${code}`,
-    text: `Bună${name ? ', ' + name.split(' ')[0] : ''}!\n\nCodul tău pentru dashboard-ul Timișoara Toastmasters este ${code}. Expiră în 10 minute.\n\nDacă nu tu l-ai cerut, ignoră mesajul.`,
+    to: [email], subject: `Codul tău pentru MyToast: ${code}`,
+    text: `Bună${name ? ', ' + name.split(' ')[0] : ''}!\n\nCodul tău pentru MyToast, aplicația Timișoara Toastmasters, este ${code}. Expiră în 10 minute.\n\nDacă nu tu l-ai cerut, ignoră mesajul.`,
   });
 }
 
@@ -190,14 +193,15 @@ async function verifyCode(req, res) {
   }
   await pipeline([['DEL', ck]]);
   if (c.id === CLUB_ID && CLUB_EMAILS.includes(email)) {
-    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club' }, true);
+    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club' }, false);
     return res.status(200).json({ ok: true, name: 'Timișoara Toastmasters', role: 'admin' });
   }
   const { members, officers } = await roster();
   const m = members.find((x) => x.id === c.id);
   if (!m) return res.status(401).json({ error: 'Nu te mai găsim în lista clubului.' });
   const role = roleOf(m, officers);
-  setSession(res, { id: m.id, name: m.name, role }, role !== 'membru');
+  const board = isSiteAdmin(m);
+  setSession(res, Object.assign({ id: m.id, name: m.name, role }, board ? { board: true } : {}), board);
   return res.status(200).json({ ok: true, name: m.name, role });
 }
 const devToken = () => process.env.DEV_ACCESS_TOKEN || hmac(secret(), 'tm-dash-dev-link').slice(0, 40);
@@ -212,12 +216,12 @@ function devLogin(req, res) {
   const t = String(req.query.t || '');
   if (!t || !(safeEqual(t, devToken()) || DEV_TOKEN_SHA256.some((h) => safeEqual(sha256(t), h)))) return res.status(403).send('Link invalid.');
   // Signs in as the club secretary (whoever opens the link is testing as Tudor), override with DEV_AS.
-  setSession(res, { id: 'dev', name: str(process.env.DEV_AS, 60) || DEFAULT_OFFICERS.sec, role: 'admin', via: 'dev' }, true);
+  setSession(res, { id: 'dev', name: str(process.env.DEV_AS, 60) || DEFAULT_OFFICERS.sec, role: 'admin', via: 'dev', board: true }, true);
   res.setHeader('Cache-Control', 'no-store');
   // ?as=vpe (any position) or ?as=membru opens the dashboard already in "Vezi ca" for that person
   const as = String(req.query.as || '');
   const view = as === 'membru' || ROLES.POS.includes(as) ? as : /^[\w-]{1,80}$/.test(as) ? 'm:' + as : '';
-  res.setHeader('Location', '/dashboard' + (view ? '?as=' + encodeURIComponent(view) : ''));
+  res.setHeader('Location', '/mytoast' + (view ? '?as=' + encodeURIComponent(view) : ''));
   return res.status(302).end();
 }
 
@@ -746,7 +750,7 @@ async function workspaceSave(req, res, s) {
   const itemId = str(b.id || (b.item && b.item.id), 20);
   const statusOnly = b.status !== undefined;
   // The President approves or rejects what waits for approval anywhere; otherwise only the owner edits.
-  if (!canEditPos(s, pos) && !(statusOnly && s.pos === 'pres')) return res.status(403).json({ error: `Doar ${ROLES.POS_SHORT[pos]} și adminii modifică acest dashboard.` });
+  if (!canEditPos(s, pos) && !(statusOnly && s.pos === 'pres')) return res.status(403).json({ error: `Doar ${ROLES.POS_SHORT[pos]} și adminii modifică MyToast-ul acestei funcții.` });
   const touched = { [pos]: ws };
   const effects = [];
   if (b.state) {
@@ -1024,7 +1028,7 @@ module.exports = async function handler(req, res) {
         people = members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name, role: roleOf(m, officers), pos: posOf(m, officers) }))
           .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
       }
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0 });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board: !!(s.board || s.via === 'password'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0 });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
@@ -1132,7 +1136,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'ws' && req.method === 'GET') {
-      if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });
+      if (!isOfficer(s)) return res.status(403).json({ error: 'MyToast-urile de rol sunt pentru ofițeri.' });
       const { officers } = await roster();
       const [view, ctx, links] = await Promise.all([workspaceView(s, officers), workspaceContext(s), readLinks()]);
       return res.status(200).json(Object.assign(view, { ctx, links }));
@@ -1145,7 +1149,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ links });
     }
     if (action === 'ws-save' && req.method === 'POST') {
-      if (!isOfficer(s)) return res.status(403).json({ error: 'Dashboardurile de rol sunt pentru ofițeri.' });
+      if (!isOfficer(s)) return res.status(403).json({ error: 'MyToast-urile de rol sunt pentru ofițeri.' });
       return await workspaceSave(req, res, s);
     }
     if (action === 'my' && req.method === 'GET') return res.status(200).json(await myView(s));
