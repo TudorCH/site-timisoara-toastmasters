@@ -17,7 +17,7 @@
       var k = null; try { k = localStorage.getItem('tm-skin'); } catch (e) {}
       if (k !== 'classic') k = 'glass';
       document.documentElement.setAttribute('data-skin', k);
-      document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#001c2d' : '#004165') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
+      document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#004165' : '#eef3f8') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
     })();
   </script>
   <link rel="manifest" href="/dashboard.webmanifest" />
