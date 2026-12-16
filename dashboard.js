@@ -802,7 +802,7 @@
   function drawMeetings(ms) {
     var mk = me.name.toLowerCase(), rv = reviewer();
     var waiting = ms.reduce(function (n, m) { return n + (m.waiting || 0); }, 0);
-    var intro = rv ? 'Cererile membrilor apar ca „în așteptare”. Ce aprobi intră automat în agenda ședinței. Un rol liber îl poți asigna direct cuiva, iar pe oricine îl poți scoate din rol.'
+    var intro = rv ? 'Cererile membrilor apar ca „în așteptare”. Ce aprobi intră automat în agenda ședinței. Un rol liber îl poți atribui direct cuiva, iar pe oricine îl poți scoate din rol.'
       : 'Alegi un rol, VPE îl aprobă, apoi apare automat în agenda ședinței. Dacă nu mai poți ajunge, renunță din timp.';
     var queue = rv && waiting ? '<section class="card review-bar"><div class="grow"><b>' + waiting + (waiting === 1 ? ' cerere așteaptă' : ' cereri așteaptă') + ' aprobarea ta</b><p class="muted small">Aprobă sau respinge fiecare rol mai jos, sau pe toate odată.</p></div><button class="btn btn-gold" data-approve-all="">Aprobă tot</button></section>' : '';
     view.innerHTML = '<p class="muted" style="margin-bottom:14px">' + intro + '</p>' + queue +
@@ -816,7 +816,7 @@
             if (p && (p.replace || p.remove) && !rv) p = null;   // only VPE sees changes from the sheet to taken roles
             var who = s.name || (p && p.name) || '';
             var mine = who && who.toLowerCase() === mk, key = m.date + '|' + s.slot;
-            var btn = !who ? (rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-ghost btn-xs" data-rasg="' + esc(key + '|' + s.label) + '">Asignează</button><button class="btn btn-gold btn-xs" data-take="' + key + '">Iau</button></span>' : '<button class="btn btn-gold btn-xs" data-take="' + key + '">' + (phone() ? 'Iau' : 'Iau rolul') + '</button>')
+            var btn = !who ? (rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-ghost btn-xs" data-rasg="' + esc(key + '|' + s.label) + '">Atribuie</button><button class="btn btn-gold btn-xs" data-take="' + key + '">Iau</button></span>' : '<button class="btn btn-gold btn-xs" data-take="' + key + '">' + (phone() ? 'Iau' : 'Iau rolul') + '</button>')
               : p && rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-gold btn-xs" data-ok="' + key + '">Aprobă</button><button class="btn btn-ghost btn-xs ico-btn" data-no="' + key + '" aria-label="Respinge cererea lui ' + esc(who) + '" title="Respinge">✕</button></span>'
               : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + key + '">' + (mine ? 'Renunț' : p ? 'Retrage' : rv ? 'Scoate' : 'Eliberează') + '</button>' : '';
             var src = p || s;
@@ -924,7 +924,7 @@
     var k = esc(date + '|' + slot);
     if (pending) return '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-gold btn-xs" data-rok="' + k + '">Aprobă</button><button class="btn btn-ghost btn-xs ico-btn" data-rno="' + k + '" aria-label="Respinge cererea lui ' + esc(pending) + '" title="Respinge">✕</button></span>';
     if (name) return '<button class="btn btn-ghost btn-xs ico-btn" data-rdel="' + k + '|' + esc(name) + '" aria-label="Scoate-l pe ' + esc(name) + ' din rol" title="Scoate din rol">✕</button>';
-    return '<button class="btn btn-ghost btn-xs" data-rasg="' + k + '|' + esc(label) + '">Asignează</button>';
+    return '<button class="btn btn-ghost btn-xs" data-rasg="' + k + '|' + esc(label) + '">Atribuie</button>';
   }
   function peopleNames() {
     var l = (realMe && realMe.people) || (WS && WS.ctx && WS.ctx.people) || [];
@@ -938,7 +938,7 @@
         '<label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>' +
         '<label class="lbl">Proiect<input class="in" name="project" maxlength="120" placeholder="ex. Ice Breaker" /></label>' : '') +
       (sp ? '' : '<p class="muted small">Atinge un nume: intră direct în agendă.</p>') +
-      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Asignează</button></div></form>', function (el) {
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Atribuie</button></div></form>', function (el) {
       el.querySelector('#as-f').onsubmit = function (e) {
         e.preventDefault(); var f = new FormData(this), b = this.querySelector('.btn-gold'), who = pickedName(this);
         if (!who) { toast('Alege cine ia rolul.'); return; }
@@ -1975,7 +1975,7 @@
     var inn = sh.in ? 'Ultima citire din sheet: ' + ago(sh.in.at) + (sh.in.changes ? ', ' + sh.in.changes + (sh.in.changes === 1 ? ' schimbare trimisă la VPE' : ' schimbări trimise la VPE') : ', nimic nou') + '.' : 'Sheet-ul nu a trimis încă nimic.';
     var out = sh.out ? 'Ultima scriere în sheet: ' + ago(sh.out.at) + (sh.out.ok ? ', reușită.' : ', <b style="color:var(--bad-text)">eșuată</b> (' + esc(sh.out.error) + ').') : '';
     return '<div class="card stack"><h2>Sincronizare cu Google Sheets ' + st + '</h2>' +
-      '<p class="muted small">Rolurile din „Planificare 2027” și agendele de pe site se țin la zi în ambele sensuri. Ce scrie cineva în sheet ajunge la VPE ca cerere și intră în agendă abia după aprobare. Ce aprobă sau asignează VPE pe site se scrie în sheet. Dacă VPE respinge, celula din sheet revine la ce e în agendă. Cea mai recentă schimbare înlocuiește cererea mai veche pentru același rol.</p>' +
+      '<p class="muted small">Rolurile din „Planificare 2027” și agendele de pe site se țin la zi în ambele sensuri. Ce scrie cineva în sheet ajunge la VPE ca cerere și intră în agendă abia după aprobare. Ce aprobă sau atribuie VPE pe site se scrie în sheet. Dacă VPE respinge, celula din sheet revine la ce e în agendă. Cea mai recentă schimbare înlocuiește cererea mai veche pentru același rol.</p>' +
       (sh.env !== 'production' ? '<p class="small" style="margin:0"><b>Atenție:</b> ești pe dev. Un sheet legat de aici primește datele de test de pe dev. Pentru test, folosește o copie a sheet-ului.</p>' : '') +
       '<p class="small muted" style="margin:0">' + inn + (out ? '<br>' + out : '') + '</p>' +
       '<ol class="small" style="margin:0;padding-left:18px;line-height:1.6"><li>Deschide sheet-ul, Extensii → Apps Script, șterge ce e acolo și lipește scriptul.</li><li>Salvează și rulează o dată funcția <b>setup</b>. Acceptă permisiunile.</li><li>Deploy → New deployment → Web app. Execute as: <b>Me</b>, Who has access: <b>Anyone</b>. Copiază URL-ul aici.</li></ol>' +
@@ -2095,7 +2095,7 @@
         (list.length ? '<div class="list">' + list.slice(0, 10).map(function (p) { return '<div class="li">' + who(p.name, 26) + '<span class="grow"></span>' + pillOf(p.paidUntil < todayYmd() ? 'întârziat' : 'de plătit').replace('</span>', ' · ' + esc(fmtDate(p.paidUntil)) + '</span>') + '</div>'; }).join('') + '</div>' : '<div class="empty">Nicio cotizație nu expiră în următoarele 30 de zile.</div>');
     },
     openRoles: function () {
-      return '<div class="list">' + WS.ctx.meetings.map(function (m, mi) { return '<div class="li"><div class="d"><b>' + new Date(m.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(m.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + (m.open ? '<b>' + m.open + ' libere</b> din ' + m.total + (reviewer() && m.freeSlots && mi < 2 ? '<div class="row" style="gap:6px;margin-top:6px">' + m.freeSlots.map(function (f) { return '<button class="btn btn-ghost btn-xs" data-rasg="' + esc(m.date + '|' + f.slot + '|' + f.label) + '" title="Asignează">+ ' + esc(f.label) + '</button>'; }).join('') + '</div>' : '<div class="muted small clip1">' + esc(m.free.join(', ')) + '</div>') : '<span class="pill good">complet</span>') + '</div>' + (m.lang === 'en' ? '<span class="pill">EN</span>' : '') + '</div>'; }).join('') + '</div>';
+      return '<div class="list">' + WS.ctx.meetings.map(function (m, mi) { return '<div class="li"><div class="d"><b>' + new Date(m.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(m.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + (m.open ? '<b>' + m.open + ' libere</b> din ' + m.total + (reviewer() && m.freeSlots && mi < 2 ? '<div class="row" style="gap:6px;margin-top:6px">' + m.freeSlots.map(function (f) { return '<button class="btn btn-ghost btn-xs" data-rasg="' + esc(m.date + '|' + f.slot + '|' + f.label) + '" title="Atribuie">+ ' + esc(f.label) + '</button>'; }).join('') + '</div>' : '<div class="muted small clip1">' + esc(m.free.join(', ')) + '</div>') : '<span class="pill good">complet</span>') + '</div>' + (m.lang === 'en' ? '<span class="pill">EN</span>' : '') + '</div>'; }).join('') + '</div>';
     },
     speechQueue: function () {
       var sp = WS.ctx.speeches, wait = sp.filter(function (x) { return x.status === 'declarat'; }), ok = sp.filter(function (x) { return x.status === 'confirmat'; }).length,

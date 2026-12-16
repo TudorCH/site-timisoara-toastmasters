@@ -536,7 +536,7 @@ async function signup(req, res, s, take) {
 // VPE (or an admin) puts a member straight into a free role. A request waiting for that role is dropped.
 async function assignRole(req, res, s) {
   const { officers, members } = await roster();
-  if (!canReview(s, officers)) return res.status(403).json({ error: 'Doar VPE asignează roluri.' });
+  if (!canReview(s, officers)) return res.status(403).json({ error: 'Doar VPE atribuie roluri.' });
   const b = parseBody(req);
   const { date, slot, speech } = b;
   const name = str(b.name, 80);

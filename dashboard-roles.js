@@ -62,7 +62,7 @@
   };
   D.vpe = {
     t: 'MyToast VPE', d: 'Vice President Education: educație și dezvoltarea membrilor',
-    quick: [['Creează agendă', '/admin/agenda'], ['Asignează mentor', 'mentorat'], ['Actualizează Pathways', '#membri'], ['Programează workshop', '#calendar/nou']],
+    quick: [['Creează agendă', '/admin/agenda'], ['Atribuie mentor', 'mentorat'], ['Actualizează Pathways', '#membri'], ['Programează workshop', '#calendar/nou']],
     s: [
       { key: 'pathways', link: '#membri', w: 'pathRoster', t: 'Pathways tracker', d: 'Fiecare membru, cu path-ul și nivelul curent. Se corectează din Membri.' },
       { key: 'mentorat', w: 'mentorPairs', t: 'Perechi mentor/mentee', d: 'Cine pe cine mentorează. Membrii noi de la VPM apar aici automat.',
