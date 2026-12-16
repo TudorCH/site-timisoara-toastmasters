@@ -814,7 +814,8 @@ function cleanBoard(b) {
 const DEFAULT_FORMS = {
   theme: 'navy',
   roles: { timer: true, ah: true, gram: true, eval: true, tt: true, vote: true, ge: true },
-  timer: { speech: [5, 6, 7], tt: [1, 1.5, 2], eval: [2, 2.5, 3], ice: [4, 5, 6] },
+  // role: the Ah-counter, Timer and GE reports (3 min), gram: the grammarian's (5 min), as on the club's timer sheet
+  timer: { speech: [5, 6, 7], tt: [1, 1.5, 2], eval: [2, 2.5, 3], ice: [4, 5, 6], role: [2, 2.5, 3], gram: [4, 4.5, 5] },
   fillers: ['ăăă', 'îîî', 'deci', 'practic', 'gen', 'adică', 'și așa', 'like', 'um', 'you know'],
   vote: ['Cel mai bun vorbitor', 'Cel mai bun evaluator', 'Cel mai bun Table Topic'],
 };
@@ -1415,7 +1416,7 @@ module.exports = async function handler(req, res) {
       const role = str(b.role, 20).replace(/[^a-z]/g, '');
       if (!role) return res.status(400).json({ error: 'Lipsește rolul.' });
       const json = JSON.stringify({ role, by: s.name, at: Date.now(), data: b.data && typeof b.data === 'object' ? b.data : {} });
-      if (json.length > 30000) return res.status(413).json({ error: 'Formularul e prea mare.' });
+      if (json.length > 60000) return res.status(413).json({ error: 'Formularul e prea mare.' });
       const field = role + ':' + (role === 'vote' ? hmac(secret(), s.id || s.name).slice(0, 12) : nameKey(s.name).replace(/\s/g, '-') || 'x');
       await pipeline([['HSET', k('dash:sub:' + b.date), field, json], ['EXPIRE', k('dash:sub:' + b.date), 400 * 86400]]);
       return res.status(200).json({ ok: true });
