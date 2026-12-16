@@ -176,7 +176,11 @@
     }
     /* ── Light: white frosted glass over the club blue, like MyToast ── */
     :root { --text: #0f1c26; --text-2: #3e4c59; --glass: rgba(255,255,255,.62); --glass-hover: rgba(255,255,255,.78); --line: rgba(255,255,255,.75); --hair: rgba(15,28,38,.08); --muted: #64748b; }
-    html, body { background: #f4f7fb linear-gradient(180deg, #004165 0%, #4f93cf 16%, #b9d5ee 32%, #ffffff 50%, #b9d5ee 68%, #4f93cf 84%, #004165 100%) fixed; }
+    /* Blue only where white glass sits: behind the header at the top and behind the map bar, socials and
+       footer at the bottom; white in between. The stops follow the real positions (set by the script at the end). */
+    html { background: #004165; }
+    body { background: linear-gradient(180deg, #004165 0, #3d86c6 var(--g-head, 100px), #e8f1f9 calc(var(--g-head, 100px) + 34px), #ffffff calc(var(--g-head, 100px) + 70px),
+      #ffffff calc(var(--g-bar, 640px) - 150px), #d3e5f5 var(--g-bar, 640px), #4f93cf var(--g-soc, 720px), #004165 100%); }
     .glow { display: none; }   /* a clean white-to-blue run, no loose blobs */
     body { color: var(--text); }
     .glow { opacity: .9; }
@@ -454,5 +458,19 @@
 })();
 </script>
 <script src="/track.js" defer></script>
+<script>
+// Background stops at the header's bottom, the map bar's top and the socials' top.
+(function () {
+  var b = document.body, q = function (sel) { return document.querySelector(sel); };
+  function place() {
+    var y = window.scrollY, h = q('.page > header'), m = q('.map-card .map'), so = q('.soc');
+    if (h) b.style.setProperty('--g-head', Math.round(h.getBoundingClientRect().bottom + y) + 'px');
+    if (m) b.style.setProperty('--g-bar', Math.round(m.getBoundingClientRect().bottom + y) + 'px');
+    if (so) b.style.setProperty('--g-soc', Math.round(so.getBoundingClientRect().top + y + 20) + 'px');
+  }
+  place(); addEventListener('load', place); addEventListener('resize', place);
+  if (window.ResizeObserver) new ResizeObserver(place).observe(b);
+})();
+</script>
 </body>
 </html>
