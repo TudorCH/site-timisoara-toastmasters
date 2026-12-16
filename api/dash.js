@@ -49,6 +49,8 @@
 //   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
 //                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
 //   POST ?action=member-delete { id }           VPM or admin
+//   GET  ?action=person&name=X                  signed-in members: a member's card (position, birthday, mentor, mentees,
+//                                               path, role counts); no emails, dues or notes
 //   GET  ?action=statistics                     signed-in members: meeting statistics and monthly summaries
 //   POST ?action=statistics-save { entry }       officer: add or update one meeting's statistics
 //   POST ?action=statistics-note { month, observation } officer: update a monthly observation
@@ -1047,6 +1049,23 @@ async function photoVersions() {
   return out;
 }
 
+// A member's card for anyone signed in: only what the club already shares about them (birthdays are on
+// the home page, mentors in Parcursul meu). No emails, dues or notes.
+async function personCard(name) {
+  const key = nameKey(name);
+  if (!key) return null;
+  const [ov, { officers }] = await Promise.all([require('./members').clubOverview(), roster()]);
+  const m = ov.members.find((x) => nameKey(x.name) === key);
+  const pos = Object.keys(officers).find((kk) => officers[kk] && nameKey(officers[kk]) === key) || '';
+  if (!m) return { name, found: false, pos };
+  const paths = ((m.pathways && m.pathways.paths) || []).map((x) => ({ name: x.name, level: x.completed || 0, current: !!x.current }));
+  return {
+    name: m.name, found: true, pos, position: m.position || '', memberSince: m.memberSince || '', birthday: m.birthday || '',
+    mentor: m.mentor || '', mentees: ov.members.filter((x) => x.mentor && nameKey(x.mentor) === key).map((x) => x.name),
+    paths, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole || '', nextRole: m.nextRole || '',
+  };
+}
+
 async function meetingStatistics() {
   const [storedEntries, storedNotes] = await pipeline([
     ['HGETALL', k('dash:meeting-statistics:entries')],
@@ -1152,6 +1171,11 @@ module.exports = async function handler(req, res) {
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
+    if (action === 'person' && req.method === 'GET') {
+      const name = str(String(req.query.name || ''), 80);
+      if (!name) return res.status(400).json({ error: 'Lipsește numele.' });
+      return res.status(200).json(configured() ? await personCard(name) : { name, found: false });
+    }
     if (action === 'statistics' && req.method === 'GET') return res.status(200).json(await meetingStatistics());
     if (action === 'statistics-save' && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica statisticile.' });

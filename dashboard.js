@@ -76,7 +76,7 @@
   // Small round avatar + name, for lists and tables
   var who = function (n, px) {
     px = px || 22;
-    return '<span class="who-chip"><span class="avatar" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * 0.4) + 'px;border-radius:50%;overflow:hidden">' + face(n) + '</span>' + esc(n) + '</span>';
+    return '<span class="who-chip" data-person="' + esc(n) + '" role="button" tabindex="0"><span class="avatar" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * 0.4) + 'px;border-radius:50%;overflow:hidden">' + face(n) + '</span>' + esc(n) + '</span>';
   };
 
   function apiFetch(action, body, query) {
@@ -167,21 +167,80 @@
     LinkedIn: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
     Instagram: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z',
   };
-  function showCommitteeProfile(position, name) {
-    var profile = COMMITTEE_INFO[position];
-    name = String(name || '').trim();
-    if (!profile || !name) return;
-    var icon = SOCIAL_ICON[profile.network] ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + SOCIAL_ICON[profile.network] + '"/></svg>' : '';
-    var social = profile.social && name.toLowerCase() === profile.person.toLowerCase()
-      ? '<a class="committee-profile-social" href="' + profile.social + '" target="_blank" rel="noopener noreferrer">' + icon + esc(profile.network) + '</a>'
-      : '';
-    var html = '<article class="committee-profile" data-nofocus><div class="committee-profile-photo">' + face(name) + '</div>' +
-      '<div class="committee-profile-name"><b>' + esc(name) + '</b><span>' + esc(profile.title) + '</span></div>' +
-      '<div class="committee-profile-info"><ul>' +
-      profile.duties.map(function (duty) { return '<li>' + esc(duty) + '</li>'; }).join('') +
-      '</ul>' + social + '</div></article>';
-    modal(name, html);
+  // Anyone's card (data-person anywhere in MyToast): the photo with the club position and the name, role
+  // counts, birthday, mentor, mentees, path; for an officer also the duties from the site and the social link.
+  // It opens at once with what is known and fills in from ?action=person.
+  var BDAY = function (dm) { var x = /^(\d{2})\.(\d{2})$/.exec(dm || ''); return x ? (+x[1]) + ' ' + MONTHS[+x[2] - 1] : ''; };
+  function personHtml(name, pos, p) {
+    var info = COMMITTEE_INFO[pos] || null;
+    var roleName = info ? info.title : (p && p.position) || (p && p.found === false ? 'Invitat' : 'Membru');
+    var hero = '<div class="cp-hero"><div class="cp-photo">' + face(name) + '</div>' +
+      '<div class="cp-id"><span class="cp-role">' + esc(roleName) + '</span><b class="cp-name">' + esc(name) + '</b></div></div>';
+    var body = '';
+    if (!p) body = '<p class="muted small cp-loading">Se încarcă profilul…</p>';
+    else if (p.error) body = '<p class="muted small">' + esc(p.error) + '</p>';
+    else if (!p.found) body = info ? '' : '<p class="muted small">Nu e în lista membrilor clubului.</p>';
+    else {
+      var stat = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; };
+      body += '<div class="cp-stats">' + stat(p.roles || 0, (p.roles === 1 ? 'rol' : 'roluri')) + stat(p.speeches || 0, (p.speeches === 1 ? 'discurs' : 'discursuri')) +
+        stat(p.lastRole ? esc(fmtDM(p.lastRole)) : '-', 'ultimul rol') + '</div>';
+      var cur = (p.paths || []).filter(function (x) { return x.current; })[0] || (p.paths || [])[0];
+      var row = function (l, v) { return v ? '<div class="cp-fact"><dt>' + l + '</dt><dd>' + v + '</dd></div>' : ''; };
+      var chips = function (list) { return list.map(function (n) { return who(n, 22); }).join(''); };
+      body += '<dl class="cp-facts">' +
+        row('Ziua de naștere', esc(BDAY(p.birthday))) +
+        row('Mentor', p.mentor ? who(p.mentor, 22) : '') +
+        row(p.mentees.length === 1 ? 'Mentee' : 'Mentees', chips(p.mentees || [])) +
+        row('Path', cur ? esc(cur.name) + (cur.level ? ' <span class="muted">· nivelul ' + cur.level + '</span>' : '') : '') +
+        row('Membru din', esc(p.memberSince ? fmtMonth(p.memberSince) : '')) +
+        row('Următorul rol', p.nextRole ? esc(fmtDate(p.nextRole)) : '') + '</dl>';
+    }
+    var check = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    var duties = info ? '<p class="cp-label">În comitet</p><ul class="cp-duties">' +
+      info.duties.map(function (d) { return '<li><span class="cp-ic">' + check + '</span><span>' + esc(d) + '</span></li>'; }).join('') + '</ul>' : '';
+    var icon = info && SOCIAL_ICON[info.network] ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + SOCIAL_ICON[info.network] + '"/></svg>' : '';
+    var social = info && info.social && name.toLowerCase() === info.person.toLowerCase()
+      ? '<a class="cp-btn cp-' + esc(info.network.toLowerCase()) + '" href="' + info.social + '" target="_blank" rel="noopener noreferrer">' + icon + esc(info.network) + '</a>' : '';
+    // Officers can open that position's MyToast (read-only for the others' positions)
+    var page = info && officer() ? '<button type="button" class="cp-btn cp-ghost" data-cp-page="' + esc(pos) + '">Pagina funcției</button>' : '';
+    return '<article class="committee-profile" data-nofocus>' + hero + '<div class="cp-body">' + body + duties +
+      (social || page ? '<div class="cp-actions">' + social + page + '</div>' : '') + '</div></article>';
   }
+  function personMount(el) {
+    var b = el.querySelector('[data-cp-page]');
+    if (b) b.onclick = function () { closeModal(); location.hash = '#rol/' + b.dataset.cpPage; };
+  }
+  function showPerson(name, pos) {
+    name = String(name || '').trim();
+    if (!name) return;
+    pos = pos || '';
+    modal(name, personHtml(name, pos, null), personMount);
+    api('person', undefined, '&name=' + encodeURIComponent(name)).then(function (p) {
+      if ($('modal').hidden || $('modal-title').textContent !== name) return;
+      $('modal-body').innerHTML = personHtml(name, (p && p.pos) || pos, p || { found: false });
+      personMount($('modal-body'));
+    }, function (e) {
+      if ($('modal').hidden || $('modal-title').textContent !== name) return;
+      $('modal-body').innerHTML = personHtml(name, pos, { error: (e && e.message) || 'Profilul nu s-a putut încărca.' });
+      personMount($('modal-body'));
+    });
+  }
+  // One handler for every name and avatar marked data-person (not inside the board's cards or the
+  // members list, which have their own tap)
+  function personTarget(e) { var t = e.target.closest && e.target.closest('[data-person]'); return t && !t.closest('[data-card], [data-mb]') ? t : null; }
+  document.addEventListener('click', function (e) {
+    var t = personTarget(e);
+    if (!t) return;
+    e.preventDefault();
+    showPerson(t.dataset.person, t.dataset.pos);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = personTarget(e);
+    if (!t || t !== e.target) return;
+    e.preventDefault();
+    showPerson(t.dataset.person, t.dataset.pos);
+  });
   swipeClose(document.querySelector('.modal-card'), function () { closeModal(); });
   var closeT = null;
   function closeModal() {
@@ -554,15 +613,15 @@
         : '<div class="empty">Nu ai niciun rol în următoarele ședințe.<br><a href="#roluri">Alege unul</a></div>';
       var evHtml = h.events.length ? h.events.map(function (e) { return '<div class="li"><div class="d"><b>' + new Date(e.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(e.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow"><b>' + esc(e.title) + '</b><div class="muted small">' + esc([e.time, e.place].filter(Boolean).join(' · ')) + '</div></div></div>'; }).join('')
         : '<div class="empty">Niciun eveniment programat.' + (officer() ? '<br><a href="#calendar">Adaugă unul</a>' : '') + '</div>';
-      var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
+      var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li" data-person="' + esc(b.name) + '" role="button" tabindex="0"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
         : '<div class="empty">Nicio zi de naștere în următoarele 30 de zile' + (h.members ? '' : '<br>(lista de membri nu e încă importată)') + '.</div>';
       var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) {
-        return '<button type="button" class="off" data-committee="' + k + '" aria-haspopup="dialog" aria-label="Deschide profilul: ' + esc(h.officers[k]) + ', ' + esc(OFF_LABEL[k]) + '">' +
+        return '<button type="button" class="off" data-person="' + esc(h.officers[k]) + '" data-pos="' + k + '" aria-haspopup="dialog" aria-label="Deschide profilul: ' + esc(h.officers[k]) + ', ' + esc(OFF_LABEL[k]) + '">' +
           '<span class="avatar" style="width:40px;height:40px;font-size:13px;overflow:hidden">' + face(h.officers[k]) + '</span><span class="off-t"><b>' + esc(h.officers[k]) + '</b><small>' + esc(OFF_LABEL[k]) + '</small></span></button>';
       }).join('');
       var rs = h.roleStats, rsList = (rs && rs.list) || [], rsMax = rsList.length ? rsList[0].roles : 1;
       var statRow = function (x, i) {
-        return '<div class="li stat-row"><span class="rank">' + (i + 1) + '</span><span class="avatar" style="width:30px;height:30px;font-size:11px;border-radius:50%;overflow:hidden">' + face(x.name) + '</span>' +
+        return '<div class="li stat-row" data-person="' + esc(x.name) + '" role="button" tabindex="0"><span class="rank">' + (i + 1) + '</span><span class="avatar" style="width:30px;height:30px;font-size:11px;border-radius:50%;overflow:hidden">' + face(x.name) + '</span>' +
           '<div class="grow"><div class="stat-top"><span>' + esc(x.name) + '</span><b>' + x.roles + '</b></div><div class="stat-bar"><i style="width:' + Math.max(4, Math.round(x.roles / rsMax * 100)) + '%"></i></div>' +
           '<div class="muted small">' + x.speeches + (x.speeches === 1 ? ' discurs' : ' discursuri') + (x.lastRole ? ' · ultimul rol ' + esc(fmtDM(x.lastRole)) : '') + '</div>' +
           (rs && rs.reset ? '<div class="muted small">Total: ' + x.totalRoles + ' roluri · ' + x.totalSpeeches + (x.totalSpeeches === 1 ? ' discurs' : ' discursuri') + '</div>' : '') + '</div></div>';
@@ -579,10 +638,6 @@
           '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>',
           '<div class="card"><h2>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
           '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
-      // The committee card is its own card (not inside .mydash), so look for its buttons in the whole view
-      view.querySelectorAll('[data-committee]').forEach(function (b) {
-        b.onclick = function () { showCommitteeProfile(b.dataset.committee, h.officers[b.dataset.committee]); };
-      });
       view.querySelectorAll('.mydash [data-row]').forEach(function (b) { b.onclick = function () { location.hash = '#rol/' + b.dataset.row.split('|')[0]; }; });
       view.querySelectorAll('.mydash [data-chk]').forEach(function (c) {
         c.onchange = function () {
@@ -631,9 +686,9 @@
             var extra = src.title ? '<small>„' + esc(src.title) + '”' + (src.path ? ' · ' + esc(src.path) + (src.level ? ' L' + esc(src.level) : '') : '') + '</small>' : '';
             if (p && p.remove) extra = '<small class="wait-t">Sheet: rol golit</small>';
             else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
-            var av = who ? '<span class="avatar" style="overflow:hidden">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
+            var av = who ? '<span class="avatar" style="overflow:hidden" data-person="' + esc(who) + '">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
             return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
-              (who ? '<b>' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
+              (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
     view.querySelectorAll('.meet-head').forEach(function (h) {
@@ -1505,16 +1560,16 @@
     };
     var fromExport = (m.pathways && m.pathways.paths || []).filter(function (p) { return !(m.edu || []).some(function (e) { return e.code === p.code; }); });
     var fullNameField = m.fullName && m.fullName === m.name
-      ? '<input type="hidden" name="fullName" value="' + esc(m.fullName) + '" /><p class="muted small" style="grid-column:1/-1;margin:0">Numele din exportul Toastmasters este același.</p>'
-      : '<label class="lbl span2">Nume în exportul Toastmasters (doar dacă diferă)<input class="in" name="fullName" maxlength="80" value="' + esc(m.fullName) + '"' + dis + ' placeholder="Completează doar dacă diferă de numele din club" /></label>';
+      ? '<input type="hidden" name="fullName" value="' + esc(m.fullName) + '" />'
+      : '<label class="lbl">Nume în exportul Toastmasters<input class="in" name="fullName" maxlength="80" value="' + esc(m.fullName) + '"' + dis + ' /></label>';
     var stats = isNew ? '' : '<div class="row" style="gap:14px;margin-bottom:6px"><span class="avatar" style="width:56px;height:56px;font-size:18px;border-radius:16px;overflow:hidden">' + face(m.name) + '</span><div class="grow"><b style="font-size:17px">' + esc(m.name) + '</b><div class="row" style="gap:6px;margin-top:4px">' + duesPill(m) + (m.position ? '<span class="pill">' + esc(m.position) + '</span>' : '') + (m.added ? '<span class="pill">adăugat manual</span>' : '') + '</div></div></div>' +
       '<div class="kpis kpis4" style="margin-bottom:6px">' + kpi('Roluri totale', m.roles) + kpi('Discursuri totale', m.speeches) + kpi('Ultimul rol', m.lastRole ? esc(fmtDM(m.lastRole)) : '-') + kpi('Următorul', m.nextRole ? esc(fmtDM(m.nextRole)) : '-') + '</div>' +
       (m.pathways && m.pathways.titles && m.pathways.titles.length ? '<p class="muted small">Titluri: ' + esc(m.pathways.titles.join(', ')) + '</p>' : '');
     modal(isNew ? 'Membru nou' : (can ? 'Profil: ' : '') + m.name, '<form class="stack" id="mb-f">' + stats +
       '<div class="grid g2">' +
       '<div class="grid mb-basic" style="grid-column:1/-1">' +
-      '<label class="lbl">Nume (cum apare în club)<input class="in" name="name" required maxlength="60" value="' + esc(m.name) + '"' + dis + ' /></label>' +
-      (can ? '<label class="lbl">Email (cod de logare; mai multe, separate prin virgulă)<input class="in" name="emails" type="text" inputmode="email" value="' + esc((m.emails || []).join(', ')) + '" /></label>' : '') +
+      '<label class="lbl">Nume<input class="in" name="name" required maxlength="60" value="' + esc(m.name) + '"' + dis + ' /></label>' +
+      (can ? '<label class="lbl">Email<input class="in" name="emails" type="text" inputmode="email" value="' + esc((m.emails || []).join(', ')) + '" /></label>' : '') +
       fullNameField + '</div>' +
       '<label class="lbl">Funcție în club<input class="in" name="position" maxlength="60" value="' + esc(m.position) + '" list="dl-pos"' + dis + ' placeholder="ex. Vice President Membership" /></label>' +
       '<div style="grid-column:1/-1">' + namePicker(mentorNames, { label: 'Mentor', name: 'mentor', value: m.mentor, allowOther: false, allowNone: true, noneLabel: 'Fără mentor', disabled: !can }) + '</div>' +

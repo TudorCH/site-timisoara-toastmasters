@@ -123,7 +123,8 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .card h2 .muted { font-family: Inter, sans-serif; font-weight: 500; font-size: 12.5px; }
 .grid { display: grid; gap: 14px; align-items: start; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mb-basic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Member profile: the name, then the email right under it, one per row */
+.mb-basic { grid-template-columns: minmax(0, 1fr); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .hello { font-size: 26px; margin-bottom: 4px; }
@@ -761,28 +762,48 @@ p, .muted, .dcp-next, .hero-status { text-wrap-style: pretty; }
 .off-t b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .off-t small { font-size: 11.5px; color: var(--text-3); }
 @media (max-width: 900px) { .off { flex-direction: column; text-align: center; padding: 12px 8px; gap: 8px; } .off-t b { white-space: normal; } }
-/* Committee profile: the site's leader card (despre-noi). Photo, a white panel with the name and the role
-   in maroon (it overlaps the photo), then the navy panel with the duties and the social link. The sheet's
-   own title is hidden: the name is on the card. */
-.modal-card:has(.committee-profile) { max-width: 420px; }
+/* Committee profile: a profile sheet. The photo as a hero with the role (gold chip) and the name over it,
+   then the duties and the actions in the sheet's own colors, so it reads well in light and dark.
+   The sheet's title is hidden: the name is on the photo. */
+.modal-card:has(.committee-profile) { max-width: 440px; }
 .modal-card:has(.committee-profile) #modal-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.committee-profile { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .08); }
-.committee-profile-photo { display: grid; place-items: center; aspect-ratio: 6 / 5; overflow: hidden; background: #f3f4f6; color: #004165; font-size: 42px; font-weight: 700; }
-.committee-profile-photo img { width: 100%; height: 100%; object-fit: cover; }
-.committee-profile-name { position: relative; margin-top: -16px; padding: 14px 18px 16px; border-radius: 16px 16px 0 0; background: #fff; }
-.committee-profile-name b { display: block; color: #111827; font: 600 18px/1.2 'Plus Jakarta Sans', sans-serif; }
-.committee-profile-name span { display: block; margin-top: 4px; color: var(--maroon); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.committee-profile-info { display: flex; flex-direction: column; padding: 18px; background: linear-gradient(135deg, #004165 0%, #002d47 100%); color: #fff; }
-.committee-profile-info ul { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
-.committee-profile-info li { display: flex; gap: 8px; }
-.committee-profile-info li::before { content: '•'; flex: 0 0 auto; color: rgba(255, 255, 255, .8); }
-.committee-profile-social { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, .8); border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
-.committee-profile-social svg { width: 14px; height: 14px; flex-shrink: 0; }
-.committee-profile-social:hover { background: #fff; color: #004165; }
+.committee-profile { display: flex; flex-direction: column; gap: 18px; }
+.cp-hero { position: relative; overflow: hidden; border-radius: 20px; aspect-ratio: 4 / 4.2; background: linear-gradient(135deg, #004165 0%, #002d47 100%); box-shadow: 0 14px 34px rgba(0, 30, 50, .22); }
+.cp-photo { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 800 64px/1 'Plus Jakarta Sans', sans-serif; }
+.cp-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.cp-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 22, 36, .88) 0%, rgba(0, 22, 36, .45) 30%, rgba(0, 22, 36, 0) 58%); pointer-events: none; }
+.cp-id { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px 20px; }
+.cp-role { padding: 4px 10px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.cp-name { color: #fff; font: 800 26px/1.1 'Plus Jakarta Sans', sans-serif; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+.cp-body { display: flex; flex-direction: column; gap: 12px; padding: 0 4px; }
+.cp-label { margin: 0; color: var(--text-3); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.cp-duties { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cp-duties li { display: flex; align-items: flex-start; gap: 11px; color: var(--text); font-size: 14.5px; line-height: 1.4; }
+.cp-ic { display: grid; place-items: center; flex: 0 0 24px; height: 24px; margin-top: -1px; border-radius: 50%; background: color-mix(in srgb, var(--gold) 38%, transparent); color: var(--text); }
+.cp-ic svg { width: 13px; height: 13px; }
+.cp-actions { display: flex; gap: 8px; margin-top: 6px; }
+.cp-btn { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 14px; border: 1px solid transparent; border-radius: 14px; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; transition: filter .15s, background-color .15s; }
+.cp-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.cp-btn:hover { filter: brightness(1.08); }
+.cp-linkedin { background: #0a66c2; color: #fff; }
+.cp-instagram { background: linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af); color: #fff; }
+.cp-ghost { background: var(--soft); border-color: var(--line); color: var(--text); }
+.cp-loading { margin: 4px 0; }
+.cp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cp-stats > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); text-align: center; }
+.cp-stats b { color: var(--text); font: 800 20px/1.1 'Plus Jakarta Sans', sans-serif; }
+.cp-stats span { color: var(--text-3); font-size: 11.5px; }
+.cp-facts { display: grid; margin: 0; }
+.cp-fact { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.cp-fact:last-child { border-bottom: 0; }
+.cp-fact dt { flex-shrink: 0; color: var(--text-3); font-size: 13px; }
+.cp-fact dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; min-width: 0; margin: 0; color: var(--text); font-size: 14px; font-weight: 600; text-align: right; }
+/* Anything that opens a person card */
+[data-person] { cursor: pointer; }
+.who-chip[data-person]:hover, b[data-person]:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) {
   .modal-card:has(.committee-profile) { max-width: none; }
-  .committee-profile-photo { aspect-ratio: auto; height: min(52vh, 340px); }
-  .committee-profile-photo img { object-position: center 30%; }
+  .cp-hero { aspect-ratio: auto; height: min(50vh, 380px); }
 }
 
 /* DCP pentru ofițerii care nu sunt Președinte: un singur rând, discret */
