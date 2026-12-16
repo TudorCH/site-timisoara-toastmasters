@@ -4,6 +4,7 @@ date: 2026-12-15
 order: 2
 category: povesti
 author: "Bianca Teliban"
+cover: Bianca2_jhslcb
 excerpt: "Replicile perfecte care ne vin după ce s-a terminat discuția, nemulțumirile strânse o lună și aprecierile pe care nu le spunem niciodată cu voce tare."
 featured: false
 draft: false

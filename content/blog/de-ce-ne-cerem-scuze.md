@@ -4,6 +4,7 @@ date: 2026-12-15
 order: 1
 category: povesti
 author: "Bianca Teliban"
+cover: Bianca1_jrqgia
 excerpt: "Despre „poate spun o prostie, dar…”, mesajele care încep cu „scuze că deranjez” și curajul de a spune întâi ideea."
 featured: false
 draft: false

@@ -4,6 +4,7 @@ date: 2026-12-15
 order: 5
 category: povesti
 author: "Bianca Teliban"
+cover: Bianca5_oje0bq
 excerpt: "Sprâncene tatuate de două ori, un soț care e și coleg de muncă și de ce cele mai bune povești vin din întâmplări la care nu ne ardea de râs."
 featured: false
 draft: false

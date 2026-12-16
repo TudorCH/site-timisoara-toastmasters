@@ -1,5 +1,5 @@
 // Members' profile photos, used by /membri and /dashboard. Each file is "Profile Pictures/membri/<slug>.webp",
-// a 400x400 crop, where <slug> is the club name without diacritics (e.g. "Anca Bac" -> anca-bac). Only names
+// a 400x400 crop, where <slug> is the club name without diacritics (e.g. "Anca Bâc" -> anca-bac). Only names
 // listed here get a photo, so members without one show their initials without a failed request.
 (function () {
   var HAVE = [
