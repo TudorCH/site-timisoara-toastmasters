@@ -14,19 +14,31 @@
   };
   // Finds the photo for a name as written anywhere (agenda, roster, forms): exact slug first, then first + last
   // word, so "Adriana M. Stamatin", "Stamatin Adriana" or "Ionut Cornean" still match their file.
-  var find = function (name) {
+  // Photos members uploaded themselves in MyToast: slug -> version (served by /api/dash, signed-in only)
+  var OWN = {};
+  var has = function (s) { return HAVE.indexOf(s) !== -1 || Object.prototype.hasOwnProperty.call(OWN, s); };
+  var find = function (name, only) {
+    var ok = only || has;
     var s = slug(name);
     if (!s) return '';
-    if (HAVE.indexOf(s) !== -1) return s;
+    if (ok(s)) return s;
     var w = s.split('-');
     if (w.length < 2) return '';
     var tries = [w[0] + '-' + w[w.length - 1], w[w.length - 1] + '-' + w[0]];
-    for (var i = 0; i < tries.length; i++) if (HAVE.indexOf(tries[i]) !== -1) return tries[i];
+    for (var i = 0; i < tries.length; i++) if (ok(tries[i])) return tries[i];
     return '';
   };
-  var url = function (name) { var s = find(name); return s ? '/Profile%20Pictures/membri/' + s + '.webp' : ''; };
+  var url = function (name) {
+    var s = find(name);
+    if (!s) return '';
+    return OWN[s] ? '/api/dash?action=photo&n=' + s + '&v=' + encodeURIComponent(OWN[s]) : '/Profile%20Pictures/membri/' + s + '.webp';
+  };
   window.TM_PHOTOS = {
     url: url,
+    slug: slug,
+    // The club's own file for a name, ignoring a photo the member uploaded
+    clubUrl: function (name) { var s = find(name, function (x) { return HAVE.indexOf(x) !== -1; }); return s ? '/Profile%20Pictures/membri/' + s + '.webp' : ''; },
+    setOwn: function (map) { OWN = map && typeof map === 'object' ? map : {}; },
     // <img> filling an avatar box, or '' when the member has no photo
     img: function (name) {
       var u = url(name);
