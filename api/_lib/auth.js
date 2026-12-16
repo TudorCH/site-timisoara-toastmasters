@@ -5,7 +5,7 @@
 const crypto = require('crypto');
 const { hmac, secret } = require('./store');
 
-const KEY_VERSION = 2;
+const KEY_VERSION = 3;
 const signingKey = () => crypto.createHash('sha256').update('tm-admin:v' + KEY_VERSION + ':' + secret() + ':' + (process.env.ADMIN_PASSWORD || '')).digest();
 const sign = exp => `${exp}.${hmac(signingKey(), 'session:' + exp)}`;
 const safeEqual = (a, b) => {

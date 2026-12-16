@@ -29,6 +29,7 @@ const HISTORY = 'roles:history';   // { updated, meetings: [{ date, lang, theme,
 const PLAN_ROLES = new Set(['tme', 'ttm', 'ge', 'ah', 'gram', 'timer', 'greeter', 'speaker', 'edu', 'evaluator']);
 const MAX_MEETINGS = 600;
 const MAX_MEMBERS = 200;
+const TOP_RESET_DATE = '2027-01-01';
 // Club positions in the export → officer keys of the agenda ("Immediate Past President" is not in the export)
 const POSITIONS = [
   [/past president/i, 'ipp'], [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
@@ -177,14 +178,23 @@ async function clubOverview() {
   const byKey = {};
   const members = r.members.map((m) => {
     const out = { id: m.id, name: m.name, position: m.position, memberSince: m.memberSince, paidUntil: m.paidUntil,
-      birthday: m.birthday, mentor: m.mentor, pathways: pathwaysFor(m.credentials, m.enrolled, m.edu), roles: 0, speeches: 0, lastRole: '', nextRole: '' };
+      birthday: m.birthday, mentor: m.mentor, pathways: pathwaysFor(m.credentials, m.enrolled, m.edu),
+      roles: 0, speeches: 0, rolesSince2027: 0, speechesSince2027: 0, lastRole: '', nextRole: '' };
     [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = out; });
     return out;
   });
   meetings.forEach((a) => a.roles.forEach(([n, it]) => {
     const m = byKey[nameKey(n)];
     if (!m) return;
-    if (a.date < today) { m.roles++; if (it.role === 'speaker') m.speeches++; if (a.date > m.lastRole) m.lastRole = a.date; }
+    if (a.date < today) {
+      m.roles++;
+      if (it.role === 'speaker') m.speeches++;
+      if (a.date >= TOP_RESET_DATE) {
+        m.rolesSince2027++;
+        if (it.role === 'speaker') m.speechesSince2027++;
+      }
+      if (a.date > m.lastRole) m.lastRole = a.date;
+    }
     else if (!m.nextRole || a.date < m.nextRole) m.nextRole = a.date;
   }));
   const list = agendas.map((a) => {
@@ -423,6 +433,7 @@ module.exports = async function handler(req, res) {
 };
 // The dashboard home reuses the club overview for the role counts (saved agendas + planner history)
 module.exports.clubOverview = clubOverview;
+module.exports.TOP_RESET_DATE = TOP_RESET_DATE;
 module.exports.saveMemberCore = saveMemberCore;
 module.exports.deleteMemberCore = deleteMemberCore;
 module.exports.importClubListCore = importClubListCore;

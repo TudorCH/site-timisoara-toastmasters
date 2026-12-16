@@ -88,8 +88,8 @@
     /* Members: the same badge with silver-white instead of gold */
     .badge.white { --tag: #eef2f5; --pill: linear-gradient(90deg, #b9c3cb 0%, #ffffff 35%, #e3e8ec 65%, #ffffff 100%); }
     /* Wire globe watermark (Images/badge-globe.png) and the metallic inner frame (SVG, see frameSvg) */
-    /* The globe is cut off at the inside of the frame (frame line: 13.5–16.5 of 340 → inner edge at 1.65em) */
-    .badge .wm-clip { position: absolute; inset: 1.65em; border-radius: 1.1em; overflow: hidden; pointer-events: none; z-index: 1; }
+    /* The globe clip stays just inside the frame, leaving 3px more blue margin at each edge. */
+    .badge .wm-clip { position: absolute; inset: 1.95em; border-radius: 1.1em; overflow: hidden; pointer-events: none; z-index: 1; }
     .badge .wm { position: absolute; left: 50%; top: 55%; width: 36em; height: 36em; max-width: none; transform: translate(-50%, -50%); opacity: .06; pointer-events: none; z-index: 1; }
     .badge .frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .badge > .club, .badge > .logo, .badge > .nm, .badge > .pill, .badge > .tag { position: relative; z-index: 3; }
@@ -282,7 +282,7 @@
         '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
         stops.map(function (c, k) { return '<stop offset="' + at[k] + '%" stop-color="' + c + '"/>'; }).join('') +
         '</linearGradient></defs>' +
-        '<rect x="13.5" y="13.5" width="313" height="' + (h - 27) + '" rx="12.5" fill="none" stroke="url(#g)" stroke-width="3"/></svg>');
+        '<rect x="16.5" y="16.5" width="307" height="' + (h - 33) + '" rx="12.5" fill="none" stroke="url(#g)" stroke-width="3"/></svg>');
     }
     return frameCache[key];
   }

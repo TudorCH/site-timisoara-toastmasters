@@ -142,11 +142,11 @@ async function roster() {
   const officers = Object.assign({}, DEFAULT_OFFICERS, (settings.club && settings.club.officers) || {});
   return { members: Array.isArray(r.members) ? r.members : [], officers, settings, updated: r.updated || 0 };
 }
-// Admins: the President (by position, so it follows the board), the club's address (CLUB_EMAILS) and
-// these people, kept as SHA-256 of their email because the repo is public. ADMIN_EMAILS in Vercel adds more.
-// Who also gets /admin (blog, stats, member import) after the email code: Tudor and Robert. Officers no longer do.
-const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', 'ad0d01e824973f6ee870498107af6a19017570be466e44e824692e66a6c57592'];
-const isSiteAdmin = (m) => (m.emails || []).some((e) => SITE_ADMIN_SHA256.includes(sha256(String(e).toLowerCase())));
+// MyToast admin role follows the President, club address and ADMIN_EMAILS; it does not grant /admin access.
+// Site admin access is separately limited to these two email hashes because the repo is public.
+const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408'];
+const isSiteAdminEmail = (email) => SITE_ADMIN_SHA256.includes(sha256(String(email).toLowerCase()));
+const isSiteAdmin = (m) => !!m && (m.emails || []).some(isSiteAdminEmail);
 const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu (site)
 // The blog editor (articles in /admin, the "Articole blog" tool in MyToast) is only for Tudor.
 const BLOG_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];
@@ -213,7 +213,8 @@ async function verifyCode(req, res) {
   }
   await pipeline([['DEL', ck]]);
   if (c.id === CLUB_ID && CLUB_EMAILS.includes(email)) {
-    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club' }, false);
+    const board = isSiteAdminEmail(email);
+    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club', board }, board);
     return res.status(200).json({ ok: true, name: 'Timișoara Toastmasters', role: 'admin' });
   }
   const { members, officers } = await roster();
@@ -626,13 +627,23 @@ async function home(s) {
   // Roles done per member, from the saved agendas and the club planner history (same counts as /membri)
   let roleStats = null;
   try {
-    const ov = await require('./members').clubOverview();
-    const list = ov.members.filter((m) => m.roles > 0)
-      .map((m) => ({ name: m.name, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole }))
+    const membersApi = require('./members');
+    const ov = await membersApi.clubOverview();
+    const reset = day() >= membersApi.TOP_RESET_DATE;
+    const list = ov.members
+      .map((m) => ({
+        name: m.name,
+        roles: reset ? m.rolesSince2027 : m.roles,
+        speeches: reset ? m.speechesSince2027 : m.speeches,
+        totalRoles: m.roles,
+        totalSpeeches: m.speeches,
+        lastRole: m.lastRole,
+      }))
+      .filter((m) => m.roles > 0)
       .sort((a, b) => b.roles - a.roles || b.speeches - a.speeches || a.name.localeCompare(b.name, 'ro'));
     const mk = nameKey(s.name);
     const mine = ov.members.find((m) => nameKey(m.name) === mk) || null;
-    roleStats = { list, mine: mine ? { roles: mine.roles, speeches: mine.speeches, lastRole: mine.lastRole } : null };
+    roleStats = { list, reset, mine: mine ? { roles: mine.roles, speeches: mine.speeches, lastRole: mine.lastRole } : null };
   } catch (e) { console.error('dash roleStats:', e); }
   return {
     me: { name: s.name, role: s.role, via: s.via || 'email', mentor: me ? me.mentor : '', enrolled: me ? me.enrolled : '', memberSince: me ? me.memberSince : '' },
@@ -1079,10 +1090,14 @@ module.exports = async function handler(req, res) {
         people = members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name, role: roleOf(m, officers), pos: posOf(m, officers) }))
           .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
       }
-      // Blog admin: the editor's cookie is renewed here too, so an older session gets it without signing in again
-      const blog = !!(ro && s.id && isBlogAdmin(ro.members.find((x) => x.id === s.id)));
-      if (blog) res.setHeader('Set-Cookie', blogCookie());
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board: !!(s.board || s.via === 'password'), blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
+      // Refresh admin cookies from the current allowlists, including for sessions established before a policy change.
+      const member = ro && s.id ? ro.members.find((x) => x.id === s.id) : null;
+      const siteAdmin = (s.id === CLUB_ID && CLUB_EMAILS.some(isSiteAdminEmail)) || isSiteAdmin(member);
+      const blog = !!(member && isBlogAdmin(member));
+      const board = siteAdmin || s.via === 'password' || (s.via === 'dev' && !!s.board);
+      if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
+      else if (blog) res.setHeader('Set-Cookie', blogCookie());
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board, blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
