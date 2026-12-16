@@ -396,7 +396,7 @@ async function saveAgenda(a) {
   const cmds = [['SET', k('agenda:' + a.date), JSON.stringify(a)], ['ZADD', k('agenda:index'), Date.parse(a.date), a.date]];
   if (names.length) cmds.push(['SADD', k('agenda:names'), ...new Set(names)]);
   await pipeline(cmds);
-  await SH.pushAgendas([a], slotsOf);
+  await SH.pushLater([a], slotsOf);   // the Google Sheet follows in the background
 }
 async function signup(req, res, s, take) {
   const { date, slot, speech } = parseBody(req);
@@ -499,7 +499,7 @@ async function reviewSignups(req, res, s, all) {
     if (touched) await saveAgenda(a);
   }
   // A rejected change from the sheet: the sheet gets the agenda's value back
-  if (revert.length) await SH.pushAgendas(revert, slotsOf);
+  if (revert.length) await SH.pushLater(revert, slotsOf);
   if (cmds.length) await pipeline(cmds);
   return res.status(200).json({ ok: true, approved, rejected, meetings: await meetings(s) });
 }
@@ -582,7 +582,7 @@ async function sheetPush(req, res) {
   cfg.in = { at: Date.now(), changes, dates: dates.length };
   cmds.push(['SET', k('sheet:cfg'), JSON.stringify(cfg)], ['SET', k('sheet:snap'), JSON.stringify(snap)]);
   await pipeline(cmds);
-  if (fill.length) await SH.pushAgendas(fill.map((i) => ags[i]).filter(Boolean), slotsOf);
+  if (fill.length) await SH.pushLater(fill.map((i) => ags[i]).filter(Boolean), slotsOf);
   return res.status(200).json({ ok: true, changes, meetings: dates.length, filled: fill.length });
 }
 async function sheetSetup(req, res, s) {

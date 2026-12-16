@@ -109,6 +109,24 @@ async function pushAgendas(agendas, slotsOf) {
   } catch (e) { console.error('sheet push:', e); return false; }
 }
 
+// The sheet answers in 2-9 seconds (Apps Script), so a save does not wait for it: the push runs after the
+// response, through Vercel's waitUntil (the request-context hook that @vercel/functions also uses).
+// Pushes from one instance run one after another, so two quick saves don't race on sheet:cfg / sheet:snap.
+// Where there is no such hook (a local run), the caller waits for the push as before.
+function waitUntil(p) {
+  try {
+    const ctx = globalThis[Symbol.for('@vercel/request-context')];
+    const c = ctx && typeof ctx.get === 'function' ? ctx.get() : null;
+    if (c && typeof c.waitUntil === 'function') { c.waitUntil(p); return true; }
+  } catch (e) { /* no request context */ }
+  return false;
+}
+let pushChain = Promise.resolve();
+function pushLater(agendas, slotsOf) {
+  const p = pushChain = pushChain.then(() => pushAgendas(agendas, slotsOf)).catch(() => false);
+  return waitUntil(p) ? null : p;
+}
+
 // The Apps Script to paste in the sheet (Extensions → Apps Script)
 function scriptText(endpoint, sheetName) {
   return `// Sincronizare roluri: Google Sheet <-> MyToast (Timișoara Toastmasters)
@@ -169,4 +187,4 @@ function setup() {
 `;
 }
 
-module.exports = { ROWS, slotOfLabel, parseGrid, matchName, same, sheetSecret, readCfg, pushAgendas, scriptText, fold };
+module.exports = { ROWS, slotOfLabel, parseGrid, matchName, same, sheetSecret, readCfg, pushAgendas, pushLater, scriptText, fold };

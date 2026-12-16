@@ -821,7 +821,7 @@
         '<div class="grid g2"><label class="lbl">Path<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
         '<label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>' +
         '<label class="lbl">Proiect<input class="in" name="project" maxlength="120" placeholder="ex. Ice Breaker" /></label>' : '') +
-      '<p class="muted small">Intră direct în agenda ședinței, fără cerere.</p>' +
+      (sp ? '' : '<p class="muted small">Atinge un nume: intră direct în agendă.</p>') +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Asignează</button></div></form>', function (el) {
       el.querySelector('#as-f').onsubmit = function (e) {
         e.preventDefault(); var f = new FormData(this), b = this.querySelector('.btn-gold'), who = pickedName(this);
@@ -832,6 +832,13 @@
         }).catch(function (er) { b.disabled = false; fail(er); });
       };
       wirePicker(el);
+      // A role (not a speech, which has more to fill in): tapping a name assigns it at once. "Alt nume" still
+      // waits for the name to be typed and the button.
+      if (!sp) el.querySelector('.pk-grid').addEventListener('click', function (e) {
+        var pick = e.target.closest('[data-pk]'), form = el.querySelector('#as-f');
+        if (!pick || pick.disabled || form.querySelector('.btn-gold').disabled) return;
+        if (form.requestSubmit) form.requestSubmit(); else form.querySelector('.btn-gold').click();
+      });
     });
   }
   // Who takes a role: the club as a scrollable grid of cards (3 per row, 3 rows visible), a search on top
