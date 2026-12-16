@@ -416,12 +416,13 @@
         club ? ['Din exportul clubului', club.name + ' L' + club.completed] : null,
       ].filter(Boolean);
       modal('Profilul meu', '<form class="stack prof" id="prof-f" data-nofocus>' +
-        '<div class="prof-head"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small>' +
-          (viewAs ? '' : '<div class="prof-photo"><button type="button" class="btn btn-ghost btn-xs" id="prof-pick">Schimbă poza</button>' + (ownPhoto() ? '<button type="button" class="btn btn-ghost btn-xs" id="prof-unpick">Scoate poza mea</button>' : '') + '<input type="file" id="prof-file" accept="image/*" hidden /></div>') +
-          '</div></div>' +
+        '<div class="prof-head">' + (viewAs ? '<span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span>'
+          : '<button type="button" class="prof-av-btn" id="prof-pick" aria-label="Schimbă poza" title="Schimbă poza"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><span class="prof-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button><input type="file" id="prof-file" accept="image/*" hidden />') +
+          '<div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small>' +
+          (viewAs ? '' : '<button type="button" class="prof-unpick" id="prof-unpick"' + (ownPhoto() ? '' : ' hidden') + '>Revino la poza clubului</button>') + '</div></div>' +
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
-        '<p class="muted small">Poza o vede doar clubul, în MyToast. Numele și emailul le actualizează secretarul clubului.</p>' +
+        '<p class="muted small">Numele și emailul le actualizează secretarul clubului.</p>' +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
         var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), unpick = el.querySelector('#prof-unpick');
         var photoDone = function (r, msg) {
@@ -434,10 +435,10 @@
         if (file) file.onchange = function () {
           var f = file.files && file.files[0]; file.value = '';
           if (!f) return;
-          pick.disabled = true; pick.textContent = 'Se încarcă…';
+          pick.disabled = true; pick.classList.add('busy');
           squarePhoto(f).then(function (img) { return api('photo-save', { img: img }); })
             .then(function (r) { photoDone(r, 'Poza e schimbată.'); })
-            .catch(fail).then(function () { pick.disabled = false; pick.textContent = 'Schimbă poza'; });
+            .catch(fail).then(function () { pick.disabled = false; pick.classList.remove('busy'); });
         };
         if (unpick) unpick.onclick = function () { api('photo-delete', {}).then(function (r) { photoDone(r, 'Ai revenit la poza clubului.'); }).catch(fail); };
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
