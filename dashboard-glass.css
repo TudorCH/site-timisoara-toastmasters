@@ -11,10 +11,12 @@
 html[data-skin="glass"],
 html[data-skin="glass"] .formwrap:not(.theme-light) {
   color-scheme: dark;
-  --g-bg: radial-gradient(38% 28% at 12% 22%, rgba(0, 160, 220, .75), transparent 70%),
-          radial-gradient(42% 30% at 92% 48%, rgba(160, 40, 64, .8), transparent 70%),
-          radial-gradient(30% 20% at 78% 6%, rgba(242, 223, 116, .38), transparent 70%),
-          radial-gradient(45% 30% at 20% 88%, rgba(40, 120, 200, .6), transparent 70%),
+  --g-bg: radial-gradient(40% 24% at 10% 18%, rgba(0, 160, 220, .75), transparent 70%),
+          radial-gradient(30% 18% at 80% 6%, rgba(242, 223, 116, .38), transparent 70%),
+          radial-gradient(45% 26% at 95% 45%, rgba(160, 40, 64, .8), transparent 70%),
+          radial-gradient(40% 22% at 5% 62%, rgba(242, 223, 116, .3), transparent 70%),
+          radial-gradient(50% 26% at 75% 85%, rgba(0, 150, 210, .65), transparent 70%),
+          radial-gradient(40% 20% at 20% 100%, rgba(160, 40, 64, .6), transparent 70%),
           linear-gradient(160deg, #001c2d 0%, #003555 50%, #004165 100%);
   --g-panel: rgba(255, 255, 255, .08);
   --g-panel-solid: #0b4b70;
@@ -62,7 +64,7 @@ html[data-skin="glass"] :is(.card, .tile, .login-card, .hero-card, .side, .tabba
   border-top-color: rgba(255, 255, 255, .42); border-left-color: rgba(255, 255, 255, .3);
 }
 html[data-skin="glass"]:not([data-theme="dark"]) :is(.card, .tile, .login-card, .hero-card, .side, .tabbar.dock) {
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .2) 45%, rgba(255, 255, 255, 0) 65%);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .1) 40%, rgba(255, 255, 255, 0) 60%);
   border-top-color: #fff; border-left-color: rgba(255, 255, 255, .95);
 }
 html[data-skin="glass"] .card { padding: 22px; }
@@ -120,6 +122,7 @@ html[data-skin="glass"] .next { background: var(--g-panel); }
 /* Rânduri interioare: nuanțe închise, ca rândurile „Your terms” */
 html[data-skin="glass"] .li { border-bottom-color: var(--g-edge-soft); }
 html[data-skin="glass"] :is(.kpi, .stat-bar) { background: var(--g-row); border-color: transparent; }
+html[data-skin="glass"]:not([data-theme="dark"]) .kpi { background: rgba(255, 255, 255, .28); border: 1px solid rgba(255, 255, 255, .7); }
 html[data-skin="glass"] .stat-bar i { background: linear-gradient(90deg, #fff, rgba(255, 255, 255, .7)); }
 html[data-skin="glass"] .tile { border-radius: var(--r); }
 html[data-skin="glass"] .tile .ic { background: rgba(255, 255, 255, .18); color: #fff; border-radius: 12px; }
@@ -149,7 +152,7 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 @media (max-width: 900px) {
   html[data-skin="glass"] { --g-blur: blur(14px) saturate(140%); --r: 20px; }
   html[data-skin="glass"] .top { background: rgba(0, 54, 84, .6); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--g-edge-soft); }
-  html[data-skin="glass"] .tabbar.dock { border: 1px solid var(--g-edge); border-radius: 28px; }
+  html[data-skin="glass"] .tabbar.dock { border: 1px solid var(--g-edge); border-radius: 28px; -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); }
   html[data-skin="glass"] .tabbar.dock a, html[data-skin="glass"] .tabbar.dock button { color: rgba(255, 255, 255, .8); }
   html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: #004165; }
   html[data-skin="glass"] .hero { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 2px; }
@@ -169,12 +172,14 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 html[data-skin="glass"]:not([data-theme="dark"]),
 html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   color-scheme: light;
-  --g-bg: radial-gradient(38% 28% at 12% 20%, rgba(0, 120, 180, .38), transparent 70%),
-          radial-gradient(40% 28% at 92% 50%, rgba(160, 40, 64, .26), transparent 70%),
-          radial-gradient(34% 22% at 78% 6%, rgba(242, 223, 116, .6), transparent 70%),
-          radial-gradient(45% 30% at 20% 88%, rgba(0, 83, 127, .28), transparent 70%),
-          linear-gradient(165deg, #f3f7fb 0%, #e9f0f7 55%, #eef1f6 100%);
-  --g-panel: rgba(255, 255, 255, .5);
+  --g-bg: radial-gradient(40% 24% at 8% 18%, rgba(0, 130, 200, .45), transparent 70%),
+          radial-gradient(34% 20% at 82% 6%, rgba(242, 223, 116, .7), transparent 70%),
+          radial-gradient(45% 26% at 98% 45%, rgba(180, 50, 80, .32), transparent 70%),
+          radial-gradient(40% 22% at 2% 62%, rgba(242, 223, 116, .55), transparent 70%),
+          radial-gradient(50% 26% at 78% 84%, rgba(0, 120, 190, .4), transparent 70%),
+          radial-gradient(42% 20% at 18% 100%, rgba(180, 50, 80, .3), transparent 70%),
+          linear-gradient(165deg, #eef4fa 0%, #e5edf6 55%, #ebeff6 100%);
+  --g-panel: rgba(255, 255, 255, .3);
   --g-panel-solid: #ffffff;
   --g-row: rgba(0, 65, 101, .055);
   --g-row-hover: rgba(0, 65, 101, .09);
@@ -185,7 +190,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   --line: rgba(0, 65, 101, .12); --line-strong: rgba(0, 65, 101, .22); --hair: rgba(0, 65, 101, .09);
   --card-2: rgba(255, 255, 255, .85);
   --field: rgba(255, 255, 255, .75); --field-line: rgba(0, 65, 101, .2);
-  --text: #0c2233; --text-2: #34495a; --text-3: #566b7c;
+  --text: #0a1f2f; --text-2: #2f4456; --text-3: #4c6172;
   --soft: rgba(0, 65, 101, .05); --soft-2: rgba(0, 65, 101, .1); --muted-dot: rgba(0, 65, 101, .3);
   --blue: #004165; --blue-ink: #ffffff; --blue-text: #004165; --blue-soft: rgba(0, 65, 101, .1); --blue-ring: rgba(0, 65, 101, .2); --blue-dot: #004165;
   --link: #004165; --hover-line: rgba(0, 65, 101, .35);
@@ -193,7 +198,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   --good: #16a34a; --warn: #b45309; --bad: #dc2626; --good-text: #166534; --bad-text: #b91c1c;
   --c-blue: #1d4ed8; --c-pink: #be185d; --c-orange: #c2410c;
   --next-bg: var(--g-panel);
-  --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .7); --modal-bg: rgba(255, 255, 255, .88); --overlay: rgba(12, 34, 51, .3);
+  --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .38); --modal-bg: rgba(255, 255, 255, .78); --overlay: rgba(12, 34, 51, .3);
   --toast-bg: #004165; --toast-ink: #ffffff; --grab: rgba(0, 65, 101, .2); --node-hover: rgba(0, 65, 101, .06);
   --card-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 1px 2px rgba(0, 45, 71, .05), 0 14px 40px rgba(0, 45, 71, .08);
   --shadow-lg: 0 30px 80px rgba(0, 45, 71, .22);
@@ -232,7 +237,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .slot .wait-t { color: #00796b;
 html[data-skin="glass"]:not([data-theme="dark"]) .slot .avatar-free { background: rgba(0, 65, 101, .08); color: #004165; }
 html[data-skin="glass"]:not([data-theme="dark"]) .toast { font-weight: 600; }
 @media (max-width: 900px) {
-  html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(243, 247, 251, .72); }
+  html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(243, 247, 251, .45); }
   html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock a, html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock button { color: #566b7c; }
   html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock [aria-current="page"] { background: #004165; color: #fff; }
 }
