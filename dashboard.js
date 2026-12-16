@@ -1118,7 +1118,7 @@
       var end = st.step >= S.length, r = S[st.step], i = st.step;
       var m = F.meeting || {};
       el.innerHTML = '<header class="sx-head"><div><h3>' + o.title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span>' + (m.theme ? '<span><span>Tema</span> <b data-no-tr>' + esc(m.theme) + '</b></span>' : '') + (o.mins ? '<span><span>Raport</span> ' + o.mins + ' min</span>' : '') + '</p></div>' +
-        '<span class="sx-count">' + (end ? '<span>Gata</span>' : (i + 1) + ' / ' + S.length) + '</span></header>' +
+        '<span class="sx-hr">' + resetBtn() + '<span class="sx-count">' + (end ? '<span>Gata</span>' : (i + 1) + ' / ' + S.length) + '</span></span></header>' +
         '<div class="sx-dots" role="tablist">' + dotsHtml() + '</div>' +
         (o.hint && i === 0 && !end ? '<p class="sx-hint">' + o.hint + '</p>' : '') +
         '<section class="sx-card" id="sx-card">' + (end ? '<h4 class="sx-end-t">Verifică și trimite</h4>' + o.summary() + notesBox(st) + (o.report ? '<div class="row sx-rep-row"><button type="button" class="btn btn-ghost" id="sx-rep">' + REP_SVG + '<span>Raport PDF / PNG</span></button></div>' : '') : personHead(r) + o.card(r)) + '</section>' +
@@ -1139,6 +1139,7 @@
       st.step = Math.max(0, Math.min(n, S.length)); saveDraft(st); draw();
     }
     function bind(end, r) {
+      bindReset(el);
       el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
       if ($('sx-prev')) $('sx-prev').onclick = function () { go(st.step - 1); };
       if ($('sx-next')) $('sx-next').onclick = function () { go(st.step + 1); };
@@ -1149,6 +1150,19 @@
       else o.bindCard($('sx-card'), r);
     }
     return { draw: draw, next: function () { go(st.step + 1); }, refreshDots: function () { var d = el.querySelector('.sx-dots'); if (d) { d.innerHTML = dotsHtml(); d.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; }); } }, nameOf: nameOf };
+  }
+  // "Resetează": empties the form of this meeting (the draft kept on this device); what was already sent stays
+  var RESET_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>';
+  function resetBtn() { return '<button type="button" class="sx-reset" data-reset="1" title="Golește formularul">' + RESET_SVG + '<span>Resetează</span></button>'; }
+  function bindReset(el) {
+    var b = el.querySelector('[data-reset]');
+    if (b) b.onclick = function () {
+      if (!confirm('Ștergi tot ce ai completat în acest formular? Ce ai trimis deja rămâne trimis.')) return;
+      stopTimer(); T.acc = 0;
+      try { localStorage.removeItem(draftKey()); } catch (e) { /* private mode */ }
+      FORMS[F.tab]($('fbody'));
+      toast('Formularul a fost golit.');
+    };
   }
   function notesBox(st, label) {
     return '<label class="lbl fnotes">' + (label || 'Note și feedback') + '<textarea class="in" rows="3" maxlength="2000" data-notes="1">' + esc(st.notes || '') + '</textarea></label>';
@@ -1397,13 +1411,14 @@
   function textForm(el, key, title, fields, intro) {
     var st = loadDraft({});
     fields.forEach(function (f) { if (st[f[0]] == null && f[3]) st[f[0]] = f[3]; });
-    el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div></header>' +
+    el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div>' + resetBtn() + '</header>' +
       (intro ? '<p class="sx-hint">' + intro + '</p>' : '') + '<section class="sx-card"><div class="stack">' + fields.map(function (f) {
         var v = esc(st[f[0]] || '');
         return '<label class="lbl">' + f[1] + (f[2] === 'name' ? '<input class="in" data-f="' + f[0] + '" list="dl-names" value="' + v + '" />' : f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
       }).join('') + '</div></section><nav class="sx-nav"><span></span><button class="btn btn-gold sx-next" id="tf-send">' + CHECK_SVG + '<span>Trimite</span></button></nav>';
     el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { st[i.dataset.f] = i.value; saveDraft(st); }; });
     $('tf-send').onclick = function () { submitForm(key, st); };
+    bindReset(el);
   }
 
   // ── Evaluator general: the club's checklist, one part of the meeting on each card, Da / Nu for each question
@@ -1462,11 +1477,12 @@
   };
   FORMS.vote = function (el) {
     var st = loadDraft({});
-    el.innerHTML = '<h3>Vot</h3><p class="muted" style="margin-bottom:10px">Un vot pe persoană. Dacă trimiți din nou, se păstrează ultimul.</p><div class="stack">' +
+    el.innerHTML = '<header class="sx-head"><div><h3>Vot</h3></div>' + resetBtn() + '</header><p class="muted" style="margin-bottom:10px">Un vot pe persoană. Dacă trimiți din nou, se păstrează ultimul.</p><div class="stack">' +
       F.forms.vote.map(function (c, i) { return '<label class="lbl">' + esc(c) + '<input class="in" list="dl-names" data-v="' + i + '" value="' + esc(st[c] || '') + '" placeholder="alege din listă sau scrie numele" /></label>'; }).join('') +
       '<div class="row"><button class="btn btn-gold" id="v-send">Votează</button></div></div>';
     el.querySelectorAll('[data-v]').forEach(function (i) { i.oninput = function () { st[F.forms.vote[+i.dataset.v]] = i.value.trim(); saveDraft(st); }; });
     $('v-send').onclick = function () { submitForm('vote', st); };
+    bindReset(el);
   };
 
   // ── Reports: a filled form as the club's printed sheet (PDF or PNG), like the agenda.
@@ -1480,7 +1496,7 @@
     }));
   }
   function openReport(role, data, who) {
-    var ctx = { date: F.date, who: who || '', theme: (F.meeting && F.meeting.theme) || '', cast: F.cast,
+    var ctx = { date: F.date, dateText: fmtDate(F.date, true), lang: window.TM_LANG === 'en' ? 'en' : 'ro', who: who || '', theme: (F.meeting && F.meeting.theme) || '', cast: F.cast,
       lim: function (k) { return F.forms.timer[k] || (k === 'gram' ? [5, 5.5, 6] : k === 'role' ? [2, 2.5, 3] : [5, 6, 7]); } };
     Promise.all([loadOnce('/dashboard-reports.js'), loadOnce('/admin/admin-export.js')]).then(function () {
       modal('Raport', '<p class="muted small rp-hint">Foaia clubului, completată cu ce ai scris. Alege formatul:</p>' +
@@ -1494,6 +1510,8 @@
           $('rp-stage').style.height = Math.ceil($('rp-scale').offsetHeight * k) + 'px';
         };
         fit();
+        // Laid out again once the fonts of the sheets have loaded, so that no line is cut at the bottom of a page
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!$('rp-scale')) return; pages = window.TMReports.mount($('rp-scale'), role, data, ctx); fit(); });
         var st = function (m, kind) { var x = $('rp-status'); if (x) { x.textContent = m || ''; x.className = 'small ' + (kind === 'err' ? 'err' : 'muted'); } };
         body.querySelectorAll('[data-rfmt]').forEach(function (b) {
           b.onclick = function () {

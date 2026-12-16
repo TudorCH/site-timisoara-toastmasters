@@ -30,6 +30,8 @@
     "Ieși": "Sign out", "Ieși din cont": "Sign out",
     "Toastmaster": "Toastmaster", "Table Topics": "Table Topics", "GE": "GE",
     /* ── Role forms (after the club templates) ── */
+    "Resetează": "Reset", "Golește formularul": "Clear the form", "Formularul a fost golit.": "The form was cleared.",
+    "Ștergi tot ce ai completat în acest formular? Ce ai trimis deja rămâne trimis.": "Clear everything you filled in on this form? What you already sent stays sent.",
     "Raport PDF / PNG": "Report PDF / PNG",
     "Foaia clubului, completată cu ce ai scris. Alege formatul:": "The club's sheet, filled in with what you wrote. Choose the format:",
     "Gata. Apasă „Salvează”.": "Done. Tap “Save”.",
