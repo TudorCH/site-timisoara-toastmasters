@@ -56,6 +56,11 @@
     .person .n { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
     .person .x { border: 0; background: none; cursor: pointer; color: var(--text-3); padding: 2px 6px; font-size: 18px; line-height: 1; }
     .person .x:hover { color: var(--bad); }
+    .person .mv { border: 1px solid var(--line); background: none; cursor: pointer; color: var(--text-2); width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; padding: 0; }
+    .person .mv:hover:not(:disabled) { color: var(--text); border-color: rgba(255,255,255,.35); }
+    .person .mv:disabled { opacity: .25; cursor: default; }
+    .person .mv svg { width: 14px; height: 14px; }
+    .person .i { color: var(--text-3); font-variant-numeric: tabular-nums; width: 1.4em; text-align: right; flex: none; }
     /* Results */
     .res { display: grid; gap: 8px; }
     .bar { display: grid; gap: 3px; }
@@ -111,6 +116,21 @@
     #show .close { position: absolute; top: 2vh; right: 2vw; border: 1px solid #c9d3dc; background: #fff; color: #004165; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
     #show .band { position: absolute; left: 0; right: 0; bottom: 0; height: 1.4vh; background: linear-gradient(90deg, #004165 0 70%, #772432 70% 100%); }
     @media (max-aspect-ratio: 1/1) { #show { grid-template-columns: 1fr; text-align: center; } #show .l { justify-items: center; } #show .q { width: 70vw; } }
+    /* Big results: one bar per speaker, live */
+    #show.results { grid-template-columns: 1fr; align-content: center; text-align: left; }
+    #show .rs { display: grid; gap: 3.2vh; width: min(1400px, 100%); justify-self: center; }
+    #show .rs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 3vw; }
+    #show .rs-head h2 { font-size: 5.6vh; }
+    #show .rs-head .c { white-space: nowrap; }
+    #show .rs-list { display: grid; gap: 2.2vh; }
+    #show .rb { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr) 11vh; align-items: center; gap: 2vw; }
+    #show .rb .nm { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 4.2vh; line-height: 1.1; overflow-wrap: anywhere; }
+    #show .rb .tr { height: 5.4vh; border-radius: 1.4vh; background: #eef2f5; overflow: hidden; }
+    #show .rb .fl { height: 100%; border-radius: 1.4vh; background: #9fb3c4; transition: width .6s ease; }
+    #show .rb .vt { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 4.6vh; text-align: right; font-variant-numeric: tabular-nums; }
+    #show .rb.win .fl { background: #004165; }
+    #show .rb.win .nm::after { content: ' 🏆'; }
+    #show .rs-empty { font-size: 3.4vh; color: #555; }
 
     @media print {
       @page { size: A4 portrait; margin: 0; }
@@ -165,14 +185,18 @@
       <div class="people" id="people"></div>
       <form class="copy" id="add-form" autocomplete="off"><input id="add" class="input" maxlength="60" list="names" placeholder="Nume vorbitor" /><button class="btn" type="submit">Adaugă</button></form>
       <datalist id="names"></datalist>
-      <p class="hint">Numele apar pe telefoane imediat. Un vorbitor șters își pierde voturile.</p>
+      <p class="hint">Numele apar pe telefoane imediat, în ordinea de aici (schimbă-o cu săgețile). Un vorbitor șters își pierde voturile.</p>
     </div>
 
     <div class="card" id="res-card" hidden>
       <div class="row" style="justify-content:space-between">
         <div><div class="count" id="r-total">0</div><div class="hint">voturi primite</div></div>
-        <button class="btn" type="button" id="r-toggle" aria-pressed="false"></button>
+        <div class="row">
+          <button class="btn" type="button" id="r-toggle" aria-pressed="false"></button>
+          <button class="btn danger" type="button" id="r-reset">Resetează voturile</button>
+        </div>
       </div>
+      <button class="btn gold" type="button" id="r-big"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4M7 12V9M12 12V7M17 12v-2"/></svg>Rezultate pe ecran mare</button>
       <div class="veil hide" id="veil"><div class="res" id="res"></div></div>
     </div>
 
@@ -196,6 +220,7 @@
   <div>
     <div class="row" id="stage-tools" style="margin-bottom:12px" hidden>
       <button class="btn gold" type="button" id="present"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Proiectează</button>
+      <button class="btn" type="button" id="present-res"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4M7 12V9M12 12V7M17 12v-2"/></svg>Rezultate pe ecran mare</button>
       <button class="btn" type="button" id="download"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Descarcă foaia</button>
       <button class="btn" type="button" id="print"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button>
       <span class="msg" id="dl-msg"></span>
@@ -331,6 +356,8 @@
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && cur) refresh(); });
 
+  var icon = function (d) { return '<svg fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var ARROW_UP = icon('M18 15l-6-6-6 6'), ARROW_DOWN = icon('M6 9l6 6 6-6');
   var STATUS = { draft: 'Nedeschis', open: 'Se votează', closed: 'Închis', revealed: 'Câștigător anunțat' };
   function apply(v) {
     var changedSheet = !cur || cur.title !== v.title || cur.date !== v.date || cur.lang !== v.lang || cur.id !== v.id;
@@ -353,13 +380,18 @@
     else msg('v-msg', 'Telefoanele și ecranul de proiecție arată câștigătorul.');
 
     // Speakers (skip while the person is typing in the field)
+    var last = v.candidates.length - 1;
     $('people').innerHTML = v.candidates.length ? v.candidates.map(function (c, i) {
-      return '<div class="person"><span class="n">' + esc(c.name) + '</span><button class="x" type="button" data-del="' + i + '" aria-label="Șterge ' + esc(c.name) + '">×</button></div>';
+      return '<div class="person"><span class="i">' + (i + 1) + '.</span><span class="n">' + esc(c.name) + '</span>' +
+        '<button class="mv" type="button" data-mv="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Mută ' + esc(c.name) + ' mai sus">' + ARROW_UP + '</button>' +
+        '<button class="mv" type="button" data-mv="' + i + ':1"' + (i === last ? ' disabled' : '') + ' aria-label="Mută ' + esc(c.name) + ' mai jos">' + ARROW_DOWN + '</button>' +
+        '<button class="x" type="button" data-del="' + i + '" aria-label="Șterge ' + esc(c.name) + '">×</button></div>';
     }).join('') : '<p class="hint">Niciun vorbitor încă.</p>';
 
     // Results
     var r = v.results, max = Math.max(1, Math.max.apply(null, [0].concat(v.candidates.map(function (c) { return r.counts[c.id] || 0; }))));
     $('r-total').textContent = r.total;
+    $('r-reset').disabled = !r.total;
     var rows = v.candidates.slice().sort(function (a, b) { return (r.counts[b.id] || 0) - (r.counts[a.id] || 0); });
     $('res').innerHTML = rows.length ? rows.map(function (c) {
       var n = r.counts[c.id] || 0, win = r.winners.indexOf(c.name) !== -1;
@@ -397,6 +429,19 @@
     update({ status: st }, function () { if (st === 'revealed' && !$('show').hidden) renderShow(); });
   });
   $('people').addEventListener('click', function (e) {
+    var m = e.target.closest('[data-mv]');
+    if (m) {
+      var p = m.getAttribute('data-mv').split(':'), from = +p[0], to = from + (+p[1]);
+      if (to < 0 || to >= cur.candidates.length) return;
+      var list = cur.candidates.slice(), moved = list.splice(from, 1)[0];
+      list.splice(to, 0, moved);
+      // keep the focus on the same arrow after the list is redrawn, so it can be pressed again
+      update({ candidates: list }, function () {
+        var again = $('people').querySelector('[data-mv="' + to + ':' + p[1] + '"]');
+        if (again && !again.disabled) again.focus();
+      });
+      return;
+    }
     var b = e.target.closest('[data-del]'); if (!b) return;
     var i = +b.getAttribute('data-del'), c = cur.candidates[i];
     if ((cur.results.counts[c.id] || 0) > 0 && !confirm(c.name + ' are deja voturi. Le ștergi odată cu numele?')) return;
@@ -409,7 +454,16 @@
     update({ candidates: cur.candidates.concat(names.map(function (n) { return { name: n }; })) }, function () { $('add').value = ''; $('add').focus(); });
   });
   $('e-save').addEventListener('click', function () { update({ title: $('e-title').value, lang: $('e-lang').value }); });
-  $('e-reset').addEventListener('click', function () { if (confirm('Ștergi toate voturile primite? Vorbitorii rămân.')) update({ reset: true }); });
+  // Reset: the votes go, the speakers stay. An open vote stays open (everyone votes again);
+  // a closed or announced one goes back to "not opened yet", so it can be opened again.
+  function resetVotes() {
+    if (!cur) return;
+    var again = cur.status === 'open';
+    if (!confirm('Ștergi toate cele ' + cur.results.total + ' voturi primite? Vorbitorii rămân.' + (again ? ' Votul rămâne deschis, toți pot vota din nou.' : ' Votul trece înapoi la „Nedeschis”.'))) return;
+    update(again ? { reset: true } : { reset: true, status: 'draft' });
+  }
+  $('r-reset').addEventListener('click', resetVotes);
+  $('e-reset').addEventListener('click', resetVotes);
   $('e-delete').addEventListener('click', function () {
     if (!confirm('Ștergi votul cu totul? Codul QR nu va mai funcționa.')) return;
     var id = cur.id;
@@ -452,8 +506,25 @@
   });
 
   // ── Projector view ──
+  var showMode = 'qr';   // 'qr': the code and the vote count; 'results': every speaker's bar, live
   function renderShow() {
     var v = cur, en = v.lang === 'en', r = v.results;
+    $('show').classList.toggle('results', showMode === 'results');
+    if (showMode === 'results') {
+      var max = Math.max(1, Math.max.apply(null, [0].concat(v.candidates.map(function (c) { return r.counts[c.id] || 0; }))));
+      var rows = v.candidates.slice().sort(function (a, b) { return (r.counts[b.id] || 0) - (r.counts[a.id] || 0); });
+      var won = function (c) { return r.total > 0 && r.winners.indexOf(c.name) !== -1; };
+      $('show').innerHTML = '<button class="close" type="button">Închide (Esc)</button><div class="rs">' +
+        '<div class="rs-head"><div><div class="k">' + (en ? 'Results' : 'Rezultate') + '</div><h2>' + esc(v.title) + '</h2></div>' +
+        '<div class="c">' + (en ? 'Votes' : 'Voturi') + ': <b>' + r.total + '</b></div></div>' +
+        (rows.length ? '<div class="rs-list">' + rows.map(function (c) {
+          var n = r.counts[c.id] || 0;
+          return '<div class="rb' + (won(c) ? ' win' : '') + '"><div class="nm">' + esc(c.name) + '</div><div class="tr"><div class="fl" style="width:' + (n * 100 / max) + '%"></div></div><div class="vt">' + n + '</div></div>';
+        }).join('') + '</div>' : '<div class="rs-empty">' + (en ? 'No speakers yet.' : 'Niciun vorbitor încă.') + '</div>') +
+        (r.total > 0 && r.winners.length > 1 ? '<div class="c">' + (en ? 'It\'s a tie!' : 'Egalitate!') + '</div>' : '') +
+        '</div><div class="band"></div>';
+      return;
+    }
     if (v.status === 'revealed') {
       $('show').innerHTML = '<button class="close" type="button">Închide (Esc)</button><div class="win"><div class="k">' + esc(v.title) + '</div><div class="trophy">🏆</div>' +
         '<div class="names">' + (r.winners.length ? r.winners.map(esc).join('<br>') : '…') + '</div>' +
@@ -468,12 +539,15 @@
       '<div class="c">' + state + (v.status !== 'draft' ? ': <b>' + r.total + '</b>' : '') + '</div></div>' +
       '<div class="q">' + qrSvg(voteUrl(v.id)) + '</div><div class="band"></div>';
   }
-  function openShow() {
+  function openShow(mode) {
+    showMode = mode === 'results' ? 'results' : 'qr';
     renderShow(); $('show').hidden = false;
     if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
   }
   function closeShow() { $('show').hidden = true; if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
-  $('present').addEventListener('click', openShow);
+  $('present').addEventListener('click', function () { openShow('qr'); });
+  $('present-res').addEventListener('click', function () { openShow('results'); });
+  $('r-big').addEventListener('click', function () { openShow('results'); });
   $('show').addEventListener('click', function (e) { if (e.target.closest('.close')) closeShow(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('show').hidden) closeShow(); });
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && !$('show').hidden) $('show').hidden = true; });
