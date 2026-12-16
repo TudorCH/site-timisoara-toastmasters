@@ -25,6 +25,8 @@
   <!-- Geo / Local SEO -->
   <meta name="geo.region" content="RO-TM" />
   <meta name="geo.placename" content="Timișoara, România" />
+  <meta name="geo.position" content="45.7653976;21.225036" />
+  <meta name="ICBM" content="45.7653976, 21.225036" />
   <link rel="icon" type="image/webp" href="logo.webp" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#004165" />
@@ -46,15 +48,6 @@
     .nav-link { position: relative; }
     .nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:#F2DF74; transition:width .3s ease; }
     .nav-link:hover::after, .nav-link.nav-active::after { width:100%; }
-    .nav-cta {
-      background: linear-gradient(180deg, #f8ea9a 0%, #F2DF74 55%, #e9d25a 100%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 8px rgba(242,223,116,.25);
-      transition: box-shadow .25s, transform .2s;
-    }
-    .nav-cta:hover {
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 4px rgba(242,223,116,.18), 0 6px 18px rgba(242,223,116,.4);
-      transform: translateY(-1px);
-    }
     .search-input:focus { outline:none; box-shadow:0 0 0 2px rgba(242,223,116,.4); }
 
     .badge {
@@ -77,30 +70,22 @@
       .card-hover { transition: none; }
     }
 
-    /* Dark page: one long backdrop behind the title and the first rows of albums */
-    #gal-viewport { position: relative; background: #00151f; }
-    .gal-backdrop {
-      position: absolute; left: 0; right: 0; top: 0; height: 1200px; pointer-events: none; overflow: hidden;
-      background:
-        radial-gradient(ellipse 55% 32% at 50% 22%, rgba(0,65,101,.55), transparent 72%),
-        radial-gradient(ellipse 30% 28% at 88% 22%, rgba(242,223,116,.05), transparent 70%),
-        radial-gradient(ellipse 30% 28% at 8% 40%, rgba(0,65,101,.25), transparent 70%),
-        linear-gradient(to bottom, #001c2d 0, #001c2d 64px, #00151f 100%);
+    /* Gallery event cards, same logic as reviews carousel */
+    .gal-card { flex: 0 0 100%; max-width: 100%; }
+    @media (min-width: 768px) {
+      .gal-card { flex: 0 0 calc(33.333% - 1rem); max-width: calc(33.333% - 1rem); }
     }
-    .gal-backdrop::before {
-      content: ""; position: absolute; inset: 0;
-      background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.3px);
-      background-size: 22px 22px;
-      -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 12%, #000 15%, transparent 72%);
-              mask-image: radial-gradient(ellipse 70% 55% at 50% 12%, #000 15%, transparent 72%);
+
+    /* Socializare carousel, 1 on mobile, 2 on desktop */
+    .soc-slide { flex: 0 0 100%; max-width: 100%; }
+    @media (min-width: 768px) {
+      .soc-slide { flex: 0 0 calc(50% - 0.75rem); max-width: calc(50% - 0.75rem); }
     }
 
     /* Category tabs */
-    .cat-tab { transition: all .25s ease; color: rgba(255,255,255,.65); }
-    .cat-tab:hover { color: #fff; }
-    .cat-tab.active { background: rgba(255,255,255,.12) !important; color: white !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+    .cat-tab { transition: all .25s ease; color: #6b7280; }
+    .cat-tab.active { background: #004165 !important; color: white !important; }
     .cat-tab.active span { color: white !important; }
-    .cat-tab.active svg { color: #F2DF74; }
 
     /* ── gallery image shimmer ── */
     @keyframes shimmer {
@@ -108,18 +93,18 @@
       100% { background-position: -200% 0; }
     }
     .img-shimmer-card {
-      background: linear-gradient(90deg, #0b2a40 25%, #123a5e 50%, #0b2a40 75%);
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
     }
     @media (prefers-reduced-motion: reduce) {
-      .img-shimmer-card { animation: none; background: #0b2a40; }
+      .img-shimmer-card { animation: none; background: #e5e7eb; }
     }
 
     /* Lightbox */
     #lightbox {
       display: none; position: fixed; inset: 0;
-      background: #071420; z-index: 1000;
+      background: rgba(0,0,0,.94); z-index: 1000;
       flex-direction: column; align-items: center; justify-content: center;
       animation: lbFadeIn .18s ease;
       user-select: none; -webkit-user-select: none;
@@ -131,7 +116,6 @@
     #lb-img-wrap {
       position: relative; display: flex; align-items: center; justify-content: center;
       width: 100%; flex: 1; min-height: 0; overflow: hidden;
-      margin-top: calc(env(safe-area-inset-top, 0px) + 76px);
     }
     /* Image slots */
     .lb-slot {
@@ -142,17 +126,14 @@
     .lb-lqip {
       position: absolute; inset: -8%;
       background-size: cover; background-position: center;
-      filter: blur(40px) saturate(120%);
-      opacity: .14;
+      filter: blur(28px);
       transition: opacity .3s ease;
     }
-    /* Blurred preview is only a loading placeholder; keep the backdrop an even navy once loaded */
-    .lb-slot:has(.lb-full.loaded) .lb-lqip { opacity: 0; }
     /* Full-res image, fades in on load */
     .lb-full {
       position: relative; z-index: 1;
-      max-height: calc(100vh - 76px - 132px); max-width: calc(100vw - 180px);
-      object-fit: contain; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      max-height: calc(100vh - 160px); max-width: calc(100vw - 100px);
+      object-fit: contain; border-radius: 6px; box-shadow: 0 8px 40px rgba(0,0,0,.55);
       display: block;
       opacity: 0; transition: opacity .35s ease;
     }
@@ -165,31 +146,25 @@
     #lb-topbar {
       position: absolute; top: 0; left: 0; right: 0;
       display: flex; align-items: center; justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px 12px; z-index: 10;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px; z-index: 10;
+      background: linear-gradient(to bottom, rgba(0,0,0,.7) 0%, transparent 100%);
     }
     #lb-counter {
-      font-size: 13px; font-weight: 600; color: rgba(255,255,255,.92);
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-      padding: 8px 14px; border-radius: 999px;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      font-variant-numeric: tabular-nums; letter-spacing: .04em; flex-shrink: 0;
+      font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85);
+      background: rgba(0,0,0,.45); padding: 4px 12px; border-radius: 999px;
+      font-variant-numeric: tabular-nums; letter-spacing: .02em; flex-shrink: 0;
     }
     #lb-album-title {
-      position: absolute; left: 50%; transform: translateX(-50%);
-      font-size: 14px; font-weight: 600; color: rgba(255,255,255,.92);
+      font-size: 13px; font-weight: 500; color: rgba(255,255,255,.65);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      max-width: min(520px, calc(100vw - 420px));
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-      padding: 8px 18px; border-radius: 999px;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      max-width: 260px;
     }
-    #lb-album-title:empty { display: none; }
     @media (max-width: 640px) {
       #lb-topbar {
         flex-wrap: wrap; align-items: flex-start; gap: 6px;
         padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px;
       }
-      #lb-album-title { position: static; transform: none; flex: 1; max-width: none; min-width: 0; font-size: 12px; padding: 5px 12px; }
+      #lb-album-title { flex: 1; max-width: none; min-width: 0; font-size: 12px; }
       #lb-topbar > div:last-child { width: 100%; justify-content: flex-end; gap: 6px !important; }
     }
 
@@ -205,8 +180,8 @@
     }
     .lb-nav:hover { background: rgba(255,255,255,.24); }
     .lb-nav:active { transform: translateY(-50%) scale(.92); }
-    #lb-prev-btn { left: 20px; }
-    #lb-next-btn { right: 20px; }
+    #lb-prev-btn { left: 12px; }
+    #lb-next-btn { right: 12px; }
     @media (max-width: 640px) {
       .lb-nav { width: 40px; height: 40px; }
       #lb-prev-btn { left: 6px; }
@@ -215,27 +190,26 @@
 
     /* Thumbnail strip */
     #lb-thumbs-wrap {
-      width: 100%; padding: 12px 0 18px; flex-shrink: 0;
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+      width: 100%; padding: 10px 0 12px; flex-shrink: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.75) 0%, transparent 100%);
     }
     #lb-thumbs {
-      display: flex; gap: 10px; overflow-x: auto; padding: 4px 12%;
+      display: flex; gap: 6px; overflow-x: auto; padding: 0 16px;
       scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
     #lb-thumbs::-webkit-scrollbar { display: none; }
     .lb-thumb {
-      flex-shrink: 0; width: 88px; height: 60px;
-      border-radius: 10px; overflow: hidden; cursor: pointer;
+      flex-shrink: 0; width: 56px; height: 40px;
+      border-radius: 5px; overflow: hidden; cursor: pointer;
       scroll-snap-align: center; border: 2px solid transparent;
-      opacity: .5; transition: opacity .15s, border-color .15s, transform .15s;
+      opacity: .55; transition: opacity .15s, border-color .15s;
     }
     .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .lb-thumb.active { opacity: 1; border-color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+    .lb-thumb.active { opacity: 1; border-color: #fff; }
     .lb-thumb:hover { opacity: .85; }
     @media (max-width: 640px) {
-      .lb-thumb { width: 52px; height: 38px; border-radius: 7px; }
+      .lb-thumb { width: 46px; height: 34px; }
     }
 
     /* Caption */
@@ -251,90 +225,94 @@
     .scroll-fade.visible { opacity:1; transform:none; }
     @media (prefers-reduced-motion:reduce) { .scroll-fade { opacity:1; transform:none; transition:none; } }
 
+    /* ── Desktop: single-viewport app shell, no page scroll to footer ── */
+    @media (min-width:1024px) {
+      html, body { height:100%; overflow:hidden; }
+      #gal-viewport { margin-top:4rem; height:calc(100vh - 4rem); display:flex; flex-direction:column; }
+      #gal-body { flex:1 1 auto; min-height:0; overflow-y:auto; }
+      #gal-viewport footer { flex-shrink:0; }
+      /* hero background matches navbar gradient on desktop */
+      #main-content { background:linear-gradient(135deg,#00537f 0%,#004165 55%,#002d47 100%) !important; padding-top:1.75rem !important; padding-bottom:1.1rem !important; }
+      #main-content h1 { font-size:1.75rem !important; margin-bottom:.35rem !important; }
+      #main-content p { display:block !important; font-size:.85rem !important; }
+      #gal-body { padding-top:.85rem !important; padding-bottom:.85rem !important; }
+      #gal-body .mb-10 { margin-bottom:.85rem !important; }
+      .cat-tab { flex-direction:row !important; gap:.4rem !important; padding-top:.5rem !important; padding-bottom:.5rem !important; }
+    }
   </style>
-  <link rel="stylesheet" href="theme-dark.css" />
-  <script>
-    // Display settings, applied before the page paints: dark mode (tm-theme) and the accessibility
-    // panel's choices (tm-a11y: text size, contrast, font, spacing, links, motion). Panel: a11y.js.
-    (function () {
-      var root = document.documentElement, a = {};
-      try {
-        var th = localStorage.getItem('tm-theme');
-                if (th === 'dark') root.classList.add('theme-dark'); // light by default, dark only if chosen on the site
-        a = JSON.parse(localStorage.getItem('tm-a11y') || '{}') || {};
-      } catch (e) {}
-      if (a.text) root.classList.add('a11y-text-' + a.text);
-      ['contrast', 'font', 'spacing', 'links', 'motion'].forEach(function (k) { if (a[k]) root.classList.add('a11y-' + k); });
-      // "stop animations" not chosen on the site: follow the device's reduced-motion setting
-      if (a.motion === undefined && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('a11y-motion');
-      if (a.font) {
-        var l = document.createElement('link');
-        l.id = 'a11y-font-css'; l.rel = 'stylesheet';
-        l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
-        document.head.appendChild(l);
-      }
-    })();
-  </script>
 </head>
 <body class="font-sans bg-white text-gray-900 antialiased">
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:bg-white focus:text-primary focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg" data-i18n="skip-link">Sari la conținut</a>
 
 <!-- ════════════════════ NAVBAR ════════════════════ -->
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50" style="background:linear-gradient(to bottom,#00253b,#001c2d)">
+<nav class="fixed top-0 left-0 right-0 z-50 shadow-lg shadow-primary/30" style="background:linear-gradient(135deg,#00537f 0%,#004165 55%,#002d47 100%)">
   <div class="max-w-7xl mx-auto px-4 lg:px-8">
-    <div class="flex items-center justify-between h-16 lg:gap-4 min-[1200px]:grid min-[1200px]:grid-cols-[1fr_auto_1fr] min-[1200px]:gap-6">
+    <div class="flex items-center justify-between h-16">
 
-      <!-- Logo -->
-      <a href="/" class="flex items-center gap-3 lg:gap-2.5 flex-shrink-0">
-        <img src="logo.webp" alt="Toastmasters International" width="40" height="40" class="h-8 sm:h-10 lg:h-9 w-auto object-contain flex-shrink-0" />
+      <a href="/" class="flex items-center gap-3 flex-shrink-0">
+        <img src="logo.webp" alt="Toastmasters International" width="40" height="40" class="h-8 sm:h-10 w-auto object-contain flex-shrink-0" />
         <div>
-          <div class="text-white font-bold text-sm sm:text-base lg:text-[13px] leading-tight uppercase tracking-wide lg:tracking-normal whitespace-nowrap">Timișoara Toastmasters</div>
-          <div class="text-gold text-[10px] sm:text-[11px] lg:text-[10px] lg:text-gold/80 font-semibold tracking-wide leading-tight">Where Leaders Are Made</div>
+          <div class="text-white font-bold text-sm sm:text-base leading-tight uppercase tracking-wide">Timișoara Toastmasters</div>
+          <div class="text-gold text-[10px] sm:text-[11px] font-semibold tracking-wide leading-tight">Where Leaders Are Made!</div>
         </div>
       </a>
 
-      <!-- Desktop links -->
-      <div class="hidden lg:flex items-center justify-center gap-1 xl:gap-2 whitespace-nowrap">
-        <a href="/"         class="text-white/70 hover:text-white hover:bg-white/5 text-[15px] font-medium px-3.5 py-2 rounded-lg transition-colors" data-i18n="nav-home">Acasă</a>
-        <a href="despre-noi"    class="text-white/70 hover:text-white hover:bg-white/5 text-[15px] font-medium px-3.5 py-2 rounded-lg transition-colors" data-i18n="nav-about">Despre noi</a>
-        <a href="galerie"       class="text-white text-[15px] font-semibold px-3.5 py-2 rounded-lg bg-white/10 transition-colors" aria-current="page" data-i18n="nav-gallery">Galerie</a>
-        <a href="blog"          class="text-white/70 hover:text-white hover:bg-white/5 text-[15px] font-medium px-3.5 py-2 rounded-lg transition-colors" data-i18n="nav-blog">Blog</a>
-        <a href="contact" class="text-white/70 hover:text-white hover:bg-white/5 text-[15px] font-medium px-3.5 py-2 rounded-lg transition-colors" data-i18n="nav-contact">Contact</a>
-      </div>
+      <!-- Desktop nav + search -->
+      <div class="hidden lg:flex items-center gap-6">
+        <a href="/"         class="nav-link text-white/70 hover:text-gold text-sm font-medium transition-colors" data-i18n="nav-home">Acasă</a>
+        <a href="despre-noi"    class="nav-link text-white/70 hover:text-gold text-sm font-medium transition-colors" data-i18n="nav-about">Despre noi</a>
+        <a href="galerie"       class="nav-link nav-active text-white text-sm font-bold transition-colors" data-i18n="nav-gallery">Galerie</a>
+        <a href="contact" class="nav-link text-white/70 hover:text-gold text-sm font-medium transition-colors" data-i18n="nav-contact">Contact</a>
 
-      <!-- Desktop utilities: language · search · read aloud | CTA -->
-      <div class="hidden lg:flex items-center justify-self-end gap-2.5 whitespace-nowrap">
-        <div class="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-1 h-10">
-          <button type="button" role="switch" data-lang-switch onclick="setLang(tmtLang() === 'en' ? 'ro' : 'en')" aria-checked="false" aria-label="English" title="Română / English" class="tm-lang-btn">
-              <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#004165 33%,#FCD116 33% 66%,#CE1126 66%)"></span><span class="tm-flag-en" style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span>
-            </button>
-          <span class="w-px h-5 bg-white/15" aria-hidden="true"></span>
-          <button type="button" onclick="openSearchModal()" aria-label="Caută pe site (Ctrl+K)" data-i18n-aria="search-open-aria" aria-keyshortcuts="Control+K" class="w-9 h-9 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors">
-            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+        <!-- Search bar -->
+        <div class="relative ml-2">
+          <input id="search-input" type="text" placeholder="Caută…" data-i18n-ph="search-ph"
+            class="search-input bg-white/10 border border-white/20 text-white placeholder-white/40
+                   rounded-full pl-4 pr-9 py-1.5 text-sm w-40 focus:w-52 transition-all duration-300"
+            oninput="liveSearch(this.value)" onkeydown="if(event.key==='Escape'){closeSearch()}" autocomplete="off" />
+          <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none"
+               fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <div id="search-dropdown" aria-live="polite" aria-label="Rezultate căutare" data-i18n-aria="search-results-aria"
+               class="hidden absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
+          </div>
+        </div>
+
+        <!-- Language + TTS -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center bg-white/10 rounded-full p-0.5">
+            <button data-lang="ro" onclick="setLang('ro')" class="lang-btn active" aria-pressed="true" aria-label="Română"><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#002B7F 33%,#FCD116 33% 66%,#CE1126 66%)"></span></button>
+            <button data-lang="en" onclick="setLang('en')" class="lang-btn" aria-pressed="false" aria-label="English"><span style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#012169"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></button>
+          </div>
+          <button id="tts-nav-btn" data-tts-btn aria-label="Citește pagina (Alt+T)" data-i18n-aria="tts-aria" aria-keyshortcuts="Alt+T"
+                  class="text-white/80 hover:text-white p-1.5 rounded-full bg-white/15 hover:bg-white/25 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
         </div>
-        <a href="contact" class="group inline-flex items-center gap-1.5 h-10 rounded-xl border border-white/10 hover:border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold px-4 text-[14px] transition-colors">
+
+        <a href="contact"
+           class="ml-1 bg-gold hover:bg-gold-light text-primary font-semibold px-5 py-2 rounded-full text-sm
+                  transition-all duration-200 hover:scale-105 shadow-md shadow-gold/30">
           <span data-i18n="nav-cta">Hai și tu la o ședință</span>
-          <svg class="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
         </a>
-        <a href="/mytoast" class="tm-login w-10 h-10 rounded-full" aria-label="Zona membrilor" data-i18n-aria="footer-nav-members" title="Zona membrilor" data-i18n-title="footer-nav-members"><svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.6a6.6 6.6 0 0 1 11.6 0"/></svg></a>
       </div>
 
       <!-- Mobile right side: search icon + hamburger -->
-      <div class="flex lg:hidden items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-1 h-10">
-        <button onclick="toggleSearch()" aria-label="Caută pe site" data-i18n-aria="search-open-aria" class="w-9 h-9 flex items-center justify-center rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors">
-          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="flex lg:hidden items-center gap-2">
+        <button onclick="toggleSearch()" aria-label="Caută pe site" data-i18n-aria="search-open-aria" class="text-white p-2 rounded-full hover:bg-white/10 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
           </svg>
         </button>
-        <span class="w-px h-5 bg-white/15" aria-hidden="true"></span>
         <button id="mobile-toggle" onclick="toggleMobile()" aria-label="Deschide meniu" data-i18n-aria="menu-open" aria-expanded="false" aria-controls="mobile-menu"
-                class="w-9 h-9 flex items-center justify-center rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors">
-          <svg id="icon-menu"  class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="text-white p-2 rounded-full hover:bg-white/10 transition-colors">
+          <svg id="icon-menu"  class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
-          <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
@@ -346,7 +324,7 @@
       <div class="relative">
         <input id="mobile-search-input" type="text" placeholder="Caută pe site…" data-i18n-ph="search-ph-mobile"
           class="search-input w-full bg-white/10 border border-white/20 text-white placeholder-white/40
-                 rounded-lg pl-4 pr-10 py-2.5 text-sm"
+                 rounded-full pl-4 pr-10 py-2 text-sm"
           oninput="liveSearch(this.value,'mobile')"
           onkeydown="if(event.key==='Escape'){closeSearch()}"
           autocomplete="off" />
@@ -362,147 +340,149 @@
     </div>
 
     <!-- Mobile menu -->
-    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 pt-4 pb-5 overflow-hidden">
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 pt-4 pb-5">
       <div class="flex flex-col gap-1">
-        <a href="/"         onclick="closeMobile()" class="text-white/75 hover:text-white hover:bg-white/5 rounded-lg px-4 py-3 text-[15px] font-medium transition-colors" data-i18n="nav-home">Acasă</a>
-        <a href="despre-noi"    onclick="closeMobile()" class="text-white/75 hover:text-white hover:bg-white/5 rounded-lg px-4 py-3 text-[15px] font-medium transition-colors" data-i18n="nav-about">Despre noi</a>
-        <a href="galerie"       onclick="closeMobile()" class="text-white bg-white/10 rounded-lg px-4 py-3 text-[15px] font-semibold transition-colors" aria-current="page" data-i18n="nav-gallery">Galerie</a>
-        <a href="blog"          onclick="closeMobile()" class="text-white/75 hover:text-white hover:bg-white/5 rounded-lg px-4 py-3 text-[15px] font-medium transition-colors" data-i18n="nav-blog">Blog</a>
-        <a href="contact" onclick="closeMobile()" class="text-white/75 hover:text-white hover:bg-white/5 rounded-lg px-4 py-3 text-[15px] font-medium transition-colors" data-i18n="nav-contact">Contact</a>
+        <a href="/"         onclick="closeMobile()" class="text-white/70 hover:text-gold hover:bg-white/5 rounded-xl px-4 py-3 text-sm font-medium transition-colors" data-i18n="nav-home">Acasă</a>
+        <a href="despre-noi"    onclick="closeMobile()" class="text-white/70 hover:text-gold hover:bg-white/5 rounded-xl px-4 py-3 text-sm font-medium transition-colors" data-i18n="nav-about">Despre noi</a>
+        <a href="galerie"       onclick="closeMobile()" class="nav-active text-white bg-white/10 rounded-xl px-4 py-3 text-sm font-bold transition-colors" data-i18n="nav-gallery">Galerie</a>
+        <a href="contact" onclick="closeMobile()" class="text-white/70 hover:text-gold hover:bg-white/5 rounded-xl px-4 py-3 text-sm font-medium transition-colors" data-i18n="nav-contact">Contact</a>
         <!-- Language + TTS row -->
-        <div class="flex items-center gap-3 px-4 pt-3 pb-1 mt-2 border-t border-white/10">
+        <div class="flex items-center gap-3 px-4 py-2 mt-1 border-t border-white/10">
           <span class="text-white/40 text-xs" data-i18n="nav-util-label">Limbă:</span>
-          <button type="button" role="switch" data-lang-switch onclick="setLang(tmtLang() === 'en' ? 'ro' : 'en')" aria-checked="false" aria-label="English" title="Română / English" class="tm-lang-btn">
-            <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#004165 33%,#FCD116 33% 66%,#CE1126 66%)"></span><span class="tm-flag-en" style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span>
+          <div class="flex items-center bg-white/10 rounded-full p-0.5">
+            <button data-lang="ro" onclick="setLang('ro')" class="lang-btn active" aria-pressed="true" aria-label="Română"><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#002B7F 33%,#FCD116 33% 66%,#CE1126 66%)"></span></button>
+            <button data-lang="en" onclick="setLang('en')" class="lang-btn" aria-pressed="false" aria-label="English"><span style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#012169"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></button>
+          </div>
+          <button id="tts-mob-btn" data-tts-btn aria-label="Citește pagina (Alt+T)" data-i18n-aria="tts-aria"
+                  class="text-white/60 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition-colors ml-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
         </div>
-        <div class="pt-3 px-4">
+        <div class="pt-2 px-4">
           <a href="contact" onclick="closeMobile()"
-             class="flex w-full items-center justify-center gap-2 h-12 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-white font-semibold text-[15px] transition-colors">
-            <span data-i18n="nav-cta">Hai și tu la o ședință</span>
-            <svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+             class="block w-full bg-gold text-primary font-semibold px-5 py-3 rounded-full text-sm text-center shadow-md">
+            <span data-i18n="nav-cta">Hai și tu la o ședință</span> →
           </a>
-          <a href="/mytoast" onclick="closeMobile()" class="tm-login mt-2 w-full gap-2 h-12 rounded-xl font-semibold text-[15px]"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.6a6.6 6.6 0 0 1 11.6 0"/></svg><span data-i18n="footer-nav-members">Zona membrilor</span></a>
         </div>
       </div>
     </div>
   </div>
 </nav>
 
-<!-- Search modal (desktop) -->
-<div id="search-modal" class="hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Caută pe site" data-i18n-aria="search-open-aria">
-  <div class="absolute inset-0 bg-primary-dark/60 backdrop-blur-sm" onclick="closeSearchModal()"></div>
-  <div class="relative max-w-xl mx-auto mt-28 px-4">
-    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
-      <div class="flex items-center gap-3 px-5">
-        <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-        <input id="search-input" type="text" placeholder="Caută pe site…" data-i18n-ph="search-ph-mobile" aria-label="Caută pe site"
-               class="flex-1 py-4 text-base text-gray-900 placeholder-gray-400 bg-transparent outline-none"
-               oninput="liveSearch(this.value)" autocomplete="off" />
-        <kbd class="text-[11px] font-semibold text-gray-400 border border-gray-200 rounded-md px-1.5 py-0.5">Esc</kbd>
-      </div>
-      <div id="search-dropdown" aria-live="polite" aria-label="Rezultate căutare" data-i18n-aria="search-results-aria"
-           class="hidden border-t border-gray-100 max-h-[60vh] overflow-y-auto"></div>
-    </div>
-  </div>
-</div>
-
 <div id="gal-viewport">
-<div class="gal-backdrop" aria-hidden="true">
-  <div class="absolute top-[-140px] right-[-120px] w-[520px] h-[520px] rounded-full border border-gold/10"></div>
-  <div class="absolute top-[-60px] right-[-40px] w-[360px] h-[360px] rounded-full border border-white/5"></div>
-  <div class="absolute top-[260px] left-[-180px] w-[440px] h-[440px] rounded-full border border-gold/5"></div>
-</div>
 
 <!-- ════════════════════ HERO ════════════════════ -->
-<section id="main-content" tabindex="-1" class="relative pt-28 lg:pt-36 pb-4 lg:pb-6">
-  <div class="max-w-6xl mx-auto px-5 lg:px-8 text-center animate-in" style="animation-delay:.05s">
-    <h1 class="font-heading text-[2.1rem] md:text-5xl font-bold text-white leading-[1.1] mb-0" data-i18n="gal-hero-h1">Galerie foto<br class="md:hidden"/> <span class="text-gold">din viața clubului</span></h1>
+<section id="main-content" tabindex="-1" class="pt-28 pb-14 bg-primary">
+  <div class="max-w-3xl mx-auto px-5 text-center">
+    <h1 class="font-heading text-4xl md:text-5xl font-bold text-white mb-4 animate-in" style="animation-delay:.05s" data-i18n="gal-h1">
+      Galerie Foto
+    </h1>
+    <p class="text-white/60 text-lg max-w-xl mx-auto animate-in" style="animation-delay:.1s" data-i18n="gal-p">
+      Ședințe, concursuri, evenimente și socializare, surprinse în imagini.
+    </p>
   </div>
 </section>
 
-<!-- ════════════════════ ALBUMS ════════════════════ -->
-<section id="gal-body" class="relative pt-6 pb-14 lg:pb-20 scroll-mt-16">
+<!-- ════════════════════ GALLERY BODY ════════════════════ -->
+<section id="gal-body" class="py-14 bg-gray-50">
   <div class="max-w-6xl mx-auto px-5 lg:px-8">
 
     <!-- Category tabs -->
-    <div class="flex justify-center mb-10 lg:mb-12">
-      <div class="inline-flex bg-[#123a5e]/35 border border-[#4f7ba3]/25 rounded-xl p-1 gap-1" role="tablist">
-        <button id="tab-sedinte" type="button" role="tab" onclick="switchTab('sedinte')"
-          class="cat-tab active inline-flex items-center gap-2 px-5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg><span data-i18n="gal-tab-meetings">Ședințe</span>
+    <div class="mb-10 px-1 scroll-fade">
+      <div class="flex bg-white border border-gray-200 rounded-2xl p-1.5 gap-1.5 shadow-sm">
+        <button id="tab-sedinte"    onclick="switchTab('sedinte')"
+          class="cat-tab active flex-1 flex flex-col items-center justify-center gap-0.5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          <span class="sm:hidden" data-i18n="gal-tab-meetings">Ședințe</span><span class="hidden sm:inline" data-i18n="gal-tab-meetings">Ședințe</span>
         </button>
-        <button id="tab-concursuri" type="button" role="tab" onclick="switchTab('concursuri')"
-          class="cat-tab inline-flex items-center gap-2 px-5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg><span data-i18n="gal-tab-contests-long">Evenimente</span>
+        <button id="tab-concursuri" onclick="switchTab('concursuri')"
+          class="cat-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+          <span class="sm:hidden" data-i18n="gal-tab-contests-short">Concurs.</span><span class="hidden sm:inline" data-i18n="gal-tab-contests-long">Evenimente</span>
+        </button>
+        <button id="tab-social"     onclick="switchTab('social')"
+          class="cat-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="sm:hidden" data-i18n="gal-tab-social-short">Social</span><span class="hidden sm:inline" data-i18n="gal-tab-social-long">Socializare</span>
         </button>
       </div>
     </div>
 
+    <!-- ── Panel: Ședințe ── -->
     <div id="panel-sedinte">
-      <div id="gal-grid-sedinte" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6"></div>
-      <div class="flex flex-wrap justify-center gap-2 mt-8">
-        <button id="gal-more-sedinte" type="button" onclick="galMore('sedinte')"
-          class="hidden inline-flex items-center gap-2 border border-[#4f7ba3]/35 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 hover:border-white/40 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition-colors">
-          <span data-i18n="gal-show-more">Vezi mai multe</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      <div class="relative">
+        <button onclick="galSlide('sedinte',-1)" id="gal-prev-sedinte" aria-label="Ședință anterioară" data-i18n-aria="gal-meeting-prev-aria"
+          class="absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md hidden md:flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <button id="gal-less-sedinte" type="button" onclick="galLess('sedinte')"
-          class="hidden inline-flex items-center gap-2 text-white/60 hover:text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors">
-          <span data-i18n="gal-show-less">Vezi mai puține</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+        <button onclick="galSlide('sedinte',1)" id="gal-next-sedinte" aria-label="Ședință următoare" data-i18n-aria="gal-meeting-next-aria"
+          class="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md hidden md:flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
+        <div class="overflow-hidden px-3 py-4">
+          <div id="gal-track-sedinte" class="flex gap-0 md:gap-6" style="transition:transform .4s cubic-bezier(.4,0,.2,1)"></div>
+        </div>
       </div>
+      <div id="gal-dots-sedinte" class="flex md:hidden justify-center gap-2 mt-4"></div>
     </div>
 
+    <!-- ── Panel: Concursuri & Evenimente ── -->
     <div id="panel-concursuri" class="hidden">
-      <div id="gal-grid-concursuri" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6"></div>
-      <div class="flex flex-wrap justify-center gap-2 mt-8">
-        <button id="gal-more-concursuri" type="button" onclick="galMore('concursuri')"
-          class="hidden inline-flex items-center gap-2 border border-[#4f7ba3]/35 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 hover:border-white/40 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition-colors">
-          <span data-i18n="gal-show-more">Vezi mai multe</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      <div class="relative">
+        <button onclick="galSlide('concursuri',-1)" id="gal-prev-concursuri" aria-label="Eveniment anterior" data-i18n-aria="gal-event-prev-aria"
+          class="absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md hidden md:flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <button id="gal-less-concursuri" type="button" onclick="galLess('concursuri')"
-          class="hidden inline-flex items-center gap-2 text-white/60 hover:text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors">
-          <span data-i18n="gal-show-less">Vezi mai puține</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+        <button onclick="galSlide('concursuri',1)" id="gal-next-concursuri" aria-label="Eveniment următor" data-i18n-aria="gal-event-next-aria"
+          class="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md hidden md:flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
+        <div class="overflow-hidden px-3 py-4">
+          <div id="gal-track-concursuri" class="flex gap-0 md:gap-6" style="transition:transform .4s cubic-bezier(.4,0,.2,1)"></div>
+        </div>
       </div>
+      <div id="gal-dots-concursuri" class="flex md:hidden justify-center gap-2 mt-4"></div>
+    </div>
+
+    <!-- ── Panel: Socializare ── -->
+    <div id="panel-social" class="hidden">
+      <div class="relative">
+        <button onclick="socSlide(-1)" id="soc-prev" aria-label="Fotografie anterioară" data-i18n-aria="gal-photo-prev-aria"
+          class="absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md hidden md:flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button onclick="socSlide(1)" id="soc-next" aria-label="Fotografie următoare" data-i18n-aria="gal-photo-next-aria"
+          class="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md hidden md:flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="overflow-hidden px-3 py-4">
+          <div id="soc-track" class="flex gap-0 md:gap-6" style="transition:transform .4s cubic-bezier(.4,0,.2,1)"></div>
+        </div>
+      </div>
+      <div id="soc-dots" class="flex md:hidden justify-center gap-2 mt-4"></div>
     </div>
 
     <!-- Empty state (shown when a panel has no entries) -->
     <div id="empty-state" class="hidden text-center py-20">
-      <svg class="w-14 h-14 text-white/20 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-      <p class="text-white/50 text-sm font-medium text-center" data-i18n="gal-empty">Fotografiile vor fi adăugate în curând.</p>
+      <svg class="w-14 h-14 text-gray-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <p class="text-gray-400 text-sm font-medium" data-i18n="gal-empty">Fotografiile vor fi adăugate în curând.</p>
     </div>
 
-  </div>
-</section>
-
-<!-- ════════════════════ RECENT MOMENTS ════════════════════ -->
-<section id="gal-moments" class="relative pb-12 lg:pb-16 scroll-fade" style="background:linear-gradient(to bottom,rgba(0,37,58,0) 0%,#00253a 100%)">
-  <div class="max-w-6xl mx-auto px-5 lg:px-8">
-    <h2 class="font-heading text-2xl md:text-3xl font-bold text-white text-center mb-8" data-i18n="gal-moments-h2">Momente recente</h2>
-    <div id="gal-moments-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4"></div>
-  </div>
-</section>
-
-<!-- ════════════════════ CTA ════════════════════ -->
-<section class="relative pb-14 lg:pb-20 scroll-fade" style="background:linear-gradient(to bottom,#00253a 0%,#002d47 100%)">
-  <div class="max-w-6xl mx-auto px-5 lg:px-8">
-    <div class="relative overflow-hidden rounded-3xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 px-6 py-10 lg:px-12 lg:py-12 flex flex-col lg:flex-row items-center justify-between gap-7 text-center lg:text-left">
-      <div class="absolute top-[-120px] right-[-60px] w-80 h-80 rounded-full border border-gold/10 pointer-events-none"></div>
-      <div class="relative">
-        <h2 class="font-heading text-2xl md:text-3xl font-bold text-white mb-2" data-i18n="gal-cta-h2">Vrei să apari în <span class="text-gold">următorul album?</span></h2>
-        <p class="text-white/70 mb-0 max-w-xl" style="text-align:inherit" data-i18n="gal-cta-p">Vino la o ședință, miercuri de la 19:30, în Clădirea ASIROM. Intrarea e liberă, iar pozele le publicăm și pe Facebook și Instagram.</p>
-      </div>
-      <div class="relative flex items-center gap-3 flex-shrink-0">
-        <a href="contact" class="inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 text-white font-bold py-3 px-5 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm lg:text-base whitespace-nowrap"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
-        <a href="https://www.facebook.com/timisoara.toastmasters/photos" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-12 h-12 inline-flex items-center justify-center rounded-xl border border-[#4f7ba3]/35 bg-[#123a5e]/35 text-white/80 hover:text-white hover:border-white/40 transition-colors"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
-        <a href="https://www.instagram.com/timisoaratoastmasters/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-12 h-12 inline-flex items-center justify-center rounded-xl border border-[#4f7ba3]/35 bg-[#123a5e]/35 text-white/80 hover:text-white hover:border-white/40 transition-colors"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
-      </div>
+    <!-- Social CTA -->
+    <div class="flex flex-col sm:flex-row justify-center gap-3 mt-12 pt-10 border-t border-gray-200 scroll-fade">
+      <a href="https://www.facebook.com/timisoara.toastmasters/photos" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center justify-center gap-2.5 bg-[#1877F2] hover:bg-[#1665d8] text-white font-semibold text-sm px-6 py-3 rounded-full transition-all duration-200 hover:scale-105 shadow-md shadow-[#1877F2]/25">
+        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        <span data-i18n="gal-more-fb">Mai multe poze pe Facebook</span>
+      </a>
+      <a href="https://www.instagram.com/timisoaratoastmasters/" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center justify-center gap-2.5 text-white font-semibold text-sm px-6 py-3 rounded-full transition-all duration-200 hover:scale-105 shadow-md"
+         style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); box-shadow: 0 4px 15px rgba(220,39,67,.3);">
+        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        <span data-i18n="gal-more-ig">Mai multe poze pe Instagram</span>
+      </a>
     </div>
+
   </div>
 </section>
 
@@ -570,132 +550,68 @@
 
 <!-- ════════════════════ FOOTER ════════════════════ -->
 
-<footer class="bg-gradient-to-b from-[#002d47] to-[#001a2a] pt-8 pb-6 lg:pt-8 lg:pb-4">
+<footer class="bg-[#002d47] border-t border-white/5 pt-8 pb-5 lg:pt-6 lg:pb-4">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
-    <div class="grid grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.95fr)_minmax(0,1.25fr)] gap-x-6 gap-y-6 lg:gap-8 items-start pb-8 lg:pb-6 border-b border-white/10">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-10 lg:gap-12 items-start pb-5 lg:pb-1 border-b border-white/10">
 
-      <!-- Brand -->
-      <div class="col-span-2 lg:col-span-1 flex flex-col items-center text-center lg:items-start lg:text-left">
-        <div class="flex items-center gap-3 mb-4 lg:mb-3">
-          <img src="logo.webp" alt="Toastmasters" width="48" height="48" class="h-12 lg:h-10 w-auto object-contain" />
+      <div class="col-span-2 lg:col-span-2">
+        <div class="flex items-center gap-3 mb-2 lg:mb-2">
+          <img src="logo.webp" alt="Toastmasters" width="48" height="48" class="h-12 w-auto object-contain" />
           <div>
-            <div class="text-white font-bold text-lg lg:text-base leading-tight">Timișoara Toastmasters</div>
-            <div class="text-gold text-[10px] font-semibold tracking-widest uppercase">Where Leaders Are Made</div>
+            <div class="text-white font-bold text-lg leading-tight">Timișoara Toastmasters</div>
+            <div class="text-gold text-[10px] font-semibold tracking-widest uppercase">CLUB</div>
           </div>
         </div>
-        <p class="hidden sm:block text-white/50 text-sm lg:text-[13px] leading-relaxed lg:leading-snug max-w-sm mb-4 lg:mb-3" data-i18n="footer-desc">
-          Primul club Toastmasters fondat în România. Un spațiu sigur pentru practică săptămânală, feedback sincer și comunicare de impact.
+        <p class="hidden md:block text-white/50 text-sm leading-relaxed md:max-w-xl lg:max-w-2xl mb-2 lg:mb-2" data-i18n="footer-desc">
+          Clubul Timișoara Toastmasters, un spațiu sigur pentru practică, feedback și
+          creștere în comunicare și vorbit în public, parte din rețeaua globală Toastmasters International.
         </p>
-        <div class="flex flex-wrap justify-center gap-2.5 lg:gap-2">
-          <a href="https://www.instagram.com/timisoaratoastmasters/" target="_blank" rel="noopener" class="w-10 h-10 lg:w-8 lg:h-8 rounded-lg bg-white/[.06] social-btn flex items-center justify-center transition-colors" title="Instagram" aria-label="Instagram">
+        <div class="flex gap-3 mt-0">
+          <a href="https://www.instagram.com/timisoaratoastmasters/" target="_blank" class="w-10 h-10 rounded-full bg-white/10 social-btn flex items-center justify-center transition-colors" title="Instagram">
             <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
           </a>
-          <a href="https://www.facebook.com/timisoara.toastmasters/?locale=ro_RO" target="_blank" rel="noopener" class="w-10 h-10 lg:w-8 lg:h-8 rounded-lg bg-white/[.06] social-btn flex items-center justify-center transition-colors" title="Facebook" aria-label="Facebook">
+          <a href="https://www.facebook.com/timisoara.toastmasters/?locale=ro_RO" target="_blank" class="w-10 h-10 rounded-full bg-white/10 social-btn flex items-center justify-center transition-colors" title="Facebook">
             <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
           </a>
-          <a href="https://www.linkedin.com/company/toastmasters-timisoara/posts/?feedView=all" target="_blank" rel="noopener" class="w-10 h-10 lg:w-8 lg:h-8 rounded-lg bg-white/[.06] social-btn flex items-center justify-center transition-colors" title="LinkedIn" aria-label="LinkedIn">
-            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          <a href="https://www.linkedin.com/company/toastmasters-timisoara/posts/?feedView=all" target="_blank" class="w-10 h-10 rounded-full bg-white/10 social-btn flex items-center justify-center transition-colors" title="LinkedIn">
+            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
           </a>
-          <a href="https://chat.whatsapp.com/B7t3hyfuaZFIu7dw23QIRH" target="_blank" rel="noopener" class="w-10 h-10 lg:w-8 lg:h-8 rounded-lg bg-white/[.06] social-btn flex items-center justify-center transition-colors" title="WhatsApp" aria-label="WhatsApp">
+          <a href="https://chat.whatsapp.com/B7t3hyfuaZFIu7dw23QIRH" target="_blank" class="w-10 h-10 rounded-full bg-white/10 social-btn flex items-center justify-center transition-colors" title="WhatsApp">
             <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          </a>
-          <!-- TODO: link TikTok -->
-          <a href="#" class="w-10 h-10 lg:w-8 lg:h-8 rounded-lg bg-white/[.06] social-btn flex items-center justify-center transition-colors" title="TikTok" aria-label="TikTok">
-            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
-          </a>
-          <!-- TODO: link YouTube -->
-          <a href="#" class="w-10 h-10 lg:w-8 lg:h-8 rounded-lg bg-white/[.06] social-btn flex items-center justify-center transition-colors" title="YouTube" aria-label="YouTube">
-            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
           </a>
         </div>
       </div>
 
-      <!-- Navigare -->
-      <div class="col-span-2 lg:col-span-1 lg:flex lg:flex-col">
-        <p class="hidden lg:block text-white/90 font-bold text-xs mb-4 lg:mb-3 uppercase tracking-widest" data-i18n="footer-nav-title">Navigare</p>
-        <ul class="flex flex-wrap justify-center gap-x-5 gap-y-2 lg:justify-start lg:flex-col lg:flex-nowrap lg:gap-1.5">
-          <li><a href="/" class="footer-link text-white/50 text-sm lg:text-[13px] transition-colors" data-i18n="footer-nav-home">Acasă</a></li>
-          <li><a href="despre-noi" class="footer-link text-white/50 text-sm lg:text-[13px] transition-colors" data-i18n="footer-nav-about">Despre noi</a></li>
-          <li><a href="blog" class="footer-link text-white/50 text-sm lg:text-[13px] transition-colors" data-i18n="footer-nav-blog">Blog</a></li>
-          <li><a href="galerie" class="text-gold text-sm lg:text-[13px] font-semibold" data-i18n="footer-nav-gallery">Galerie</a></li>
-          <li><a href="contact" class="footer-link text-white/50 text-sm lg:text-[13px] transition-colors" data-i18n="footer-nav-contact">Contact</a></li>
+      <div>
+        <p class="text-white font-semibold text-sm mb-3 lg:mb-5 uppercase tracking-wider" data-i18n="footer-nav-title">Pagini utile</p>
+        <ul class="space-y-2 lg:space-y-3">
+          <li><a href="/"         class="footer-link text-white/50 text-sm transition-colors" data-i18n="footer-nav-home">Acasă</a></li>
+          <li><a href="despre-noi"    class="footer-link text-white/50 text-sm transition-colors" data-i18n="footer-nav-about">Despre noi</a></li>
+          <li><a href="galerie"       class="text-gold text-sm" data-i18n="footer-nav-gallery">Galerie</a></li>
+          <li><a href="contact" class="footer-link text-white/50 text-sm transition-colors" data-i18n="footer-nav-contact">Contact</a></li>
         </ul>
       </div>
 
-      <!-- Contact compact (mobil) -->
-      <div class="footer-mobile-info col-span-2 lg:hidden -mt-3 flex flex-col items-center gap-1.5 text-sm text-center">
-        <a href="mailto:toastmasterstimisoara1@gmail.com" class="flex items-center gap-2.5">
-          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          <span class="text-sky-300 font-semibold">toastmasterstimisoara1@gmail.com</span>
-        </a>
-        <p class="text-white/35 text-xs"><span data-i18n="footer-aff-district">District 231 · Divizia F · Aria 1</span> · Club #1269633</p>
-      </div>
-
-      <!-- Unde & Când -->
-      <div class="hidden lg:flex lg:flex-col">
-        <p class="text-white/90 font-bold text-xs mb-4 lg:mb-3 uppercase tracking-widest" data-i18n="footer-where-title">Unde &amp; când</p>
-        <div class="footer-where-rows grid grid-cols-2 gap-x-4 gap-y-4 lg:flex lg:flex-col lg:gap-2.5">
-        <a href="https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7" target="_blank" rel="noopener" class="group col-span-2 flex gap-3">
-            <svg class="w-4 h-4 mt-0.5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span>
-              <span class="block text-white text-sm lg:text-[13px] font-semibold group-hover:text-gold transition-colors" data-i18n="footer-where-venue">Clădirea ASIROM, etaj 8</span>
-              <span class="block text-white/50 text-sm lg:text-[13px]">Piața Consiliul Europei nr. 1</span>
-            </span>
-          </a>
-          <div class="flex gap-3">
-            <svg class="w-4 h-4 mt-0.5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>
-              <span class="block text-white text-sm lg:text-[13px] font-semibold" data-i18n="footer-when-day">În fiecare miercuri</span>
-              <span class="block text-white/50 text-sm lg:text-[13px]">19:30 – 21:00</span>
-            </span>
-          </div>
-          <div class="flex gap-3">
-            <svg class="w-4 h-4 mt-0.5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-            <span>
-              <span class="block text-white text-sm lg:text-[13px] font-semibold" data-i18n="footer-free-title">Intrare gratuită</span>
-              <span class="block text-white/50 text-sm lg:text-[13px]" data-i18n="footer-free-text">Invitații sunt mereu bineveniți</span>
-            </span>
-          </div>
-      </div>
-      </div>
-
-      <!-- Afiliere & Contact -->
-      <div class="hidden lg:flex lg:flex-col">
-        <p class="text-white/90 font-bold text-xs mb-4 lg:mb-3 uppercase tracking-widest" data-i18n="footer-aff-title">Afiliere &amp; contact</p>
-        <p class="text-white/50 text-sm" data-i18n="footer-aff-official">Club oficial Toastmasters International</p>
-        <p class="text-white/35 text-xs mt-1 mb-4 lg:mb-3">
-          <span data-i18n="footer-aff-district">District 231 · Divizia F · Aria 1</span> ·
-          <a href="https://www.toastmasters.org/Find-a-Club/01269633" target="_blank" rel="noopener" class="footer-link transition-colors">Club #1269633</a>
-        </p>
-        <a href="mailto:toastmasterstimisoara1@gmail.com" class="flex items-center gap-2.5 w-full max-w-sm rounded-xl bg-white/[.05] border border-white/10 hover:border-gold/40 px-4 py-3 lg:py-2.5 mb-2.5 lg:mb-2 transition-colors group">
-          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          <span class="text-sky-300 text-[13px] font-semibold truncate group-hover:text-gold transition-colors">toastmasterstimisoara1@gmail.com</span>
-        </a>
-        <a href="https://chat.whatsapp.com/B7t3hyfuaZFIu7dw23QIRH" target="_blank" rel="noopener" class="hidden lg:flex items-center gap-2.5 w-full max-w-sm rounded-xl bg-emerald-500/10 border border-emerald-500/25 hover:border-emerald-400/60 px-4 py-3 lg:py-2.5 transition-colors">
-          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-          <span class="text-emerald-400 text-[13px] font-semibold" data-i18n="footer-aff-whatsapp">Comunitatea WhatsApp a clubului</span>
-        </a>
+      <div>
+        <p class="text-white font-semibold text-sm mb-3 lg:mb-5 uppercase tracking-wider" data-i18n="footer-legal-title">Legal</p>
+        <ul class="space-y-2 lg:space-y-3">
+          <li><a href="cookies#politica-cookies" class="footer-link text-white/50 text-sm transition-colors" data-i18n="footer-legal-cookies">Politică cookies</a></li>
+          <li><a href="cookies#confidentialitate" class="footer-link text-white/50 text-sm transition-colors" data-i18n="footer-legal-privacy">Politică confidențialitate</a></li>
+          <li><a href="cookies#gdpr" class="footer-link text-white/50 text-sm transition-colors" data-i18n="footer-legal-gdpr">GDPR</a></li>
+        </ul>
       </div>
     </div>
-
-    <!-- Subsol -->
-    <div class="pt-5 lg:pt-3 flex flex-col-reverse md:flex-row items-center justify-between gap-3 md:gap-4 text-center">
-      <p class="text-white/40 text-xs flex flex-wrap items-center justify-center gap-1.5">
-        <span data-i18n="footer-copyright">© 2026 Timișoara Toastmasters. Toate drepturile rezervate.</span>
+    <div class="pt-4 lg:pt-5 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
+      <p class="text-white/50 text-xs" data-i18n="footer-copyright">© 2026 Timișoara Toastmasters Club. Toate drepturile rezervate.</p>
+      <p class="text-white/50 text-xs flex items-center gap-1.5">
+        <span data-i18n="footer-network">Parte din rețeaua globală</span> <span class="text-gold/60">Toastmasters International</span>
         <span class="relative group">
           <button aria-label="Disclaimer" class="w-3.5 h-3.5 rounded-full border border-white/20 text-white/30 hover:text-white/60 hover:border-white/40 flex items-center justify-center transition-colors leading-none text-[9px] font-bold cursor-default">i</button>
-          <span class="pointer-events-none absolute bottom-full right-0 md:right-auto md:left-0 mb-2 w-64 sm:w-72 bg-[#001e2f] border border-white/10 text-white/50 text-[10px] leading-relaxed rounded-lg px-3 py-2.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 shadow-xl z-50 text-left">
+          <span class="pointer-events-none absolute bottom-full right-0 mb-2 w-72 bg-[#001e2f] border border-white/10 text-white/50 text-[10px] leading-relaxed rounded-lg px-3 py-2.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 shadow-xl z-50">
             <span data-i18n="footer-disclaimer">Informațiile de pe acest site sunt destinate exclusiv membrilor Toastmasters, pentru activități Toastmasters. Acestea nu pot fi utilizate pentru solicitări sau distribuirea de materiale și informații non-Toastmasters.</span>
           </span>
         </span>
       </p>
-      <nav class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs" aria-label="Legal">
-        <a href="cookies#politica-cookies" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-cookies">Politică cookies</a>
-        <span class="w-1 h-1 rounded-full bg-white/20" aria-hidden="true"></span>
-        <a href="cookies#stocare" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-privacy">Confidențialitate</a>
-        <span class="w-1 h-1 rounded-full bg-white/20" aria-hidden="true"></span>
-        <a href="cookies#gdpr" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-gdpr">GDPR</a>
-      </nav>
     </div>
   </div>
 </footer>
@@ -738,903 +654,10 @@ const galleryData = {
   sedinte: [
     // ── Adaugă ședințe noi deasupra acestei linii ──
     {
-      title:    'Ședința din 25 Noiembrie 2026',
-      date:     '25 Noiembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_9474_v3hg0y',
-      stack:    ['IMG_9565_fppr4n', 'IMG_9621_zcbkq8'],
-      moment:   'IMG_9688_cz8bfa',
-      photos: [
-        { src: 'IMG_9429_cnicx9', caption: '' },
-        { src: 'IMG_9436_rvnjm5', caption: '' },
-        { src: 'IMG_9446_srjuaj', caption: '' },
-        { src: 'IMG_9453_svvbcx', caption: '' },
-        { src: 'IMG_9457_aj0bkh', caption: '' },
-        { src: 'IMG_9466_pfahpa', caption: '' },
-        { src: 'IMG_9474_v3hg0y', caption: '' },
-        { src: 'IMG_9484_yevcum', caption: '' },
-        { src: 'IMG_9487_jzbpjj', caption: '' },
-        { src: 'IMG_9495_ojxdl3', caption: '' },
-        { src: 'IMG_9499_ebaero', caption: '' },
-        { src: 'IMG_9506_hhmxqa', caption: '' },
-        { src: 'IMG_9507_iv6wwk', caption: '' },
-        { src: 'IMG_9515_nykpp9', caption: '' },
-        { src: 'IMG_9521_kgb2id', caption: '' },
-        { src: 'IMG_9524_kicclp', caption: '' },
-        { src: 'IMG_9538_nnenpo', caption: '' },
-        { src: 'IMG_9544_zjlsoe', caption: '' },
-        { src: 'IMG_9546_gpnsk3', caption: '' },
-        { src: 'IMG_9549_reqljo', caption: '' },
-        { src: 'IMG_9557_svut1c', caption: '' },
-        { src: 'IMG_9562_he9ior', caption: '' },
-        { src: 'IMG_9565_fppr4n', caption: '' },
-        { src: 'IMG_9566_yui5fc', caption: '' },
-        { src: 'IMG_9578_sfixck', caption: '' },
-        { src: 'IMG_9581_kg6evm', caption: '' },
-        { src: 'IMG_9587_glogxu', caption: '' },
-        { src: 'IMG_9589_bmqsgr', caption: '' },
-        { src: 'IMG_9592_z33suk', caption: '' },
-        { src: 'IMG_9603_cfydnr', caption: '' },
-        { src: 'IMG_9604_mhtgni', caption: '' },
-        { src: 'IMG_9613_au4smq', caption: '' },
-        { src: 'IMG_9621_zcbkq8', caption: '' },
-        { src: 'IMG_9631_muchbi', caption: '' },
-        { src: 'IMG_9642_v9lh7b', caption: '' },
-        { src: 'IMG_9645_zra7rx', caption: '' },
-        { src: 'IMG_9654_dv3e21', caption: '' },
-        { src: 'IMG_9659_sfvvqj', caption: '' },
-        { src: 'IMG_9663_mgg0ej', caption: '' },
-        { src: 'IMG_9673_fvloiv', caption: '' },
-        { src: 'IMG_9681_qj3azi', caption: '' },
-        { src: 'IMG_9685_jgqmgd', caption: '' },
-        { src: 'IMG_9686_cr7mh1', caption: '' },
-        { src: 'IMG_9688_cz8bfa', caption: '' },
-        { src: 'IMG_9691_gmkjhv', caption: '' },
-        { src: 'IMG_9692_i9q3ih', caption: '' },
-        { src: 'IMG_9694_d7qgfs', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 18 Noiembrie 2026',
-      date:     '18 Noiembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_9213_en5t2f',
-      stack:    ['IMG_9259_vjw2dk', 'IMG_9318_ngncss'],
-      moment:   'IMG_9298_rueyqu',
-      photos: [
-        { src: 'IMG_9184_w1pj1i', caption: '' },
-        { src: 'IMG_9188_izwbjm', caption: '' },
-        { src: 'IMG_9190_jpnk8h', caption: '' },
-        { src: 'IMG_9194_pnygqb', caption: '' },
-        { src: 'IMG_9199_g21gac', caption: '' },
-        { src: 'IMG_9206_uuxgtj', caption: '' },
-        { src: 'IMG_9208_i3unpo', caption: '' },
-        { src: 'IMG_9213_en5t2f', caption: '' },
-        { src: 'IMG_9225_auk2zg', caption: '' },
-        { src: 'IMG_9226_oiwixv', caption: '' },
-        { src: 'IMG_9233_rvhsyu', caption: '' },
-        { src: 'IMG_9239_at6wxt', caption: '' },
-        { src: 'IMG_9244_xqqg1n', caption: '' },
-        { src: 'IMG_9245_sl90d7', caption: '' },
-        { src: 'IMG_9252_ggjnzj', caption: '' },
-        { src: 'IMG_9255_b7ccoi', caption: '' },
-        { src: 'IMG_9259_vjw2dk', caption: '' },
-        { src: 'IMG_9262_se5gnc', caption: '' },
-        { src: 'IMG_9273_vtr4px', caption: '' },
-        { src: 'IMG_9282_zuil2p', caption: '' },
-        { src: 'IMG_9292_mh7ivm', caption: '' },
-        { src: 'IMG_9298_rueyqu', caption: '' },
-        { src: 'IMG_9305_e6yqsr', caption: '' },
-        { src: 'IMG_9307_kkhjlr', caption: '' },
-        { src: 'IMG_9312_hsk7bk', caption: '' },
-        { src: 'IMG_9318_ngncss', caption: '' },
-        { src: 'IMG_9325_yytmjj', caption: '' },
-        { src: 'IMG_9328_xb1hjh', caption: '' },
-        { src: 'IMG_9334_xqbmgi', caption: '' },
-        { src: 'IMG_9338_hbn16g', caption: '' },
-        { src: 'IMG_9341_ffukli', caption: '' },
-        { src: 'IMG_9343_ha01z3', caption: '' },
-        { src: 'IMG_9345_aqrhfh', caption: '' },
-        { src: 'IMG_9349_gkgiiy', caption: '' },
-        { src: 'IMG_9361_p5tdef', caption: '' },
-        { src: 'IMG_9362_lgkeq9', caption: '' },
-        { src: 'IMG_9378_mf2fg6', caption: '' },
-        { src: 'IMG_9382_bvalws', caption: '' },
-        { src: 'IMG_9398_znaiap', caption: '' },
-        { src: 'IMG_9410_srw6es', caption: '' },
-        { src: 'IMG_9416_sypmwe', caption: '' },
-        { src: 'IMG_9418_pwsv7b', caption: '' },
-        { src: 'IMG_9426_f74i3s', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 11 Noiembrie 2026',
-      date:     '11 Noiembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_8846_wtkxfi',
-      stack:    ['IMG_8892_xclgwy', 'IMG_8944_huwvst'],
-      moment:   'IMG_9048_e1wccr',
-      photos: [
-        { src: 'IMG_8826_qmccmx', caption: '' },
-        { src: 'IMG_8828_qvfhgx', caption: '' },
-        { src: 'IMG_8832_eik6fy', caption: '' },
-        { src: 'IMG_8834_lwkc5e', caption: '' },
-        { src: 'IMG_8837_lwotav', caption: '' },
-        { src: 'IMG_8843_xmdgj0', caption: '' },
-        { src: 'IMG_8846_wtkxfi', caption: '' },
-        { src: 'IMG_8847_bkee7l', caption: '' },
-        { src: 'IMG_8850_q1qtqg', caption: '' },
-        { src: 'IMG_8852_sm3rz0', caption: '' },
-        { src: 'IMG_8858_rgh7ny', caption: '' },
-        { src: 'IMG_8863_w4uzrt', caption: '' },
-        { src: 'IMG_8868_k9fnkz', caption: '' },
-        { src: 'IMG_8871_nb0c52', caption: '' },
-        { src: 'IMG_8875_xbr7sq', caption: '' },
-        { src: 'IMG_8879_esclq4', caption: '' },
-        { src: 'IMG_8882_xs9oqh', caption: '' },
-        { src: 'IMG_8885_sskbew', caption: '' },
-        { src: 'IMG_8892_xclgwy', caption: '' },
-        { src: 'IMG_8894_pelylg', caption: '' },
-        { src: 'IMG_8899_sv1ole', caption: '' },
-        { src: 'IMG_8900_dbdjqf', caption: '' },
-        { src: 'IMG_8912_vrklhe', caption: '' },
-        { src: 'IMG_8914_fsza6f', caption: '' },
-        { src: 'IMG_8923_eybcsj', caption: '' },
-        { src: 'IMG_8929_njv9kz', caption: '' },
-        { src: 'IMG_8930_rcjs6l', caption: '' },
-        { src: 'IMG_8933_r7wbnn', caption: '' },
-        { src: 'IMG_8937_ieqfbj', caption: '' },
-        { src: 'IMG_8939_pldgpz', caption: '' },
-        { src: 'IMG_8944_huwvst', caption: '' },
-        { src: 'IMG_8946_lglepj', caption: '' },
-        { src: 'IMG_8948_rciuec', caption: '' },
-        { src: 'IMG_8959_djbfc6', caption: '' },
-        { src: 'IMG_8963_bjlohy', caption: '' },
-        { src: 'IMG_8965_xhrz0i', caption: '' },
-        { src: 'IMG_8968_kg1vxx', caption: '' },
-        { src: 'IMG_8970_gyabvz', caption: '' },
-        { src: 'IMG_8979_nlcec6', caption: '' },
-        { src: 'IMG_8990_r7yd45', caption: '' },
-        { src: 'IMG_8993_dapesz', caption: '' },
-        { src: 'IMG_8996_zbnkkj', caption: '' },
-        { src: 'IMG_9000_kn7ds5', caption: '' },
-        { src: 'IMG_9002_pl5sep', caption: '' },
-        { src: 'IMG_9005_vqtldo', caption: '' },
-        { src: 'IMG_9008_ymbapm', caption: '' },
-        { src: 'IMG_9019_rcv8kk', caption: '' },
-        { src: 'IMG_9023_wxauit', caption: '' },
-        { src: 'IMG_9028_u55meq', caption: '' },
-        { src: 'IMG_9030_zpovcv', caption: '' },
-        { src: 'IMG_9032_cz3amt', caption: '' },
-        { src: 'IMG_9045_mgbbne', caption: '' },
-        { src: 'IMG_9048_e1wccr', caption: '' },
-        { src: 'IMG_9051_jwoie7', caption: '' },
-        { src: 'IMG_9056_jkqqrz', caption: '' },
-        { src: 'IMG_9059_qff1ap', caption: '' },
-        { src: 'IMG_9067_dodxba', caption: '' },
-        { src: 'IMG_9070_jkqb7d', caption: '' },
-        { src: 'IMG_9072_qzb0nj', caption: '' },
-        { src: 'IMG_9079_cvg7zp', caption: '' },
-        { src: 'IMG_9081_ce1f42', caption: '' },
-        { src: 'IMG_9085_v2xjbt', caption: '' },
-        { src: 'IMG_9089_htw8i8', caption: '' },
-        { src: 'IMG_9090_lgndcn', caption: '' },
-        { src: 'IMG_9096_s4kkap', caption: '' },
-        { src: 'IMG_9100_kd7alq', caption: '' },
-        { src: 'IMG_9103_g6fx1k', caption: '' },
-        { src: 'IMG_9106_tm0hpk', caption: '' },
-        { src: 'IMG_9109_auurli', caption: '' },
-        { src: 'IMG_9112_qlwqfi', caption: '' },
-        { src: 'IMG_9118_dspst0', caption: '' },
-        { src: 'IMG_9123_qlyh1x', caption: '' },
-        { src: 'IMG_9126_pgmbjo', caption: '' },
-        { src: 'IMG_9131_cwdpzp', caption: '' },
-        { src: 'IMG_9133_rqrdxr', caption: '' },
-        { src: 'IMG_9138_lmyhma', caption: '' },
-        { src: 'IMG_9140_zjpb6m', caption: '' },
-        { src: 'IMG_9141_shxcob', caption: '' },
-        { src: 'IMG_9143_bnmbir', caption: '' },
-        { src: 'IMG_9145_jnewyj', caption: '' },
-        { src: 'IMG_9149_ew0gj8', caption: '' },
-        { src: 'IMG_9151_fq2dos', caption: '' },
-        { src: 'IMG_9154_wagjuu', caption: '' },
-        { src: 'IMG_9157_wwkmju', caption: '' },
-        { src: 'IMG_9168_oilrl8', caption: '' },
-        { src: 'IMG_9171_ejduid', caption: '' },
-        { src: 'IMG_9174_uzft6r', caption: '' },
-        { src: 'IMG_9177_o3g8da', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 4 Noiembrie 2026',
-      date:     '4 Noiembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_8584_jywx1t',
-      stack:    ['IMG_8617_h072jc', 'IMG_8719_aonl4j'],
-      moment:   'IMG_8648_pegchq',
-      photos: [
-        { src: 'IMG_8570_eo4qmq', caption: '' },
-        { src: 'IMG_8573_zyxcss', caption: '' },
-        { src: 'IMG_8577_ucen2v', caption: '' },
-        { src: 'IMG_8578_si3l2c', caption: '' },
-        { src: 'IMG_8580_yk5v6l', caption: '' },
-        { src: 'IMG_8582_wmyzpc', caption: '' },
-        { src: 'IMG_8584_jywx1t', caption: '' },
-        { src: 'IMG_8591_gbdl4b', caption: '' },
-        { src: 'IMG_8594_uqztuv', caption: '' },
-        { src: 'IMG_8595_pyqgog', caption: '' },
-        { src: 'IMG_8598_uw8yvz', caption: '' },
-        { src: 'IMG_8606_ye296o', caption: '' },
-        { src: 'IMG_8610_i9cqii', caption: '' },
-        { src: 'IMG_8612_qa2vid', caption: '' },
-        { src: 'IMG_8617_h072jc', caption: '' },
-        { src: 'IMG_8620_nm10f8', caption: '' },
-        { src: 'IMG_8622_edkk5u', caption: '' },
-        { src: 'IMG_8625_abxac9', caption: '' },
-        { src: 'IMG_8626_rpc9gz', caption: '' },
-        { src: 'IMG_8629_or2z5i', caption: '' },
-        { src: 'IMG_8632_dhjckm', caption: '' },
-        { src: 'IMG_8639_q7bdzb', caption: '' },
-        { src: 'IMG_8643_e0wzok', caption: '' },
-        { src: 'IMG_8646_shzqu4', caption: '' },
-        { src: 'IMG_8648_pegchq', caption: '' },
-        { src: 'IMG_8649_s4jlhc', caption: '' },
-        { src: 'IMG_8651_ewklke', caption: '' },
-        { src: 'IMG_8668_gsfwr0', caption: '' },
-        { src: 'IMG_8672_dis9ri', caption: '' },
-        { src: 'IMG_8674_wvydbp', caption: '' },
-        { src: 'IMG_8678_anqga9', caption: '' },
-        { src: 'IMG_8682_rrgybo', caption: '' },
-        { src: 'IMG_8684_exfe08', caption: '' },
-        { src: 'IMG_8694_glowlv', caption: '' },
-        { src: 'IMG_8696_a1xkjj', caption: '' },
-        { src: 'IMG_8700_qhhkhp', caption: '' },
-        { src: 'IMG_8707_ld4efl', caption: '' },
-        { src: 'IMG_8719_aonl4j', caption: '' },
-        { src: 'IMG_8725_s68mni', caption: '' },
-        { src: 'IMG_8727_moq4mp', caption: '' },
-        { src: 'IMG_8729_qt5qva', caption: '' },
-        { src: 'IMG_8737_pxheu9', caption: '' },
-        { src: 'IMG_8744_tetqde', caption: '' },
-        { src: 'IMG_8745_zfqfcz', caption: '' },
-        { src: 'IMG_8747_kl71vm', caption: '' },
-        { src: 'IMG_8751_wy2gy6', caption: '' },
-        { src: 'IMG_8752_z31f7z', caption: '' },
-        { src: 'IMG_8755_oiskkg', caption: '' },
-        { src: 'IMG_8758_d5kilp', caption: '' },
-        { src: 'IMG_8764_kqdczp', caption: '' },
-        { src: 'IMG_8766_sch6y5', caption: '' },
-        { src: 'IMG_8772_i1wktu', caption: '' },
-        { src: 'IMG_8781_uvvgf7', caption: '' },
-        { src: 'IMG_8784_fmwgy4', caption: '' },
-        { src: 'IMG_8786_oyrq0w', caption: '' },
-        { src: 'IMG_8793_wi6ufd', caption: '' },
-        { src: 'IMG_8798_sdms2o', caption: '' },
-        { src: 'IMG_8803_jvh4dm', caption: '' },
-        { src: 'IMG_8807_jsyand', caption: '' },
-        { src: 'IMG_8813_ixiaj1', caption: '' },
-        { src: 'IMG_8814_tgc3dv', caption: '' },
-        { src: 'IMG_8815_xgmfry', caption: '' },
-        { src: 'IMG_8822_jkz8mi', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 28 Octombrie 2026',
-      date:     '28 Octombrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_8223_mhptbs',
-      stack:    ['IMG_8434_tsg7mr', 'IMG_8361_qdhxnv'],
-      moment:   'IMG_8501_aevdjy',
-      photos: [
-        { src: 'IMG_8180_k5qfzu', caption: '' },
-        { src: 'IMG_8183_jxcve4', caption: '' },
-        { src: 'IMG_8186_b1poch', caption: '' },
-        { src: 'IMG_8191_wjc7zg', caption: '' },
-        { src: 'IMG_8199_f9szim', caption: '' },
-        { src: 'IMG_8202_uwxdk4', caption: '' },
-        { src: 'IMG_8203_awmhhw', caption: '' },
-        { src: 'IMG_8209_fsliem', caption: '' },
-        { src: 'IMG_8212_tjm9dz', caption: '' },
-        { src: 'IMG_8221_cnwypg', caption: '' },
-        { src: 'IMG_8223_mhptbs', caption: '' },
-        { src: 'IMG_8225_wftyee', caption: '' },
-        { src: 'IMG_8229_jc4mwa', caption: '' },
-        { src: 'IMG_8234_a6ecsj', caption: '' },
-        { src: 'IMG_8238_bigglt', caption: '' },
-        { src: 'IMG_8239_ptp93e', caption: '' },
-        { src: 'IMG_8242_gffrib', caption: '' },
-        { src: 'IMG_8247_tofywc', caption: '' },
-        { src: 'IMG_8254_mi9ktm', caption: '' },
-        { src: 'IMG_8262_teiryh', caption: '' },
-        { src: 'IMG_8265_glpydo', caption: '' },
-        { src: 'IMG_8266_ygvwp2', caption: '' },
-        { src: 'IMG_8270_cbtuv6', caption: '' },
-        { src: 'IMG_8272_fodbtb', caption: '' },
-        { src: 'IMG_8273_u1iwlk', caption: '' },
-        { src: 'IMG_8274_ofimf3', caption: '' },
-        { src: 'IMG_8280_ytp2ae', caption: '' },
-        { src: 'IMG_8284_ltbjhb', caption: '' },
-        { src: 'IMG_8288_aois9x', caption: '' },
-        { src: 'IMG_8290_i2uodf', caption: '' },
-        { src: 'IMG_8296_gsfzbh', caption: '' },
-        { src: 'IMG_8298_molpat', caption: '' },
-        { src: 'IMG_8300_ankfwe', caption: '' },
-        { src: 'IMG_8303_xtw3jt', caption: '' },
-        { src: 'IMG_8309_b7m6lh', caption: '' },
-        { src: 'IMG_8312_nklutr', caption: '' },
-        { src: 'IMG_8316_blrwwp', caption: '' },
-        { src: 'IMG_8319_skwjwl', caption: '' },
-        { src: 'IMG_8328_nrlngm', caption: '' },
-        { src: 'IMG_8330_jaaykc', caption: '' },
-        { src: 'IMG_8341_dmacr1', caption: '' },
-        { src: 'IMG_8343_z2rocn', caption: '' },
-        { src: 'IMG_8347_e7k6sb', caption: '' },
-        { src: 'IMG_8349_inzohb', caption: '' },
-        { src: 'IMG_8357_tllj6a', caption: '' },
-        { src: 'IMG_8361_qdhxnv', caption: '' },
-        { src: 'IMG_8363_py50fe', caption: '' },
-        { src: 'IMG_8364_y4meba', caption: '' },
-        { src: 'IMG_8365_jebcgn', caption: '' },
-        { src: 'IMG_8367_rtz17b', caption: '' },
-        { src: 'IMG_8374_wpc1ku', caption: '' },
-        { src: 'IMG_8380_jj4vfn', caption: '' },
-        { src: 'IMG_8385_gr8aev', caption: '' },
-        { src: 'IMG_8391_xf05fh', caption: '' },
-        { src: 'IMG_8399_ebcfe5', caption: '' },
-        { src: 'IMG_8403_sjnshk', caption: '' },
-        { src: 'IMG_8407_pkpewg', caption: '' },
-        { src: 'IMG_8413_dczqbl', caption: '' },
-        { src: 'IMG_8417_addozs', caption: '' },
-        { src: 'IMG_8418_knl8aa', caption: '' },
-        { src: 'IMG_8424_s47yjt', caption: '' },
-        { src: 'IMG_8428_kok3qn', caption: '' },
-        { src: 'IMG_8432_k1pvga', caption: '' },
-        { src: 'IMG_8434_tsg7mr', caption: '' },
-        { src: 'IMG_8437_dyidp3', caption: '' },
-        { src: 'IMG_8440_w5cmyo', caption: '' },
-        { src: 'IMG_8443_q4uwl7', caption: '' },
-        { src: 'IMG_8444_a4fczr', caption: '' },
-        { src: 'IMG_8448_nbcqbl', caption: '' },
-        { src: 'IMG_8453_bqslaw', caption: '' },
-        { src: 'IMG_8458_sd9ks3', caption: '' },
-        { src: 'IMG_8466_xqwgbb', caption: '' },
-        { src: 'IMG_8468_g6ewah', caption: '' },
-        { src: 'IMG_8472_oa7mtk', caption: '' },
-        { src: 'IMG_8473_antkzs', caption: '' },
-        { src: 'IMG_8481_zlmsiw', caption: '' },
-        { src: 'IMG_8486_dwzhdd', caption: '' },
-        { src: 'IMG_8489_gtsqji', caption: '' },
-        { src: 'IMG_8490_wexe9l', caption: '' },
-        { src: 'IMG_8496_hmhlct', caption: '' },
-        { src: 'IMG_8500_ydibbn', caption: '' },
-        { src: 'IMG_8501_aevdjy', caption: '' },
-        { src: 'IMG_8502_bjbqmj', caption: '' },
-        { src: 'IMG_8503_ko5i1v', caption: '' },
-        { src: 'IMG_8505_nonbom', caption: '' },
-        { src: 'IMG_8506_z6sojt', caption: '' },
-        { src: 'IMG_8511_ebz6oz', caption: '' },
-        { src: 'IMG_8517_vmouot', caption: '' },
-        { src: 'IMG_8519_ma6i1k', caption: '' },
-        { src: 'IMG_8521_xer4bg', caption: '' },
-        { src: 'IMG_8525_yamewt', caption: '' },
-        { src: 'IMG_8528_s2u7uh', caption: '' },
-        { src: 'IMG_8533_kst4zr', caption: '' },
-        { src: 'IMG_8536_ydfcfg', caption: '' },
-        { src: 'IMG_8543_fu7kc5', caption: '' },
-        { src: 'IMG_8545_fg00h0', caption: '' },
-        { src: 'IMG_8548_sisawk', caption: '' },
-        { src: 'IMG_8556_olvvss', caption: '' },
-        { src: 'IMG_8560_xamtnx', caption: '' },
-        { src: 'IMG_8563_auaijz', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 21 Octombrie 2026',
-      date:     '21 Octombrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_7882_yogbqe',
-      stack:    ['IMG_7921_vpmk8p', 'IMG_8003_nrbym9'],
-      moment:   'IMG_8065_sv3glr',
-      photos: [
-        { src: 'IMG_7847_vsc1s4', caption: '' },
-        { src: 'IMG_7856_mhqtj1', caption: '' },
-        { src: 'IMG_7867_qny4w1', caption: '' },
-        { src: 'IMG_7872_snsu6q', caption: '' },
-        { src: 'IMG_7877_z99jmi', caption: '' },
-        { src: 'IMG_7882_yogbqe', caption: '' },
-        { src: 'IMG_7891_colqr3', caption: '' },
-        { src: 'IMG_7894_k5o3aj', caption: '' },
-        { src: 'IMG_7904_kvxsha', caption: '' },
-        { src: 'IMG_7906_wgbclv', caption: '' },
-        { src: 'IMG_7917_w9pfuw', caption: '' },
-        { src: 'IMG_7919_yqv2h1', caption: '' },
-        { src: 'IMG_7921_vpmk8p', caption: '' },
-        { src: 'IMG_7928_qw8e4r', caption: '' },
-        { src: 'IMG_7930_y9akny', caption: '' },
-        { src: 'IMG_7934_zkgcgo', caption: '' },
-        { src: 'IMG_7940_jugtmg', caption: '' },
-        { src: 'IMG_7945_wthruo', caption: '' },
-        { src: 'IMG_7947_dw6pls', caption: '' },
-        { src: 'IMG_7954_o2go93', caption: '' },
-        { src: 'IMG_7960_tjppr4', caption: '' },
-        { src: 'IMG_7962_fgwdav', caption: '' },
-        { src: 'IMG_7972_ps1dzd', caption: '' },
-        { src: 'IMG_7974_cchqg7', caption: '' },
-        { src: 'IMG_7980_srsmjr', caption: '' },
-        { src: 'IMG_7983_kwhgiu', caption: '' },
-        { src: 'IMG_7987_ezb1nm', caption: '' },
-        { src: 'IMG_7997_aimaud', caption: '' },
-        { src: 'IMG_8003_nrbym9', caption: '' },
-        { src: 'IMG_8004_tobswb', caption: '' },
-        { src: 'IMG_8007_fedxl9', caption: '' },
-        { src: 'IMG_8012_b1mq78', caption: '' },
-        { src: 'IMG_8015_djfem9', caption: '' },
-        { src: 'IMG_8020_zf7iga', caption: '' },
-        { src: 'IMG_8024_iginmo', caption: '' },
-        { src: 'IMG_8029_vykrkf', caption: '' },
-        { src: 'IMG_8037_spsjwg', caption: '' },
-        { src: 'IMG_8040_c9djez', caption: '' },
-        { src: 'IMG_8046_lyoyl2', caption: '' },
-        { src: 'IMG_8057_cptsft', caption: '' },
-        { src: 'IMG_8062_clqcvw', caption: '' },
-        { src: 'IMG_8065_sv3glr', caption: '' },
-        { src: 'IMG_8066_xut0kb', caption: '' },
-        { src: 'IMG_8074_u3ylaq', caption: '' },
-        { src: 'IMG_8081_kfquyf', caption: '' },
-        { src: 'IMG_8094_mhgj9y', caption: '' },
-        { src: 'IMG_8099_jf6kdg', caption: '' },
-        { src: 'IMG_8104_mhie9b', caption: '' },
-        { src: 'IMG_8109_o09yen', caption: '' },
-        { src: 'IMG_8113_f0hakk', caption: '' },
-        { src: 'IMG_8118_efc6r6', caption: '' },
-        { src: 'IMG_8122_dq42y8', caption: '' },
-        { src: 'IMG_8129_u7gil6', caption: '' },
-        { src: 'IMG_8132_rqeiwj', caption: '' },
-        { src: 'IMG_8140_sqcenq', caption: '' },
-        { src: 'IMG_8147_oxqglc', caption: '' },
-        { src: 'IMG_8150_asicrr', caption: '' },
-        { src: 'IMG_8154_yucwvc', caption: '' },
-        { src: 'IMG_8156_ryqki8', caption: '' },
-        { src: 'IMG_8159_k6jdgf', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 14 Octombrie 2026',
-      date:     '14 Octombrie 2026',
-      location: 'Timișoara',
-      cover:    '483B2477_wt1ycq',
-      stack:    ['483B2506_jftjmi', '483B2720_euid3i'],
-      moment:   '483B2685_syokcm',
-      photos: [
-        { src: '483B2464_mwodcj', caption: '' },
-        { src: '483B2469_ublzxp', caption: '' },
-        { src: '483B2472_lhvjyj', caption: '' },
-        { src: '483B2475_zyggjo', caption: '' },
-        { src: '483B2476_aiixr3', caption: '' },
-        { src: '483B2477_wt1ycq', caption: '' },
-        { src: '483B2484_ruawop', caption: '' },
-        { src: '483B2488_flrh1f', caption: '' },
-        { src: '483B2491_idtfup', caption: '' },
-        { src: '483B2492_bccafe', caption: '' },
-        { src: '483B2495_kcctg5', caption: '' },
-        { src: '483B2502_r5lfqs', caption: '' },
-        { src: '483B2506_jftjmi', caption: '' },
-        { src: '483B2508_b3yixg', caption: '' },
-        { src: '483B2512_asymry', caption: '' },
-        { src: '483B2515_tt4s8n', caption: '' },
-        { src: '483B2521_vlj5ir', caption: '' },
-        { src: '483B2527_pavce2', caption: '' },
-        { src: '483B2557_crzjjf', caption: '' },
-        { src: '483B2564_hrxrmu', caption: '' },
-        { src: '483B2567_fe7xbo', caption: '' },
-        { src: '483B2570_f4gr8k', caption: '' },
-        { src: '483B2575_uapvbo', caption: '' },
-        { src: '483B2577_c0x0ed', caption: '' },
-        { src: '483B2580_rfq8yv', caption: '' },
-        { src: '483B2588_uzrrct', caption: '' },
-        { src: '483B2593_kjnfze', caption: '' },
-        { src: '483B2611_pdplck', caption: '' },
-        { src: '483B2612_cmtyou', caption: '' },
-        { src: '483B2613_qsk2zg', caption: '' },
-        { src: '483B2621_ka26hb', caption: '' },
-        { src: '483B2622_kf422n', caption: '' },
-        { src: '483B2627_zq2i0l', caption: '' },
-        { src: '483B2628_pv6atl', caption: '' },
-        { src: '483B2632_b4cgua', caption: '' },
-        { src: '483B2634_utxvoj', caption: '' },
-        { src: '483B2637_cfryvz', caption: '' },
-        { src: '483B2639_dxahsy', caption: '' },
-        { src: '483B2640_fgyiou', caption: '' },
-        { src: '483B2643_psujfy', caption: '' },
-        { src: '483B2648_l99uvo', caption: '' },
-        { src: '483B2651_hroxbl', caption: '' },
-        { src: '483B2652_caaf0q', caption: '' },
-        { src: '483B2653_hpogpr', caption: '' },
-        { src: '483B2659_lhtzic', caption: '' },
-        { src: '483B2663_kggluf', caption: '' },
-        { src: '483B2668_gi3vuz', caption: '' },
-        { src: '483B2670_hyrw9n', caption: '' },
-        { src: '483B2673_wrtemv', caption: '' },
-        { src: '483B2675_vaumei', caption: '' },
-        { src: '483B2677_bwgtpf', caption: '' },
-        { src: '483B2679_gqwlty', caption: '' },
-        { src: '483B2682_ywyeno', caption: '' },
-        { src: '483B2685_syokcm', caption: '' },
-        { src: '483B2687_inibn4', caption: '' },
-        { src: '483B2689_mxzqer', caption: '' },
-        { src: '483B2693_kbkqnl', caption: '' },
-        { src: '483B2698_cgjvb2', caption: '' },
-        { src: '483B2702_lsyzou', caption: '' },
-        { src: '483B2706_sivmvg', caption: '' },
-        { src: '483B2711_rndo33', caption: '' },
-        { src: '483B2715_lkudqi', caption: '' },
-        { src: '483B2717_qyzdsb', caption: '' },
-        { src: '483B2720_euid3i', caption: '' },
-        { src: '483B2722_jdsiym', caption: '' },
-        { src: '483B2723_dqnvpm', caption: '' },
-        { src: '483B2731_olgyau', caption: '' },
-        { src: '483B2733_hgnpnw', caption: '' },
-        { src: '483B2740_opoh86', caption: '' },
-        { src: '483B2747_vissnh', caption: '' },
-        { src: '483B2751_rro7da', caption: '' },
-        { src: '483B2753_m30wvj', caption: '' },
-        { src: '483B2759_tvveyk', caption: '' },
-        { src: '483B2761_uhi8at', caption: '' },
-        { src: '483B2764_hbjuar', caption: '' },
-        { src: '483B2765_iyreqp', caption: '' },
-        { src: '483B2767_ektrmy', caption: '' },
-        { src: '483B2771_ggtwi7', caption: '' },
-        { src: '483B2775_jdlwwn', caption: '' },
-        { src: '483B2778_fww9xp', caption: '' },
-        { src: '483B2787_n8eea0', caption: '' },
-        { src: '483B2788_lb6mdr', caption: '' },
-        { src: '483B2790_cj815z', caption: '' },
-        { src: '483B2793_ikegdz', caption: '' },
-        { src: '483B2802_lyobdp', caption: '' },
-        { src: '483B2805_kj01oy', caption: '' },
-        { src: '483B2810_h151e8', caption: '' },
-        { src: '483B2814_hwtqqb', caption: '' },
-        { src: '483B2818_mify7a', caption: '' },
-        { src: '483B2822_asbwt8', caption: '' },
-        { src: '483B2825_ozcgus', caption: '' },
-        { src: '483B2826_tlsp8b', caption: '' },
-        { src: '483B2829_o9rozo', caption: '' },
-        { src: '483B2833_yhqlaz', caption: '' },
-        { src: '483B2840_yrvtt3', caption: '' },
-        { src: '483B2842_wmhhga', caption: '' },
-        { src: '483B2843_shwwnm', caption: '' },
-        { src: '483B2850_igc35l', caption: '' },
-        { src: '483B2852_nru8b8', caption: '' },
-        { src: '483B2861_bcdjbx', caption: '' },
-        { src: '483B2862_uyvnsm', caption: '' },
-        { src: '483B2863_ryezq1', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 7 Octombrie 2026',
-      date:     '7 Octombrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_7510_dqbsdq',
-      stack:    ['IMG_7586_sdoig7', 'IMG_7785_yss0tu'],
-      moment:   'IMG_7559_fzcx3u',
-      photos: [
-        { src: 'IMG_7483_ahuofv', caption: '' },
-        { src: 'IMG_7490_mrxues', caption: '' },
-        { src: 'IMG_7500_p91ew0', caption: '' },
-        { src: 'IMG_7503_maklg5', caption: '' },
-        { src: 'IMG_7509_gpuaqs', caption: '' },
-        { src: 'IMG_7510_dqbsdq', caption: '' },
-        { src: 'IMG_7514_eqviup', caption: '' },
-        { src: 'IMG_7518_z4hvhi', caption: '' },
-        { src: 'IMG_7519_kqdajt', caption: '' },
-        { src: 'IMG_7528_bih7oe', caption: '' },
-        { src: 'IMG_7534_stqrnk', caption: '' },
-        { src: 'IMG_7540_vxtet9', caption: '' },
-        { src: 'IMG_7547_yylddl', caption: '' },
-        { src: 'IMG_7548_zfuajh', caption: '' },
-        { src: 'IMG_7550_dbfkkr', caption: '' },
-        { src: 'IMG_7552_ox4nph', caption: '' },
-        { src: 'IMG_7559_fzcx3u', caption: '' },
-        { src: 'IMG_7561_klbffo', caption: '' },
-        { src: 'IMG_7564_ozdwsf', caption: '' },
-        { src: 'IMG_7568_zflnkq', caption: '' },
-        { src: 'IMG_7570_vohxzh', caption: '' },
-        { src: 'IMG_7578_ngifeu', caption: '' },
-        { src: 'IMG_7579_zt6xhv', caption: '' },
-        { src: 'IMG_7586_sdoig7', caption: '' },
-        { src: 'IMG_7592_xmrvkn', caption: '' },
-        { src: 'IMG_7596_uufbjw', caption: '' },
-        { src: 'IMG_7597_ri5lhw', caption: '' },
-        { src: 'IMG_7602_fsihyl', caption: '' },
-        { src: 'IMG_7605_h2fu30', caption: '' },
-        { src: 'IMG_7622_bm2bbr', caption: '' },
-        { src: 'IMG_7626_mxw1td', caption: '' },
-        { src: 'IMG_7627_qc2tg8', caption: '' },
-        { src: 'IMG_7630_ccsj3g', caption: '' },
-        { src: 'IMG_7638_i4n6jh', caption: '' },
-        { src: 'IMG_7644_kz1jrk', caption: '' },
-        { src: 'IMG_7645_nlgqax', caption: '' },
-        { src: 'IMG_7650_tv4joy', caption: '' },
-        { src: 'IMG_7653_as865p', caption: '' },
-        { src: 'IMG_7654_by3ruq', caption: '' },
-        { src: 'IMG_7660_wohnrh', caption: '' },
-        { src: 'IMG_7677_vvhoys', caption: '' },
-        { src: 'IMG_7680_gysaox', caption: '' },
-        { src: 'IMG_7684_nijliv', caption: '' },
-        { src: 'IMG_7693_kle7ta', caption: '' },
-        { src: 'IMG_7696_oax5np', caption: '' },
-        { src: 'IMG_7697_w8h49s', caption: '' },
-        { src: 'IMG_7701_rnzxvx', caption: '' },
-        { src: 'IMG_7703_pdtezj', caption: '' },
-        { src: 'IMG_7715_hhjufu', caption: '' },
-        { src: 'IMG_7716_vp9hk4', caption: '' },
-        { src: 'IMG_7720_gbiuq6', caption: '' },
-        { src: 'IMG_7737_dl7yke', caption: '' },
-        { src: 'IMG_7740_vtf2hs', caption: '' },
-        { src: 'IMG_7742_f9pdnu', caption: '' },
-        { src: 'IMG_7752_vura6n', caption: '' },
-        { src: 'IMG_7761_z8owgk', caption: '' },
-        { src: 'IMG_7764_gmcjq0', caption: '' },
-        { src: 'IMG_7769_hckotv', caption: '' },
-        { src: 'IMG_7779_zauczh', caption: '' },
-        { src: 'IMG_7781_fkyusc', caption: '' },
-        { src: 'IMG_7785_yss0tu', caption: '' },
-        { src: 'IMG_7786_ohbt1v', caption: '' },
-        { src: 'IMG_7790_bbdupv', caption: '' },
-        { src: 'IMG_7795_ox5wh3', caption: '' },
-        { src: 'IMG_7802_oogg1x', caption: '' },
-        { src: 'IMG_7807_rdxwqz', caption: '' },
-        { src: 'IMG_7809_w9aiwt', caption: '' },
-        { src: 'IMG_7811_ca44sn', caption: '' },
-        { src: 'IMG_7816_syynht', caption: '' },
-        { src: 'IMG_7828_o6k6gr', caption: '' },
-        { src: 'IMG_7829_prwuhq', caption: '' },
-        { src: 'IMG_7836_ttk3st', caption: '' },
-        { src: 'IMG_7838_bbt3qn', caption: '' },
-        { src: 'IMG_7842_ca27cx', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 30 Septembrie 2026',
-      date:     '30 Septembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_6655_tlo1tj',
-      stack:    ['IMG_6790_nqphg2', 'IMG_6872_nk3szj'],
-      moment:   'IMG_6836_tnvmxn',
-      photos: [
-        { src: 'IMG_6621_ew7jfr', caption: '' },
-        { src: 'IMG_6623_vo3wdb', caption: '' },
-        { src: 'IMG_6631_mssrce', caption: '' },
-        { src: 'IMG_6634_y3icwf', caption: '' },
-        { src: 'IMG_6637_gqfa6j', caption: '' },
-        { src: 'IMG_6655_tlo1tj', caption: '' },
-        { src: 'IMG_6659_otxbli', caption: '' },
-        { src: 'IMG_6661_j9ktba', caption: '' },
-        { src: 'IMG_6665_v0ynah', caption: '' },
-        { src: 'IMG_6672_y5nht7', caption: '' },
-        { src: 'IMG_6674_ub0utf', caption: '' },
-        { src: 'IMG_6686_gbchwd', caption: '' },
-        { src: 'IMG_6707_pdoxz7', caption: '' },
-        { src: 'IMG_6738_zzujxa', caption: '' },
-        { src: 'IMG_6740_dis9pn', caption: '' },
-        { src: 'IMG_6742_lfqsnd', caption: '' },
-        { src: 'IMG_6745_dc2nw1', caption: '' },
-        { src: 'IMG_6752_fgeopr', caption: '' },
-        { src: 'IMG_6753_bkvdkp', caption: '' },
-        { src: 'IMG_6758_yphazp', caption: '' },
-        { src: 'IMG_6765_necqji', caption: '' },
-        { src: 'IMG_6769_au0rox', caption: '' },
-        { src: 'IMG_6771_gzldqf', caption: '' },
-        { src: 'IMG_6776_rxlesl', caption: '' },
-        { src: 'IMG_6779_mz8bnx', caption: '' },
-        { src: 'IMG_6782_yldwwk', caption: '' },
-        { src: 'IMG_6790_nqphg2', caption: '' },
-        { src: 'IMG_6795_mvlwen', caption: '' },
-        { src: 'IMG_6799_c3pcey', caption: '' },
-        { src: 'IMG_6804_e0ooil', caption: '' },
-        { src: 'IMG_6815_fqogjv', caption: '' },
-        { src: 'IMG_6819_exfuca', caption: '' },
-        { src: 'IMG_6826_bn1muu', caption: '' },
-        { src: 'IMG_6830_typz65', caption: '' },
-        { src: 'IMG_6832_qcglim', caption: '' },
-        { src: 'IMG_6836_tnvmxn', caption: '' },
-        { src: 'IMG_6839_iyiwv9', caption: '' },
-        { src: 'IMG_6842_qpi4hy', caption: '' },
-        { src: 'IMG_6847_xjcyls', caption: '' },
-        { src: 'IMG_6849_sxldur', caption: '' },
-        { src: 'IMG_6856_dbtrha', caption: '' },
-        { src: 'IMG_6865_amovfo', caption: '' },
-        { src: 'IMG_6868_sumxwc', caption: '' },
-        { src: 'IMG_6872_nk3szj', caption: '' },
-        { src: 'IMG_6873_f3bzva', caption: '' },
-        { src: 'IMG_6878_bz3tmg', caption: '' },
-        { src: 'IMG_6883_nx2qht', caption: '' },
-        { src: 'IMG_6888_zbu396', caption: '' },
-        { src: 'IMG_6891_k1takq', caption: '' },
-        { src: 'IMG_6893_nn7hwf', caption: '' },
-        { src: 'IMG_6896_eb3dqy', caption: '' },
-        { src: 'IMG_6900_xzfuyh', caption: '' },
-        { src: 'IMG_6906_kbhgk0', caption: '' },
-        { src: 'IMG_6907_bmwvg9', caption: '' },
-        { src: 'IMG_6918_vip1g1', caption: '' },
-        { src: 'IMG_6923_hlhkdh', caption: '' },
-        { src: 'IMG_6926_xxq9m1', caption: '' },
-        { src: 'IMG_6940_fzdphy', caption: '' },
-        { src: 'IMG_6949_y8xuh4', caption: '' },
-        { src: 'IMG_6954_wjej0h', caption: '' },
-        { src: 'IMG_6957_zceyto', caption: '' },
-        { src: 'IMG_6961_hnv4wl', caption: '' },
-        { src: 'IMG_6965_j8he3l', caption: '' },
-        { src: 'IMG_6971_rxbv9a', caption: '' },
-        { src: 'IMG_6972_cvk9mw', caption: '' },
-        { src: 'IMG_6973_nzjrnt', caption: '' },
-        { src: 'IMG_6976_dzhl2t', caption: '' },
-        { src: 'IMG_6988_joowww', caption: '' },
-        { src: 'IMG_6993_szvfk5', caption: '' },
-        { src: 'IMG_6999_cp0lvd', caption: '' },
-        { src: 'IMG_7002_uar69c', caption: '' },
-        { src: 'IMG_7007_hp52nd', caption: '' },
-        { src: 'IMG_7008_hlg6zh', caption: '' },
-        { src: 'IMG_7011_unhovv', caption: '' },
-        { src: 'IMG_7013_l96xte', caption: '' },
-        { src: 'IMG_7014_q3clos', caption: '' },
-        { src: 'IMG_7016_k0tupj', caption: '' },
-        { src: 'IMG_7018_sykkku', caption: '' },
-        { src: 'IMG_7025_kglllx', caption: '' },
-        { src: 'IMG_7028_d5rwie', caption: '' },
-        { src: 'IMG_7030_sj9fij', caption: '' },
-        { src: 'IMG_7034_rkie14', caption: '' },
-        { src: 'IMG_7036_wyigfo', caption: '' },
-        { src: 'IMG_7044_v1tbcr', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 23 Septembrie 2026',
-      date:     '23 Septembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_6500_dncn56',
-      stack:    ['IMG_6525_cckkwm', 'IMG_6511_n3qwdr'],
-      moment:   'IMG_6546_m1ctwa',
-      photos: [
-        { src: 'IMG_6470_uxxft2', caption: '' },
-        { src: 'IMG_6478_vyy4ww', caption: '' },
-        { src: 'IMG_6482_gjggip', caption: '' },
-        { src: 'IMG_6483_hki1nl', caption: '' },
-        { src: 'IMG_6487_mvwwsm', caption: '' },
-        { src: 'IMG_6492_lthywl', caption: '' },
-        { src: 'IMG_6500_dncn56', caption: '' },
-        { src: 'IMG_6502_wvnun3', caption: '' },
-        { src: 'IMG_6507_rvmjfb', caption: '' },
-        { src: 'IMG_6511_n3qwdr', caption: '' },
-        { src: 'IMG_6513_zvwgz6', caption: '' },
-        { src: 'IMG_6520_feguu0', caption: '' },
-        { src: 'IMG_6521_muwx5z', caption: '' },
-        { src: 'IMG_6525_cckkwm', caption: '' },
-        { src: 'IMG_6526_uqlqch', caption: '' },
-        { src: 'IMG_6529_jxhepj', caption: '' },
-        { src: 'IMG_6531_ovraci', caption: '' },
-        { src: 'IMG_6533_prszgz', caption: '' },
-        { src: 'IMG_6536_k8szdd', caption: '' },
-        { src: 'IMG_6538_okggsl', caption: '' },
-        { src: 'IMG_6543_w8fw3n', caption: '' },
-        { src: 'IMG_6546_m1ctwa', caption: '' },
-        { src: 'IMG_6553_t5l7kj', caption: '' },
-        { src: 'IMG_6554_qls50o', caption: '' },
-        { src: 'IMG_6556_rcjxn4', caption: '' },
-        { src: 'IMG_6557_sqyz8i', caption: '' },
-        { src: 'IMG_6561_acluqx', caption: '' },
-        { src: 'IMG_6567_vs7zdp', caption: '' },
-        { src: 'IMG_6570_ebbo2v', caption: '' },
-        { src: 'IMG_6572_qhwgf9', caption: '' },
-        { src: 'IMG_6574_ygxw6e', caption: '' },
-        { src: 'IMG_6579_xori3v', caption: '' },
-        { src: 'IMG_6584_bc0cdl', caption: '' },
-        { src: 'IMG_6586_shjlyq', caption: '' },
-        { src: 'IMG_6590_kz0hix', caption: '' },
-        { src: 'IMG_6593_oh2s7t', caption: '' },
-        { src: 'IMG_6594_obs1lc', caption: '' },
-        { src: 'IMG_6602_zvfqr5', caption: '' },
-        { src: 'IMG_6603_hgocd4', caption: '' },
-        { src: 'IMG_6607_qfanrr', caption: '' },
-        { src: 'IMG_6609_yeufec', caption: '' },
-        { src: 'IMG_6611_uazm62', caption: '' },
-      ]
-    },
-    {
-      title:    'Ședința din 9 Septembrie 2026',
-      date:     '9 Septembrie 2026',
-      location: 'Timișoara',
-      cover:    'IMG_6117_lou33o',
-      stack:    ['IMG_6173_uoudkq', 'IMG_6353_b8vxzw'],
-      moment:   'IMG_6211_pzkvfa',
-      photos: [
-        { src: 'IMG_6095_tqtbcj', caption: '' },
-        { src: 'IMG_6098_vpxkhz', caption: '' },
-        { src: 'IMG_6105_res04f', caption: '' },
-        { src: 'IMG_6107_erlyue', caption: '' },
-        { src: 'IMG_6111_jqivev', caption: '' },
-        { src: 'IMG_6112_tz3ss6', caption: '' },
-        { src: 'IMG_6117_lou33o', caption: '' },
-        { src: 'IMG_6120_rp6etb', caption: '' },
-        { src: 'IMG_6123_yskdnj', caption: '' },
-        { src: 'IMG_6126_rzlqz3', caption: '' },
-        { src: 'IMG_6129_z11jcz', caption: '' },
-        { src: 'IMG_6132_jjilqq', caption: '' },
-        { src: 'IMG_6136_xq1jvk', caption: '' },
-        { src: 'IMG_6140_movu1l', caption: '' },
-        { src: 'IMG_6143_c0ccqu', caption: '' },
-        { src: 'IMG_6148_qhyvd9', caption: '' },
-        { src: 'IMG_6149_owi3h7', caption: '' },
-        { src: 'IMG_6153_lrbxu1', caption: '' },
-        { src: 'IMG_6154_lk9ulb', caption: '' },
-        { src: 'IMG_6156_un5hzu', caption: '' },
-        { src: 'IMG_6159_fgta08', caption: '' },
-        { src: 'IMG_6161_fpvtnb', caption: '' },
-        { src: 'IMG_6165_jtaaz8', caption: '' },
-        { src: 'IMG_6168_csq9nw', caption: '' },
-        { src: 'IMG_6170_spynyq', caption: '' },
-        { src: 'IMG_6173_uoudkq', caption: '' },
-        { src: 'IMG_6180_bznrtb', caption: '' },
-        { src: 'IMG_6184_hkugu6', caption: '' },
-        { src: 'IMG_6192_m15wyj', caption: '' },
-        { src: 'IMG_6196_mxwbit', caption: '' },
-        { src: 'IMG_6197_rq3ng6', caption: '' },
-        { src: 'IMG_6203_ddbfus', caption: '' },
-        { src: 'IMG_6207_w9c711', caption: '' },
-        { src: 'IMG_6211_pzkvfa', caption: '' },
-        { src: 'IMG_6213_fkqhxd', caption: '' },
-        { src: 'IMG_6215_hmvhu1', caption: '' },
-        { src: 'IMG_6219_xovy0k', caption: '' },
-        { src: 'IMG_6224_r81pcy', caption: '' },
-        { src: 'IMG_6229_bjqsrp', caption: '' },
-        { src: 'IMG_6233_sfemwu', caption: '' },
-        { src: 'IMG_6239_iw0itr', caption: '' },
-        { src: 'IMG_6244_ifwars', caption: '' },
-        { src: 'IMG_6248_thstef', caption: '' },
-        { src: 'IMG_6250_fdyala', caption: '' },
-        { src: 'IMG_6255_gxbayy', caption: '' },
-        { src: 'IMG_6260_yy1s5b', caption: '' },
-        { src: 'IMG_6276_hsdotw', caption: '' },
-        { src: 'IMG_6281_fj3e8u', caption: '' },
-        { src: 'IMG_6285_k5j0hb', caption: '' },
-        { src: 'IMG_6292_yt7vlv', caption: '' },
-        { src: 'IMG_6293_k0xdbm', caption: '' },
-        { src: 'IMG_6297_vwje5k', caption: '' },
-        { src: 'IMG_6301_eo2t2k', caption: '' },
-        { src: 'IMG_6307_xami4s', caption: '' },
-        { src: 'IMG_6316_sc1mjs', caption: '' },
-        { src: 'IMG_6317_ch32wn', caption: '' },
-        { src: 'IMG_6320_u9oy2j', caption: '' },
-        { src: 'IMG_6325_dc5lsc', caption: '' },
-        { src: 'IMG_6327_u6wrqs', caption: '' },
-        { src: 'IMG_6334_zupxq2', caption: '' },
-        { src: 'IMG_6339_zfhtfj', caption: '' },
-        { src: 'IMG_6342_zmxmlt', caption: '' },
-        { src: 'IMG_6346_wycrfw', caption: '' },
-        { src: 'IMG_6348_sh8ryt', caption: '' },
-        { src: 'IMG_6353_b8vxzw', caption: '' },
-        { src: 'IMG_6356_me4o4v', caption: '' },
-        { src: 'IMG_6358_wclftg', caption: '' },
-        { src: 'IMG_6366_kjjyc6', caption: '' },
-        { src: 'IMG_6374_uwklhu', caption: '' },
-        { src: 'IMG_6385_tt9xck', caption: '' },
-        { src: 'IMG_6387_bfgdtk', caption: '' },
-        { src: 'IMG_6390_njepar', caption: '' },
-        { src: 'IMG_6391_zh88mj', caption: '' },
-        { src: 'IMG_6395_mvjinx', caption: '' },
-        { src: 'IMG_6398_muv7cu', caption: '' },
-        { src: 'IMG_6399_wffycn', caption: '' },
-        { src: 'IMG_6400_wegfug', caption: '' },
-        { src: 'IMG_6406_qzoc7c', caption: '' },
-        { src: 'IMG_6415_i9z9ep', caption: '' },
-      ]
-    },
-    {
       title:    'Ședința din 2 Septembrie 2026',
       date:     '2 Septembrie 2026',
       location: 'Timișoara',
-      cover:    'IMG_5942_fiyh6k',
-      stack:    ['IMG_5902_vyh0es', 'IMG_5857_rijilb'],
+      cover:    'IMG_5826_q84dxk',
       photos: [
         { src: 'IMG_5808_yq2cpp', caption: '' },
         { src: 'IMG_5809_qdz8s8', caption: '' },
@@ -1899,7 +922,7 @@ const galleryData = {
       title:    'Ședința din 12 August 2026',
       date:     '12 August 2026',
       location: 'Timișoara',
-      cover:    'IMG_4804_xgr9kn',
+      cover:    'IMG_4694_iti5mm',
       photos: [
         { src: 'IMG_4668_tcmnwg', caption: '' },
         { src: 'IMG_4650_bz9rxn', caption: '' },
@@ -2080,7 +1103,7 @@ const galleryData = {
       title:    'Ședința din 22 Iulie 2026',
       date:     '22 Iulie 2026',
       location: 'Timișoara',
-      cover:    'IMG_3211_dvqk1d',
+      cover:    'IMG_3226_hwzbll',
       photos: [
         { src: 'IMG_3211_dvqk1d', caption: '' },
         { src: 'IMG_3213_zobdvv', caption: '' },
@@ -2727,465 +1750,6 @@ const galleryData = {
   concursuri: [
     // ── Adaugă concursuri/evenimente noi deasupra acestei linii ──
     {
-      title:    'Concursul de Arie de discursuri umoristice și Table Topics 17 Octombrie 2026',
-      date:     '17 Octombrie 2026',
-      location: 'Arad',
-      pill:     'Concurs Arie',
-      cover:    '483B2904_fymjqd',
-      photos: [
-        { src: '483B2893_kbtq90', caption: '' },
-        { src: '483B2898_lvbzu4', caption: '' },
-        { src: '483B2899_lbv2pr', caption: '' },
-        { src: '483B2901_qqxgoe', caption: '' },
-        { src: '483B2903_iwpzfh', caption: '' },
-        { src: '483B2904_fymjqd', caption: '' },
-        { src: '483B2905_qqfdrh', caption: '' },
-        { src: '483B2908_dviex3', caption: '' },
-        { src: '483B2909_zdylgf', caption: '' },
-        { src: '483B2910_idpquo', caption: '' },
-        { src: '483B2911_vvg9h5', caption: '' },
-        { src: '483B2914_xsfdy5', caption: '' },
-        { src: '483B2915_ckcitu', caption: '' },
-        { src: '483B2917_m5douo', caption: '' },
-        { src: '483B2918_stqnxd', caption: '' },
-        { src: '483B2920_fwzc8f', caption: '' },
-        { src: '483B2922_nshh52', caption: '' },
-        { src: '483B2923_zycvru', caption: '' },
-        { src: '483B2927_khesuy', caption: '' },
-        { src: '483B2932_ba2fcz', caption: '' },
-        { src: '483B2936_kkg4qh', caption: '' },
-        { src: '483B2938_v8hpt8', caption: '' },
-        { src: '483B2939_r0zcfb', caption: '' },
-        { src: '483B2941_tv99uq', caption: '' },
-        { src: '483B2942_xf2ee5', caption: '' },
-        { src: '483B2945_qerl0w', caption: '' },
-        { src: '483B2949_g8qlzh', caption: '' },
-        { src: '483B2952_m5nkza', caption: '' },
-        { src: '483B2954_o3c74v', caption: '' },
-        { src: '483B2955_ifhzfc', caption: '' },
-        { src: '483B2957_gst1zp', caption: '' },
-        { src: '483B2961_ogkary', caption: '' },
-        { src: '483B2962_e5s6ls', caption: '' },
-        { src: '483B2965_ven9l5', caption: '' },
-        { src: '483B2968_xd9nbl', caption: '' },
-        { src: '483B2970_sekwcz', caption: '' },
-        { src: '483B2972_fvjoie', caption: '' },
-        { src: '483B2975_ybhx3l', caption: '' },
-        { src: '483B2979_qiivjs', caption: '' },
-        { src: '483B2981_kosdmd', caption: '' },
-        { src: '483B2984_wnl5z5', caption: '' },
-        { src: '483B2985_gsadoi', caption: '' },
-        { src: '483B2988_sz5ror', caption: '' },
-        { src: '483B2991_cmeq34', caption: '' },
-        { src: '483B2993_puschf', caption: '' },
-        { src: '483B2996_yd4s1z', caption: '' },
-        { src: '483B2999_eht5pe', caption: '' },
-        { src: '483B3002_zwqml6', caption: '' },
-        { src: '483B3004_wps0te', caption: '' },
-        { src: '483B3006_ivjmwj', caption: '' },
-        { src: '483B3007_eq9oxc', caption: '' },
-        { src: '483B3008_ztm22h', caption: '' },
-        { src: '483B3010_ccnla9', caption: '' },
-        { src: '483B3013_rwaszx', caption: '' },
-        { src: '483B3015_dca6iw', caption: '' },
-        { src: '483B3021_rreko0', caption: '' },
-        { src: '483B3024_gptzb0', caption: '' },
-        { src: '483B3028_rgow0f', caption: '' },
-        { src: '483B3029_hmiowd', caption: '' },
-        { src: '483B3030_fftqpe', caption: '' },
-        { src: '483B3031_vystic', caption: '' },
-        { src: '483B3033_suj2wg', caption: '' },
-        { src: '483B3035_jruler', caption: '' },
-        { src: '483B3038_vpsnvm', caption: '' },
-        { src: '483B3041_cbuz7m', caption: '' },
-        { src: '483B3043_socxdu', caption: '' },
-        { src: '483B3046_kgibg1', caption: '' },
-        { src: '483B3047_h3k6m5', caption: '' },
-        { src: '483B3049_zkl8rn', caption: '' },
-        { src: '483B3051_xxfbnl', caption: '' },
-        { src: '483B3053_gthyar', caption: '' },
-        { src: '483B3059_lrmgty', caption: '' },
-        { src: '483B3060_t8vezd', caption: '' },
-        { src: '483B3062_si2xnh', caption: '' },
-        { src: '483B3063_ah5njj', caption: '' },
-        { src: '483B3067_fecozr', caption: '' },
-        { src: '483B3068_fpj0ad', caption: '' },
-        { src: '483B3069_p5ipzh', caption: '' },
-        { src: '483B3071_dremuz', caption: '' },
-        { src: '483B3072_efa28x', caption: '' },
-        { src: '483B3075_zumdei', caption: '' },
-        { src: '483B3078_f8qgnm', caption: '' },
-        { src: '483B3080_kyl1xv', caption: '' },
-        { src: '483B3082_rdcvsv', caption: '' },
-        { src: '483B3083_irdffj', caption: '' },
-        { src: '483B3084_q2wbdy', caption: '' },
-        { src: '483B3085_zhtqos', caption: '' },
-        { src: '483B3087_ffbuec', caption: '' },
-        { src: '483B3093_j1uvvg', caption: '' },
-        { src: '483B3095_f3hky4', caption: '' },
-        { src: '483B3097_zwwfss', caption: '' },
-        { src: '483B3099_y4sb78', caption: '' },
-        { src: '483B3101_lbdj1h', caption: '' },
-        { src: '483B3103_n9od3s', caption: '' },
-        { src: '483B3105_dlb6sl', caption: '' },
-        { src: '483B3108_mppuxa', caption: '' },
-        { src: '483B3110_cvyiq2', caption: '' },
-        { src: '483B3112_n23vu7', caption: '' },
-        { src: '483B3114_d4hn8b', caption: '' },
-        { src: '483B3119_irydtm', caption: '' },
-        { src: '483B3121_lbbmqa', caption: '' },
-        { src: '483B3123_myj0bl', caption: '' },
-        { src: '483B3125_roxshg', caption: '' },
-        { src: '483B3127_csoecm', caption: '' },
-        { src: '483B3131_vtvsns', caption: '' },
-        { src: '483B3139_mfjjqr', caption: '' },
-        { src: '483B3142_g9b6cq', caption: '' },
-        { src: '483B3144_xaqo9t', caption: '' },
-        { src: '483B3146_vidlu4', caption: '' },
-        { src: '483B3147_psqml2', caption: '' },
-        { src: '483B3149_l0thlb', caption: '' },
-        { src: '483B3152_y7oy3p', caption: '' },
-        { src: '483B3154_whxjrm', caption: '' },
-        { src: '483B3157_amuquc', caption: '' },
-        { src: '483B3160_khc0tn', caption: '' },
-        { src: '483B3162_pphsou', caption: '' },
-        { src: '483B3165_ekctie', caption: '' },
-        { src: '483B3169_mwvzk1', caption: '' },
-        { src: '483B3170_mljfay', caption: '' },
-        { src: '483B3172_ma8od8', caption: '' },
-        { src: '483B3173_ykp0e2', caption: '' },
-        { src: '483B3177_uhybnl', caption: '' },
-        { src: '483B3180_aulc2r', caption: '' },
-        { src: '483B3182_gdetxd', caption: '' },
-        { src: '483B3184_hya7h1', caption: '' },
-        { src: '483B3186_t19owe', caption: '' },
-        { src: '483B3188_xfeznj', caption: '' },
-        { src: '483B3189_p7t0tl', caption: '' },
-        { src: '483B3195_umthqv', caption: '' },
-        { src: '483B3199_brdmi6', caption: '' },
-        { src: '483B3202_pwpyxu', caption: '' },
-        { src: '483B3205_wzuxh9', caption: '' },
-        { src: '483B3210_pjryd9', caption: '' },
-        { src: '483B3212_ui4zlr', caption: '' },
-        { src: '483B3221_n94sqj', caption: '' },
-        { src: '483B3223_arjqh8', caption: '' },
-        { src: '483B3228_ktqxrj', caption: '' },
-        { src: '483B3234_gxfatl', caption: '' },
-        { src: '483B3235_cusnwf', caption: '' },
-        { src: '483B3236_fwi4ra', caption: '' },
-        { src: '483B3237_k5hmyi', caption: '' },
-        { src: '483B3240_kvagea', caption: '' },
-        { src: '483B3244_m3w1qw', caption: '' },
-        { src: '483B3249_happey', caption: '' },
-        { src: '483B3251_w2lljc', caption: '' },
-        { src: '483B3256_bgiyya', caption: '' },
-        { src: '483B3258_bxoe5x', caption: '' },
-        { src: '483B3260_nnv9td', caption: '' },
-        { src: '483B3264_xyodpt', caption: '' },
-        { src: '483B3267_xxfse1', caption: '' },
-        { src: '483B3269_tfvtwg', caption: '' },
-        { src: '483B3273_kgwpsw', caption: '' },
-        { src: '483B3275_aqdh3e', caption: '' },
-        { src: '483B3278_utz1tq', caption: '' },
-        { src: '483B3280_wfpuwr', caption: '' },
-        { src: '483B3282_n0ynpf', caption: '' },
-        { src: '483B3284_ke3pue', caption: '' },
-        { src: '483B3287_zy0fnl', caption: '' },
-        { src: '483B3291_nnloeh', caption: '' },
-        { src: '483B3292_crd6xf', caption: '' },
-        { src: '483B3293_eheqrq', caption: '' },
-        { src: '483B3296_ai8zwj', caption: '' },
-        { src: '483B3297_zwclyj', caption: '' },
-        { src: '483B3298_r1q8xy', caption: '' },
-        { src: '483B3300_l6brri', caption: '' },
-        { src: '483B3303_zukrbv', caption: '' },
-        { src: '483B3305_iazsey', caption: '' },
-        { src: '483B3307_mcrwxg', caption: '' },
-        { src: '483B3308_dev4kk', caption: '' },
-        { src: '483B3309_rqcann', caption: '' },
-        { src: '483B3312_hwthmf', caption: '' },
-        { src: '483B3314_wpqn76', caption: '' },
-        { src: '483B3315_sgwmcv', caption: '' },
-        { src: '483B3322_tpdjmg', caption: '' },
-        { src: '483B3325_az9geo', caption: '' },
-        { src: '483B3331_a5xejv', caption: '' },
-        { src: '483B3337_mh7jfj', caption: '' },
-        { src: '483B3339_dwulzv', caption: '' },
-        { src: '483B3342_u5xcw8', caption: '' },
-        { src: '483B3347_j9hakj', caption: '' },
-        { src: '483B3352_h6qof1', caption: '' },
-        { src: '483B3356_g02vwh', caption: '' },
-        { src: '483B3361_cw7mqq', caption: '' },
-        { src: '483B3362_ehpzmo', caption: '' },
-        { src: '483B3368_akmhuu', caption: '' },
-        { src: '483B3372_roleta', caption: '' },
-        { src: '483B3373_gz83zz', caption: '' },
-        { src: '483B3384_d6uwhw', caption: '' },
-        { src: '483B3389_txgvp8', caption: '' },
-        { src: '483B3397_knk11l', caption: '' },
-        { src: '483B3399_szoy8n', caption: '' },
-        { src: '483B3410_sxcgpl', caption: '' },
-        { src: '483B3412_hdlxez', caption: '' },
-        { src: '483B3418_xhpnf5', caption: '' },
-        { src: '483B3420_ggf4zs', caption: '' },
-        { src: '483B3422_wncs7l', caption: '' },
-        { src: '483B3431_acscba', caption: '' },
-        { src: '483B3434_uv6kva', caption: '' },
-        { src: '483B3442_ztsepa', caption: '' },
-        { src: '483B3443_lsvsxe', caption: '' },
-        { src: '483B3444_fqwp0e', caption: '' },
-        { src: '483B3445_vfer32', caption: '' },
-        { src: '483B3446_comheo', caption: '' },
-        { src: '483B3448_zjmd40', caption: '' },
-        { src: '483B3449_dk4vxg', caption: '' },
-        { src: '483B3453_saptpz', caption: '' },
-        { src: '483B3454_bm1gur', caption: '' },
-        { src: '483B3455_rcmfk7', caption: '' },
-        { src: '483B3459_qmdgcb', caption: '' },
-        { src: '483B3460_yhnlfi', caption: '' },
-        { src: '483B3464_n1wmlb', caption: '' },
-        { src: '483B3467_lghp09', caption: '' },
-        { src: '483B3469_eeyx6i', caption: '' },
-        { src: '483B3472_mbuapp', caption: '' },
-        { src: '483B3473_ut0pq8', caption: '' },
-        { src: '483B3475_ug4wve', caption: '' },
-        { src: '483B3477_b6zbzj', caption: '' },
-        { src: '483B3480_dtenvx', caption: '' },
-        { src: '483B3481_zrulwa', caption: '' },
-        { src: '483B3483_o0h6dv', caption: '' },
-        { src: '483B3485_jrm0hh', caption: '' },
-        { src: '483B3493_s1sgix', caption: '' },
-        { src: '483B3495_oqbqkf', caption: '' },
-        { src: '483B3501_uyqpcn', caption: '' },
-        { src: '483B3502_f4mjr2', caption: '' },
-        { src: '483B3504_ml5ekp', caption: '' },
-        { src: '483B3507_fwmvs9', caption: '' },
-        { src: '483B3510_csviae', caption: '' },
-        { src: '483B3511_peu22e', caption: '' },
-        { src: '483B3515_zvaou5', caption: '' },
-        { src: '483B3516_qvxy4v', caption: '' },
-        { src: '483B3517_ur9cue', caption: '' },
-        { src: '483B3518_r9lwas', caption: '' },
-        { src: '483B3519_wcnvmq', caption: '' },
-        { src: '483B3521_s0ru0q', caption: '' },
-        { src: '483B3524_ithhem', caption: '' },
-        { src: '483B3526_kzrbl0', caption: '' },
-        { src: '483B3527_onxbcb', caption: '' },
-        { src: '483B3530_gzil7k', caption: '' },
-        { src: '483B3532_no7rlr', caption: '' },
-        { src: '483B3534_uyuhng', caption: '' },
-        { src: '483B3536_frqrf7', caption: '' },
-        { src: '483B3537_ijgzyb', caption: '' },
-        { src: '483B3539_qqqvfp', caption: '' },
-        { src: '483B3542_e6sza4', caption: '' },
-        { src: '483B3545_tc8vhe', caption: '' },
-        { src: '483B3547_ct5viu', caption: '' },
-        { src: '483B3551_irez7e', caption: '' },
-        { src: '483B3552_cyjmct', caption: '' },
-        { src: '483B3556_ffnoqx', caption: '' },
-        { src: '483B3560_g7mp50', caption: '' },
-        { src: '483B3561_faghr4', caption: '' },
-        { src: '483B3562_fiiqkr', caption: '' },
-        { src: '483B3565_fhd9qh', caption: '' },
-        { src: '483B3568_mhyzhs', caption: '' },
-        { src: '483B3569_bbwnsh', caption: '' },
-        { src: '483B3571_p966v3', caption: '' },
-        { src: '483B3573_enlpla', caption: '' },
-        { src: '483B3574_wzz7b6', caption: '' },
-        { src: '483B3577_ct1ndi', caption: '' },
-        { src: '483B3583_fk1qti', caption: '' },
-      ]
-    },
-    {
-      title:    'Concursul Local de discursuri umoristice și Table Topics 3 Octombrie 2026',
-      date:     '3 Octombrie 2026',
-      location: 'Timișoara',
-      pill:     'Concurs Local',
-      cover:    'IMG_7069_uopcva',
-      photos: [
-        { src: 'IMG_7053_ocaujs', caption: '' },
-        { src: 'IMG_7055_xbjbvr', caption: '' },
-        { src: 'IMG_7059_ffil2b', caption: '' },
-        { src: 'IMG_7061_stgjad', caption: '' },
-        { src: 'IMG_7064_wq7jrk', caption: '' },
-        { src: 'IMG_7065_an1wji', caption: '' },
-        { src: 'IMG_7069_uopcva', caption: '' },
-        { src: 'IMG_7071_j8soti', caption: '' },
-        { src: 'IMG_7072_zfb8fn', caption: '' },
-        { src: 'IMG_7073_mwmiij', caption: '' },
-        { src: 'IMG_7075_sfeamg', caption: '' },
-        { src: 'IMG_7079_wyuj73', caption: '' },
-        { src: 'IMG_7080_y5qevn', caption: '' },
-        { src: 'IMG_7084_z0xqqg', caption: '' },
-        { src: 'IMG_7085_uaug5n', caption: '' },
-        { src: 'IMG_7086_kulyax', caption: '' },
-        { src: 'IMG_7088_sewrjc', caption: '' },
-        { src: 'IMG_7090_sdkfh0', caption: '' },
-        { src: 'IMG_7091_h0peww', caption: '' },
-        { src: 'IMG_7093_pj2ozv', caption: '' },
-        { src: 'IMG_7095_cq9klc', caption: '' },
-        { src: 'IMG_7097_o40vtx', caption: '' },
-        { src: 'IMG_7099_fmmdjx', caption: '' },
-        { src: 'IMG_7101_lr3trk', caption: '' },
-        { src: 'IMG_7102_qwap0n', caption: '' },
-        { src: 'IMG_7105_oqihly', caption: '' },
-        { src: 'IMG_7108_edcel7', caption: '' },
-        { src: 'IMG_7110_ax9tyn', caption: '' },
-        { src: 'IMG_7112_qeticr', caption: '' },
-        { src: 'IMG_7113_qkt4yg', caption: '' },
-        { src: 'IMG_7117_itjiph', caption: '' },
-        { src: 'IMG_7120_asgtpa', caption: '' },
-        { src: 'IMG_7121_eryvpe', caption: '' },
-        { src: 'IMG_7123_nnlvd1', caption: '' },
-        { src: 'IMG_7124_izkrbl', caption: '' },
-        { src: 'IMG_7125_cwqae5', caption: '' },
-        { src: 'IMG_7132_bafdej', caption: '' },
-        { src: 'IMG_7133_fi9fcu', caption: '' },
-        { src: 'IMG_7134_yu7evg', caption: '' },
-        { src: 'IMG_7138_xluzp1', caption: '' },
-        { src: 'IMG_7143_abdyyi', caption: '' },
-        { src: 'IMG_7144_ezrcya', caption: '' },
-        { src: 'IMG_7145_pekswq', caption: '' },
-        { src: 'IMG_7146_yd2vhc', caption: '' },
-        { src: 'IMG_7148_mmahjl', caption: '' },
-        { src: 'IMG_7151_eusljx', caption: '' },
-        { src: 'IMG_7152_qakult', caption: '' },
-        { src: 'IMG_7153_gjifc8', caption: '' },
-        { src: 'IMG_7156_lc3ovp', caption: '' },
-        { src: 'IMG_7159_cseu1p', caption: '' },
-        { src: 'IMG_7162_j8megk', caption: '' },
-        { src: 'IMG_7163_c1j6nc', caption: '' },
-        { src: 'IMG_7167_vqctph', caption: '' },
-        { src: 'IMG_7170_fdvhji', caption: '' },
-        { src: 'IMG_7174_oiwr58', caption: '' },
-        { src: 'IMG_7176_rsnbff', caption: '' },
-        { src: 'IMG_7180_mziqdm', caption: '' },
-        { src: 'IMG_7181_vhlpcw', caption: '' },
-        { src: 'IMG_7184_ytlbxq', caption: '' },
-        { src: 'IMG_7185_uc95dr', caption: '' },
-        { src: 'IMG_7187_wicbo8', caption: '' },
-        { src: 'IMG_7192_phtlva', caption: '' },
-        { src: 'IMG_7201_ppycza', caption: '' },
-        { src: 'IMG_7204_rrnhpd', caption: '' },
-        { src: 'IMG_7206_wosfi2', caption: '' },
-        { src: 'IMG_7209_rntep8', caption: '' },
-        { src: 'IMG_7213_vqivkz', caption: '' },
-        { src: 'IMG_7216_vstuv3', caption: '' },
-        { src: 'IMG_7217_l2be6d', caption: '' },
-        { src: 'IMG_7219_ulv8dj', caption: '' },
-        { src: 'IMG_7223_yknf8t', caption: '' },
-        { src: 'IMG_7226_yuotgu', caption: '' },
-        { src: 'IMG_7230_zfq6jb', caption: '' },
-        { src: 'IMG_7232_ampbnq', caption: '' },
-        { src: 'IMG_7233_vwmdqx', caption: '' },
-        { src: 'IMG_7234_i5vcbn', caption: '' },
-        { src: 'IMG_7238_fdlj4n', caption: '' },
-        { src: 'IMG_7240_ifntwp', caption: '' },
-        { src: 'IMG_7241_a10olf', caption: '' },
-        { src: 'IMG_7242_agocgv', caption: '' },
-        { src: 'IMG_7243_dxg1db', caption: '' },
-        { src: 'IMG_7245_nc3ijt', caption: '' },
-        { src: 'IMG_7246_qnajse', caption: '' },
-        { src: 'IMG_7247_orjulz', caption: '' },
-        { src: 'IMG_7250_z0yrcs', caption: '' },
-        { src: 'IMG_7253_tyw7uj', caption: '' },
-        { src: 'IMG_7255_hadj8a', caption: '' },
-        { src: 'IMG_7256_u9sg3v', caption: '' },
-        { src: 'IMG_7258_smx0zg', caption: '' },
-        { src: 'IMG_7263_tt1glv', caption: '' },
-        { src: 'IMG_7264_cizyju', caption: '' },
-        { src: 'IMG_7266_tjentk', caption: '' },
-        { src: 'IMG_7268_galvkz', caption: '' },
-        { src: 'IMG_7269_jzyry5', caption: '' },
-        { src: 'IMG_7270_vljdf0', caption: '' },
-        { src: 'IMG_7271_pze1bi', caption: '' },
-        { src: 'IMG_7272_kdmofh', caption: '' },
-        { src: 'IMG_7274_bjh9wg', caption: '' },
-        { src: 'IMG_7276_o94kte', caption: '' },
-        { src: 'IMG_7278_j8gkpd', caption: '' },
-        { src: 'IMG_7280_zbn7jb', caption: '' },
-        { src: 'IMG_7282_zruicu', caption: '' },
-        { src: 'IMG_7286_tsvhco', caption: '' },
-        { src: 'IMG_7287_shpwq6', caption: '' },
-        { src: 'IMG_7289_gspduo', caption: '' },
-        { src: 'IMG_7292_hyeqpl', caption: '' },
-        { src: 'IMG_7294_du9rdu', caption: '' },
-        { src: 'IMG_7306_dikccu', caption: '' },
-        { src: 'IMG_7318_gqjupt', caption: '' },
-        { src: 'IMG_7322_hychp0', caption: '' },
-        { src: 'IMG_7330_g04um5', caption: '' },
-        { src: 'IMG_7331_ktwn61', caption: '' },
-        { src: 'IMG_7333_i8xweb', caption: '' },
-        { src: 'IMG_7339_avgcrs', caption: '' },
-        { src: 'IMG_7340_xsm3f6', caption: '' },
-        { src: 'IMG_7345_m7jzr2', caption: '' },
-        { src: 'IMG_7347_a30afy', caption: '' },
-        { src: 'IMG_7349_ir0poh', caption: '' },
-        { src: 'IMG_7351_yie9wo', caption: '' },
-        { src: 'IMG_7354_pftutu', caption: '' },
-        { src: 'IMG_7358_rmsy4a', caption: '' },
-        { src: 'IMG_7360_twnkqh', caption: '' },
-        { src: 'IMG_7362_u5suu7', caption: '' },
-        { src: 'IMG_7365_syksyo', caption: '' },
-        { src: 'IMG_7367_qfrr4i', caption: '' },
-        { src: 'IMG_7368_jusn1s', caption: '' },
-        { src: 'IMG_7369_gwoxxx', caption: '' },
-        { src: 'IMG_7372_mps2em', caption: '' },
-        { src: 'IMG_7375_ih8dnj', caption: '' },
-        { src: 'IMG_7377_fhdu0o', caption: '' },
-        { src: 'IMG_7381_rqfotm', caption: '' },
-        { src: 'IMG_7383_z5x9se', caption: '' },
-        { src: 'IMG_7388_hpeu0z', caption: '' },
-        { src: 'IMG_7389_fotsbr', caption: '' },
-        { src: 'IMG_7390_bjg7ke', caption: '' },
-        { src: 'IMG_7392_ljsq4s', caption: '' },
-        { src: 'IMG_7395_ojm385', caption: '' },
-        { src: 'IMG_7397_kqyein', caption: '' },
-        { src: 'IMG_7398_voinki', caption: '' },
-        { src: 'IMG_7399_uxajpf', caption: '' },
-        { src: 'IMG_7400_bajgj3', caption: '' },
-        { src: 'IMG_7403_g4jjfj', caption: '' },
-        { src: 'IMG_7404_bshmqn', caption: '' },
-        { src: 'IMG_7406_dxrbqh', caption: '' },
-        { src: 'IMG_7407_l2qsjz', caption: '' },
-        { src: 'IMG_7410_eeywnj', caption: '' },
-        { src: 'IMG_7414_hzcbwa', caption: '' },
-        { src: 'IMG_7415_ygsioy', caption: '' },
-        { src: 'IMG_7422_amit1e', caption: '' },
-        { src: 'IMG_7426_poidbq', caption: '' },
-        { src: 'IMG_7427_nkleyd', caption: '' },
-        { src: 'IMG_7428_wibmny', caption: '' },
-        { src: 'IMG_7430_a1tnho', caption: '' },
-        { src: 'IMG_7432_fklfxf', caption: '' },
-        { src: 'IMG_7433_iakfbg', caption: '' },
-        { src: 'IMG_7435_yrxqc4', caption: '' },
-        { src: 'IMG_7436_m5rifi', caption: '' },
-        { src: 'IMG_7437_iltnzw', caption: '' },
-        { src: 'IMG_7439_alqndt', caption: '' },
-        { src: 'IMG_7440_n6ugxo', caption: '' },
-        { src: 'IMG_7444_gvfbp4', caption: '' },
-        { src: 'IMG_7445_nucs3n', caption: '' },
-        { src: 'IMG_7447_hxqd7n', caption: '' },
-        { src: 'IMG_7449_qmrudv', caption: '' },
-        { src: 'IMG_7450_qssvlw', caption: '' },
-        { src: 'IMG_7451_gaxhgh', caption: '' },
-        { src: 'IMG_7452_w1zdct', caption: '' },
-        { src: 'IMG_7454_suyqd3', caption: '' },
-        { src: 'IMG_7455_hop5io', caption: '' },
-        { src: 'IMG_7457_okedvm', caption: '' },
-        { src: 'IMG_7461_ofoswr', caption: '' },
-        { src: 'IMG_7462_z6849t', caption: '' },
-        { src: 'IMG_7463_yvuh3k', caption: '' },
-        { src: 'IMG_7464_p9fkpw', caption: '' },
-        { src: 'IMG_7466_szej37', caption: '' },
-        { src: 'IMG_7468_twwam3', caption: '' },
-        { src: 'IMG_7471_qhu4i9', caption: '' },
-        { src: 'IMG_7475_xwnc3k', caption: '' },
-        { src: 'IMG_7478_eckacm', caption: '' },
-        { src: 'IMG_7481_zalu78', caption: '' },
-      ]
-    },
-    {
       title:    'Ședința Specială din 22 August 2026',
       date:     '22 August 2026',
       location: 'Miele',
@@ -3489,23 +2053,15 @@ function cldUrl(src, width) {
   return `${CLD_BASE}/w_${width},q_auto,f_auto/${src}`;
 }
 
-// Cropped thumbnail: exact w×h, framed on people's faces so heads are never cut off
-function cldThumb(src, w, h) {
-  if (!src) return PLACEHOLDER;
-  if (src.startsWith('http') && !src.includes('res.cloudinary.com')) return src;
-  const t = `w_${w},h_${h},c_fill,g_auto:faces,q_auto,f_auto`;
-  if (src.includes('res.cloudinary.com')) return src.replace('/upload/', `/upload/${t}/`);
-  return `${CLD_BASE}/${t}/${src}`;
-}
+function getVisibleCards() { return window.innerWidth >= 768 ? 3 : 1; }
+function getVisibleSoc()   { return window.innerWidth >= 768 ? 2 : 1; }
 
 // ════════════════ RENDER ════════════════
 
 const PANEL_LABEL    = { sedinte: 'Ședință', concursuri: 'Concurs Național' };
 const PANEL_LABEL_EN = { sedinte: 'Meeting', concursuri: 'National Contest' };
-const PILL_EN  = { 'Alegeri Board': 'Board Elections', 'Concurs Național': 'National Contest', 'Concurs Arie': 'Area Contest', 'Concurs Local': 'Club Contest', 'Ședință Specială': 'Special Meeting' };
+const PILL_EN  = { 'Alegeri Board': 'Board Elections', 'Concurs Național': 'National Contest', 'Concurs Arie': 'Area Contest', 'Ședință Specială': 'Special Meeting' };
 const TITLE_EN = {
-  'Concursul de Arie de discursuri umoristice și Table Topics 17 Octombrie 2026': 'Area Humorous Speech and Table Topics Contest - October 17, 2026',
-  'Concursul Local de discursuri umoristice și Table Topics 3 Octombrie 2026': 'Club Humorous Speech and Table Topics Contest - October 3, 2026',
   'Ședința Specială din 22 August 2026': 'Special Meeting - August 22, 2026',
   'Alegeri Board 2026': 'Board Elections 2026',
   'Concursul național de discursuri inspiraționale și evaluări de discurs Aprilie 2026': 'National Inspirational Speech Contest and Speech Evaluations - April 2026',
@@ -3547,115 +2103,166 @@ function translatePill(pill) {
   return (pill && PILL_EN[pill]) || pill;
 }
 
-const GAL_PAGE = 6;
-const galShown = { sedinte: GAL_PAGE, concursuri: GAL_PAGE };
-
-function photoCountLabel(n) {
-  if (siteLang() === 'en') return n + (n === 1 ? ' photo' : ' photos');
-  const r = n % 100;
-  return n + ((r === 0 && n > 0) || r >= 20 ? ' de poze' : (n === 1 ? ' poză' : ' poze'));
-}
-
 function renderCards(panel, items) {
-  const grid = document.getElementById('gal-grid-' + panel);
-  const more = document.getElementById('gal-more-' + panel);
-  if (!grid) return;
+  const track = document.getElementById('gal-track-' + panel);
+  if (!items.length) { track.innerHTML = ''; return; }
   const lang = siteLang();
   const typeLabel = (lang === 'en' ? PANEL_LABEL_EN[panel] : PANEL_LABEL[panel]) || '';
-  const shown = items.slice(0, galShown[panel]);
-  const openLabel = lang === 'en' ? 'Open album' : 'Deschide albumul';
-  grid.innerHTML = shown.map((item, idx) => {
-    const mainSrc  = cldThumb(item.cover || item.photos[0]?.src, 800, 550);
+  track.innerHTML = items.map((item, idx) => {
+    const mainSrc  = cldUrl(item.cover || item.photos[0]?.src, 800) || PLACEHOLDER;
     const count    = item.photos.length;
+    const location = item.location || 'Timișoara';
     const title    = translateAlbumTitle(item.title);
+    const dateDisp = translateAlbumDate(item.date);
     const pillDisp = translatePill(item.pill) || typeLabel;
-    // Every card shows the date as heading; events add their type as a small eyebrow above it
-    const plainMeeting = panel === 'sedinte' && !item.pill;
-    const heading  = translateAlbumDate(item.date);
-    const eyebrow  = plainMeeting ? '' : `<span class="block text-gold text-[11px] font-bold uppercase tracking-wider mb-1">${pillDisp}</span>`;
-    const badge    = '';
-    // Small stacked preview of the album, bottom-right. Thumbs are fetched in the frame's own 4:3
-    // ratio (face-aware), so object-cover never crops them a second time.
-    const stackSrc = (item.stack ? item.stack.map(src => ({ src })) : item.photos.slice(1, 3)).slice(0, 2);
-    const stack = stackSrc.map((ph, i) => `
-              <img src="${cldThumb(ph.src, 168, 126)}" alt="" loading="lazy" decoding="async"
-                   class="absolute inset-0 w-full h-full object-cover rounded-lg border-2 border-[#0b2a40] ring-1 ring-white/30 shadow-lg shadow-black/40"
-                   style="transform:${stackSrc.length > 1 && i === 0 ? 'rotate(9deg) translate(5px,-3px)' : 'rotate(-4deg)'}" onerror="this.remove()" />`).join('');
     return `
-      <div class="gal-card group relative rounded-2xl overflow-hidden cursor-pointer ring-1 ring-white/10 shadow-lg shadow-black/30 img-shimmer-card"
-           role="button" tabindex="0" aria-label="${title}"
-           onclick="openAlbum('${panel}',${idx})"
-           onkeydown="if(event.key==='Enter'||event.key===' '){openAlbum('${panel}',${idx});event.preventDefault()}"
-           style="aspect-ratio:16/11;">
-        <img src="${mainSrc}" alt="${title}"
-             class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-             decoding="async" loading="lazy"
-             onload="this.closest('.img-shimmer-card')?.classList.remove('img-shimmer-card')"
-             onerror="this.src='${PLACEHOLDER}'" />
-        <div class="absolute inset-0" style="background:linear-gradient(to bottom,rgba(0,0,0,.4) 0%,transparent 26%,rgba(0,25,40,.25) 42%,rgba(0,25,40,.9) 100%)"></div>
+      <div class="gal-card group card-hover rounded-2xl overflow-hidden cursor-pointer shadow-md img-shimmer-card"
+           onclick="openAlbum('${panel}',${idx})" style="aspect-ratio:4/3;">
+        <div class="relative w-full h-full">
+          <img src="${mainSrc}" alt="${title}"
+               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+               decoding="async"
+               loading="lazy"
+               onload="this.closest('.img-shimmer-card').classList.remove('img-shimmer-card')"
+               onerror="this.src='${PLACEHOLDER}'" />
 
-        ${badge}
-        ${panel === 'concursuri' && item.location ? `<span class="absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2 py-1 text-white text-[11px] font-semibold shadow-sm">
-          <svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${item.location}
-        </span>` : ''}
-        <span class="absolute inset-0 hidden lg:flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-3 py-1.5 text-white text-sm font-semibold shadow-sm">${openLabel}<svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></span>
-        </span>
+          <!-- Gradient: dark top + dark bottom, clear middle -->
+          <div class="absolute inset-0" style="background:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,transparent 38%,transparent 52%,rgba(0,0,0,.72) 100%)"></div>
 
-        <div class="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-4">
-          <h3 class="font-heading font-bold text-white text-base lg:text-lg leading-snug">${eyebrow}${heading}</h3>
-          <div class="relative w-[84px] h-[63px] flex-shrink-0 mb-2 mr-1.5 transition-transform duration-300 group-hover:-translate-y-0.5">
-            ${stack}
-            <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#001c2d]/85 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">${photoCountLabel(count)}</span>
+          <!-- TOP-LEFT: tip -->
+          <div class="absolute top-3 left-3">
+            <span class="bg-maroon text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wide">${pillDisp}</span>
+          </div>
+
+          <!-- TOP-RIGHT: locație -->
+          <div class="absolute top-3 right-3">
+            <span class="bg-black/50 backdrop-blur-sm text-white text-[11px] font-semibold px-3 py-1 rounded-full flex items-center gap-1">
+              <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              ${location}
+            </span>
+          </div>
+
+          <!-- BOTTOM area: date + count + button -->
+          <div class="absolute bottom-0 left-0 right-0 p-3">
+            <!-- BOTTOM-LEFT: dată   BOTTOM-RIGHT: nr poze -->
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="bg-black/50 backdrop-blur-sm text-white text-[11px] font-semibold px-3 py-1 rounded-full flex items-center gap-1">
+                <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                ${dateDisp}
+              </span>
+              <span class="bg-black/50 backdrop-blur-sm text-white text-[11px] font-semibold px-3 py-1 rounded-full flex items-center gap-1">
+                <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                ${count}
+              </span>
+            </div>
+            <!-- CTA button -->
+            <div class="w-full bg-white/15 hover:bg-white/28 backdrop-blur-sm border border-white/30 text-white font-semibold text-sm py-2.5 rounded-xl text-center transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              ${siteLang() === 'en' ? 'See all photos' : 'Vezi toate fotografiile'}
+            </div>
           </div>
         </div>
       </div>`;
   }).join('');
-  const less = document.getElementById('gal-less-' + panel);
-  if (more) more.classList.toggle('hidden', items.length <= galShown[panel]);
-  if (less) less.classList.toggle('hidden', galShown[panel] <= GAL_PAGE);
 }
 
-function galLess(panel) {
-  galShown[panel] = GAL_PAGE;
-  renderCards(panel, galleryData[panel]);
-  const panelEl = document.getElementById('panel-' + panel);
-  const top = panelEl.getBoundingClientRect().top + window.scrollY - 120;
-  window.scrollTo({ top, behavior: 'smooth' });
+function renderSocializare() {
+  const track = document.getElementById('soc-track');
+  const items = galleryData.socializare;
+  if (!items.length) { track.innerHTML = ''; return; }
+  track.innerHTML = items.map((photo, idx) => `
+    <div class="soc-slide card-hover rounded-2xl overflow-hidden cursor-pointer shadow-sm border border-gray-100"
+         onclick="openSocPhoto(${idx})" style="aspect-ratio:4/3;">
+      <img src="${cldUrl(photo.src, 900) || PLACEHOLDER}" alt="${photo.caption || (siteLang() === 'en' ? 'Socializing' : 'Socializare')}"
+           class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+           decoding="async"
+           onerror="this.src='${PLACEHOLDER}'" />
+    </div>`).join('');
 }
 
-function galMore(panel) {
-  galShown[panel] += GAL_PAGE;
-  renderCards(panel, galleryData[panel]);
+function checkEmpty(panel, items) {
+  const el = document.getElementById('panel-' + panel);
+  const hasItems = items.length > 0;
+  // show/hide empty state only for active panel
+  if (!hasItems && !el.classList.contains('hidden')) {
+    document.getElementById('empty-state').classList.remove('hidden');
+  }
 }
 
-// "Momente recente": bento grid with the latest meetings (one big tile + four small), date on each tile
-function renderMoments() {
-  const grid = document.getElementById('gal-moments-grid');
-  if (!grid) return;
-  const albums = galleryData.sedinte.slice(0, 5);
-  const label = siteLang() === 'en' ? 'Open album' : 'Deschide albumul';
-  grid.innerHTML = albums.map((album, i) => {
-    const big = i === 0;
-    // a different shot than the album cover shown in the grid above
-    const src = album.moment || album.photos[Math.floor(album.photos.length * 0.6)]?.src || album.cover;
-    const start = Math.max(0, album.photos.findIndex(p => p.src.replace(/\.jpe?g$/, '') === src.replace(/\.jpe?g$/, '')));
-    const img = big ? cldThumb(src, 900, 680) : cldThumb(src, 520, 390);
-    return `
-      <button type="button" onclick="openAlbum('sedinte',${i},${start})" aria-label="${label}: ${translateAlbumDate(album.date)}"
-              class="group relative rounded-2xl overflow-hidden shadow-lg shadow-black/30 bg-[#0b2a40] text-left ${big ? 'col-span-2 row-span-2 aspect-[4/3] lg:aspect-auto' : 'aspect-[4/3]'} ring-1 ring-white/10">
-        <img src="${img}" alt="" loading="lazy" decoding="async"
-             class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-             onerror="this.onerror=null;this.src='${cldUrl(src, big ? 900 : 520)}'" />
-        <span class="absolute inset-0 bg-gradient-to-t from-[#001c2d]/90 via-[#001c2d]/10 to-transparent opacity-90 group-hover:opacity-100 transition-opacity"></span>
-        ${big ? `<span class="absolute top-3 left-3 rounded-lg bg-gold text-primary-dark text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">${siteLang() === 'en' ? 'Latest' : 'Cea mai recentă'}</span>` : ''}
-        <span class="absolute left-3 right-3 bottom-3 flex items-end justify-between gap-2">
-          <span class="font-heading font-bold text-white leading-tight ${big ? 'text-xl sm:text-2xl' : 'text-sm'}">${translateAlbumDate(album.date)}</span>
-          <span class="flex-shrink-0 rounded-md bg-white/15 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5">${album.photos.length} ${siteLang() === 'en' ? 'photos' : 'poze'}</span>
-        </span>
-      </button>`;
-  }).join('');
+// ════════════════ CAROUSEL, event cards ════════════════
+
+const galPos = { sedinte: 0, concursuri: 0 };
+
+function updateGalDots(panel, maxPos) {
+  const dotsEl = document.getElementById('gal-dots-' + panel);
+  if (!dotsEl) return;
+  dotsEl.innerHTML = '';
+  for (let i = 0; i <= maxPos; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'h-2 rounded-full transition-all duration-300 ' +
+      (i === galPos[panel] ? 'bg-primary w-5' : 'w-2 bg-gray-300 hover:bg-gray-400');
+    dot.setAttribute('aria-label', 'Card ' + (i + 1));
+    dot.onclick = () => galGoTo(panel, i);
+    dotsEl.appendChild(dot);
+  }
 }
+
+function galGoTo(panel, idx) {
+  const track = document.getElementById('gal-track-' + panel);
+  if (!track) return;
+  const cards   = track.querySelectorAll('.gal-card');
+  if (!cards.length) return;
+  const visible = getVisibleCards();
+  const maxPos  = Math.max(0, cards.length - visible);
+  galPos[panel] = Math.max(0, Math.min(maxPos, idx));
+  const gap      = window.innerWidth >= 768 ? 24 : 0;
+  const cardW    = cards[0].offsetWidth + gap;
+  track.style.transform = `translateX(-${galPos[panel] * cardW}px)`;
+  updateGalDots(panel, maxPos);
+  const prev = document.getElementById('gal-prev-' + panel);
+  const next = document.getElementById('gal-next-' + panel);
+  if (prev) prev.disabled = galPos[panel] === 0;
+  if (next) next.disabled = galPos[panel] === maxPos;
+}
+
+function galSlide(panel, dir) { galGoTo(panel, galPos[panel] + dir); }
+
+// ════════════════ CAROUSEL, socializare ════════════════
+
+let socPos = 0;
+
+function updateSocDots(maxPos) {
+  const dotsEl = document.getElementById('soc-dots');
+  if (!dotsEl) return;
+  dotsEl.innerHTML = '';
+  for (let i = 0; i <= maxPos; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'h-2 rounded-full transition-all duration-300 ' +
+      (i === socPos ? 'bg-primary w-5' : 'w-2 bg-gray-300 hover:bg-gray-400');
+    dot.onclick = () => socGoTo(i);
+    dotsEl.appendChild(dot);
+  }
+}
+
+function socGoTo(idx) {
+  const track  = document.getElementById('soc-track');
+  if (!track) return;
+  const slides = track.querySelectorAll('.soc-slide');
+  if (!slides.length) return;
+  const visible = getVisibleSoc();
+  const maxPos  = Math.max(0, slides.length - visible);
+  socPos = Math.max(0, Math.min(maxPos, idx));
+  const gap     = window.innerWidth >= 768 ? 24 : 0;
+  const slideW  = slides[0].offsetWidth + gap;
+  track.style.transform = `translateX(-${socPos * slideW}px)`;
+  updateSocDots(maxPos);
+  const prev = document.getElementById('soc-prev');
+  const next = document.getElementById('soc-next');
+  if (prev) prev.disabled = socPos === 0;
+  if (next) next.disabled = socPos === maxPos;
+}
+
+function socSlide(dir) { socGoTo(socPos + dir); }
 
 // ════════════════ LIGHTBOX ════════════════
 
@@ -3764,7 +2371,7 @@ function showLb(pushHash) {
 function buildThumbs() {
   const container = document.getElementById('lb-thumbs');
   container.innerHTML = lbPhotos.map((p, i) => {
-    const url = cldThumb(p.src, 176, 120);
+    const url = cldUrl(p.src, 120);
     return `<div class="lb-thumb${i === lbIdx ? ' active' : ''}" role="option" aria-selected="${i === lbIdx}" tabindex="0"
       onclick="lbGoTo(${i})" onkeydown="if(event.key==='Enter'||event.key===' ')lbGoTo(${i})">
       <img src="${url}" alt="" loading="lazy" decoding="async" />
@@ -3818,7 +2425,7 @@ function updateLbMeta() {
   document.getElementById('lb-caption').textContent =
     lbPhotos[lbIdx]?.caption || '';
   document.getElementById('lb-counter').textContent =
-    lbPhotos.length > 1 ? `${String(lbIdx + 1).padStart(2, '0')} / ${lbPhotos.length}` : '';
+    lbPhotos.length > 1 ? `${lbIdx + 1} / ${lbPhotos.length}` : '';
   const multi = lbPhotos.length > 1;
   document.getElementById('lb-prev-btn').style.visibility = multi ? 'visible' : 'hidden';
   document.getElementById('lb-next-btn').style.visibility = multi ? 'visible' : 'hidden';
@@ -3963,15 +2570,53 @@ if (location.hash.startsWith('#lb-')) parseLbHash();
 // ════════════════ CATEGORY TABS ════════════════
 
 function switchTab(tab) {
-  ['sedinte', 'concursuri'].forEach(t => {
+  ['sedinte', 'concursuri', 'social'].forEach(t => {
+    const panel = document.getElementById('panel-' + t);
+    const btn   = document.getElementById('tab-' + t);
     const isActive = t === tab;
-    document.getElementById('panel-' + t).classList.toggle('hidden', !isActive);
-    const btn = document.getElementById('tab-' + t);
+    panel.classList.toggle('hidden', !isActive);
     btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
-  document.getElementById('empty-state').classList.toggle('hidden', galleryData[tab].length > 0);
+
+  // Show empty state if needed
+  const emptyEl = document.getElementById('empty-state');
+  let items;
+  if (tab === 'sedinte')    items = galleryData.sedinte;
+  else if (tab === 'concursuri') items = galleryData.concursuri;
+  else items = galleryData.socializare;
+  emptyEl.classList.toggle('hidden', items.length > 0);
 }
+
+// ════════════════ TOUCH SWIPE, carousels ════════════════
+(function() {
+  let tx = 0, ty = 0, activePnl = null;
+
+  function getPnl(el) {
+    while (el && el !== document.body) {
+      if (el.id === 'panel-sedinte')    return 'sedinte';
+      if (el.id === 'panel-concursuri') return 'concursuri';
+      if (el.id === 'panel-social')     return 'social';
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  document.addEventListener('touchstart', e => {
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    activePnl = getPnl(e.target);
+  }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    if (!activePnl) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    if (activePnl === 'social') socSlide(dx < 0 ? 1 : -1);
+    else galSlide(activePnl, dx < 0 ? 1 : -1);
+    activePnl = null;
+  }, { passive: true });
+})();
 
 // ════════════════ MOBILE NAV ════════════════
 
@@ -4000,22 +2645,50 @@ function closeMobile() {
 
 // ════════════════ INIT ════════════════
 
-function renderGallery() {
+document.addEventListener('DOMContentLoaded', () => {
   renderCards('sedinte',    galleryData.sedinte);
   renderCards('concursuri', galleryData.concursuri);
-  renderMoments();
-}
+  renderSocializare();
 
-document.addEventListener('DOMContentLoaded', () => {
-  renderGallery();
-  switchTab('sedinte');
+  // Check initial empty state (Ședințe tab is active by default)
+  const emptyEl = document.getElementById('empty-state');
+  emptyEl.classList.toggle('hidden', galleryData.sedinte.length > 0);
+
+  // Hide tabs with no content
+  if (!galleryData.socializare.length) {
+    const tabSoc = document.getElementById('tab-social');
+    if (tabSoc) tabSoc.style.display = 'none';
+  }
+
+  // Init carousel arrow/dot states after DOM renders
+  setTimeout(() => {
+    ['sedinte', 'concursuri'].forEach(p => {
+      const track = document.getElementById('gal-track-' + p);
+      const cards = track.querySelectorAll('.gal-card');
+      if (!cards.length) return;
+      const maxPos = Math.max(0, cards.length - getVisibleCards());
+      updateGalDots(p, maxPos);
+      const prev = document.getElementById('gal-prev-' + p);
+      if (prev) prev.disabled = true;
+    });
+
+    const socTrack = document.getElementById('soc-track');
+    const slides   = socTrack.querySelectorAll('.soc-slide');
+    if (slides.length) {
+      const maxPos = Math.max(0, slides.length - getVisibleSoc());
+      updateSocDots(maxPos);
+      const prev = document.getElementById('soc-prev');
+      if (prev) prev.disabled = true;
+    }
+  }, 50);
 });
 
 var _galOrigSetLang = window.setLang;
 window.setLang = function (l) {
   if (_galOrigSetLang) _galOrigSetLang(l);
-  renderGallery();
-  renderMoments();
+  renderCards('sedinte',    galleryData.sedinte);
+  renderCards('concursuri', galleryData.concursuri);
+  renderSocializare();
   const lbTitleEl = document.getElementById('lb-album-title');
   if (lbTitleEl) lbTitleEl.textContent = lbAlbumTitle;
 };
@@ -4031,8 +2704,6 @@ window.setLang = function (l) {
 </script>
 <script src="search.js"></script>
 <script src="cookie-banner.js"></script>
-<script src="track.js" defer></script>
-<script src="a11y.js" defer></script>
 <script src="i18n.js"></script>
 <script>
 (function(){

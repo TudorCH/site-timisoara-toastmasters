@@ -13,13 +13,3 @@ package-lock.json
 # OS files
 .DS_Store
 Thumbs.db
-
-# Local env / Vercel
-.env*.local
-.env
-.vercel/
-
-# Blog generat la build (scripts/build-blog.mjs)
-/blog/
-/blog-posts.json
-/sitemap-blog.xml

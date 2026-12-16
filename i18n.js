@@ -20,56 +20,38 @@
     'nav-home':        'Home',
     'nav-about':       'About us',
     'nav-gallery':     'Gallery',
-    'nav-blog':        'Blog',
     'nav-contact':     'Contact',
     'nav-cta':         'Join a meeting',
     'nav-util-label':  'Language:',
     'skip-link':       'Skip to content',
 
     /* ─ Footer ─ */
-    'footer-nav-title':      'Navigation',
+    'footer-nav-title':      'Useful pages',
     'footer-nav-home':       'Home',
     'footer-nav-about':      'About us',
-    'footer-nav-blog':       'Blog',
     'footer-nav-gallery':    'Gallery',
     'footer-nav-contact':    'Contact',
-    'footer-nav-members':    'Members area',
-    'footer-where-title':    'Where & when',
-    'footer-where-venue':    'ASIROM Building, 8th floor',
-    'footer-when-day':       'Every Wednesday',
-    'footer-free-title':     'Free entry',
-    'footer-free-text':      'Guests are always welcome',
-    'footer-aff-title':      'Affiliation & contact',
-    'footer-aff-official':   'Official Toastmasters International club',
-    'footer-aff-district':   'District 231 · Division F · Area 1',
-    'footer-aff-whatsapp':   'Club WhatsApp community',
+    'footer-legal-title':    'Legal',
     'footer-legal-cookies':  'Cookie policy',
-    'footer-legal-privacy':  'Privacy',
+    'footer-legal-privacy':  'Privacy policy',
     'footer-legal-gdpr':     'GDPR',
-    'footer-desc':           'The first Toastmasters club founded in Romania. A safe space for weekly practice, honest feedback and impactful communication.',
-    'footer-copyright':      '© 2026 Timișoara Toastmasters. All rights reserved.',
+    'footer-desc':           'Timișoara Toastmasters Club, a safe space for practice, feedback and growth in communication and public speaking, part of the global Toastmasters International network.',
+    'footer-desc-mobile':    'A public speaking club in Timișoara, part of the global Toastmasters network.',
+    'footer-copyright':      '© 2026 Timișoara Toastmasters Club. All rights reserved.',
+    'footer-network':        'Part of the global network',
     'footer-disclaimer':     'The information on this site is intended solely for Toastmasters members, for Toastmasters activities. It may not be used for non-Toastmasters solicitations or distribution of materials and information.',
 
     /* ─ Index: Hero ─ */
     'idx-hero-line1':  'Public Speaking',
     'idx-hero-line2':  'in Timișoara',
-    'idx-hero-desc':   'Every Wednesday evening, people from Timișoara gather to speak, receive honest feedback, and grow.<br class="hidden lg:inline" /> <strong class="text-white font-semibold">Attendance as a guest is free.</strong>',
+    'idx-hero-desc':   'Every Wednesday evening, people from Timișoara gather to speak, receive honest feedback, and grow. Attendance as a guest is free.',
     'idx-cta1':        'Join a meeting!',
     'idx-cta2':        'See how it works',
-    'idx-proof1':      'Running nonstop since 2008',
-    'idx-proof2':      'The #1 club in Romania',
-    'hero-next-label': 'Next meeting:',
+    'idx-proof1':      'Member since 2008',
+    'idx-proof2':      '#1 Club in Romania',
     'idx-stat1':       'years active',
     'idx-stat2':       'excellence awards',
     'idx-stat3':       'clubs worldwide',
-    'idx-band1-l':     'Years active',
-    'idx-band1-s':     'The first club founded in the country',
-    'idx-band2-l':     'Speeches',
-    'idx-band2-s':     'Thousands of minutes on stage',
-    'idx-band3-l':     'Members trained',
-    'idx-band3-s':     'Active leaders in the community',
-    'idx-band4-l':     'Awards',
-    'idx-band4-s':     'National contests won',
 
     /* ─ Index: De ce noi ─ */
     'idx-dece-badge':   'Why us?',
@@ -88,20 +70,6 @@
     'idx-jrn-badge':    'Your Journey',
     'idx-jrn-h2':       'What your Toastmasters journey looks like',
     'idx-jrn-p':        'From your first meeting as a guest to recognized leader, every step is supported by the community.',
-    'idx-jrn-eyebrow':  'Your journey in the club',
-    'idx-jrn-free':     'FREE',
-    'idx-jrn-c0':       'You join a meeting for free, see how it runs and meet the members.',
-    'idx-jrn-c1':       'You join the club and the Toastmasters International network, with access to Pathways.',
-    'idx-jrn-c2':       'You start with short meeting roles: timer, grammarian, evaluator.',
-    'idx-jrn-c3':       'You give the speeches in your chosen path, backed by a mentor from the club.',
-    'idx-jrn-c4':       'You compete in speech contests, lead teams and help the club grow.',
-    'idx-jrn-b0':       'No strings attached',
-    'idx-jrn-b1':       'A worldwide network',
-    'idx-jrn-b2':       'At your own pace',
-    'idx-jrn-b3':       'Visible progress',
-    'idx-jrn-b4':       'A role model for newcomers',
-    'idx-jrn-cta-lead': 'It all starts with one simple step.',
-    'idx-jrn-cta':      'Come meet us this Wednesday',
     'idx-jrn0-mob':     'Guest',
     'idx-jrn0-full':    'Come as<br>a guest',
     'idx-jrn1-mob':     'Member',
@@ -114,16 +82,16 @@
     'idx-panel0-title': 'Come as a guest',
     'idx-panel0-body':  'You attend a meeting, observe how everything works, and speak with members. Zero pressure, attending as a guest is completely free, with no commitment.',
     'idx-panel1-step':  'Step 2',
-    'idx-panel1-title': 'Become a member',
+    'idx-panel1-title': 'Become an official member',
     'idx-panel1-body':  'You officially become a member of the club and Toastmasters International network, with full access to the Pathways platform and all development resources.',
     'idx-panel2-step':  'Step 3',
-    'idx-panel2-title': 'Your first roles',
+    'idx-panel2-title': 'Gradual involvement',
     'idx-panel2-body':  'You take on small roles at meetings: timer, grammar evaluator, filler-word counter, at your own pace, without pressure.',
     'idx-panel3-step':  'Step 4',
     'idx-panel3-title': 'Pathways + Mentoring',
     'idx-panel3-body':  'You follow a personalized curriculum of speeches and leadership projects, guided by an experienced mentor who helps you advance with confidence.',
     'idx-panel4-step':  'Step 5',
-    'idx-panel4-title': 'Club leader',
+    'idx-panel4-title': 'Performance & Leadership',
     'idx-panel4-body':  'You compete in public speaking contests, lead teams, and inspire others. You become a role model for new members and contribute to the club\'s growth.',
 
     /* ─ Index: Gallery teaser ─ */
@@ -135,7 +103,6 @@
     /* ─ Index: Reviews ─ */
     'idx-rev-badge':   'Reviews',
     'idx-rev-h2':      'What do people who visited us say?',
-    'idx-rev-p':      'Stories from our members and guests, after their first speeches and months of practice.',
     'idx-rev-fb-cta':  'See all reviews on Facebook',
     'idx-rev-g-cta':   'See all reviews on Google',
 
@@ -165,7 +132,7 @@
     'idx-faq-q1':     'How much does the first meeting cost?',
     'idx-faq-a1':     'The first meeting is completely free. You come as a guest, with no commitment. If you choose to become a member, the fee is paid every six months and covers all meetings in the season.',
     'idx-faq-q2':     'Where and when do meetings take place?',
-    'idx-faq-a2':     'Wednesday evenings, 19:30–21:00, in the ASIROM Building, 8th floor, Piața Consiliul Europei no. 1, Timișoara. Meetings alternate between Romanian and English.',
+    'idx-faq-a2':     'Wednesday evenings, 19:30–21:00, at Cowork The Office, 2nd floor, BCR Building, Calea Aradului no. 11, Timișoara. Meetings alternate between Romanian and English.',
     'idx-faq-q3':     'Do I need experience in public speaking?',
     'idx-faq-a3':     'Not at all. The club is open to everyone, regardless of experience. Many members came to their first meeting having never spoken in front of an audience. Progress is gradual and supported by the community.',
     'idx-faq-q4':     'How many people attend a meeting?',
@@ -179,22 +146,8 @@
 
     /* ─ Contact page ─ */
     'ct-hero-badge':  'Schedule & Registration',
-    'blog-title':       'Blog | Timișoara Toastmasters',
-    'blog-h1':          'Thoughts, techniques and stories <span class="text-gold">from the stage</span>',
-    'blog-soon-title':  'The first articles are coming soon',
-    'blog-soon-text':   'Club members are preparing guides, stories and news about public speaking. Until then, come to a meeting.',
-    'blog-back':        'All articles',
-    'blog-filters-aria':'Categories',
-    'blog-empty':       'No articles in this category yet.',
-    'blog-cta-title':   'You learn best by <span class="text-gold">practising</span>',
-    'blog-cta-text':    'Come as a guest to a meeting on Wednesday evening. Attending is free.',
-    'blog-cta-btn':     'Pick a meeting',
     'ct-hero-h1':     'The first meeting is free',
-    'ct-hero-p':      'Pick a date from the calendar and come see what a meeting is like. We\'ll contact you within 24 hours.',
-    'ct-hero-b1':     'Completely free as a guest',
-    'ct-hero-b2':     'You don\'t have to speak',
-    'ct-hero-b3':     'Wednesday, 19:30 – 21:00',
-    'ct-hero-scroll': 'Book your seat below',
+    'ct-hero-p':      'Choose a date from the calendar and fill in the form. We\'ll contact you within 24 hours with all the details.',
     'ct-form-h3':     'Register as a guest',
     'ct-prenume':     'First name',
     'ct-nome':        'Last name',
@@ -202,9 +155,7 @@
     'ct-tel':         'Phone',
     'ct-optional':    '(optional)',
     'ct-sedinta':     'Preferred meeting',
-    'ct-mesaj':       'Any questions before you come? <span class="text-gray-400 font-normal">(optional)</span>',
-    'ct-cal-h3':      'Pick a meeting date',
-    'ct-cal-hint':    'Meetings take place every Wednesday. The date you pick fills in the form automatically.',
+    'ct-mesaj':       'Message',
     'ct-submit':      'Send request',
     'ct-ok-h':        'Thank you!',
     'ct-ok-p':        'Someone from our team will contact you within 24–48 hours with all the details.',
@@ -214,7 +165,7 @@
     /* ─ Despre noi page ─ */
     'hero-h1':          '17 Years of Public Speaking <span class="text-gold">in Timișoara</span>',
     'hero-d1':          'Wednesday, 19:30–21:00',
-    'hero-d2':          'ASIROM Building, Timișoara',
+    'hero-d2':          'Cowork The Office, Timișoara',
     'hero-d3':          'Free entry',
     'mission-h2':       'What Is the Mission of a Toastmasters Club?',
     'mission-text':     '“The mission of a Toastmasters club is to provide a learning experience in a positive, mutually supportive environment where every member has the opportunity to develop communication and leadership skills, leading to greater self-confidence and personal and professional growth.”',
@@ -229,16 +180,16 @@
     'val-v4-title':     'Excellence',
     'val-v4-body':      'We consistently strive to exceed expectations by upholding the Toastmasters Promise, innovating and optimizing quality to produce superior service.',
     'achiev-h2':        'The First Toastmasters Club in Romania',
-    'achiev-p1':        'Since 2008, more than 200 people have come through our doors: they arrived nervous and left confident, one speech at a time.',
+    'achiev-p1':        'Timișoara Toastmasters is the first Toastmasters club founded in Romania. It started with a group of people who believed effective speaking can be learned, and that the best way is practice, not theory.',
     'achiev-p2':        '17 years later, over 200 members have come through the club. Some gave their first public speech here. Others went on to lead teams, present at conferences, or become trainers.',
-    'achiev-p3':        'Whether you\'re giving your first speech or have years of experience, <strong class="text-maroon">your place is here.</strong>',
+    'achiev-p3':        'Whether you\'re giving your first speech or have years of experience, <strong class="text-primary">your place is here.</strong>',
     'achiev-s1':        'Years Active',
     'achiev-s1-short':  'years',
     'achiev-s2':        'Members Over Time',
     'achiev-s2-short':  'members',
     'achiev-s3':        'Speeches Delivered',
     'achiev-s3-short':  'speeches',
-    'achiev-s4':        'Awards & Distinctions',
+    'achiev-s4':        'Awards of Excellence',
     'achiev-s4-short':  'awards',
     'eve-h2':           'What Does a Meeting at<br/>Timișoara Toastmasters Look Like?',
     'ben-h2':           'Why Do Our Members Benefit?',
@@ -267,33 +218,21 @@
     'ben-c8-tag':       'Own Curriculum',
     'ben-c8-title':     'Personal Growth',
     'ben-c8-desc':      '<li class="flex items-start gap-1"><span class="text-white/60 flex-shrink-0">·</span>Track tailored to your goals</li><li class="flex items-start gap-1"><span class="text-white/60 flex-shrink-0">·</span>At your own pace, weekly</li><li class="flex items-start gap-1"><span class="text-white/60 flex-shrink-0">·</span>An investment in yourself</li>',
-    'cta-btn1':         'Reserve your spot',
+    'cta-btn1':         'Reserve Your Spot →',
     'cta-btn2':         'View Meeting Schedule',
 
     /* ─ Cookies / Privacy / GDPR page ─ */
-    'ck-hero-h1':       'Legal policy',
+    'ck-hero-h1':       'Legal <span class="text-gold">policy</span>',
     'ck-hero-tags':     'Cookies &nbsp;·&nbsp; GDPR &nbsp;·&nbsp; Privacy',
-    'ck-hero-updated':  'Last updated: <strong class="text-gray-600">November 2026</strong> &nbsp;·&nbsp; Timișoara Toastmasters Club',
+    'ck-hero-updated':  'Last updated: <strong class="text-white/55">June 2026</strong> &nbsp;·&nbsp; Timișoara Toastmasters Club',
     'ck-1-h2':          '1. What are cookies?',
     'ck-1-p1':          'Cookies are small text files stored on your device when you visit a website. They let the site remember your preferences, function correctly, and in some cases collect usage statistics.',
     'ck-1-p2':          'Besides classic cookies (stored in the browser), our site also uses <strong>localStorage</strong>, a similar mechanism, also in your browser, which doesn\'t expire automatically and isn\'t sent to the server with every request. Data in localStorage is accessible only to your browser, on your device.',
     'ck-1-p3':          'By continuing to browse <strong>timisoaratoastmasters.ro</strong>, you agree to the use of the storage described in this policy. If you don\'t agree, you can delete this data anytime from your browser settings or decline the consent banner.',
     'ck-2-h2':          '2. What we store in your browser',
-    'ck-2-p1':          'The Timișoara Toastmasters site does not use tracking, advertising or behavioural analytics cookies. For visitors we only store functional preferences, directly in your browser, without sending them to our servers.',
-    'ck-2-p2':          'We do not set session, authentication, advertising or remarketing cookies for visitors. The site\'s only cookies are for club members and administrators, after they sign in: <code>tm_dash</code> (the MyToast session, 90 days), <code>tm_admin</code> (access to the statistics page, 7 days) and <code>tm_blog</code> (the article editor, 7 days). All are strictly necessary and are never set for visitors.',
-    'ck-table-key':       'Stored key',
-    'ck-table-pref':      'Preference',
-    'ck-table-session':   'Until the tab is closed (sessionStorage)',
-    'ck-row-tts-purpose': 'The reading speed chosen for the site\'s voice reader',
-    'ck-row-theme-purpose': 'Whether you chose dark or light mode, so the site opens the same way next time',
-    'ck-row-a11y-purpose': 'The accessibility settings you chose (text size, contrast, font, spacing, underlined links, animations)',
-    'ck-row-teaser-purpose': 'Remembers that you have seen the Toasty assistant intro message, so it is not shown again during the same visit',
-    'ck-toc-title':       'Contents',
-    'ck-callout-title':   'Transparency',
-    'ck-callout-text':    'We do not use advertising or tracking cookies and we never follow you from one site to another. We count visits anonymously, without cookies (section 3). The external services the site needs are described in section 5.',
-    'ck-3-maps-h3':       'Google Maps',
-    'ck-3-maps-p':        'On the Home, Contact and Links pages we show a Google Maps map with the meeting venue. The map loads from Google\'s servers, which may set their own cookies and may log your IP address. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.',
-    'ck-6-li-email':      'Email:',
+    'ck-2-p1':          'The Timișoara Toastmasters site doesn\'t use tracking, advertising, or behavioral analysis cookies. We only store functional data, directly in your browser, without sending it to our servers.',
+    'ck-2-p2':          'We don\'t install session, authentication, advertising, remarketing, or any behavioral analysis cookies of any kind.',
+    'ck-table-key':       'Key (localStorage)',
     'ck-table-type':      'Type',
     'ck-table-purpose':   'Purpose',
     'ck-table-duration':  'Duration',
@@ -304,12 +243,12 @@
     'ck-row3-purpose':  'The language you selected on the site (Romanian / English), remembered for future visits',
     'ck-row4-purpose':  'A local backup of the data you entered in the contact form, kept only in your browser, so you don\'t lose it if an error occurs',
     'ck-row4-duration': 'Permanent (until manually cleared or the form is submitted)',
-    'ck-3-h2':          '5. Third-party services',
+    'ck-3-h2':          '3. Third-party services',
     'ck-3-p1':          'When you visit the site, your browser may automatically connect to a few external services required for the site to work technically. These services may store their own cookies, over which we have no direct control.',
     'ck-3-gf-h3':       'Google Fonts',
     'ck-3-gf-p':        'We use Google Fonts to display the site\'s typefaces (<em>Plus Jakarta Sans</em> and <em>Inter</em>). When the page loads, your browser makes a request to Google\'s servers, which may log your IP address. We have no access to this data. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google\'s Privacy Policy</a> for details.',
     'ck-3-toasty-h3':   'Toasty, AI Assistant (Anthropic Claude)',
-    'ck-3-toasty-p':    'The site includes a conversational assistant called Toasty. When you send a message, the text is securely transmitted to the Anthropic Claude API to generate a reply. The conversation isn\'t saved on our servers after you close the session. Timișoara Toastmasters isn\'t the data controller for the processing done by Anthropic. See <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener noreferrer">Anthropic\'s Privacy Policy</a>. For statistics we only count how many messages are sent, never their content.',
+    'ck-3-toasty-p':    'The site includes a conversational assistant called Toasty. When you send a message, the text is securely transmitted to the Anthropic Claude API to generate a reply. The conversation isn\'t saved on our servers after you close the session. Timișoara Toastmasters isn\'t the data controller for the processing done by Anthropic. See <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener noreferrer">Anthropic\'s Privacy Policy</a>.',
     'ck-3-cloud-h3':    'Cloudinary',
     'ck-3-cloud-p':     'The images in the photo gallery are hosted on Cloudinary, a media management service. Cloudinary serves the images in an optimized way and doesn\'t store personal data about visitors. See <a href="https://cloudinary.com/privacy" target="_blank" rel="noopener noreferrer">Cloudinary\'s Policy</a>.',
     'ck-3-social-h3':   'Social networks',
@@ -318,7 +257,7 @@
     'ck-3-social-li2':  'Facebook / Meta Policy',
     'ck-3-social-li3':  'LinkedIn Policy',
     'ck-3-social-li4':  'WhatsApp Policy',
-    'ck-4-h2':          '6. Your rights (GDPR)',
+    'ck-4-h2':          '4. Your rights (GDPR)',
     'ck-4-p1':          'Under the <a href="https://legislatie.just.ro/Public/DetaliiDocumentAfis/201834" target="_blank" rel="noopener noreferrer">European GDPR Regulation (EU 2016/679)</a>, you have the following rights regarding your personal data:',
     'ck-4-li1':         '<strong>Right of access:</strong> you can request a copy of the data we hold about you',
     'ck-4-li2':         '<strong>Right to erasure:</strong> you can request the removal of your personal data',
@@ -326,33 +265,16 @@
     'ck-4-li4':         '<strong>Right to portability:</strong> you can request your data in a structured, standard format',
     'ck-4-li5':         '<strong>Right to object:</strong> you can refuse the processing of your data in certain circumstances',
     'ck-4-li6':         '<strong>Right to withdraw consent:</strong> you can revoke your consent at any time, without affecting prior processing',
-    'ck-4-p2':          'Data stored locally (cookie preferences, language and voice reader speed) stays <strong>only in your browser</strong> and you can delete it anytime from the browser. The visit statistics contain no data that identifies you, so we cannot link them to a person.',
-    'ck-4-p3':          'To access, correct or delete the data you sent through the form, write to us at the address in section 8.',
-    'ck-5-h2':          '7. Managing your preferences',
+    'ck-4-p2':          'Data stored locally (cookie preferences, language, form) resides <strong>only in your browser</strong>, not on our servers. You can delete it anytime directly from your browser, without contacting us.',
+    'ck-4-p3':          'For any request regarding personal data submitted through the contact form, you can write to us at the address in section 6.',
+    'ck-5-h2':          '5. Managing your preferences',
     'ck-5-p1':          'You can delete all data stored by the site anytime from your browser settings:',
     'ck-5-li1':         '<strong>Chrome / Edge:</strong> Settings → Privacy and security → Clear browsing data → Site data and cookies',
     'ck-5-li2':         '<strong>Firefox:</strong> Settings → Privacy and security → Cookies and site data → Clear data',
     'ck-5-li3':         '<strong>Safari:</strong> Preferences → Privacy → Manage site data → Remove all',
     'ck-5-li4':         '<strong>Samsung Internet:</strong> Settings → Privacy → Clear browsing data → Cookies and site data',
-    'ck-5-p2':          'If you disable local storage, the cookie banner will reappear on every visit and your language preference will not be remembered. To be left out of the visit statistics, choose “Decline” in the banner or turn on <em>Global Privacy Control</em> in your browser.',
-    'ck-6-h2':          '8. Contact',
-    'ck-stats-h2':       '3. Visit statistics (no cookies)',
-    'ck-stats-p1':       'To know which pages are useful and how people hear about the club, we count visits with our own system. It uses no cookies, stores nothing in your browser and is not Google Analytics or any advertising service. We only keep daily totals:',
-    'ck-stats-li1':      'the page visited and the site you came from (for example google.com), without the rest of the address;',
-    'ck-stats-li2':      'the device type (mobile, tablet, desktop) and the country, derived from the browser\'s request;',
-    'ck-stats-li3':      'clicks to external sites (WhatsApp, social networks, map), grouped by platform;',
-    'ck-stats-li4':      'an estimate of unique visitors: from the IP address and browser type we compute a cryptographic fingerprint, combined with a secret key that changes every day. The IP address is not stored, and the fingerprint cannot be linked to you or to your visits on other days.',
-    'ck-stats-p2':       'The data is not used for advertising, is not sold and is not combined with other sources. The totals are kept for 13 months and then deleted automatically. The legal basis is our legitimate interest in improving the site (Art. 6(1)(f) GDPR).',
-    'ck-stats-p3':       'If you choose <strong>“Decline”</strong> in the cookie banner, or your browser sends the <em>Global Privacy Control</em> or <em>Do Not Track</em> signal, your visits are not counted at all.',
-    'ck-form-h2':        '4. Data sent through the form',
-    'ck-form-p1':        'When you sign up for a meeting through the form on the site, we receive your name, email address and, if you fill them in, your phone number, the meeting date you chose and your message. We use them only to organise your visit and to reply to you.',
-    'ck-form-p2':        'The data reaches the club by email and is also kept in a protected database that only club administrators can access. It is deleted automatically after 12 months, and immediately if you ask us to. The legal basis is your request to attend a meeting (Art. 6(1)(b) GDPR).',
-    'ck-3-vercel-h3':    'Vercel (site hosting)',
-    'ck-3-vercel-p':     'The site is hosted on Vercel. Like any web server, Vercel technically processes your IP address to deliver the pages and for security. See the <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a>.',
-    'ck-3-upstash-h3':   'Upstash (database)',
-    'ck-3-upstash-p':    'The visit statistics totals and the form submissions are stored in an Upstash Redis database hosted in the European Union (Frankfurt). See the <a href="https://upstash.com/trust/privacy.pdf" target="_blank" rel="noopener noreferrer">Upstash Privacy Policy</a>.',
-    'ck-3-resend-h3':    'Resend (email)',
-    'ck-3-resend-p':     'The sign-up confirmation email and the notification to the club are sent through Resend, which receives only the data needed to send the email. See the <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend Privacy Policy</a>.',
+    'ck-5-p2':          'If you disable local storage, the cookie banner will reappear on every visit, and your language preference won\'t be remembered.',
+    'ck-6-h2':          '6. Contact',
     'ck-6-p1':          'For questions about this policy or your personal data, you can reach us through:',
     'ck-6-li1':         'The contact form',
     'ck-6-li1b':        'on the site',
@@ -366,9 +288,9 @@
     'home-og-title':   'Public Speaking in Timișoara | Timișoara Toastmasters',
     'home-og-desc':    'The first Toastmasters club in Romania. Join as a free guest on Wednesday evening and practice public speaking with an active community.',
     'contact-title':   'Join as a Guest | Timișoara Toastmasters',
-    'contact-desc':    'Sign up as a free guest at Timișoara Toastmasters. Meetings Wednesday 19:30-21:00, ASIROM Building. Pick a date and we\'ll contact you within 24 hours.',
+    'contact-desc':    'Sign up as a free guest at Timișoara Toastmasters. Meetings Wednesday 19:30-21:00, Cowork The Office. Pick a date and we\'ll contact you within 24 hours.',
     'contact-og-title':'Join as a Guest | Timișoara Toastmasters',
-    'contact-og-desc': 'Join a free Toastmasters meeting in Timișoara as a guest. Wednesday 19:30-21:00 in the ASIROM Building.',
+    'contact-og-desc': 'Join a free Toastmasters meeting in Timișoara as a guest. Wednesday 19:30-21:00 at Cowork The Office.',
     'about-title':     'About Us | Timișoara Toastmasters',
     'about-desc':      'The first Toastmasters club in Romania: 17 years, 200+ members, 1,200+ speeches. Values, team, and meeting structure. Join us on Wednesday evening in Timișoara.',
     'about-og-title':  'Public Speaking in Timișoara | Timișoara Toastmasters',
@@ -396,71 +318,43 @@
     /* ─ Shared widgets: meeting card / contact form / transport ─ */
     'next-meeting-label':  'Next meeting ·',
     'find-us-label':       'Where to find us?',
-    'venue-address':       'Piața Consiliul Europei no. 1, Timișoara',
-    'venue-name-floor':    'ASIROM Building, 8th Floor',
-    'venue-link-full':     'ASIROM Building, 8th Floor<span class="hidden sm:inline">, Piața Consiliul Europei no. 1</span>',
+    'venue-address':       'BCR Building, Calea Aradului no. 11, Timișoara',
+    'venue-name-floor':    'Cowork The Office, 2nd Floor',
+    'venue-link-full':     'Cowork The Office, 2nd Floor<span class="hidden sm:inline">, Calea Aradului no. 11</span>',
     'form-response-24h':   'Response within 24h',
     'form-error-msg':      'An error occurred. Try again or message us on <a href="https://www.facebook.com/timisoara.toastmasters" target="_blank" class="font-semibold underline">Facebook</a>.',
-    'form-privacy-line':   '<svg class="w-3.5 h-3.5 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>No spam. Your details are used exclusively to confirm your attendance.</span>',
+    'form-privacy-line':   'By submitting you accept our <a href="cookies" class="text-maroon hover:underline">Privacy Policy</a>',
     'how-to-get-here':     'How to get here',
     'by-car-label':        'By Car',
-    'by-car-sub':          'Public parking nearby',
     'public-transport-label': 'Public Transport',
     'bus-stop-link':       'Piața Consiliul Europei Station',
-    'tc-car':              'Car',
-    'tc-transit':          'Public transport',
-    'tc-walk':             'Walk',
-    'tc-ride':             'Ride sharing',
     'pe-jos-label':        'On Foot',
-    'pe-jos-sub':          'From key spots in the centre',
-    'walk-maps':           'Route',
-    'ride-sub':            'Destination: ASIROM Building Timișoara',
-    'transit-hint':        'Tap a line to see its route',
-    'tram-label':          'Tram',
-    'trolley-label':       'Trolleybus',
-    'bus-label':           'Bus',
-    'copy-addr':           'Copy address',
-    'timpark-badge':       'Free next to the building',
-    'transit-walk-badge':  '≤ 4 min walk',
-    'stpt-schedules':      'Official STPT timetables',
-    'parking-note':        'All within a 7-min walk',
-    'meeting-lang-ro':     'Meeting in Romanian',
-    'meeting-lang-en':     'Meeting in English',
     'bus-route-close':     'Close',
     'bus-route-schedule':  'See full schedule',
+    'bus-route-e2':        'Express Line 2',
+    'bus-route-14':        'Line 14 – Trolleybus',
+    'bus-route-17':        'Line 17 – Trolleybus',
+    'bus-route-18':        'Line 18 – Trolleybus',
     'rev-platform-aria':   'Review platform',
-    'rev-badge-src':    'from 60+ reviews',
-    'rev-badge-on':     'on Google and Facebook',
     'rev-stars-aria':      '5 stars',
     'rev-prev-aria':       'Previous review',
     'rev-next-aria':       'Next review',
     'rev-label':           'Review ',
     'cal-prev-month':      'Previous month',
     'cal-next-month':      'Next month',
-    'venue-iframe-title':  'ASIROM Building Timișoara',
+    'venue-iframe-title':  'Cowork The Office Timișoara',
     'cal-select-date-ph':  'Select a date from the calendar',
     'msg-placeholder':     'I\'m interested in coming as a guest to a meeting…',
-    'bus-line-1-aria':     'Line 1 stops',
-    'bus-line-2-aria':     'Line 2 stops',
-    'bus-line-4-aria':     'Line 4 stops',
-    'bus-line-5-aria':     'Line 5 stops',
-    'bus-line-7-aria':     'Line 7 stops',
-    'bus-line-11-aria':    'Line 11 stops',
-    'bus-line-14-aria':    'Line 14 stops',
-    'bus-line-16-aria':    'Line 16 stops',
-    'bus-line-17-aria':    'Line 17 stops',
-    'bus-line-18-aria':    'Line 18 stops',
-    'bus-line-5c-aria':    'Line 5c stops',
-    'bus-line-13-aria':    'Line 13 stops',
-    'bus-line-e1-aria':    'Line E1 stops',
-    'bus-line-e2-aria':    'Line E2 stops',
-    'bus-line-e4b-aria':   'Line E4b stops',
-    'bus-line-e6-aria':    'Line E6 stops',
+    'bus-line-e2-aria':    'E2 line stops',
+    'bus-line-14-aria':    '14 line stops',
+    'bus-line-17-aria':    '17 line stops',
+    'bus-line-18-aria':    '18 line stops',
     'back-to-top-aria':    'Back to top',
 
     /* ─ Index: testimonials ─ */
     'testi-1':  '“Today I attended my first Toastmasters meeting, what a wonderful team. I didn\'t know any of the members, I found the event by chance on Facebook and joined. Now I can honestly say I can\'t wait for the next meetings! Everything was great, I felt wonderful and I also learned a lot. I picked up something from everyone. Highly recommended to anyone interested in growing personally and professionally. I can\'t express how glad I am I didn\'t skip the meeting, I left with a lot of useful information and a different energy and perspective. Thank you so much for everything, Toastmasters!”',
     'testi-2':  '“Timișoara Toastmasters is the place where I learned it\'s normal to make mistakes, both as a leader and as a public speaker. What matters is persevering to become better, professionally and personally. For me, this is home.”',
+    'testi-3':  '“I warmly recommend it to anyone who wants to grow within a truly great group!”',
     'testi-4':  '“I\'m grateful for the wonderful people without whom I don\'t know if I would have overcome my biggest fear of public speaking. Here I found the courage and support that helped me grow in the art of speaking.”',
     'testi-5':  '“If you want a place where you can learn to speak in public, get rid of stage fright and, last but not least, feel like part of a family, this is the right place.”',
     'testi-6':  '“I really enjoyed the atmosphere and how well everything was organized. I appreciated that newcomers were made to feel welcome and included, including small details like name cards, which made interacting easier. I\'ve already attended a few meetings, both in Romanian and in English, and I like that there\'s always a flow of new people. Every time you get the chance to meet different people and learn something new. I don\'t feel I\'m in a position to suggest improvements because everything seems very well thought out.”',
@@ -482,7 +376,7 @@
     'eve-panel1-title': 'Prepared Speeches',
     'eve-panel1-body':  'Members deliver prepared speeches from the Pathways program, each with clear communication goals and a well-defined structure. From introductory speeches to complex presentations with data and arguments.',
     'eve-panel2-title': 'Impromptu Speeches',
-    'eve-panel2-body':  'You get a topic and 2 minutes to speak about it. Excellent for developing quick thinking and spontaneity in front of an audience.',
+    'eve-panel2-body':  'You get a topic and 1–2 minutes to speak about it. Excellent for developing quick thinking and spontaneity in front of an audience.',
     'eve-panel3-title': 'Structured Feedback',
     'eve-panel3-body':  'Every speech gets detailed feedback from a designated evaluator: what worked well and what can be improved. Concrete feedback you can apply as soon as the next meeting.',
 
@@ -516,30 +410,30 @@
     'role-sergeant':       'Sergeant at Arms',
     'role-past-president': 'Immediate Past President',
     'role-former-president':'Former President',
-    'team-li-president-1': '<span class="text-white/80 flex-shrink-0">•</span>Leads and coordinates the club\'s meetings',
-    'team-li-president-2': '<span class="text-white/80 flex-shrink-0">•</span>Develops the leadership team and supports members',
-    'team-li-president-3': '<span class="text-white/80 flex-shrink-0">•</span>Sets the club\'s strategic direction and vision',
-    'team-li-vped-1':      '<span class="text-white/80 flex-shrink-0">•</span>Coordinates the club\'s educational program',
-    'team-li-vped-2':      '<span class="text-white/80 flex-shrink-0">•</span>Plans speeches and meeting roles',
-    'team-li-vped-3':      '<span class="text-white/80 flex-shrink-0">•</span>Supports members\' development and progress',
-    'team-li-vpmem-1':     '<span class="text-white/80 flex-shrink-0">•</span>Recruits and onboards new members',
-    'team-li-vpmem-2':     '<span class="text-white/80 flex-shrink-0">•</span>Stays in touch with members and offers support',
-    'team-li-vpmem-3':     '<span class="text-white/80 flex-shrink-0">•</span>Recognizes contributions and motivates member involvement',
-    'team-li-vppr-1':      '<span class="text-white/80 flex-shrink-0">•</span>Promotes the club on social media and in the community',
-    'team-li-vppr-2':      '<span class="text-white/80 flex-shrink-0">•</span>Develops partnerships and relationships with external organizations',
-    'team-li-vppr-3':      '<span class="text-white/80 flex-shrink-0">•</span>Manages the club\'s communication and public image',
-    'team-li-sec-1':       '<span class="text-white/80 flex-shrink-0">•</span>Manages the club\'s documents and meeting minutes',
-    'team-li-sec-2':       '<span class="text-white/80 flex-shrink-0">•</span>Keeps records of meetings and board decisions',
-    'team-li-sec-3':       '<span class="text-white/80 flex-shrink-0">•</span>Handles the club\'s correspondence and archive',
-    'team-li-tres-1':      '<span class="text-white/80 flex-shrink-0">•</span>Manages and administers the club\'s finances',
-    'team-li-tres-2':      '<span class="text-white/80 flex-shrink-0">•</span>Prepares the annual budget and financial reports',
-    'team-li-tres-3':      '<span class="text-white/80 flex-shrink-0">•</span>Ensures financial transparency and compliance with the organization\'s financial procedures',
-    'team-li-serg-1':      '<span class="text-white/80 flex-shrink-0">•</span>Maintains order and discipline during meetings',
-    'team-li-serg-2':      '<span class="text-white/80 flex-shrink-0">•</span>Ensures club meetings run smoothly',
-    'team-li-serg-3':      '<span class="text-white/80 flex-shrink-0">•</span>Supports role-takers and members whenever needed',
-    'team-li-past-1':      '<span class="text-white/80 flex-shrink-0">•</span>Provides continuity and guidance to the leadership team',
-    'team-li-past-2':      '<span class="text-white/80 flex-shrink-0">•</span>Supports the club\'s long-term strategic development',
-    'team-li-past-3':      '<span class="text-white/80 flex-shrink-0">•</span>Serves as a mentor and resource for the club\'s leaders',
+    'team-li-president-1': '<span class="text-white/70 flex-shrink-0">·</span>Leads and coordinates the club\'s meetings',
+    'team-li-president-2': '<span class="text-white/70 flex-shrink-0">·</span>Develops the leadership team and supports members',
+    'team-li-president-3': '<span class="text-white/70 flex-shrink-0">·</span>Sets the club\'s strategic direction and vision',
+    'team-li-vped-1':      '<span class="text-white/70 flex-shrink-0">·</span>Coordinates the club\'s educational program',
+    'team-li-vped-2':      '<span class="text-white/70 flex-shrink-0">·</span>Plans speeches and meeting roles',
+    'team-li-vped-3':      '<span class="text-white/70 flex-shrink-0">·</span>Supports members\' development and progress',
+    'team-li-vpmem-1':     '<span class="text-white/70 flex-shrink-0">·</span>Recruits and onboards new members',
+    'team-li-vpmem-2':     '<span class="text-white/70 flex-shrink-0">·</span>Stays in touch with members and offers support',
+    'team-li-vpmem-3':     '<span class="text-white/70 flex-shrink-0">·</span>Recognizes contributions and motivates member involvement',
+    'team-li-vppr-1':      '<span class="text-white/70 flex-shrink-0">·</span>Promotes the club on social media and in the community',
+    'team-li-vppr-2':      '<span class="text-white/70 flex-shrink-0">·</span>Develops partnerships and relationships with external organizations',
+    'team-li-vppr-3':      '<span class="text-white/70 flex-shrink-0">·</span>Manages the club\'s communication and public image',
+    'team-li-sec-1':       '<span class="text-white/70 flex-shrink-0">·</span>Manages the club\'s documents and meeting minutes',
+    'team-li-sec-2':       '<span class="text-white/70 flex-shrink-0">·</span>Keeps records of meetings and board decisions',
+    'team-li-sec-3':       '<span class="text-white/70 flex-shrink-0">·</span>Handles the club\'s correspondence and archive',
+    'team-li-tres-1':      '<span class="text-white/70 flex-shrink-0">·</span>Manages and administers the club\'s finances',
+    'team-li-tres-2':      '<span class="text-white/70 flex-shrink-0">·</span>Prepares the annual budget and financial reports',
+    'team-li-tres-3':      '<span class="text-white/70 flex-shrink-0">·</span>Ensures financial transparency and compliance with the organization\'s financial procedures',
+    'team-li-serg-1':      '<span class="text-white/70 flex-shrink-0">·</span>Maintains order and discipline during meetings',
+    'team-li-serg-2':      '<span class="text-white/70 flex-shrink-0">·</span>Ensures club meetings run smoothly',
+    'team-li-serg-3':      '<span class="text-white/70 flex-shrink-0">·</span>Supports role-takers and members whenever needed',
+    'team-li-past-1':      '<span class="text-white/70 flex-shrink-0">·</span>Provides continuity and guidance to the leadership team',
+    'team-li-past-2':      '<span class="text-white/70 flex-shrink-0">·</span>Supports the club\'s long-term strategic development',
+    'team-li-past-3':      '<span class="text-white/70 flex-shrink-0">·</span>Serves as a mentor and resource for the club\'s leaders',
 
     /* ─ Galerie ─ */
     'gal-tab-meetings':       'Meetings',
@@ -550,15 +444,6 @@
     'gal-empty':              'Photos will be added soon.',
     'gal-more-fb':            'More photos on Facebook',
     'gal-more-ig':            'More photos on Instagram',
-    'gal-show-more':          'Show more',
-    'gal-show-less':          'Show less',
-    'gal-hero-h1':            'Photo gallery<br class="md:hidden"/> <span class="text-gold">from club life</span>',
-    'gal-cta-h2':             'Want to be in <span class="text-gold">the next album?</span>',
-    'gal-cta-p':              'Come to a meeting, Wednesdays from 19:30 in the ASIROM Building. Entry is free, and we also post the photos on Facebook and Instagram.',
-    'gal-moments-h2':         'Recent moments',
-    'gal-moments-p':          'A quick look through our latest meetings.',
-    'gal-follow-h2':          'Follow us for updates',
-    'gal-follow-p':           'We share photos and club news on our social channels.',
     'gal-event-prev-aria':    'Previous event',
     'gal-event-next-aria':    'Next event',
     'gal-view-photo-aria':    'View photo',
@@ -572,7 +457,7 @@
     'gal-lightbox-close-aria':    'Close',
 
     /* ─ Cookies page: address block ─ */
-    'cookies-contact-block': '<strong>Timișoara Toastmasters Club</strong><br/>ASIROM Building, 8th Floor, Piața Consiliul Europei no. 1, Timișoara, Romania',
+    'cookies-contact-block': '<strong>Timișoara Toastmasters Club</strong><br/>Cowork The Office, 2nd Floor, BCR Building, Calea Aradului no. 11, Timișoara, Romania',
 
     /* ─ 404 page ─ */
     '404-h1':            'Page Not Found',
@@ -581,28 +466,6 @@
     '404-btn-home':       'Back Home',
     '404-btn-guest':      'Join as a Guest',
     '404-quicknav-aria':  'Quick navigation',
-
-    /* ─ Links (link-in-bio page) ─ */
-    'lk-title':    'Links | Timișoara Toastmasters',
-    'lk-desc':     'All Timișoara Toastmasters links: join as a guest, the WhatsApp community, Instagram, Facebook, LinkedIn and where we meet.',
-    'lk-share':    'Share this page',
-    'lk-hero-h':   'Come to your first meeting',
-    'lk-hero-p':   'Join as a free guest and get a feel for our club.',
-    'lk-next':     'Next meeting',
-    'lk-map':      'ASIROM Building, 1 Consiliul Europei Square. Opens Google Maps',
-    'lk-map-t':    'Map: ASIROM Building, Timișoara',
-    'lk-cta':      'Save your free seat',
-    'lk-where':    'Where to find us',
-    'lk-venue':    'ASIROM Building, 8th floor',
-    'lk-street':   '1 Consiliul Europei Square →',
-    'lk-when':     'Schedule',
-    'lk-day':      'Wednesday',
-    'lk-wa-t':     'WhatsApp community',
-    'lk-wa-s':     'Meeting and event announcements',
-    'lk-gal-t':    'Photo gallery',
-    'lk-gal-s':    'Gallery',
-    'lk-close':    'Close',
-    'lk-site-t':   'Official website',
   };
 
   /* ── Engine ── */
@@ -668,11 +531,6 @@
         : el.getAttribute('data-orig-content'));
     });
 
-    /* Language glide switch (navbar + mobile menu): on = English */
-    document.querySelectorAll('[data-lang-switch]').forEach(function (b) {
-      b.setAttribute('aria-checked', String(lang === 'en'));
-    });
-
     /* Lang button active state */
     document.querySelectorAll('.lang-btn').forEach(function (btn) {
       var active = btn.dataset.lang === lang;
@@ -681,20 +539,9 @@
     });
   }
 
-  /* Page scripts that ran before this file may have wrapped setLang to re-render
-     their own widgets (calendar, gallery, reviews); keep them and call them after
-     the language is applied. */
-  var pageHooks = window.setLang;
-  function runPageHooks(lang) {
-    if (typeof pageHooks === 'function') {
-      try { pageHooks(lang); } catch (e) { /* a broken widget must not block the switch */ }
-    }
-  }
-
   window.setLang = function (lang) {
     localStorage.setItem(LANG_KEY, lang);
     applyLang(lang);
-    runPageHooks(lang);
   };
 
   /* ── Helpers for inline JS that sets text/aria dynamically (menus, carousels) ── */
@@ -709,9 +556,7 @@
   };
 
   function initLang() {
-    var lang = localStorage.getItem(LANG_KEY) || 'ro';
-    applyLang(lang);
-    runPageHooks(lang);
+    applyLang(localStorage.getItem(LANG_KEY) || 'ro');
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initLang);
@@ -719,25 +564,4 @@
     initLang();
   }
 
-})();
-
-// Form fields: the browser's own "please fill out this field" messages are replaced with ones in the
-// site's language (Romanian or English). They are cleared as soon as the visitor types.
-(function () {
-  var msg = function (el) {
-    var v = el.validity, t = window.tmtStr || function (ro) { return ro; };
-    if (v.valueMissing) return el.type === 'checkbox' ? t('Bifează această căsuță ca să continui.', 'Please tick this box to continue.') : t('Completează acest câmp, te rog.', 'Please fill in this field.');
-    if (v.typeMismatch && el.type === 'email') return t('Scrie o adresă de e-mail validă (de exemplu nume@exemplu.ro).', 'Please enter a valid e-mail address (for example name@example.com).');
-    if (v.typeMismatch || v.patternMismatch) return t('Verifică ce ai scris aici.', 'Please check what you wrote here.');
-    if (v.tooShort) return t('Scrie puțin mai mult aici.', 'Please write a little more here.');
-    return '';
-  };
-  document.addEventListener('invalid', function (e) {
-    var el = e.target;
-    if (!el || !el.setCustomValidity) return;
-    el.setCustomValidity('');
-    if (!el.validity.valid) el.setCustomValidity(msg(el));
-  }, true);
-  document.addEventListener('input', function (e) { if (e.target && e.target.setCustomValidity) e.target.setCustomValidity(''); }, true);
-  document.addEventListener('change', function (e) { if (e.target && e.target.setCustomValidity) e.target.setCustomValidity(''); }, true);
 })();

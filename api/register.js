@@ -1,6 +1,3 @@
-const crypto = require('crypto');
-const store = require('./_lib/store');
-
 const ALLOWED_ORIGINS = [
   'https://timisoaratoastmasters.ro',
   'https://www.timisoaratoastmasters.ro',
@@ -43,25 +40,6 @@ module.exports = async function handler(req, res) {
   }
   if (!email || !email.trim() || !isValidEmail(email.trim())) {
     return res.status(400).json({ error: 'Adresă de email invalidă.' });
-  }
-
-  // Keep a copy for /admin/stats (deleted automatically after 12 months), before the email goes out
-  // so a failed email never loses a submission.
-  try {
-    const id = crypto.randomUUID();
-    const clip = (v, n) => String(v || '').trim().slice(0, n);
-    const record = {
-      id, ts: Date.now(),
-      prenume: clip(prenume, 80), nume: clip(nume, 80), email: clip(email, 160),
-      telefon: clip(telefon, 40), sedinta: clip(sedinta, 80), mesaj: clip(mesaj, 2000),
-    };
-    await store.pipeline([
-      ['SET', store.k('reg:' + id), JSON.stringify(record), 'EX', store.REG_TTL],
-      ['ZADD', store.k('reg:index'), record.ts, id],
-      ...store.eventCmds('reg'),
-    ]);
-  } catch (err) {
-    console.error('Register store error:', err.message);
   }
 
   const apiKey    = process.env.RESEND_API_KEY;
@@ -156,7 +134,7 @@ module.exports = async function handler(req, res) {
         <div style="color:#004165;font-weight:700;font-size:13px;margin-bottom:10px;">DETALII ȘEDINȚĂ</div>
         <div style="color:#374151;font-size:14px;line-height:1.8;">
           📅 <strong>Miercuri</strong>, 19:30–21:00<br/>
-          📍 <strong>Clădirea ASIROM</strong>, etaj 8, Piața Consiliul Europei nr. 1, Timișoara<br/>
+          📍 <strong>Cowork The Office</strong>, Timișoara<br/>
           🎟️ Intrare <strong>liberă</strong> pentru vizitatori
           ${sedinta ? `<br/>📌 Data selectată: <strong>${escapeHtml(sedinta)}</strong>` : ''}
         </div>
