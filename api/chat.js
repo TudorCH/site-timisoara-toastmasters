@@ -74,7 +74,7 @@ Urmat de [FOLLOW_UP] și mesajul de urmărire.
 Cel mai simplu: deschide [Google Maps](https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7) pentru ruta exactă de la tine.
 - **Cu mașina:** parcare gratuită chiar lângă clădire și în Piața Consiliul Europei (1-2 min pe jos); parcările cu plată Iulius Town și Iulius Gardens sunt la 7 min pe jos.
 - **Transport în comun:** troleibuzele 14, 17, 18 și autobuzele E1, E2, E6, stația Piața Consiliul Europei (1-4 min pe jos).
-- **Pe jos:** 6 min de la Iulius Town, 13 min din Piața Unirii, 16 min din Piața Libertății.
+- **Pe jos:** 6 min de la Iulius Town, 13 min din Piața Unirii, 18 min de la Operă / Piața Victoriei.
 
 **Informații adiționale:**
 - **Limba ședinței:** Ultima miercuri din fiecare lună se desfășoară integral în engleză.
@@ -123,13 +123,10 @@ Transport în comun (toate liniile de mai jos opresc la stația Piața Consiliul
 Pe jos:
 - Iulius Town: 6 minute
 - Piața Unirii: 13 minute
-- Piața Libertății: 16 minute
-- Bastionul Theresia: 17 minute
-- Opera / Piața Victoriei: 18 minute
-- Politehnica (UPT, Rectorat): 19 minute
+- Opera / Piața Victoriei (inclusiv Rectoratul UPT): 18 minute
 - Catedrala Mitropolitană: 23 minute
+- UVT / Politehnica (facultățile de pe Bd. Vasile Pârvan): 30 minute
 - Gara de Nord: 34 minute
-- UVT: 35 minute
 
 Ride sharing:
 - Uber și Bolt, ambele cu deep link direct către adresă (butoanele sunt pe pagina de Contact)
