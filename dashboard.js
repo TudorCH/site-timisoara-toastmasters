@@ -1016,12 +1016,12 @@
   }, true);
 
   /* ═════════ Role forms ═════════ */
-  // Timer, Ah-counter, Grammarian and GE follow the club's printed templates: one row for each role of the meeting,
-  // names and speech titles taken from the agenda, everything kept on the phone until it is sent.
+  // Step by step, one person at a time: the role's form opens by itself for the member who has that role at the meeting,
+  // names and speech titles come from the agenda, everything stays on the phone until it is sent.
   var FORM_TABS = [['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['tt', 'Table Topics'], ['eval', 'Evaluator'], ['ge', 'Evaluator general'], ['vote', 'Vot']];
   var TIMER_LABEL = { speech: 'Discurs (5-7 min)', tt: 'Table Topic', eval: 'Evaluare', ice: 'Ice Breaker', role: 'Raport de rol (Ah-counter, Cronometror, GE)', gram: 'Raportul gramaticianului' };
-  var F = { date: '', tab: '', forms: null, names: [], cast: null };
-  // The four redesigned forms keep their drafts under a new key, so a draft in the old shape is never read by them
+  var F = { date: '', tab: '', picked: false, forms: null, names: [], cast: null, mine: [], evalOf: -1 };
+  // The four step forms keep their drafts under the key of the first redesign, so nothing typed so far is lost
   var draftKey = function () { return (/^(timer|ah|gram|ge)$/.test(F.tab) ? 'tm-form2:' : 'tm-form:') + F.date + ':' + F.tab; };
   var loadDraft = function (d) { try { var v = JSON.parse(localStorage.getItem(draftKey())); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } };
   var saveDraft = function (v) { try { localStorage.setItem(draftKey(), JSON.stringify(v)); } catch (e) { /* private mode */ } };
@@ -1036,7 +1036,20 @@
       // Speech 2 can be an educational moment: no evaluator then
       if (!has || sl['speeches.' + i + '.evaluator']) ev.push({ i: i, name: nm('speeches.' + i + '.evaluator') });
     }
-    return { pres: (m && m.president) || '', tme: nm('roles.tme'), ttm: nm('roles.ttm'), ge: nm('roles.ge'), timer: nm('roles.timer'), ah: nm('roles.ah'), gram: nm('roles.gram'), sp: sp, ev: ev };
+    return { has: has, pres: (m && m.president) || '', tme: nm('roles.tme'), ttm: nm('roles.ttm'), ge: nm('roles.ge'), timer: nm('roles.timer'), ah: nm('roles.ah'), gram: nm('roles.gram'), sp: sp, ev: ev };
+  }
+  // The forms of the roles that the signed-in member has at this meeting, in the order of the tabs
+  var SLOT_FORM = { 'roles.timer': 'timer', 'roles.ah': 'ah', 'roles.gram': 'gram', 'roles.ttm': 'tt', 'roles.ge': 'ge' };
+  function myForms(m) {
+    var mine = [], key = me && me.name ? nameKey(me.name) : '';
+    F.evalOf = -1;
+    if (!key || !m) return mine;
+    (m.slots || []).forEach(function (s) {
+      if (!s.name || nameKey(s.name) !== key) return;
+      var ev = /^speeches\.(\d)\.evaluator$/.exec(s.slot);
+      if (ev) { F.evalOf = +ev[1]; mine.push('eval'); } else if (SLOT_FORM[s.slot]) mine.push(SLOT_FORM[s.slot]);
+    });
+    return FORM_TABS.map(function (t) { return t[0]; }).filter(function (k) { return mine.indexOf(k) >= 0; });
   }
   VIEWS.formulare = function () {
     return Promise.all([api('forms'), cache.meetings ? Promise.resolve({ meetings: cache.meetings }) : api('meetings')]).then(function (r) {
@@ -1044,18 +1057,25 @@
       F.date = F.date || r[1].meetings[0].date;
       var tabs = FORM_TABS.filter(function (t) { return F.forms.roles[t[0]]; });
       if (officer()) tabs.push(['results', 'Rezultate']);
-      if (!tabs.some(function (t) { return t[0] === F.tab; })) F.tab = tabs[0][0];
       var m = cache.meetings.filter(function (x) { return x.date === F.date; })[0];
       F.names = m ? [m.president].concat((m.slots || []).map(function (s) { return s.name; })).filter(function (n, i, a) { return n && a.indexOf(n) === i; }) : [];
       F.meeting = m; F.cast = castOf(m);
-      view.innerHTML = '<div class="row" style="margin-bottom:14px"><label class="lbl">Ședința <select class="in in-sm" id="f-date">' +
-        cache.meetings.map(function (x) { return '<option value="' + x.date + '"' + (x.date === F.date ? ' selected' : '') + '>' + fmtDate(x.date, true) + '</option>'; }).join('') + '</select></label>' +
-        '<span class="muted small">Ce scrii rămâne salvat pe telefonul tău până trimiți formularul.</span></div>' +
-        '<div class="rtabs" role="tablist">' + tabs.map(function (t) { return '<button class="rtab" role="tab" aria-selected="' + (t[0] === F.tab) + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-        '<div id="fbody" class="formwrap theme-' + esc(F.forms.theme) + '"></div>' +
+      F.mine = myForms(m).filter(function (k) { return tabs.some(function (t) { return t[0] === k; }); });
+      // Until the member picks a tab, the form of their own role opens
+      if (!F.picked && F.mine.length) F.tab = F.mine[0];
+      if (!tabs.some(function (t) { return t[0] === F.tab; })) F.tab = tabs[0][0];
+      var mineNote = F.mine.length ? '<p class="sx-mine">' + CHECK_SVG + '<span><span>Rolul tău la această ședință:</span> <b>' + F.mine.map(function (k) { return tabs.filter(function (t) { return t[0] === k; })[0][1]; }).join(', ') + '</b></span></p>' : '';
+      view.innerHTML = '<div class="sx-top">' +
+        '<label class="sx-meet"><span class="muted small">Ședința</span><select class="in in-sm" id="f-date">' +
+        cache.meetings.map(function (x) { return '<option value="' + x.date + '"' + (x.date === F.date ? ' selected' : '') + '>' + fmtDate(x.date, true) + '</option>'; }).join('') + '</select></label>' + mineNote + '</div>' +
+        '<div class="sx-tabs" role="tablist">' + tabs.map(function (t) {
+          var mine = F.mine.indexOf(t[0]) >= 0;
+          return '<button class="sx-tab' + (mine ? ' is-mine' : '') + '" role="tab" aria-selected="' + (t[0] === F.tab) + '" data-tab="' + t[0] + '">' + (mine ? '<i aria-hidden="true"></i>' : '') + '<span>' + t[1] + '</span></button>';
+        }).join('') + '</div>' +
+        '<div id="fbody" class="sx-wrap"></div>' +
         '<datalist id="dl-names">' + F.names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
-      $('f-date').onchange = function () { stopTimer(); F.date = this.value; VIEWS.formulare(); };
-      view.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { stopTimer(); F.tab = b.dataset.tab; VIEWS.formulare(); }; });
+      $('f-date').onchange = function () { stopTimer(); F.date = this.value; F.picked = false; VIEWS.formulare(); };
+      view.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { stopTimer(); F.tab = b.dataset.tab; F.picked = true; VIEWS.formulare(); }; });
       FORMS[F.tab]($('fbody'));
     });
   };
@@ -1063,25 +1083,11 @@
     return api('form-submit', { date: F.date, role: roleKey, data: data }).then(function () { toast('Trimis. Mulțumim!'); if (done) done(); }).catch(fail);
   }
   var FORMS = {};
-  var CLOCK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
-  // The heading every redesigned form shares: role, time for the report, meeting, theme
-  function formHead(title, mins, intro) {
-    var m = F.meeting || {};
-    return '<div class="fh"><div class="fh-t"><h3>' + title + '</h3>' + (mins ? '<span class="fh-min" title="Timp pentru raport">' + CLOCK_SVG + '<span>' + mins + ' min</span></span>' : '') + '</div>' +
-      '<div class="fh-meta"><span>' + esc(fmtDate(F.date, true)) + '</span>' + (m.theme ? '<span><span>Tema</span> <b data-no-tr>' + esc(m.theme) + '</b></span>' : '') +
-      (me && me.name ? '<span><span>Completează</span> <b data-no-tr>' + esc(me.name) + '</b></span>' : '') + '</div>' +
-      (intro ? '<p class="fh-intro">' + intro + '</p>' : '') + '</div>';
-  }
-  function fgroup(title, body, note) { return '<section class="fg"><h4 class="fg-t"><span>' + title + '</span>' + (note || '') + '</h4>' + body + '</section>'; }
-  function notesBox(st, label) {
-    return '<label class="lbl fnotes">' + (label || 'Note și feedback') + '<textarea class="in" rows="3" maxlength="2000" data-notes="1">' + esc(st.notes || '') + '</textarea></label>';
-  }
-  function bindNotes(el, st) { var t = el.querySelector('[data-notes]'); if (t) t.oninput = function () { st.notes = t.value; saveDraft(st); }; }
-  // "+ one more improvised speech", up to the template's count
-  function moreBtn(st, key, max, label) { return (st[key] || 0) < max ? '<button class="btn btn-ghost btn-sm f-more" type="button" data-more="' + key + '">+ ' + label + '</button>' : ''; }
-  function bindMore(el, st, redraw) { el.querySelectorAll('[data-more]').forEach(function (b) { b.onclick = function () { st[b.dataset.more] = (st[b.dataset.more] || 0) + 1; saveDraft(st); redraw(); }; }); }
-  function sendRow(id, label) { return '<div class="row f-send"><button class="btn btn-gold" type="button" id="' + id + '">' + (label || 'Trimite') + '</button></div>'; }
-  // The roles in the order of the templates; improvised speeches are numbered by st.nTT
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ARROW_L = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var ARROW_R = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  // The roles in the order of the templates; improvised speeches are numbered by st.nTT.
+  // A role that nobody has in the agenda is left out (all stay when the meeting has no agenda yet).
   function peopleRows(opt) {
     var c = F.cast, R = [];
     if (opt.pres) R.push({ id: 'pres', grp: 'r', label: 'Președinte', name: c.pres });
@@ -1090,10 +1096,69 @@
     if (opt.geFirst) R.push({ id: 'ge', grp: 'r', label: 'Evaluator general', name: c.ge });
     if (opt.evals) c.ev.forEach(function (e) { R.push({ id: 'ev' + e.i, grp: 'r', label: 'Evaluator ' + (e.i + 1), name: e.name }); });
     for (var i = 0; i < (opt.nTT || 0); i++) R.push({ id: 'tt' + i, grp: 'tt', label: 'Improvizat ' + (i + 1), name: '', free: 1 });
-    return R;
+    return R.filter(function (r) { return r.free || r.name || !c.has; });
   }
 
-  // ── Cronometror: the stopwatch fills the rows of the template (speeches, improvised, reports), lights by the club's limits
+  // ── The stepper that the four role forms share: one card for each person, dots to jump, a last step to check and send.
+  // o: title, mins (time for the report), hint, st (the draft, keeps st.step), steps(), card(r) and bindCard(box, r) for a person,
+  //    done(r), summary() and bindSummary(box), send(), canLeave() (false keeps the member on the card), more (add an improvised speech)
+  function stepper(el, o) {
+    var st = o.st, S;
+    var nameOf = function (r) { var v = o.getName ? o.getName(r.id) : null; return v != null ? v : r.name; };
+    function dotsHtml() {
+      return S.map(function (r, i) {
+        var n = nameOf(r), isName = !r.short && !!n, short = r.short || (n ? n.split(/\s+/)[0] : r.label);
+        return '<button type="button" class="sx-dot' + (i === st.step ? ' is-cur' : '') + (o.done(r) ? ' is-done' : '') + '" data-go="' + i + '" aria-label="' + esc(r.label + (n ? ', ' + n : '')) + '"><small>' + (i + 1) + '</small><span' + (isName ? ' data-no-tr' : '') + '>' + esc(short) + '</span></button>';
+      }).join('') + (o.more ? o.more() : '') +
+        '<button type="button" class="sx-dot sx-dot-end' + (st.step >= S.length ? ' is-cur' : '') + '" data-go="' + S.length + '">' + CHECK_SVG + '<span>Trimite</span></button>';
+    }
+    function draw() {
+      S = o.steps();
+      if (!(st.step >= 0) || st.step > S.length) st.step = 0;
+      var end = st.step >= S.length, r = S[st.step], i = st.step;
+      var m = F.meeting || {};
+      el.innerHTML = '<header class="sx-head"><div><h3>' + o.title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span>' + (m.theme ? '<span><span>Tema</span> <b data-no-tr>' + esc(m.theme) + '</b></span>' : '') + (o.mins ? '<span><span>Raport</span> ' + o.mins + ' min</span>' : '') + '</p></div>' +
+        '<span class="sx-count">' + (end ? '<span>Gata</span>' : (i + 1) + ' / ' + S.length) + '</span></header>' +
+        '<div class="sx-dots" role="tablist">' + dotsHtml() + '</div>' +
+        (o.hint && i === 0 && !end ? '<p class="sx-hint">' + o.hint + '</p>' : '') +
+        '<section class="sx-card" id="sx-card">' + (end ? '<h4 class="sx-end-t">Verifică și trimite</h4>' + o.summary() + notesBox(st) : personHead(r) + o.card(r)) + '</section>' +
+        '<nav class="sx-nav">' + (i > 0 ? '<button type="button" class="btn btn-ghost sx-prev" id="sx-prev">' + ARROW_L + '<span>Înapoi</span></button>' : '<span></span>') +
+        (end ? '<button type="button" class="btn btn-gold sx-next" id="sx-send">' + CHECK_SVG + '<span>' + (o.sendLabel || 'Trimite') + '</span></button>'
+          : '<button type="button" class="btn ' + (i === S.length - 1 ? 'btn-gold' : 'btn-ghost') + ' sx-next" id="sx-next"><span>' + (i === S.length - 1 ? 'La trimitere' : 'Următorul') + '</span>' + ARROW_R + '</button>') + '</nav>';
+      bind(end, r);
+      var cur = el.querySelector('.sx-dot.is-cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    function personHead(r) {
+      var n = r.noName ? '' : nameOf(r), fixed = r.noName || (r.name && !r.free) || !o.getName;
+      return '<div class="sx-who"><small>' + r.label + '</small>' +
+        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<input class="in sx-name-in" list="dl-names" data-sxname="' + r.id + '" value="' + esc(n || '') + '" placeholder="Cine a vorbit?" maxlength="60" />') +
+        (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</div>';
+    }
+    function go(n) {
+      if (o.canLeave && !o.canLeave()) return;
+      st.step = Math.max(0, Math.min(n, S.length)); saveDraft(st); draw();
+    }
+    function bind(end, r) {
+      el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
+      if ($('sx-prev')) $('sx-prev').onclick = function () { go(st.step - 1); };
+      if ($('sx-next')) $('sx-next').onclick = function () { go(st.step + 1); };
+      var nin = el.querySelector('[data-sxname]');
+      if (nin) nin.oninput = function () { o.setName(nin.dataset.sxname, nin.value); saveDraft(st); };
+      if (o.bindMore) o.bindMore(el, draw);
+      if (end) { bindNotes(el, st); if (o.bindSummary) o.bindSummary($('sx-card')); $('sx-send').onclick = o.send; }
+      else o.bindCard($('sx-card'), r);
+    }
+    return { draw: draw, next: function () { go(st.step + 1); }, refreshDots: function () { var d = el.querySelector('.sx-dots'); if (d) { d.innerHTML = dotsHtml(); d.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; }); } }, nameOf: nameOf };
+  }
+  function notesBox(st, label) {
+    return '<label class="lbl fnotes">' + (label || 'Note și feedback') + '<textarea class="in" rows="3" maxlength="2000" data-notes="1">' + esc(st.notes || '') + '</textarea></label>';
+  }
+  function bindNotes(el, st) { var t = el.querySelector('[data-notes]'); if (t) t.oninput = function () { st.notes = t.value; saveDraft(st); }; }
+  // "+ one more improvised speech" as a dot of its own
+  function moreDot(st) { return (st.nTT || 0) < 10 ? '<button type="button" class="sx-dot sx-dot-add" data-morett="1" aria-label="Încă un improvizat"><span>+</span></button>' : ''; }
+  function bindMoreDot(st) { return function (el, redraw) { var b = el.querySelector('[data-morett]'); if (b) b.onclick = function () { st.nTT = (st.nTT || 0) + 1; saveDraft(st); redraw(); }; }; }
+
+  // ── Cronometror: a large clock on each person's card. Stop saves the time and goes on to the next person.
   var T = { start: 0, acc: 0, raf: 0, running: false };
   function stopTimer() { if (T.raf) cancelAnimationFrame(T.raf); T.raf = 0; T.running = false; }
   var fmtSec = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -1109,251 +1174,236 @@
   function lightOf(sec, lim) { return sec == null ? '' : sec >= lim[2] * 60 ? 'r' : sec >= lim[1] * 60 ? 'y' : sec >= lim[0] * 60 ? 'g' : ''; }
   // In time: from 30 s before the green light to 30 s after the red one, as at the contests
   function inTime(sec, lim) { return sec >= lim[0] * 60 - 30 && sec <= lim[2] * 60 + 30; }
+  var fmtMin = function (x) { return Math.floor(x) + ':' + (x % 1 ? String(Math.round(x % 1 * 60)).padStart(2, '0') : '00'); };
   function timerRowsOf(st) {
     var c = F.cast, R = peopleRows({ nTT: st.nTT });
     R.forEach(function (r) { r.kind = r.grp === 'tt' ? 'tt' : r.ice ? 'ice' : 'speech'; });
     c.ev.forEach(function (e) { R.push({ id: 'ev' + e.i, grp: 'r', label: 'Evaluator ' + (e.i + 1), name: e.name, kind: 'eval' }); });
     R.push({ id: 'ah', grp: 'r', label: 'Ah-counter', name: c.ah, kind: 'role' }, { id: 'gram', grp: 'r', label: 'Gramatician', name: c.gram, kind: 'gram' },
       { id: 'timer', grp: 'r', label: 'Cronometror', name: c.timer, kind: 'role' }, { id: 'ge', grp: 'r', label: 'Evaluator general', name: c.ge, kind: 'role' });
-    return R;
+    return R.filter(function (r) { return r.free || r.name || !c.has; });
   }
   FORMS.timer = function (el) {
-    var st = loadDraft({ v: 2, t: {}, nTT: 3, sel: 'sp0', start: '', end: '', notes: '' });
+    var st = loadDraft({ v: 2, t: {}, nTT: 3, start: '', end: '', notes: '' });
     st.t = st.t || {};
     var lims = function (kind) { return F.forms.timer[kind] || (kind === 'gram' ? [4, 4.5, 5] : kind === 'role' ? [2, 2.5, 3] : [5, 6, 7]); };
-    var R, byId;
+    var val = function (id) { return st.t[id] || {}; };
+    var setT = function (id, k, v) { st.t[id] = st.t[id] || {}; if (v == null || v === '') delete st.t[id][k]; else st.t[id][k] = v; saveDraft(st); };
     var elapsed = function () { return (T.acc + (T.running ? Date.now() - T.start : 0)) / 1000; };
-    var rowOf = function (id) { return byId[id] || R[0]; };
-    var val = function (r) { return st.t[r.id] || {}; };
-    var nameOf = function (r) { var v = val(r); return v.name != null ? v.name : r.name; };
-    function lightHtml(r) {
-      var v = val(r), lim = lims(r.kind), auto = lightOf(v.sec, lim), l = v.light || auto;
-      var late = v.sec != null && v.sec > lim[2] * 60 + 30, early = v.sec != null && v.sec < lim[0] * 60 - 30;
-      return '<button type="button" class="tl-light' + (l ? ' is-' + l : '') + (v.light ? ' is-manual' : '') + '" data-light="' + r.id + '" title="' + (l ? LIGHT[l] : 'fără lumină') + '" aria-label="' + (l ? LIGHT[l] : 'fără lumină') + '"></button>' +
-        (late ? '<span class="tl-flag bad">peste</span>' : early ? '<span class="tl-flag">sub</span>' : '');
+    var cur = null, sx;
+    function lightBtn(r) {
+      var v = val(r.id), lim = lims(r.kind), l = v.light || lightOf(v.sec, lim);
+      return '<button type="button" class="tl-light' + (l ? ' is-' + l : '') + '" data-light="' + r.id + '" aria-label="' + (l ? LIGHT[l] : 'fără lumină') + '" title="Atinge ca să schimbi lumina"></button>';
     }
-    function rowHtml(r) {
-      var v = val(r), lim = lims(r.kind);
-      return '<div class="tl-row' + (st.sel === r.id ? ' is-sel' : '') + '" data-row="' + r.id + '">' +
-        '<button type="button" class="tl-pick" data-pick="' + r.id + '" aria-label="Cronometrează acest rând"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>' +
-        '<span class="tl-who"><small><span>' + r.label + '</span> · ' + fmtLim(lim) + '</small>' +
-        '<input class="in in-sm" list="dl-names" data-name="' + r.id + '" value="' + esc(nameOf(r)) + '" placeholder="Nume" />' + (r.sub ? '<em class="tl-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</span>' +
-        '<input class="in in-sm tl-time" data-time="' + r.id + '" value="' + (v.sec != null ? fmtSec(v.sec) : '') + '" placeholder="0:00" inputmode="decimal" aria-label="Timp" />' +
-        '<span class="tl-l" id="tl-l-' + r.id + '">' + lightHtml(r) + '</span></div>';
-    }
-    function fmtLim(l) { var f = function (x) { return String(x).replace('.5', '½').replace('.25', '¼').replace('.75', '¾'); }; return f(l[0]) + '–' + f(l[2]) + ' min'; }
-    function draw() {
-      R = timerRowsOf(st); byId = {}; R.forEach(function (r) { byId[r.id] = r; });
-      if (!byId[st.sel]) st.sel = R[0].id;
-      var grp = function (g) { return R.filter(function (r) { return r.grp === g; }).map(rowHtml).join(''); };
-      el.innerHTML = formHead('Cronometror', 3) +
-        '<div class="tl-wrap"><div class="tl-clockcol"><div class="tl-clockcard">' +
-        '<div class="tl-target" id="tl-target"></div>' +
-        '<div class="clock" id="clock" title="Atinge ecranul complet ca să ieși"><div class="time" id="tm-time">0:00</div><div class="muted small" id="tm-hint">verde, galben, roșu la limitele clubului</div></div>' +
-        '<div class="row tl-btns"><button class="btn btn-gold" type="button" id="tm-go">Start</button><button class="btn btn-ghost" type="button" id="tm-stop">Stop și salvez</button><button class="btn btn-ghost" type="button" id="tm-reset">Reset</button><button class="btn btn-ghost tl-fullbtn" type="button" id="tm-full" aria-label="Ecran complet"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ecran complet</span></button></div></div></div>' +
-        '<div class="tl-list">' + fgroup('Ședința', '<div class="tl-meet"><label class="lbl">Începutul ședinței<span class="row"><input class="in in-sm" type="time" id="tl-start" value="' + esc(st.start || '') + '" /><button class="btn btn-ghost btn-sm" type="button" data-now="start">Acum</button></span></label>' +
-        '<label class="lbl">Sfârșitul ședinței<span class="row"><input class="in in-sm" type="time" id="tl-end" value="' + esc(st.end || '') + '" /><button class="btn btn-ghost btn-sm" type="button" data-now="end">Acum</button></span></label></div>') +
-        fgroup('Discursuri pregătite', grp('sp')) +
-        fgroup('Discursuri improvizate', grp('tt') + moreBtn(st, 'nTT', 10, 'Încă un improvizat')) +
-        fgroup('Roluri', grp('r')) +
-        '<p class="muted small tl-help">Atinge ▶ la un rând, apoi Start. Stop scrie timpul în rând și trece la următorul. Timpul se poate scrie și de mână (ex. 6:45). Atinge lumina ca s-o schimbi de mână.</p>' +
-        notesBox(st) + sendRow('tm-send', 'Trimite timpii') + '</div></div>';
-      $('tm-go').textContent = T.running ? 'Pauză' : T.acc ? 'Continuă' : 'Start';
-      bind(); target(); paint();
-    }
-    function target() {
-      var r = rowOf(st.sel), n = nameOf(r);
-      $('tl-target').innerHTML = '<small>Cronometrezi acum</small><b><span>' + r.label + '</span>' + (n ? ' · <span data-no-tr>' + esc(n) + '</span>' : '') + '</b>';
-      el.querySelectorAll('.tl-row').forEach(function (x) { x.classList.toggle('is-sel', x.dataset.row === st.sel); });
+    function card(r) {
+      var v = val(r.id), lim = lims(r.kind);
+      return '<div class="sx-lims" aria-label="Limitele de timp">' + ['g', 'y', 'r'].map(function (l, k) { return '<span class="sx-lim is-' + l + '"><i></i>' + fmtMin(lim[k]) + '</span>'; }).join('') + '</div>' +
+        '<div class="clock sx-clock" id="clock"><div class="time" id="tm-time">' + (v.sec != null && !T.running && !T.acc ? fmtSec(v.sec) : '0:00') + '</div></div>' +
+        '<div class="sx-ctl"><button class="btn btn-gold sx-big" type="button" id="tm-go">' + (T.running ? 'Pauză' : T.acc ? 'Continuă' : 'Start') + '</button>' +
+        '<button class="btn btn-ghost sx-big" type="button" id="tm-stop">Stop și salvez</button></div>' +
+        '<div class="sx-row"><label class="sx-inline"><span>Timp</span><input class="in in-sm tl-time" id="tm-sec" value="' + (v.sec != null ? fmtSec(v.sec) : '') + '" placeholder="0:00" inputmode="decimal" /></label>' +
+        '<span id="tm-light">' + lightBtn(r) + '</span><span class="grow"></span>' +
+        '<button class="btn btn-ghost btn-sm" type="button" id="tm-reset">Reset</button><button class="btn btn-ghost btn-sm" type="button" id="tm-full">Ecran complet</button></div>';
     }
     function paint() {
-      var s = elapsed(), lim = lims(rowOf(st.sel).kind), c = $('clock');
-      if (!c) return stopTimer();
-      $('tm-time').textContent = fmtSec(s);
-      c.classList.toggle('green', s >= lim[0] * 60 && s < lim[1] * 60);
-      c.classList.toggle('yellow', s >= lim[1] * 60 && s < lim[2] * 60);
-      c.classList.toggle('red', s >= lim[2] * 60);
+      var c = $('clock'); if (!c || !cur) return stopTimer();
+      var s = elapsed(), lim = lims(cur.kind);
+      if (T.running || T.acc) $('tm-time').textContent = fmtSec(s);
+      var on = T.running || T.acc;
+      c.classList.toggle('green', !!on && s >= lim[0] * 60 && s < lim[1] * 60);
+      c.classList.toggle('yellow', !!on && s >= lim[1] * 60 && s < lim[2] * 60);
+      c.classList.toggle('red', !!on && s >= lim[2] * 60);
       if (T.running) T.raf = requestAnimationFrame(paint);
     }
-    function relight(id) { var x = $('tl-l-' + id); if (x) x.innerHTML = lightHtml(rowOf(id)); }
-    function setT(id, k, v) { st.t[id] = st.t[id] || {}; if (v == null || v === '') delete st.t[id][k]; else st.t[id][k] = v; saveDraft(st); }
-    function pick(id) { if (T.running) return toast('Oprește cronometrul înainte să schimbi rândul.', true); st.sel = id; saveDraft(st); target(); paint(); }
-    function bind() {
-      el.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { pick(b.dataset.pick); }; });
-      el.querySelectorAll('[data-name]').forEach(function (i) { i.oninput = function () { setT(i.dataset.name, 'name', i.value); if (i.dataset.name === st.sel) target(); }; });
-      el.querySelectorAll('[data-time]').forEach(function (i) {
-        i.onchange = function () { var s = parseSec(i.value); setT(i.dataset.time, 'sec', s); i.value = s != null ? fmtSec(s) : ''; relight(i.dataset.time); };
-      });
-      el.querySelectorAll('[data-now]').forEach(function (b) {
-        b.onclick = function () { var d = new Date(), v = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); st[b.dataset.now] = v; $('tl-' + b.dataset.now).value = v; saveDraft(st); };
-      });
-      $('tl-start').onchange = function () { st.start = this.value; saveDraft(st); };
-      $('tl-end').onchange = function () { st.end = this.value; saveDraft(st); };
-      bindMore(el, st, draw); bindNotes(el, st);
+    function bindCard(box, r) {
+      cur = r;
+      var relight = function () { $('tm-light').innerHTML = lightBtn(r); };
       $('tm-go').onclick = function () { if (T.running) { T.acc += Date.now() - T.start; T.running = false; this.textContent = 'Continuă'; } else { T.start = Date.now(); T.running = true; this.textContent = 'Pauză'; paint(); } };
-      $('tm-reset').onclick = function () { stopTimer(); T.acc = 0; $('tm-go').textContent = 'Start'; paint(); };
+      $('tm-reset').onclick = function () { stopTimer(); T.acc = 0; $('tm-go').textContent = 'Start'; $('tm-time').textContent = '0:00'; paint(); };
       $('tm-stop').onclick = function () {
-        var s = elapsed(); if (s < 1) return;
-        stopTimer(); var id = st.sel; setT(id, 'sec', Math.round(s));
-        var inp = el.querySelector('[data-time="' + id + '"]'); if (inp) inp.value = fmtSec(Math.round(s));
-        relight(id); T.acc = 0; $('tm-go').textContent = 'Start';
-        // Next row with no time yet
-        var i = R.indexOf(rowOf(id)), next = R.slice(i + 1).concat(R.slice(0, i)).filter(function (r) { return val(r).sec == null; })[0];
-        if (next) st.sel = next.id; saveDraft(st); target(); paint();
+        var s = elapsed(); if (s < 1) return toast('Pornește întâi cronometrul.', true);
+        stopTimer(); T.acc = 0; setT(r.id, 'sec', Math.round(s)); setT(r.id, 'light', '');
+        sx.next();
       };
+      $('tm-sec').onchange = function () { var s = parseSec(this.value); setT(r.id, 'sec', s); this.value = s != null ? fmtSec(s) : ''; relight(); sx.refreshDots(); };
       $('tm-full').onclick = function () { $('clock').classList.add('full'); };
       $('clock').onclick = function () { this.classList.remove('full'); };
-      $('tm-send').onclick = function () {
-        var rows = R.filter(function (r) { return val(r).sec != null; }).map(function (r) {
-          var v = val(r), lim = lims(r.kind);
-          return { id: r.id, label: r.label, name: nameOf(r).trim(), kind: r.kind, sec: v.sec, light: v.light || lightOf(v.sec, lim), ok: inTime(v.sec, lim) };
-        });
-        if (!rows.length && !st.start) return toast('Scrie cel puțin un timp.', true);
-        submitForm('timer', { v: 2, start: st.start || '', end: st.end || '', rows: rows, notes: st.notes || '' });
+      box.onclick = function (e) {
+        var b = e.target.closest('[data-light]'); if (!b) return;
+        var order = ['', 'g', 'y', 'r'], c0 = val(r.id).light || '';
+        setT(r.id, 'light', order[(order.indexOf(c0) + 1) % order.length]); relight();
       };
+      paint();
     }
-    // One listener for the lights, they are redrawn often
-    el.onclick = function (e) {
-      var b = e.target.closest('[data-light]'); if (!b) return;
-      var id = b.dataset.light, order = ['', 'g', 'y', 'r'], cur = val(rowOf(id)).light || '';
-      setT(id, 'light', order[(order.indexOf(cur) + 1) % order.length]); relight(id);
-    };
-    T.acc = 0; draw();
+    function summary() {
+      var R = timerRowsOf(st);
+      var now = function (k) { return '<label class="sx-inline"><span>' + (k === 'start' ? 'Început' : 'Sfârșit') + '</span><input class="in in-sm" type="time" data-when="' + k + '" value="' + esc(st[k] || '') + '" /><button class="btn btn-ghost btn-sm" type="button" data-now="' + k + '">Acum</button></label>'; };
+      return '<div class="sx-row sx-when">' + now('start') + now('end') + '</div>' +
+        '<ul class="sx-sum">' + R.map(function (r, i) {
+          var v = val(r.id), lim = lims(r.kind), l = v.light || lightOf(v.sec, lim), n = sx.nameOf(r);
+          return '<li><button type="button" class="sx-sum-go" data-go="' + i + '"><span class="sx-sum-who"><small>' + r.label + '</small><b data-no-tr>' + esc(n || '—') + '</b></span>' +
+            (v.sec != null ? '<b class="sx-sum-v">' + fmtSec(v.sec) + '</b><span class="tl-light' + (l ? ' is-' + l : '') + '"></span>' + (inTime(v.sec, lim) ? '' : '<span class="tl-flag bad">' + (v.sec > lim[2] * 60 ? 'peste' : 'sub') + '</span>') : '<span class="muted small">fără timp</span>') + '</button></li>';
+        }).join('') + '</ul>';
+    }
+    function bindSummary(box) {
+      box.querySelectorAll('[data-when]').forEach(function (i) { i.onchange = function () { st[i.dataset.when] = i.value; saveDraft(st); }; });
+      box.querySelectorAll('[data-now]').forEach(function (b) {
+        b.onclick = function () { var d = new Date(), v = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); st[b.dataset.now] = v; box.querySelector('[data-when="' + b.dataset.now + '"]').value = v; saveDraft(st); };
+      });
+    }
+    function send() {
+      var rows = timerRowsOf(st).filter(function (r) { return val(r.id).sec != null; }).map(function (r) {
+        var v = val(r.id), lim = lims(r.kind);
+        return { id: r.id, label: r.label, name: (sx.nameOf(r) || '').trim(), kind: r.kind, sec: v.sec, light: v.light || lightOf(v.sec, lim), ok: inTime(v.sec, lim) };
+      });
+      if (!rows.length && !st.start) return toast('Scrie cel puțin un timp.', true);
+      submitForm('timer', { v: 2, start: st.start || '', end: st.end || '', rows: rows, notes: st.notes || '' });
+    }
+    sx = stepper(el, {
+      title: 'Cronometror', mins: 3, st: st,
+      getName: function (id) { return val(id).name; }, setName: function (id, v) { st.t[id] = st.t[id] || {}; st.t[id].name = v; }, sendLabel: 'Trimite timpii',
+      hint: 'Pentru fiecare persoană: Start când începe, Stop și salvez când termină. Treci singur la următoarea.',
+      steps: function () { return timerRowsOf(st); }, card: card, bindCard: bindCard,
+      done: function (r) { return val(r.id).sec != null; }, summary: summary, bindSummary: bindSummary, send: send,
+      canLeave: function () { if (T.running) { toast('Oprește cronometrul înainte să treci la altcineva.', true); return false; } T.acc = 0; return true; },
+      more: function () { return moreDot(st); }, bindMore: bindMoreDot(st),
+    });
+    T.acc = 0; sx.draw();
   };
 
-  // ── Ah-counter: the meeting's roles and the improvised speeches, filler words, pauses and repetitions for each
-  var AH_COLS = [['f', 'Umplutură'], ['p', 'Pauze'], ['rep', 'Repetiții']];
+  // ── Ah-counter: three large counters for each person, the filler words as chips
+  var AH_COLS = [['f', 'Umplutură', 'ăăă, deci…'], ['p', 'Pauze', 'lungi, fără rost'], ['rep', 'Repetiții', 'cuvinte, începuturi']];
   FORMS.ah = function (el) {
-    var st = loadDraft({ v: 2, r: {}, nTT: 3, open: '', notes: '' });
+    var st = loadDraft({ v: 2, r: {}, nTT: 3, notes: '' });
     st.r = st.r || {};
-    var R;
     var val = function (id) { return (st.r[id] = st.r[id] || {}); };
-    var nameOf = function (r) { var v = st.r[r.id] || {}; return v.name != null ? v.name : r.name; };
     var sumW = function (w) { return Object.keys(w || {}).reduce(function (a, k) { return a + w[k]; }, 0); };
-    function rowHtml(r) {
-      var v = st.r[r.id] || {}, open = st.open === r.id, n = nameOf(r);
-      var head = '<button type="button" class="ah-head" data-open="' + r.id + '" aria-expanded="' + open + '"><span class="ah-who"><small>' + r.label + '</small><b data-no-tr>' + (n ? esc(n) : '—') + '</b></span>' +
-        AH_COLS.map(function (c) { return '<span class="ah-n' + (v[c[0]] ? ' has' : '') + '">' + (v[c[0]] || 0) + '</span>'; }).join('') + '</button>';
-      if (!open) return '<div class="ah-row" data-row="' + r.id + '">' + head + '</div>';
-      var w = v.w || {};
-      return '<div class="ah-row is-open" data-row="' + r.id + '">' + head + '<div class="ah-body">' +
-        '<label class="lbl">Nume<input class="in in-sm" list="dl-names" data-name="' + r.id + '" value="' + esc(n) + '" placeholder="Nume" /></label>' +
-        '<div class="ah-counters">' + AH_COLS.map(function (c) {
-          return '<div class="counter"><span>' + c[1] + '</span><span class="row"><button type="button" data-m="' + r.id + '|' + c[0] + '" aria-label="minus">−</button><b>' + (v[c[0]] || 0) + '</b><button type="button" data-p="' + r.id + '|' + c[0] + '" aria-label="plus">+</button></span></div>';
-        }).join('') + '</div>' +
-        (F.forms.fillers.length ? '<div class="ah-words"><small class="muted">Ce cuvânt? (adaugă și la umplutură)</small><div class="ah-chips">' + F.forms.fillers.map(function (x) {
-          return '<button type="button" class="ah-chip" data-w="' + r.id + '|' + esc(x) + '"><span data-no-tr>' + esc(x) + '</span>' + (w[x] ? ' <b>' + w[x] + '</b>' : '') + '</button>';
+    var steps = function () { return peopleRows({ pres: 1, lead: 1, geFirst: 1, evals: 1, nTT: st.nTT }); };
+    var sx;
+    function card(r) {
+      var v = st.r[r.id] || {}, w = v.w || {};
+      return '<div class="sx-counters">' + AH_COLS.map(function (c) {
+        return '<div class="sx-count-tile' + (v[c[0]] ? ' has' : '') + '"><button type="button" class="sx-plus" data-p="' + c[0] + '" aria-label="' + c[1] + ' +1"><span class="sx-ct-l">' + c[1] + '</span><b>' + (v[c[0]] || 0) + '</b><small>' + c[2] + '</small></button>' +
+          '<button type="button" class="sx-minus" data-m="' + c[0] + '" aria-label="' + c[1] + ' −1">− 1</button></div>';
+      }).join('') + '</div>' +
+        (F.forms.fillers.length ? '<div class="ah-words"><small class="muted">Ce cuvânt a spus? (numără și la Umplutură)</small><div class="ah-chips">' + F.forms.fillers.map(function (x) {
+          return '<button type="button" class="ah-chip" data-w="' + esc(x) + '"><span data-no-tr>' + esc(x) + '</span>' + (w[x] ? ' <b>' + w[x] + '</b>' : '') + '</button>';
         }).join('') + '</div></div>' : '') +
-        '<label class="lbl">Note<input class="in in-sm" data-note="' + r.id + '" value="' + esc(v.note || '') + '" maxlength="300" /></label></div></div>';
+        '<label class="lbl">Notă<input class="in" data-note="1" value="' + esc(v.note || '') + '" maxlength="300" /></label>';
     }
-    function draw() {
-      R = peopleRows({ pres: 1, lead: 1, geFirst: 1, evals: 1, nTT: st.nTT });
-      var cols = '<div class="ah-cols" aria-hidden="true"><span></span>' + AH_COLS.map(function (c) { return '<span>' + c[1] + '</span>'; }).join('') + '</div>';
-      var grp = function (g) { return R.filter(function (r) { return g === 'tt' ? r.grp === 'tt' : r.grp !== 'tt'; }).map(rowHtml).join(''); };
-      el.innerHTML = formHead('Ah-counter', 3, 'Atinge un rând ca să numeri. Umplutură: „ăăă”, „deci”, „practic”…; pauze lungi, fără rost; repetiții de cuvinte sau de început de frază.') +
-        fgroup('Rolurile ședinței', cols + grp('r')) +
-        fgroup('Discursuri improvizate', cols + grp('tt') + moreBtn(st, 'nTT', 10, 'Încă un improvizat')) +
-        notesBox(st) + sendRow('ah-send', 'Trimite raportul');
-      bind();
-    }
-    function redrawRow(id) {
-      var x = el.querySelector('[data-row="' + id + '"]'), r = R.filter(function (q) { return q.id === id; })[0];
-      if (!x || !r) return draw();
-      x.outerHTML = rowHtml(r); bindRow(el.querySelector('[data-row="' + id + '"]'));
-    }
-    function bindRow(x) {
-      x.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { var prev = st.open; st.open = st.open === b.dataset.open ? '' : b.dataset.open; saveDraft(st); if (prev && prev !== st.open) redrawRow(prev); redrawRow(b.dataset.open); }; });
-      x.querySelectorAll('[data-p],[data-m]').forEach(function (b) {
+    function bindCard(box, r) {
+      var redraw = function () { sx.draw(); };
+      box.querySelectorAll('[data-p],[data-m]').forEach(function (b) {
         b.onclick = function () {
-          var p = (b.dataset.p || b.dataset.m).split('|'), v = val(p[0]);
-          v[p[1]] = Math.max(0, (v[p[1]] || 0) + (b.dataset.p ? 1 : -1));
+          var k = b.dataset.p || b.dataset.m, v = val(r.id);
+          v[k] = Math.max(0, (v[k] || 0) + (b.dataset.p ? 1 : -1));
           // Fewer fillers than words counted: take one off the most counted word
-          if (p[1] === 'f' && v.w && sumW(v.w) > v.f) { var top = Object.keys(v.w).sort(function (a, c) { return v.w[c] - v.w[a]; })[0]; if (--v.w[top] <= 0) delete v.w[top]; }
-          saveDraft(st); redrawRow(p[0]);
+          if (k === 'f' && v.w && sumW(v.w) > v.f) { var top = Object.keys(v.w).sort(function (a, c) { return v.w[c] - v.w[a]; })[0]; if (--v.w[top] <= 0) delete v.w[top]; }
+          saveDraft(st); redraw();
         };
       });
-      x.querySelectorAll('[data-w]').forEach(function (b) {
-        b.onclick = function () { var i = b.dataset.w.indexOf('|'), id = b.dataset.w.slice(0, i), w = b.dataset.w.slice(i + 1), v = val(id); v.w = v.w || {}; v.w[w] = (v.w[w] || 0) + 1; v.f = (v.f || 0) + 1; saveDraft(st); redrawRow(id); };
-      });
-      x.querySelectorAll('[data-name]').forEach(function (i) { i.oninput = function () { val(i.dataset.name).name = i.value; saveDraft(st); }; i.onchange = function () { redrawRow(i.dataset.name); }; });
-      x.querySelectorAll('[data-note]').forEach(function (i) { i.oninput = function () { val(i.dataset.note).note = i.value; saveDraft(st); }; });
+      box.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { var v = val(r.id); v.w = v.w || {}; v.w[b.dataset.w] = (v.w[b.dataset.w] || 0) + 1; v.f = (v.f || 0) + 1; saveDraft(st); redraw(); }; });
+      var n = box.querySelector('[data-note]'); if (n) n.oninput = function () { val(r.id).note = n.value; saveDraft(st); };
     }
-    function bind() {
-      el.querySelectorAll('.ah-row').forEach(bindRow);
-      bindMore(el, st, draw); bindNotes(el, st);
-      $('ah-send').onclick = function () {
-        var rows = R.map(function (r) { var v = st.r[r.id] || {}; return { id: r.id, label: r.label, name: nameOf(r).trim(), f: v.f || 0, p: v.p || 0, rep: v.rep || 0, w: v.w || {}, note: (v.note || '').trim() }; })
-          .filter(function (x) { return x.f || x.p || x.rep || x.note; });
-        if (!rows.length) return toast('Numără cel puțin un vorbitor.', true);
-        submitForm('ah', { v: 2, rows: rows, notes: st.notes || '' });
-      };
+    function summary() {
+      return '<ul class="sx-sum">' + steps().map(function (r, i) {
+        var v = st.r[r.id] || {}, n = sx.nameOf(r);
+        return '<li><button type="button" class="sx-sum-go" data-go="' + i + '"><span class="sx-sum-who"><small>' + r.label + '</small><b data-no-tr>' + esc(n || '—') + '</b></span>' +
+          '<span class="sx-sum-n">' + AH_COLS.map(function (c) { return '<span' + (v[c[0]] ? ' class="has"' : '') + ' title="' + c[1] + '">' + (v[c[0]] || 0) + '</span>'; }).join('') + '</span></button></li>';
+      }).join('') + '</ul><p class="muted small sx-legend">Umplutură · Pauze · Repetiții</p>';
     }
-    draw();
+    function send() {
+      var rows = steps().map(function (r) { var v = st.r[r.id] || {}; return { id: r.id, label: r.label, name: (sx.nameOf(r) || '').trim(), f: v.f || 0, p: v.p || 0, rep: v.rep || 0, w: v.w || {}, note: (v.note || '').trim() }; })
+        .filter(function (x) { return x.f || x.p || x.rep || x.note; });
+      if (!rows.length) return toast('Numără cel puțin un vorbitor.', true);
+      submitForm('ah', { v: 2, rows: rows, notes: st.notes || '' });
+    }
+    sx = stepper(el, {
+      title: 'Ah-counter', mins: 3, st: st,
+      getName: function (id) { return (st.r[id] || {}).name; }, setName: function (id, v) { val(id).name = v; }, sendLabel: 'Trimite raportul',
+      hint: 'Atinge o căsuță de fiecare dată când auzi ceva. Treci la următorul când vorbește altcineva.',
+      steps: steps, card: card, bindCard: bindCard,
+      done: function (r) { var v = st.r[r.id] || {}; return !!(v.f || v.p || v.rep || v.note); }, summary: summary, send: send,
+      more: function () { return moreDot(st); }, bindMore: bindMoreDot(st),
+    });
+    sx.draw();
   };
 
-  // ── Gramatician: strengths and opportunities for every speaker, plus the word of the day
+  // ── Gramatician: the word of the day first, then strengths and opportunities for each speaker
   FORMS.gram = function (el) {
     var st = loadDraft({ v: 2, p: {}, nTT: 3, word: (F.meeting && F.meeting.word) || '', wordUse: '', notes: '' });
     st.p = st.p || {};
-    var R;
-    var nameOf = function (r) { var v = st.p[r.id] || {}; return v.name != null ? v.name : r.name; };
+    if (!st.word && F.meeting && F.meeting.word) st.word = F.meeting.word;
+    var c = F.cast;
+    var steps = function () {
+      var lead = [{ id: 'pres', label: 'Președinte', name: c.pres }, { id: 'tme', label: 'Toastmaster', name: c.tme }, { id: 'ttm', label: 'Table Topics master', name: c.ttm }, { id: 'ge', label: 'Evaluator general', name: c.ge }]
+        .concat(c.ev.map(function (e) { return { id: 'ev' + e.i, label: 'Evaluator ' + (e.i + 1), name: e.name }; }))
+        .filter(function (r) { return r.name || !c.has; });
+      return [{ id: 'word', label: 'Cuvântul zilei', name: '', short: 'Cuvânt', word: 1, noName: 1 }].concat(peopleRows({ nTT: st.nTT }), lead);
+    };
+    var sx;
+    var set = function (id, k, v) { st.p[id] = st.p[id] || {}; st.p[id][k] = v; saveDraft(st); };
     function card(r) {
-      var v = st.p[r.id] || {}, n = nameOf(r), done = !!((v.good || '').trim() || (v.better || '').trim());
-      return '<details class="gm-card" data-row="' + r.id + '"' + (done ? ' open' : '') + '><summary><span class="gm-who"><small>' + r.label + '</small><b data-no-tr>' + (n ? esc(n) : '—') + '</b>' + (r.sub ? '<em data-no-tr>' + esc(r.sub) + '</em>' : '') + '</span><span class="gm-dot' + (done ? ' is-done' : '') + '" aria-hidden="true"></span></summary>' +
-        '<div class="gm-body">' + '<label class="lbl">Nume<input class="in in-sm" list="dl-names" data-name="' + r.id + '" value="' + esc(n) + '" placeholder="Nume" /></label>' +
-        '<div class="gm-two"><label class="lbl gm-good">Puncte tari<textarea class="in" rows="3" maxlength="1000" data-g="' + r.id + '|good" placeholder="Expresii reușite, cuvinte bine alese">' + esc(v.good || '') + '</textarea></label>' +
-        '<label class="lbl gm-better">Oportunități<textarea class="in" rows="3" maxlength="1000" data-g="' + r.id + '|better" placeholder="Greșeli, cuvinte care se pot înlocui">' + esc(v.better || '') + '</textarea></label></div></div></details>';
+      if (r.word) return '<label class="lbl">Cuvântul zilei<input class="in sx-big-in" id="gm-word" value="' + esc(st.word || '') + '" maxlength="60" placeholder="ex. reziliență" /></label>' +
+        '<label class="lbl">Cine l-a folosit și cum<textarea class="in" id="gm-use" rows="4" maxlength="1000">' + esc(st.wordUse || '') + '</textarea></label>';
+      var v = st.p[r.id] || {};
+      return '<label class="lbl gm-good">Puncte tari<textarea class="in" rows="4" maxlength="1000" data-g="good" placeholder="Expresii reușite, cuvinte bine alese">' + esc(v.good || '') + '</textarea></label>' +
+        '<label class="lbl gm-better">Oportunități<textarea class="in" rows="4" maxlength="1000" data-g="better" placeholder="Greșeli, cuvinte care se pot înlocui">' + esc(v.better || '') + '</textarea></label>';
     }
-    function draw() {
-      R = peopleRows({ nTT: st.nTT });
-      var c = F.cast, lead = [{ id: 'pres', label: 'Președinte', name: c.pres }, { id: 'tme', label: 'Toastmaster', name: c.tme }, { id: 'ttm', label: 'Table Topics master', name: c.ttm }, { id: 'ge', label: 'Evaluator general', name: c.ge }]
-        .concat(c.ev.map(function (e) { return { id: 'ev' + e.i, label: 'Evaluator ' + (e.i + 1), name: e.name }; }));
-      el.innerHTML = formHead('Gramatician', 5, 'Rolul tău: urmărește gramatica, folosirea corectă a cuvintelor, alegerea lor potrivită și exprimarea clară. Notează punctele tari și oportunitățile fiecărui vorbitor.') +
-        '<div class="gm-word"><label class="lbl">Cuvântul zilei<input class="in" id="gm-word" value="' + esc(st.word || '') + '" maxlength="60" /></label>' +
-        '<label class="lbl">Cine l-a folosit și cum<textarea class="in" id="gm-use" rows="2" maxlength="1000">' + esc(st.wordUse || '') + '</textarea></label></div>' +
-        fgroup('Discursuri pregătite', R.filter(function (r) { return r.grp === 'sp'; }).map(card).join('')) +
-        fgroup('Discursuri improvizate', R.filter(function (r) { return r.grp === 'tt'; }).map(card).join('') + moreBtn(st, 'nTT', 6, 'Încă un improvizat')) +
-        fgroup('Președinte, moderatori și evaluatori', lead.map(card).join('')) +
-        notesBox(st) + sendRow('gm-send', 'Trimite raportul');
-      R = R.concat(lead);
-      bind();
+    function bindCard(box, r) {
+      if (r.word) {
+        $('gm-word').oninput = function () { st.word = this.value; saveDraft(st); };
+        $('gm-use').oninput = function () { st.wordUse = this.value; saveDraft(st); };
+        return;
+      }
+      box.querySelectorAll('[data-g]').forEach(function (t) { t.oninput = function () { set(r.id, t.dataset.g, t.value); }; t.onchange = function () { sx.refreshDots(); }; });
     }
-    function bind() {
-      var set = function (id, k, v) { st.p[id] = st.p[id] || {}; st.p[id][k] = v; saveDraft(st); };
-      el.querySelectorAll('[data-g]').forEach(function (t) {
-        t.oninput = function () {
-          var p = t.dataset.g.split('|'); set(p[0], p[1], t.value);
-          var v = st.p[p[0]], d = el.querySelector('[data-row="' + p[0] + '"] .gm-dot'); if (d) d.classList.toggle('is-done', !!((v.good || '').trim() || (v.better || '').trim()));
-        };
-      });
-      el.querySelectorAll('[data-name]').forEach(function (i) { i.oninput = function () { set(i.dataset.name, 'name', i.value); var b = el.querySelector('[data-row="' + i.dataset.name + '"] .gm-who b'); if (b) b.textContent = i.value || '—'; }; });
-      $('gm-word').oninput = function () { st.word = this.value; saveDraft(st); };
-      $('gm-use').oninput = function () { st.wordUse = this.value; saveDraft(st); };
-      bindMore(el, st, draw); bindNotes(el, st);
-      $('gm-send').onclick = function () {
-        var people = R.map(function (r) { var v = st.p[r.id] || {}; return { id: r.id, label: r.label, name: nameOf(r).trim(), title: r.sub || '', good: (v.good || '').trim(), better: (v.better || '').trim() }; })
-          .filter(function (x) { return x.good || x.better; });
-        if (!people.length && !(st.wordUse || '').trim() && !(st.notes || '').trim()) return toast('Scrie ceva pentru cel puțin un vorbitor.', true);
-        submitForm('gram', { v: 2, word: (st.word || '').trim(), wordUse: (st.wordUse || '').trim(), people: people, notes: st.notes || '' });
-      };
+    function summary() {
+      var S = steps(), filled = S.filter(function (r) { var v = st.p[r.id] || {}; return !r.word && ((v.good || '').trim() || (v.better || '').trim()); }).length;
+      return '<p class="sx-big-note"><b>' + filled + '</b> <span>din</span> ' + (S.length - 1) + ' <span>vorbitori au note.</span></p>' +
+        '<ul class="sx-sum">' + S.map(function (r, i) {
+          var v = st.p[r.id] || {}, ok = r.word ? !!(st.word || '').trim() : !!((v.good || '').trim() || (v.better || '').trim());
+          return '<li><button type="button" class="sx-sum-go" data-go="' + i + '"><span class="sx-sum-who"><small>' + r.label + '</small><b data-no-tr>' + esc((r.word ? st.word : sx.nameOf(r)) || '—') + '</b></span>' + (ok ? '<span class="sx-ok">' + CHECK_SVG + '</span>' : '<span class="muted small">gol</span>') + '</button></li>';
+        }).join('') + '</ul>';
     }
-    draw();
+    function send() {
+      var people = steps().filter(function (r) { return !r.word; }).map(function (r) { var v = st.p[r.id] || {}; return { id: r.id, label: r.label, name: (sx.nameOf(r) || '').trim(), title: r.sub || '', good: (v.good || '').trim(), better: (v.better || '').trim() }; })
+        .filter(function (x) { return x.good || x.better; });
+      if (!people.length && !(st.wordUse || '').trim() && !(st.notes || '').trim()) return toast('Scrie ceva pentru cel puțin un vorbitor.', true);
+      submitForm('gram', { v: 2, word: (st.word || '').trim(), wordUse: (st.wordUse || '').trim(), people: people, notes: st.notes || '' });
+    }
+    sx = stepper(el, {
+      title: 'Gramatician', mins: 5, st: st,
+      getName: function (id) { return id === 'word' ? null : (st.p[id] || {}).name; }, setName: function (id, v) { set(id, 'name', v); }, sendLabel: 'Trimite raportul',
+      hint: 'Notează pentru fiecare vorbitor ce a sunat bine și ce se poate spune mai bine. Câteva cuvinte ajung.',
+      steps: steps, card: card, bindCard: bindCard,
+      done: function (r) { if (r.word) return !!(st.word || '').trim(); var v = st.p[r.id] || {}; return !!((v.good || '').trim() || (v.better || '').trim()); },
+      summary: summary, send: send, more: function () { return moreDot(st); }, bindMore: bindMoreDot(st),
+    });
+    sx.draw();
   };
 
   FORMS.tt = function (el) { textForm(el, 'tt', 'Table Topics', [['topics', 'Subiectele (câte unul pe rând)', 'text'], ['people', 'Cine a răspuns, în ordine', 'text'], ['notes', 'Note', 'text']]); };
-  FORMS.eval = function (el) { textForm(el, 'eval', 'Evaluator', [['speaker', 'Pe cine evaluezi', 'name'], ['good', 'Ce a mers bine', 'text'], ['better', 'Ce poate îmbunătăți', 'text'], ['close', 'Încheiere și încurajare', 'text']]); };
-  // Simple text forms share one builder
+  FORMS.eval = function (el) {
+    // The evaluator's speaker comes from the agenda
+    var sp = F.evalOf >= 0 && F.mine.indexOf('eval') >= 0 ? F.cast.sp[F.evalOf] : null;
+    textForm(el, 'eval', 'Evaluator', [['speaker', 'Pe cine evaluezi', 'name', sp ? sp.name : ''], ['good', 'Ce a mers bine', 'text'], ['better', 'Ce poate îmbunătăți', 'text'], ['close', 'Încheiere și încurajare', 'text']],
+      sp && sp.title ? '<span>Discursul</span> <b data-no-tr>' + esc(sp.title) + '</b>' : '');
+  };
+  // The short text forms share one builder, in the same card as the step forms
   function textForm(el, key, title, fields, intro) {
     var st = loadDraft({});
-    el.innerHTML = '<h3>' + title + '</h3>' + (intro ? '<p class="muted" style="margin-bottom:10px">' + intro + '</p>' : '') + '<div class="stack">' + fields.map(function (f) {
-      var v = esc(st[f[0]] || f[3] || '');
-      return '<label class="lbl">' + f[1] + (f[2] === 'name' ? '<input class="in" data-f="' + f[0] + '" list="dl-names" value="' + v + '" />' : f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
-    }).join('') + '<div class="row"><button class="btn btn-gold" id="tf-send">Trimite</button></div></div>';
+    fields.forEach(function (f) { if (st[f[0]] == null && f[3]) st[f[0]] = f[3]; });
+    el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div></header>' +
+      (intro ? '<p class="sx-hint">' + intro + '</p>' : '') + '<section class="sx-card"><div class="stack">' + fields.map(function (f) {
+        var v = esc(st[f[0]] || '');
+        return '<label class="lbl">' + f[1] + (f[2] === 'name' ? '<input class="in" data-f="' + f[0] + '" list="dl-names" value="' + v + '" />' : f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
+      }).join('') + '</div></section><nav class="sx-nav"><span></span><button class="btn btn-gold sx-next" id="tf-send">' + CHECK_SVG + '<span>Trimite</span></button></nav>';
     el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { st[i.dataset.f] = i.value; saveDraft(st); }; });
     $('tf-send').onclick = function () { submitForm(key, st); };
   }
 
-  // ── Evaluator general: the club's checklist, Da / Nu for each question, a note for each part of the meeting
+  // ── Evaluator general: the club's checklist, one part of the meeting on each card, Da / Nu for each question
   var GE_SECTIONS = [
     ['before', 'Înainte de ședință', '', ['Camera și echipamentul au fost pregătite la timp?', 'Oaspeții au fost întâmpinați la sosire?', 'S-au oferit informații despre Toastmasters și ședință?']],
     ['open', 'Deschiderea ședinței', 'pres', ['Ofițerul a fost pregătit?', 'Ședința a început la timp?', 'Toată lumea a fost prezentată corect?']],
@@ -1361,47 +1411,50 @@
     ['ttm', 'Table Topics master', 'ttm', ['A fost explicat clar scopul și momentul desfășurării sesiunii Table Topics?', 'A fost subiectul ales potrivit și s-a potrivit cu tema întâlnirii?', 'A apelat Topicsmaster-ul mai întâi la persoane care nu aveau roluri în întâlnire?', 'A monitorizat Topicsmaster-ul timpul pentru a se asigura că întâlnirea rămâne în grafic?', 'A fost predată corespunzător conducerea întâlnirii înapoi către Toastmaster?', 'Au fost invitați și oaspeții să participe?']],
     ['ge', 'Evaluatorul general și echipa lui', 'ge', ['L-a prezentat Evaluatorul General în mod corespunzător pe Gramatician?', 'A fost Gramaticianul pregătit și și-a prezentat rolul în timpul alocat?', 'A prezentat Gramaticianul în mod corespunzător Cuvântul Zilei?', 'A fost Cuvântul Zilei provocator, potrivit și în ton cu tema întâlnirii?', 'L-a prezentat Evaluatorul General în mod corespunzător pe Cronometru?', 'A fost Cronometrul pregătit și și-a prezentat rolul în timpul alocat?', 'L-a prezentat Evaluatorul General în mod corespunzător pe Ah-Counter?', 'A fost Ah-Counter-ul pregătit și și-a prezentat rolul în timpul alocat?', 'A fost prezentat raportul Evaluatorului General?']],
   ];
+  var GE_SHORT = { before: 'Înainte', open: 'Deschidere', tme: 'Toastmaster', ttm: 'Table Topics', ge: 'Echipa GE' };
   FORMS.ge = function (el) {
     var st = loadDraft({ v: 2, c: {}, n: {}, notes: '' });
     st.c = st.c || {}; st.n = st.n || {};
-    var total = GE_SECTIONS.reduce(function (a, s) { return a + s[3].length; }, 0);
     var answered = function (s) { return s[3].filter(function (q, i) { return st.c[s[0] + '.' + i]; }).length; };
-    function progress() {
-      var n = GE_SECTIONS.reduce(function (a, s) { return a + answered(s); }, 0);
-      $('ge-prog').innerHTML = '<span class="ge-bar"><i style="width:' + Math.round(n / total * 100) + '%"></i></span><span>' + n + ' / ' + total + '</span>';
-      GE_SECTIONS.forEach(function (s) { var x = $('ge-c-' + s[0]); if (x) x.textContent = answered(s) + '/' + s[3].length; });
+    var steps = function () { return GE_SECTIONS.map(function (s) { return { id: s[0], label: s[1], name: (s[2] && F.cast[s[2]]) || '', short: GE_SHORT[s[0]], sec: s }; }); };
+    var sx;
+    function card(r) {
+      var s = r.sec;
+      return '<div class="sx-qs">' + s[3].map(function (q, i) {
+        var k = s[0] + '.' + i, a = st.c[k] || '';
+        return '<div class="ge-q sx-q"><span class="ge-txt">' + q + '</span><span class="ge-yn" role="group"><button type="button" class="ge-y" data-a="' + k + '|y" aria-pressed="' + (a === 'y') + '">Da</button><button type="button" class="ge-n" data-a="' + k + '|n" aria-pressed="' + (a === 'n') + '">Nu</button></span></div>';
+      }).join('') + '</div><label class="lbl">Notă<textarea class="in" rows="2" maxlength="1000" data-n="1">' + esc(st.n[s[0]] || '') + '</textarea></label>';
     }
-    function draw() {
-      el.innerHTML = formHead('Evaluator general', 5, 'Bifează Da sau Nu la fiecare întrebare (atinge din nou ca să ștergi răspunsul). Notele te ajută la raportul de la final.') +
-        '<div class="ge-prog" id="ge-prog"></div>' +
-        GE_SECTIONS.map(function (s) {
-          var who = s[2] && F.cast[s[2]];
-          return '<section class="fg ge-sec"><h4 class="fg-t"><span>' + s[1] + '</span>' + (who ? '<b class="ge-who" data-no-tr>' + esc(who) + '</b>' : '') + '<span class="ge-count" id="ge-c-' + s[0] + '"></span></h4>' +
-            s[3].map(function (q, i) {
-              var k = s[0] + '.' + i, a = st.c[k] || '';
-              return '<div class="ge-q"><span class="ge-txt">' + q + '</span><span class="ge-yn" role="group"><button type="button" class="ge-y" data-a="' + k + '|y" aria-pressed="' + (a === 'y') + '">Da</button><button type="button" class="ge-n" data-a="' + k + '|n" aria-pressed="' + (a === 'n') + '">Nu</button></span></div>';
-            }).join('') +
-            '<label class="lbl ge-note">Note<textarea class="in" rows="2" maxlength="1000" data-n="' + s[0] + '">' + esc(st.n[s[0]] || '') + '</textarea></label></section>';
-        }).join('') + notesBox(st, 'Note și feedback pentru raport') + sendRow('ge-send', 'Trimite');
-      el.querySelectorAll('[data-a]').forEach(function (b) {
+    function bindCard(box, r) {
+      box.querySelectorAll('[data-a]').forEach(function (b) {
         b.onclick = function () {
           var p = b.dataset.a.split('|'); st.c[p[0]] = st.c[p[0]] === p[1] ? '' : p[1]; if (!st.c[p[0]]) delete st.c[p[0]]; saveDraft(st);
           b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(st.c[p[0]] === x.dataset.a.split('|')[1])); });
-          progress();
+          sx.refreshDots();
         };
       });
-      el.querySelectorAll('[data-n]').forEach(function (t) { t.oninput = function () { st.n[t.dataset.n] = t.value; saveDraft(st); }; });
-      bindNotes(el, st);
-      $('ge-send').onclick = function () {
-        var n = GE_SECTIONS.reduce(function (a, s) { return a + answered(s); }, 0);
-        if (!n && !(st.notes || '').trim()) return toast('Răspunde la cel puțin o întrebare.', true);
-        submitForm('ge', { v: 2, notes: st.notes || '', sections: GE_SECTIONS.map(function (s) {
-          return { key: s[0], title: s[1], who: (s[2] && F.cast[s[2]]) || '', note: (st.n[s[0]] || '').trim(), items: s[3].map(function (q, i) { return { q: q, a: st.c[s[0] + '.' + i] || '' }; }) };
-        }) });
-      };
-      progress();
+      var t = box.querySelector('[data-n]'); if (t) t.oninput = function () { st.n[r.id] = t.value; saveDraft(st); };
     }
-    draw();
+    function summary() {
+      return '<ul class="sx-sum">' + steps().map(function (r, i) {
+        var s = r.sec, y = s[3].filter(function (q, k) { return st.c[s[0] + '.' + k] === 'y'; }).length, n = s[3].filter(function (q, k) { return st.c[s[0] + '.' + k] === 'n'; }).length;
+        return '<li><button type="button" class="sx-sum-go" data-go="' + i + '"><span class="sx-sum-who"><small>' + r.label + '</small><b data-no-tr>' + esc(r.name || '') + '</b></span>' +
+          '<span class="sx-yn"><span class="y">' + y + ' <span>Da</span></span><span class="n">' + n + ' <span>Nu</span></span><span class="muted">' + answered(s) + '/' + s[3].length + '</span></span></button></li>';
+      }).join('') + '</ul>';
+    }
+    function send() {
+      var n = GE_SECTIONS.reduce(function (a, s) { return a + answered(s); }, 0);
+      if (!n && !(st.notes || '').trim()) return toast('Răspunde la cel puțin o întrebare.', true);
+      submitForm('ge', { v: 2, notes: st.notes || '', sections: GE_SECTIONS.map(function (s) {
+        return { key: s[0], title: s[1], who: (s[2] && F.cast[s[2]]) || '', note: (st.n[s[0]] || '').trim(), items: s[3].map(function (q, i) { return { q: q, a: st.c[s[0] + '.' + i] || '' }; }) };
+      }) });
+    }
+    sx = stepper(el, {
+      title: 'Evaluator general', mins: 5, st: st,
+      hint: 'Câte o parte a ședinței pe fiecare pagină. Atinge Da sau Nu; atinge din nou ca să ștergi.',
+      steps: steps, card: card, bindCard: bindCard, done: function (r) { return answered(r.sec) === r.sec[3].length; }, summary: summary, send: send,
+    });
+    sx.draw();
   };
   FORMS.vote = function (el) {
     var st = loadDraft({});
