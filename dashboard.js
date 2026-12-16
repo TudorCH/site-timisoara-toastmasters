@@ -1265,14 +1265,18 @@
         (can ? '<button type="button" class="btn btn-ghost btn-xs ico-btn" data-edu-del aria-label="Scoate path-ul">✕</button>' : '') + '</div>';
     };
     var fromExport = (m.pathways && m.pathways.paths || []).filter(function (p) { return !(m.edu || []).some(function (e) { return e.code === p.code; }); });
+    var fullNameField = m.fullName && m.fullName === m.name
+      ? '<input type="hidden" name="fullName" value="' + esc(m.fullName) + '" /><p class="muted small" style="grid-column:1/-1;margin:0">Numele din exportul Toastmasters este același.</p>'
+      : '<label class="lbl span2">Nume în exportul Toastmasters (doar dacă diferă)<input class="in" name="fullName" maxlength="80" value="' + esc(m.fullName) + '"' + dis + ' placeholder="Completează doar dacă diferă de numele din club" /></label>';
     var stats = isNew ? '' : '<div class="row" style="gap:14px;margin-bottom:6px"><span class="avatar" style="width:56px;height:56px;font-size:18px;border-radius:16px;overflow:hidden">' + face(m.name) + '</span><div class="grow"><b style="font-size:17px">' + esc(m.name) + '</b><div class="row" style="gap:6px;margin-top:4px">' + duesPill(m) + (m.position ? '<span class="pill">' + esc(m.position) + '</span>' : '') + (m.added ? '<span class="pill">adăugat manual</span>' : '') + '</div></div></div>' +
       '<div class="kpis kpis4" style="margin-bottom:6px">' + kpi('Roluri', m.roles) + kpi('Discursuri', m.speeches) + kpi('Ultimul rol', m.lastRole ? esc(fmtDM(m.lastRole)) : '-') + kpi('Următorul', m.nextRole ? esc(fmtDM(m.nextRole)) : '-') + '</div>' +
       (m.pathways && m.pathways.titles && m.pathways.titles.length ? '<p class="muted small">Titluri: ' + esc(m.pathways.titles.join(', ')) + '</p>' : '');
     modal(isNew ? 'Membru nou' : (can ? 'Profil: ' : '') + m.name, '<form class="stack" id="mb-f">' + stats +
       '<div class="grid g2">' +
+      '<div class="grid mb-basic" style="grid-column:1/-1">' +
       '<label class="lbl">Nume (cum apare în club)<input class="in" name="name" required maxlength="60" value="' + esc(m.name) + '"' + dis + ' /></label>' +
-      '<label class="lbl">Nume complet (ca în exportul Toastmasters)<input class="in" name="fullName" maxlength="80" value="' + esc(m.fullName) + '"' + dis + ' placeholder="opțional" /></label>' +
-      (can ? '<label class="lbl span2">Email (pentru logarea cu cod; mai multe, separate prin virgulă)<input class="in" name="emails" type="text" inputmode="email" value="' + esc((m.emails || []).join(', ')) + '" /></label>' : '') +
+      (can ? '<label class="lbl">Email (cod de logare; mai multe, separate prin virgulă)<input class="in" name="emails" type="text" inputmode="email" value="' + esc((m.emails || []).join(', ')) + '" /></label>' : '') +
+      fullNameField + '</div>' +
       '<label class="lbl">Funcție în club<input class="in" name="position" maxlength="60" value="' + esc(m.position) + '" list="dl-pos"' + dis + ' placeholder="ex. Vice President Membership" /></label>' +
       '<label class="lbl">Mentor<select class="in" name="mentor"' + dis + '><option value="">nimeni</option>' + (m.mentor && others.indexOf(m.mentor) < 0 ? [m.mentor] : []).concat(others).map(function (n) { return '<option' + (n === m.mentor ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
       '<label class="lbl">Membru din<input class="in" name="memberSince" type="month" value="' + esc(String(m.memberSince || '').slice(0, 7)) + '"' + dis + ' /></label>' +

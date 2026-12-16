@@ -123,6 +123,7 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .card h2 .muted { font-family: Inter, sans-serif; font-weight: 500; font-size: 12.5px; }
 .grid { display: grid; gap: 14px; align-items: start; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mb-basic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .hello { font-size: 26px; margin-bottom: 4px; }
