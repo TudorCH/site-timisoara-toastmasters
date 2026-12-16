@@ -529,10 +529,12 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
   .desk-only { display: none; }
   .mob-only { display: inline; }
   .mob-block { display: block; }
-  .rtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0 0 14px; padding: 0; }
-  .rtab { min-width: 0; padding: 7px 4px; font-size: 11.5px; line-height: 1.2; text-align: center; white-space: normal; }
-  .ws-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; margin: 14px 0 0; padding: 0; }
-  .ws-quick .btn { width: 100%; min-width: 0; min-height: 42px; padding: 7px 8px; white-space: normal; line-height: 1.2; text-align: center; }
+  /* Chips as wide as their label, on one line; they wrap and stretch to fill each row, so all stay visible */
+  .rtabs { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; margin: 0 0 14px; padding: 0; }
+  .rtab { flex: 1 1 auto; min-width: 0; max-width: 100%; padding: 8px 12px; font-size: 12.5px; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Quick actions: an even 2-column grid, every button the same height (a two-line label sets the row) */
+  .ws-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 8px; overflow: visible; margin: 14px 0 0; padding: 0; }
+  .ws-quick .btn.btn-sm { width: 100%; min-width: 0; min-height: 46px; padding: 7px 10px; font-size: 12.5px; white-space: normal; line-height: 1.25; text-align: center; text-wrap-style: balance; }
   .approvals-list .li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .approval-main { align-items: flex-start; }
   .approval-main .grow { overflow-wrap: anywhere; }
@@ -605,7 +607,6 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .list > * { min-width: 0; }
 @media (max-width: 900px) { .main { overflow-x: clip; } }
 @media (max-width: 380px) {
-  .rtabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ws-head .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .ico-btn { width: 32px; padding: 0 !important; font-size: 14px; }
@@ -662,12 +663,18 @@ button.who:hover { background: var(--soft); }
   .prof-actions [data-close] { display: none; } .prof-actions .btn-gold { flex: 1; }
 }
 
-/* Membri (VPM): on a phone the dues and role count go under the name */
+/* Membri (VPM): on a phone each member is two lines: the name with the dues on its right,
+   then the role count and the details cut to one line (the profile has the rest) */
 .mb-row { cursor: pointer; }
-.mb-under { display: none; }
+.mb-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mb-top b { min-width: 0; }
+.mb-under, .mb-roles { display: none; }
 @media (max-width: 900px) {
+  .mb-row { padding: 8px 2px; }
   .mb-side { display: none; }
-  .mb-under { display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
+  .mb-under { display: flex; flex-shrink: 0; margin-left: auto; }
+  .mb-under .pill { font-size: 11px; padding: 2px 8px; }
+  .mb-roles { display: inline; }
 }
 
 /* VPE: a free role has two buttons (assign, take); on the wide grid they go under the label */
@@ -743,8 +750,8 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .sg > :only-child { grid-column: 1 / -1; }
 
 /* Titluri și texte fără un cuvânt rămas singur pe ultimul rând */
-h1, h2, h3, .hello, .card h2 > span { text-wrap: balance; }
-p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
+h1, h2, h3, .hello, .card h2 > span { text-wrap-style: balance; }
+p, .muted, .dcp-next, .hero-status { text-wrap-style: pretty; }
 
 /* Comitetul: 2 coloane × 4 rânduri */
 .off-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -754,22 +761,28 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 .off-t b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .off-t small { font-size: 11.5px; color: var(--text-3); }
 @media (max-width: 900px) { .off { flex-direction: column; text-align: center; padding: 12px 8px; gap: 8px; } .off-t b { white-space: normal; } }
-.modal-card:has(.committee-profile) { max-width: 740px; }
-.committee-profile { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); min-height: 320px; overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #004165 0%, #002d47 100%); color: #fff; }
-.committee-profile-photo { display: grid; place-items: center; min-height: 320px; overflow: hidden; background: #e8edf0; color: #004165; font-size: 42px; font-weight: 700; }
+/* Committee profile: the site's leader card (despre-noi). Photo, a white panel with the name and the role
+   in maroon (it overlaps the photo), then the navy panel with the duties and the social link. The sheet's
+   own title is hidden: the name is on the card. */
+.modal-card:has(.committee-profile) { max-width: 420px; }
+.modal-card:has(.committee-profile) #modal-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.committee-profile { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .08); }
+.committee-profile-photo { display: grid; place-items: center; aspect-ratio: 6 / 5; overflow: hidden; background: #f3f4f6; color: #004165; font-size: 42px; font-weight: 700; }
 .committee-profile-photo img { width: 100%; height: 100%; object-fit: cover; }
-.committee-profile-info { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; }
-.committee-profile-role { margin: 0 0 14px; color: rgba(255,255,255,.7); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.committee-profile-info ul { display: grid; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
-.committee-profile-info li { display: flex; gap: 9px; }
-.committee-profile-info li::before { content: '•'; flex: 0 0 auto; color: rgba(255,255,255,.8); }
-.committee-profile-social { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: auto; padding: 10px 12px; border: 1px solid rgba(255,255,255,.8); border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
+.committee-profile-name { position: relative; margin-top: -16px; padding: 14px 18px 16px; border-radius: 16px 16px 0 0; background: #fff; }
+.committee-profile-name b { display: block; color: #111827; font: 600 18px/1.2 'Plus Jakarta Sans', sans-serif; }
+.committee-profile-name span { display: block; margin-top: 4px; color: var(--maroon); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.committee-profile-info { display: flex; flex-direction: column; padding: 18px; background: linear-gradient(135deg, #004165 0%, #002d47 100%); color: #fff; }
+.committee-profile-info ul { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
+.committee-profile-info li { display: flex; gap: 8px; }
+.committee-profile-info li::before { content: '•'; flex: 0 0 auto; color: rgba(255, 255, 255, .8); }
+.committee-profile-social { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, .8); border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
+.committee-profile-social svg { width: 14px; height: 14px; flex-shrink: 0; }
 .committee-profile-social:hover { background: #fff; color: #004165; }
 @media (max-width: 900px) {
   .modal-card:has(.committee-profile) { max-width: none; }
-  .committee-profile { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .committee-profile-photo { height: 210px; min-height: 210px; }
-  .committee-profile-info { padding: 18px; }
+  .committee-profile-photo { aspect-ratio: auto; height: min(52vh, 340px); }
+  .committee-profile-photo img { object-position: center 30%; }
 }
 
 /* DCP pentru ofițerii care nu sunt Președinte: un singur rând, discret */
@@ -780,7 +793,7 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 @media (max-width: 900px) {
   /* Pe telefon, scurtăturile de pe Acasă au iconița deasupra textului, ca trei pe rând să încapă */
   .tiles-compact.sg .tile { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
-  .tiles-compact.sg .tile b { font-size: 13px; line-height: 1.25; text-wrap: balance; }
+  .tiles-compact.sg .tile b { font-size: 13px; line-height: 1.25; text-wrap-style: balance; }
 }
 .home-even { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
 @media (max-width: 900px) { .home-even { grid-template-columns: minmax(0, 1fr); } }
@@ -815,10 +828,10 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 .nc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .nc-when { display: grid; gap: 4px; min-width: 0; }
 .nc-when small { font-size: 11.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-.nc-when b { font: 800 18px/1.2 'Plus Jakarta Sans', sans-serif; text-wrap: balance; }
+.nc-when b { font: 800 18px/1.2 'Plus Jakarta Sans', sans-serif; text-wrap-style: balance; }
 .nc-time { flex-shrink: 0; padding: 5px 9px; border-radius: var(--r-in, 12px); background: var(--well); border: 1px solid var(--hair); text-align: center; }
 .nc-time b { font: 700 12.5px/1.2 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nc-count { font-size: 13px; color: var(--text-2); text-wrap: pretty; }
+.nc-count { font-size: 13px; color: var(--text-2); text-wrap-style: pretty; }
 .nc-count b { color: var(--text); font-weight: 600; }
 .nc-actions { gap: 6px; margin-top: 2px; }
 
