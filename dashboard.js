@@ -656,8 +656,7 @@
   }
   function assign(date, slot, label, after) {
     var sp = /speaker$/.test(slot);
-    modal(label + ', ' + fmtDate(date), '<form class="stack" id="as-f"><label class="lbl">Cine ia rolul<input class="in" name="name" list="dl-asg" autocomplete="off" required placeholder="scrie numele" /></label>' +
-      '<datalist id="dl-asg">' + peopleNames().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+    modal(label + ', ' + fmtDate(date), '<form class="stack" id="as-f">' + namePicker(peopleNames()) +
       (sp ? '<label class="lbl">Titlul discursului<input class="in" name="title" maxlength="120" placeholder="se poate completa și mai târziu" /></label>' +
         '<div class="grid g2"><label class="lbl">Path<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
         '<label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>' +
@@ -665,13 +664,46 @@
       '<p class="muted small">Intră direct în agenda ședinței, fără cerere.</p>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Asignează</button></div></form>', function (el) {
       el.querySelector('#as-f').onsubmit = function (e) {
-        e.preventDefault(); var f = new FormData(this), b = this.querySelector('.btn-gold'); b.disabled = true;
-        api('assign', { date: date, slot: slot, name: f.get('name'), speech: sp ? { title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') } : null }).then(function (r) {
+        e.preventDefault(); var f = new FormData(this), b = this.querySelector('.btn-gold'), who = pickedName(this);
+        if (!who) { toast('Alege cine ia rolul.'); return; }
+        b.disabled = true;
+        api('assign', { date: date, slot: slot, name: who, speech: sp ? { title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') } : null }).then(function (r) {
           closeModal(); cache.meetings = r.meetings; toast(r.name + ' e în agenda din ' + fmtDate(date) + ', ' + label + '.'); return after ? after(r) : redraw();
         }).catch(function (er) { b.disabled = false; fail(er); });
       };
-      setTimeout(function () { el.querySelector('[name=name]').focus(); }, 50);
+      wirePicker(el);
     });
+  }
+  // Who takes a role: the club as a scrollable grid of cards (3 per row, 3 rows visible), a search on top
+  // and "Alt nume" last, for a guest or someone not yet in the list
+  function namePicker(names) {
+    var card = function (n) {
+      var w = n.split(' '), first = w.shift();
+      return '<button type="button" class="pk" role="radio" aria-checked="false" data-pk="' + esc(n) + '"><span class="avatar pk-av">' + face(n) + '</span><span class="pk-n">' + esc(first) + '<br>' + esc(w.join(' ')) + '</span></button>';
+    };
+    return '<div class="pk-box"><div class="pk-top"><span class="lbl" id="pk-l">Cine ia rolul</span>' + (names.length > 9 ? '<input class="in in-sm pk-q" type="search" placeholder="Caută" aria-label="Caută un nume" autocomplete="off" />' : '') + '</div>' +
+      '<div class="pk-grid" role="radiogroup" aria-labelledby="pk-l">' + names.map(card).join('') +
+      '<button type="button" class="pk pk-other" role="radio" aria-checked="' + (names.length ? 'false' : 'true') + '" data-pk-other><span class="avatar pk-av pk-plus" aria-hidden="true">+</span><span class="pk-n">Alt nume<br><small>invitat sau nou</small></span></button></div>' +
+      '<input class="in pk-in" name="other" maxlength="80" autocomplete="off" placeholder="Numele complet"' + (names.length ? ' hidden' : '') + ' /></div>';
+  }
+  function wirePicker(el) {
+    var grid = el.querySelector('.pk-grid'), other = el.querySelector('.pk-in'), q = el.querySelector('.pk-q');
+    if (!grid) return;
+    grid.addEventListener('click', function (e) {
+      var b = e.target.closest('.pk'); if (!b) return;
+      grid.querySelectorAll('.pk').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+      other.hidden = !b.hasAttribute('data-pk-other');
+      if (!other.hidden) other.focus();
+    });
+    if (q) q.addEventListener('input', function () {
+      var t = nk(q.value);
+      grid.querySelectorAll('[data-pk]').forEach(function (b) { b.hidden = !!t && nk(b.dataset.pk).indexOf(t) === -1 && b.dataset.pk.toLowerCase().indexOf(q.value.trim().toLowerCase()) === -1; });
+    });
+  }
+  function pickedName(form) {
+    var b = form.querySelector('.pk[aria-checked="true"]');
+    if (!b) return '';
+    return b.hasAttribute('data-pk-other') ? form.querySelector('.pk-in').value.trim() : b.dataset.pk;
   }
   view.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rok],[data-rno],[data-rdel],[data-rasg],[data-rsp]');
