@@ -744,3 +744,11 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 .login-card .brand img { width: 52px; height: 52px; }
 .login-card .in { text-align: center; }
 .login-card .in-code { padding-left: calc(12px + .4em); }   /* letter-spacing trails the last digit */
+
+/* Acasă on desktop: both columns end level, the committee runs across the full width in four columns */
+.home-bal { align-items: stretch; }
+.home-bal > .stack { display: flex; flex-direction: column; }
+.home-bal > .stack > .card:last-child { flex: 1 1 auto; }
+.home-wide { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 901px) { .home-wide .off-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .home-wide { gap: 12px; margin-top: 12px; } }

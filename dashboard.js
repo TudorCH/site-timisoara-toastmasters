@@ -1712,7 +1712,9 @@
   function homeCols(dcpHtml, tilesHtml, cards) {
     var col = function (list) { return '<div class="stack" style="gap:16px">' + list.join('') + '</div>'; };
     if (dcpHtml) return '<div class="home">' + col([dcpHtml, tilesHtml]) + col(cards) + '</div>';
-    return tilesHtml + '<div class="home home-even">' + col(cards.slice(0, 3)) + col(cards.slice(3)) + '</div>';
+    // Desktop: the three short cards beside the long leaderboard (both columns end level), the committee across the full width below
+    return tilesHtml + '<div class="home home-even home-bal">' + col(cards.slice(0, 3)) + col(cards.slice(3, 4)) + '</div>' +
+      (cards.length > 4 ? '<div class="home-wide">' + cards.slice(4).join('') + '</div>' : '');
   }
   // Roluri libere „adevărate”: discursurile nu se numără (nu le iei ca pe un rol), iar evaluatorul
   // unui discurs se numără doar când discursul are vorbitor. 6 roluri + 2 discursuri = 8 roluri.
