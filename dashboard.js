@@ -417,21 +417,37 @@
       ].filter(Boolean);
       modal('Profilul meu', '<form class="stack prof" id="prof-f" data-nofocus>' +
         '<div class="prof-head">' + (viewAs ? '<span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span>'
-          : '<button type="button" class="prof-av-btn" id="prof-pick" aria-label="Schimbă poza" title="Schimbă poza"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><span class="prof-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button><input type="file" id="prof-file" accept="image/*" hidden />') +
+          : '<button type="button" class="prof-av-btn" id="prof-pick" aria-label="Schimbă poza" title="Schimbă poza" aria-haspopup="menu" aria-expanded="false" aria-controls="prof-menu"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><span class="prof-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button><input type="file" id="prof-file" accept="image/*" hidden /><div class="prof-menu" id="prof-menu" role="menu" aria-label="Poza de profil" hidden></div>') +
           '<div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small>' +
-          (viewAs ? '' : '<button type="button" class="prof-unpick" id="prof-unpick"' + (ownPhoto() ? '' : ' hidden') + '>Revino la poza clubului</button>') + '</div></div>' +
+          '</div></div>' +
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
         '<p class="muted small">Numele și emailul le actualizează secretarul clubului.</p>' +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
-        var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), unpick = el.querySelector('#prof-unpick');
+        var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), menu = el.querySelector('#prof-menu');
+        // Chooser under the picture: your own photo (upload a new one) or the club's photo
+        var thumb = function (u, fallback) { return '<span class="avatar pm-th">' + (u ? '<img src="' + esc(u) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />' : fallback) + '</span>'; };
+        var drawMenu = function () {
+          var own = ownPhoto(), mine = own ? window.TM_PHOTOS.url(realMe.name) : '', club = window.TM_PHOTOS.clubUrl(realMe.name);
+          var cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+          menu.innerHTML =
+            '<button type="button" role="menuitemradio" aria-checked="' + own + '" class="pm-opt" data-pm="mine">' + thumb(mine, cam) + '<span><b>Poza ta</b><small>' + (own ? 'Alege alta din telefon' : 'Alege una din telefon') + '</small></span></button>' +
+            '<button type="button" role="menuitemradio" aria-checked="' + !own + '" class="pm-opt" data-pm="club"' + (own ? '' : ' disabled') + '>' + thumb(club, esc(initials(realMe.name))) + '<span><b>' + (club ? 'Poza clubului' : 'Inițialele') + '</b><small>' + (own ? 'Revino la ea' : 'Folosită acum') + '</small></span></button>';
+        };
+        var menuOpen = function (open) { menu.hidden = !open; pick.setAttribute('aria-expanded', String(open)); if (open) drawMenu(); };
+        el.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#prof-menu, #prof-pick')) menuOpen(false); });
+        if (menu) menu.onclick = function (e) {
+          var b = e.target.closest('[data-pm]'); if (!b || b.disabled) return;
+          menuOpen(false);
+          if (b.dataset.pm === 'mine') return file.click();
+          api('photo-delete', {}).then(function (r) { photoDone(r, 'Ai revenit la poza clubului.'); }).catch(fail);
+        };
         var photoDone = function (r, msg) {
           window.TM_PHOTOS.setOwn(r.photos);
           el.querySelector('#prof-av').innerHTML = face(me.name); applyViewAs(); toast(msg);
-          if (unpick) unpick.hidden = !ownPhoto();
           var v = (location.hash || '#home').slice(1).split('/')[0]; if (v === 'home' || v === 'membri') route();
         };
-        if (pick) pick.onclick = function () { file.click(); };
+        if (pick) pick.onclick = function () { menuOpen(menu.hidden); };
         if (file) file.onchange = function () {
           var f = file.files && file.files[0]; file.value = '';
           if (!f) return;
@@ -440,7 +456,6 @@
             .then(function (r) { photoDone(r, 'Poza e schimbată.'); })
             .catch(fail).then(function () { pick.disabled = false; pick.classList.remove('busy'); });
         };
-        if (unpick) unpick.onclick = function () { api('photo-delete', {}).then(function (r) { photoDone(r, 'Ai revenit la poza clubului.'); }).catch(fail); };
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
         el.querySelector('#prof-f').onsubmit = function (e) {
           e.preventDefault();

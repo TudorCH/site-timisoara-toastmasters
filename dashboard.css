@@ -849,3 +849,19 @@ html[data-skin="glass"]:not([data-theme="dark"]) .pk[aria-checked="true"] { bord
 @keyframes profPulse { 50% { transform: scale(.85); } }
 .prof-unpick { display: block; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--text-3); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .prof-unpick[hidden] { display: none; }
+
+/* Photo chooser under the profile picture: your own photo or the club's */
+.prof-head { position: relative; }
+.prof-menu { position: absolute; top: calc(100% + 10px); left: 0; z-index: 5; display: grid; gap: 4px; width: min(290px, 100%); padding: 6px; border-radius: 16px;
+  background: var(--modal-bg); border: 1px solid var(--line); box-shadow: var(--shadow-lg); animation: viewIn .2s var(--ease) both; }
+html[data-skin="glass"] .prof-menu { background: var(--g-panel-solid); }
+.prof-menu[hidden] { display: none; }
+.pm-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pm-opt:hover:not(:disabled) { background: var(--soft-2); }
+.pm-opt[aria-checked="true"] { border-color: var(--blue-ring); background: var(--blue-soft); }
+.pm-opt:disabled { cursor: default; }
+.pm-opt b { display: block; font-size: 14px; font-weight: 600; }
+.pm-opt small { display: block; font-size: 12px; color: var(--text-3); }
+.pm-th { width: 40px !important; height: 40px !important; flex-shrink: 0; overflow: hidden; border-radius: 50% !important; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.pm-th svg { width: 18px; height: 18px; }
+.pm-opt[data-pm="mine"] .pm-th:not(:has(img)) { background: var(--blue-soft) !important; color: var(--blue-text) !important; border: 1px dashed var(--hover-line); }
