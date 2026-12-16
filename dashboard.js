@@ -824,7 +824,7 @@
             if (p && p.remove) extra = '<small class="wait-t">Sheet: rol golit</small>';
             else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
             var av = who ? '<span class="avatar" style="overflow:hidden" data-person="' + esc(who) + '">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
-            return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
+            return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + av + '<div class="t"><small>' + esc(s.label) + roleInfoBtn(s.slot, s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
               (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
@@ -853,6 +853,25 @@
       };
     });
   }
+  /* The "i" next to a role: what it does, from /role-info.js */
+  function roleInfoBtn(slot, label) {
+    var k = window.TM_ROLE_INFO && window.TM_ROLE_INFO.keyOf(slot);
+    return k && window.TM_ROLE_INFO[k] ? '<button type="button" class="role-i" data-rinfo="' + k + '" aria-label="Ce face rolul: ' + esc(label) + '" title="Ce face rolul">i</button>' : '';
+  }
+  function showRoleInfo(k) {
+    var R = window.TM_ROLE_INFO[k]; if (!R) return;
+    var x = EN_UI ? R.en : R.ro, L = EN_UI ? { b: 'Before the meeting', d: 'During the meeting', a: 'At the end', t: 'Time', tip: 'Tip' } : { b: 'Înainte de ședință', d: 'În ședință', a: 'La final', t: 'Timp', tip: 'Sfat' };
+    var list = function (h, arr) { return arr && arr.length ? '<div class="ri-sec"><p class="cp-label">' + h + '</p><ul>' + arr.map(function (li) { return '<li>' + esc(li) + '</li>'; }).join('') + '</ul></div>' : ''; };
+    var formOn = R.form && FORM_TABS.some(function (t) { return t[0] === R.form; });
+    modal(x.t, '<div class="stack role-info" data-no-tr data-nofocus><p class="ri-lead">' + esc(x.s) + '</p>' + list(L.b, x.before) + list(L.d, x.during) + list(L.a, x.after) +
+      '<div class="ri-facts"><div><b>' + L.t + '</b><span>' + esc(x.time).replace(/(\d)-(?=\d)/g, '$1&#8209;') + '</span></div><div><b>' + L.tip + '</b><span>' + esc(x.tip) + '</span></div></div>' +
+      '<div class="row">' + (formOn ? '<button type="button" class="btn btn-gold btn-sm" id="ri-form">' + (EN_UI ? 'Open the form' : 'Deschide formularul') + '</button>' : '') +
+      '<a class="btn btn-ghost btn-sm" href="' + esc(R.link) + '" target="_blank" rel="noopener">' + (EN_UI ? 'On toastmasters.org ↗' : 'Pe toastmasters.org ↗') + '</a></div></div>', function (el) {
+      var b = el.querySelector('#ri-form');
+      if (b) b.onclick = function () { F.tab = R.form; closeModal(); if (location.hash === '#formulare') route(); else location.hash = '#formulare'; };
+    });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-rinfo]'); if (b) { e.stopPropagation(); showRoleInfo(b.dataset.rinfo); } });
   function take(v) {
     var p = v.split('|'), date = p[0], slot = p[1];
     var go = function (speech) {

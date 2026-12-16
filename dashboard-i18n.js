@@ -29,6 +29,7 @@
     "Profilul meu": "My profile",
     "Ieși": "Sign out", "Ieși din cont": "Sign out",
     // Found by the RO/EN comparison of every page (December 2026)
+    "Ce face rolul": "What this role does",
     "Nimic încă. Apasă „+ Adaugă”.": "Nothing yet. Tap “+ Add”.",
     "Toate": "All",
     "Agenda următoarei ședințe": "Next meeting's agenda",
@@ -714,6 +715,7 @@
   var P = [
     [/^Bine ai revenit, (.+)!$/, 'Welcome back, $1!'],
     [/^din (\d+)$/, 'of $1'],
+    [/^Ce face rolul: (.+)$/, function (m, r) { return 'What this role does: ' + window.TM_TR(r); }],
     [/^Îl scoți pe (.+) din lista clubului\? Nu se mai poate loga, iar menteii lui rămân fără mentor\. Rolurile din agendele vechi rămân\.$/, 'Remove $1 from the club list? They can no longer sign in, and their mentees are left without a mentor. Roles in past agendas stay.'], [/^în lucru, din (\d+)$/, function (m, n) { return window.TM_TR('în lucru') + ', of ' + n; }],
     [/^\+ (.+)$/, function (m, x) { var y = window.TM_TR(x); return y === x ? m : '+ ' + y; }],
     [/^Pe (.+) mai sunt (\d+) roluri libere\.$/, 'On $1 there are still $2 free roles.'], [/^Pe (.+) mai e un rol liber\.$/, 'On $1 there is still one free role.'],
