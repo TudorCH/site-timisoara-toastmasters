@@ -39,6 +39,9 @@
 //   POST ?action=mentor-save { mentee, note | delNote | next | focus | plan | goal }
 //   GET  ?action=links / POST ?action=links-save { links }   Drive links for the dashboards (Setări)
 //   POST ?action=my-save { my }                 own goals, path, achievements
+//   POST ?action=photo-save { img }             own profile photo: a 400x400 webp/jpeg data URL made in the browser (max ~200 KB)
+//   POST ?action=photo-delete                   back to the club's photo (or initials)
+//   GET  ?action=photo&n=SLUG[&v=VERSION]       a member's own photo (signed-in members only; cached, the version busts it)
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
 //   GET  ?action=members                        officer: the club list with profiles and role counts (emails only for VPM/admins)
@@ -87,6 +90,9 @@ const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
 const nameKey = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter((w) => w.length > 1).sort().join(' ');
 const id = () => crypto.randomBytes(6).toString('hex');
+// Same slug as /member-photos.js: "Anca Bâc" -> anca-bac
+const photoSlug = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const PHOTO_MAX = 280000;   // characters of the data URL, about 200 KB of image
 
 // ── Sessions ───────────────────────────────────────────────────────────────────────────────
 const key = () => crypto.createHash('sha256').update('tm-dash:' + secret()).digest();
@@ -1000,6 +1006,14 @@ async function diplomaAi(req, res, s) {
   });
 }
 
+// Members' own photos: slug -> version (for cache busting)
+async function photoVersions() {
+  const [h] = await pipeline([['HGETALL', k('dash:photos')]]);
+  const out = {};
+  for (let i = 0; Array.isArray(h) && i < h.length; i += 2) out[h[i]] = h[i + 1];
+  return out;
+}
+
 // ── Router ─────────────────────────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   require('./_lib/spelling').wrapJson(res);
@@ -1029,7 +1043,7 @@ module.exports = async function handler(req, res) {
         people = members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name, role: roleOf(m, officers), pos: posOf(m, officers) }))
           .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
       }
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board: !!(s.board || s.via === 'password'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0 });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board: !!(s.board || s.via === 'password'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
@@ -1157,6 +1171,29 @@ module.exports = async function handler(req, res) {
     if (action === 'mentor' && req.method === 'GET') return res.status(200).json(await mentorView(s));
     if (action === 'mentor-n' && req.method === 'GET') return res.status(200).json({ n: await menteeCount(s) });
     if (action === 'mentor-save' && req.method === 'POST') return await mentorSave(req, res, s);
+    if (action === 'photo' && req.method === 'GET') {
+      const n = photoSlug(req.query.n);
+      const [raw] = n ? await pipeline([['GET', k('dash:photo:' + n)]]) : [null];
+      const m = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(raw || '');
+      if (!m) return res.status(404).json({ error: 'Fără poză.' });
+      res.setHeader('Content-Type', m[1]);
+      res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      return res.status(200).send(Buffer.from(m[2], 'base64'));
+    }
+    if ((action === 'photo-save' || action === 'photo-delete') && req.method === 'POST') {
+      const n = s.via === 'password' ? '' : photoSlug(s.name);
+      if (!n) return res.status(400).json({ error: 'Poza se schimbă din contul tău de membru.' });
+      if (action === 'photo-delete') {
+        await pipeline([['DEL', k('dash:photo:' + n)], ['HDEL', k('dash:photos'), n]]);
+        return res.status(200).json({ photos: await photoVersions() });
+      }
+      const img = String(parseBody(req).img || '');
+      if (!/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(img)) return res.status(400).json({ error: 'Imaginea nu a putut fi citită.' });
+      if (img.length > PHOTO_MAX) return res.status(413).json({ error: 'Poza e prea mare.' });
+      const v = Date.now().toString(36);
+      await pipeline([['SET', k('dash:photo:' + n), img], ['HSET', k('dash:photos'), n, v]]);
+      return res.status(200).json({ photos: await photoVersions() });
+    }
     if (action === 'my-save' && req.method === 'POST') {
       // Path-ul și nivelul nu se schimbă de aici: le gestionează VPE (exportul clubului). Se păstrează ce era salvat.
       const [rawOld] = await pipeline([['GET', myKey(s)]]);

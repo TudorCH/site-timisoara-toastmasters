@@ -282,6 +282,7 @@
   function showLogin() { $('app').hidden = true; $('login').hidden = false; $('in-email').focus(); }
   function start(m) {
     realMe = m; $('login').hidden = true; $('app').hidden = false;
+    if (window.TM_PHOTOS && window.TM_PHOTOS.setOwn) window.TM_PHOTOS.setOwn(m.photos);
     $('env-pill').hidden = m.env === 'production';
     $('viewas').hidden = m.role !== 'admin';
     if (m.role !== 'admin') viewAs = '';
@@ -383,6 +384,26 @@
     if (viewAs) { me.mentees = null; api('mentor-n').then(function (r) { var cur = (location.hash || '#home').slice(1).split('/')[0]; me.mentees = r.n; if (!r.n && cur === 'mentor') location.hash = '#home'; else renderNav(cur); }).catch(function () { /* no menu entry */ }); }
   }
   /* ── Profile: click your photo (sidebar or top bar) ── */
+  // Your own uploaded photo (not the club's file)
+  function ownPhoto() { var u = window.TM_PHOTOS && window.TM_PHOTOS.url(realMe.name); return !!u && u.indexOf('/api/dash') === 0; }
+  // A picture from the phone or computer, cropped square (a little above centre, where faces usually are), 400x400
+  function squarePhoto(f) {
+    return new Promise(function (ok, no) {
+      if (!/^image\//.test(f.type || 'image/')) return no(new Error('Alege o imagine.'));
+      var img = new Image(), u = URL.createObjectURL(f);
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h), c = document.createElement('canvas'), x = c.getContext('2d');
+        c.width = c.height = 400; x.imageSmoothingQuality = 'high';
+        x.drawImage(img, (w - side) / 2, (h - side) * 0.3, side, side, 0, 0, 400, 400);
+        URL.revokeObjectURL(u);
+        var out = c.toDataURL('image/webp', 0.85);
+        if (out.indexOf('data:image/webp') !== 0 || out.length > 270000) out = c.toDataURL('image/jpeg', 0.82);
+        ok(out);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); no(new Error('Imaginea nu a putut fi deschisă. Încearcă o poză JPG sau PNG.')); };
+      img.src = u;
+    });
+  }
   function openProfile() {
     var load = PM ? Promise.resolve(PM) : api('my').then(function (r) { PM = r; return r; });
     load.then(function () {
@@ -395,23 +416,30 @@
         club ? ['Din exportul clubului', club.name + ' L' + club.completed] : null,
       ].filter(Boolean);
       modal('Profilul meu', '<form class="stack prof" id="prof-f" data-nofocus>' +
-        '<div class="prof-head"><span class="avatar prof-av">' + face(me.name) + '</span><div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></div></div>' +
+        '<div class="prof-head"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small>' +
+          (viewAs ? '' : '<div class="prof-photo"><button type="button" class="btn btn-ghost btn-xs" id="prof-pick">Schimbă poza</button>' + (ownPhoto() ? '<button type="button" class="btn btn-ghost btn-xs" id="prof-unpick">Scoate poza mea</button>' : '') + '<input type="file" id="prof-file" accept="image/*" hidden /></div>') +
+          '</div></div>' +
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
-        '<p class="muted small">Numele, emailul și poza le actualizează secretarul clubului.</p>' +
+        '<p class="muted small">Poza o vede doar clubul, în MyToast. Numele și emailul le actualizează secretarul clubului.</p>' +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
-        el.querySelectorAll('[data-th]').forEach(function (b) {
-          b.onclick = function () {
-            setTheme(b.dataset.th);
-            el.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
-          };
-        });
-        el.querySelectorAll('[data-sk]').forEach(function (b) {
-          b.onclick = function () {
-            setSkin(b.dataset.sk);
-            el.querySelectorAll('[data-sk]').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
-          };
-        });
+        var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), unpick = el.querySelector('#prof-unpick');
+        var photoDone = function (r, msg) {
+          window.TM_PHOTOS.setOwn(r.photos);
+          el.querySelector('#prof-av').innerHTML = face(me.name); applyViewAs(); toast(msg);
+          if (unpick) unpick.hidden = !ownPhoto();
+          var v = (location.hash || '#home').slice(1).split('/')[0]; if (v === 'home' || v === 'membri') route();
+        };
+        if (pick) pick.onclick = function () { file.click(); };
+        if (file) file.onchange = function () {
+          var f = file.files && file.files[0]; file.value = '';
+          if (!f) return;
+          pick.disabled = true; pick.textContent = 'Se încarcă…';
+          squarePhoto(f).then(function (img) { return api('photo-save', { img: img }); })
+            .then(function (r) { photoDone(r, 'Poza e schimbată.'); })
+            .catch(fail).then(function () { pick.disabled = false; pick.textContent = 'Schimbă poza'; });
+        };
+        if (unpick) unpick.onclick = function () { api('photo-delete', {}).then(function (r) { photoDone(r, 'Ai revenit la poza clubului.'); }).catch(fail); };
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
         el.querySelector('#prof-f').onsubmit = function (e) {
           e.preventDefault();

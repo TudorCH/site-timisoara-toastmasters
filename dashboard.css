@@ -802,3 +802,7 @@ html.a11y-contrast { --text-2: var(--text) !important; --text-3: var(--text) !im
 html.a11y-contrast[data-skin="glass"] { --g-panel: var(--g-panel-solid) !important; --dock-bg: var(--g-panel-solid) !important; --modal-bg: var(--g-panel-solid) !important; }
 html.a11y-contrast :is(.card, .tile, .li, .slot) { border-color: var(--line-strong); }
 html.a11y-links :is(.view, .modal-card, .sheet-card) a:not(.btn):not(.tile):not(.card) { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Profile: change your own photo */
+.prof-photo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.prof-photo [hidden] { display: none; }
