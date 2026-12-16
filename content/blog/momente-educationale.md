@@ -1,7 +1,7 @@
 ---
 title: "Momente educaționale: cum stăpânim rolurile în ședință"
 date: 2026-12-15
-category: club
+category: ghiduri
 author: "Andrada Roman"
 cover: Andrada1_vvtuy7
 excerpt: "De la funcțiile tehnice la arta de a modera pe scenă: cum au apărut momentele educaționale din ședințe și de ce fiecare rol merită să poarte amprenta celui care îl face."

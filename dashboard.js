@@ -13,8 +13,12 @@
     try { sessionStorage.setItem('tm-viewas', viewAs); } catch (e) { /* private mode */ }
     history.replaceState(null, '', location.pathname + location.hash);
   }
-  var MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
-  var DOW = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
+  // Language: dashboard-i18n.js reads tmt_lang (shared with the site) and translates the page; dates are
+  // formatted here, in the chosen language
+  var EN_UI = window.TM_LANG === 'en';
+  var MONTHS = EN_UI ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    : ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+  var DOW = EN_UI ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
   var ROLE_NAME = { admin: 'Admin', ofiter: 'Ofițer', membru: 'Membru' };
   var OFF_LABEL = { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Președinte precedent' };
   var COMMITTEE_INFO = {
@@ -36,7 +40,7 @@
   var fmtMonth = function (ymd) { var d = new Date(String(ymd).slice(0, 7) + '-15T12:00:00'); return isNaN(d) ? '' : MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
   // Last / next role: just the day and month, "09.12"
   var fmtDM = function (ymd) { return String(ymd).slice(8, 10) + '.' + String(ymd).slice(5, 7); };
-  var DOW3 = ['dum', 'lun', 'mar', 'mie', 'joi', 'vin', 'sâm'];
+  var DOW3 = EN_UI ? ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] : ['dum', 'lun', 'mar', 'mie', 'joi', 'vin', 'sâm'];
   var fmtShort = function (ymd) { var d = new Date(ymd + 'T12:00:00'); return DOW3[d.getDay()].charAt(0).toUpperCase() + DOW3[d.getDay()].slice(1) + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + '.'; };
   var phone = function () { return window.matchMedia('(max-width: 900px)').matches; };
   var todayYmd = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }); };
@@ -100,17 +104,25 @@
      moving between pages doesn't wait for the server. When the fresh copy differs, the page redraws
      itself in place. After a write every entry is shown once more and refreshed right away.
      Kept in sessionStorage, so a reload is instant too; signing out or a 401 empties it. */
-  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1 };
+  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, devices: 1, 'devices-all': 1 };
   try { AC = JSON.parse(sessionStorage.getItem(ACK) || '{}') || {}; } catch (e) { AC = {}; }
   var acSaveT = null;
   function acSave() { clearTimeout(acSaveT); acSaveT = setTimeout(function () { try { sessionStorage.setItem(ACK, JSON.stringify(AC)); } catch (e) { /* full: memory only */ } }, 300); }
   function acClear() { AC = {}; try { sessionStorage.removeItem(ACK); } catch (e) { /* ignore */ } }
   function acStale() { Object.keys(AC).forEach(function (k) { AC[k].t = 0; }); }
   var inflight = {}, freshT = null;
+  // The session ended on the server (signed out from another device, or expired): back to the sign-in screen
+  function signedOut(e) {
+    acClear();
+    if (!realMe) return;
+    realMe = null;
+    closeModal(); showLogin();
+    toast(e.message || 'Intră din nou.', true);
+  }
   function api(action, body, query) {
     if (body !== undefined || NOCACHE[action]) {
       return apiFetch(action, body, query).then(function (j) { if (action === 'verify' || action === 'logout') acClear(); else if (body !== undefined) acStale(); return j; },
-        function (e) { if (e.status === 401) acClear(); throw e; });
+        function (e) { if (e.status === 401) signedOut(e); throw e; });
     }
     var key = action + (query || '') + '|' + (action === 'me' ? '' : viewAs), hit = AC[key];
     function load() {
@@ -120,7 +132,7 @@
           AC[key] = { t: Date.now(), s: str }; acSave();
           if (old && old.s !== str && action !== 'me') dataChanged();
           return j;
-        }, function (e) { if (e.status === 401) acClear(); throw e; })
+        }, function (e) { if (e.status === 401) signedOut(e); throw e; })
           .then(function (j) { delete inflight[key]; return j; }, function (e) { delete inflight[key]; throw e; });
       }
       return inflight[key];
@@ -498,6 +510,15 @@
   $('s-skin').addEventListener('click', function () { setSkin(document.documentElement.getAttribute('data-skin') === 'glass' ? 'classic' : 'glass'); syncSettings(); });
   ['still', 'contrast', 'links'].forEach(function (k) { $('s-' + k).addEventListener('click', function () { A11Y[k] = !A11Y[k]; saveA11y(); syncSettings(); }); });
   $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { A11Y.fs = +b.dataset.fs || 0; saveA11y(); syncSettings(); }); });
+  // RO / EN switch (top bar and sign-in): saved under the site's key, then the page reloads in that language
+  document.querySelectorAll('[data-lang-pick]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.dataset.langPick === (EN_UI ? 'en' : 'ro')));
+    b.addEventListener('click', function () {
+      if (b.dataset.langPick === (EN_UI ? 'en' : 'ro')) return;
+      try { localStorage.setItem('tmt_lang', b.dataset.langPick); } catch (e) { /* private mode: stays as is */ }
+      location.reload();
+    });
+  });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
   function applyViewAs() {
     var o = realMe.officers || {}, pp = person();
@@ -534,6 +555,79 @@
       img.src = u;
     });
   }
+  /* ── Devices signed in to an account: each sign-in with the email code stays for 90 days ── */
+  var DEV_SVG = {
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',
+    pc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
+  };
+  function devAgo(t) {
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 60) return m < 2 ? 'acum' : 'acum ' + m + ' min';
+    if (m < 1440) return 'acum ' + Math.round(m / 60) + ' h';
+    var d = Math.round(m / 1440);
+    return d === 1 ? 'ieri' : d < 31 ? 'acum ' + d + ' zile' : fmtDate(ymdOf(new Date(t)));
+  }
+  function devRows(list) {
+    if (!list.length) return '<div class="empty">Niciun dispozitiv conectat.</div>';
+    return '<div class="dev-list">' + list.map(function (d) {
+      return '<div class="dev-row' + (d.current ? ' is-cur' : '') + '"><span class="dev-ic">' + (/iPhone|Android/.test(d.label) ? DEV_SVG.phone : DEV_SVG.pc) + '</span>' +
+        '<span class="dev-name"><b>' + esc(d.label) + '</b>' + (d.current ? '<span class="pill gold">acest dispozitiv</span>' : '') + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-dev-out="' + esc(d.id) + '"' + (d.current ? ' data-cur="1"' : '') + '>' + (d.current ? 'Ieși' : 'Deconectează') + '</button>' +
+        '<small class="dev-meta">Activ ' + devAgo(d.seen) + ' · conectat din ' + esc(fmtDate(ymdOf(new Date(d.since)))) + '</small></div>';
+    }).join('') + '</div>';
+  }
+  // member: someone else's devices (admin); onChange: called after a sign-out, to refresh the list behind
+  function showDevices(member, name, onChange) {
+    var q = member ? '&member=' + encodeURIComponent(member) : '';
+    modal(member ? 'Dispozitive: ' + name : 'Dispozitive conectate', '<div class="stack" id="dev-box"><div class="skel"><i></i><i></i></div></div>', function (el) {
+      var box = el.querySelector('#dev-box');
+      var draw = function (list) {
+        var others = list.filter(function (d) { return !d.current; }).length;
+        box.innerHTML = '<p class="muted small" style="margin:0">' + (member ? 'Fiecare intrare cu codul de pe email rămâne activă 90 de zile. Un dispozitiv deconectat cere din nou cod.' : 'Rămâi conectat 90 de zile pe fiecare dispozitiv pe care ai intrat cu codul de pe email. Dacă nu recunoști unul, deconectează-l.') + '</p>' +
+          devRows(list) + (others ? '<div class="row"><button type="button" class="btn btn-ghost btn-sm" id="dev-all">' + (member ? 'Deconectează toate' : 'Deconectează celelalte dispozitive') + '</button></div>' : '');
+      };
+      api('devices', undefined, q).then(function (r) { draw(r.devices); }).catch(function (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dev-out]'), all = e.target.closest('#dev-all');
+        if (b) {
+          if (b.dataset.cur && !confirm('Ieși din cont pe acest dispozitiv?')) return;
+          b.disabled = true;
+          api('device-out', { id: b.dataset.devOut, member: member || undefined }).then(function (r) {
+            if (r.self) { acClear(); location.hash = ''; location.reload(); return; }
+            draw(r.devices); toast('Dispozitivul e deconectat.'); if (onChange) onChange();
+          }).catch(function (er) { b.disabled = false; fail(er); });
+        }
+        if (all) {
+          if (!confirm(member ? 'Deconectezi toate dispozitivele lui ' + name + '?' : 'Deconectezi toate celelalte dispozitive?')) return;
+          all.disabled = true;
+          api('devices-out', { member: member || undefined }).then(function (r) {
+            draw(r.devices); toast(r.removed === 1 ? 'Un dispozitiv deconectat.' : r.removed + ' dispozitive deconectate.'); if (onChange) onChange();
+          }).catch(function (er) { all.disabled = false; fail(er); });
+        }
+      });
+    });
+  }
+  // Settings, admin only: everyone's devices
+  function devicesCard() {
+    return '<div class="card stack" id="dev-card"><h2>Dispozitive conectate</h2><p class="muted small" style="margin:0">Cine e conectat la MyToast și de pe ce. Atinge un nume ca să deconectezi dispozitivele.</p><div id="dev-people"><div class="skel"><i></i><i></i></div></div></div>';
+  }
+  function bindDevicesCard() {
+    var box = $('dev-people'); if (!box) return;
+    var load = function () {
+      api('devices-all').then(function (r) {
+        var total = r.people.reduce(function (n, p) { return n + p.devices.length; }, 0);
+        box.innerHTML = !r.people.length ? '<div class="empty">Nimeni conectat încă.</div>' :
+          '<p class="small muted" style="margin:0 0 6px">' + (r.people.length === 1 ? 'O persoană' : r.people.length + ' persoane') + ', ' + (total === 1 ? 'un dispozitiv' : total + ' dispozitive') + '</p><div class="list">' + r.people.map(function (p) {
+            return '<button type="button" class="li dev-person" data-dev-member="' + esc(p.id) + '" data-name="' + esc(p.name) + '"><span class="avatar">' + face(p.name) + '</span><span class="grow"><b>' + esc(p.name) + '</b><small class="muted">Activ ' + devAgo(p.devices[0].seen) + '</small></span><span class="pill">' + p.devices.length + '</span></button>';
+          }).join('') + '</div>';
+      }).catch(function (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+    };
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dev-member]'); if (!b) return;
+      showDevices(b.dataset.devMember, b.dataset.name, load);
+    });
+    load();
+  }
   function openProfile() {
     var load = PM ? Promise.resolve(PM) : api('my').then(function (r) { PM = r; return r; });
     load.then(function () {
@@ -553,6 +647,7 @@
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
         '<p class="muted small">Numele și emailul le actualizează secretarul clubului.</p>' +
+        (realMe && realMe.devices && !viewAs ? '<button type="button" class="btn btn-ghost btn-sm dev-open" id="prof-dev">' + DEV_SVG.pc + '<span>Dispozitive conectate</span></button>' : '') +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
         var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), menu = el.querySelector('#prof-menu');
         // Chooser under the picture: your own photo (upload a new one) or the club's photo
@@ -586,6 +681,7 @@
             .then(function (r) { photoDone(r, 'Poza e schimbată.'); })
             .catch(fail).then(function () { pick.disabled = false; pick.classList.remove('busy'); });
         };
+        if (el.querySelector('#prof-dev')) el.querySelector('#prof-dev').onclick = function () { showDevices(); };
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
         el.querySelector('#prof-f').onsubmit = function (e) {
           e.preventDefault();
@@ -1827,7 +1923,7 @@
         '<label class="lbl">Cuvinte de umplutură pentru Ah-counter (separate prin virgulă)<input class="in" id="s-fill" value="' + esc(f.fillers.join(', ')) + '" /></label>' +
         '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label>' +
         '<div class="row"><button class="btn btn-gold" id="s-save">Salvează</button></div></div>' +
-        '<div class="stack" style="gap:14px">' + linksCard(lk) + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
+        '<div class="stack" style="gap:14px">' + linksCard(lk) + (role() === 'admin' && !viewAs ? devicesCard() : '') + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
         '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Tudor și contul clubului. Funcțiile rezervate adminului și „Vezi ca”. Separat, administrarea site-ului și statisticile sunt disponibile lui Tudor și contului clubului; articolele blogului, lui Tudor, Robert și contului clubului.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică MyToast-ul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">MyToast, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.</span></div></div></div></div></div>';
       $('s-save').onclick = function () {
         var forms = { theme: $('s-theme').value, roles: {}, timer: {}, fillers: $('s-fill').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean), vote: $('s-vote').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) };
@@ -1837,6 +1933,7 @@
       };
       if ($('s-copy')) $('s-copy').onclick = function () { navigator.clipboard.writeText($('s-dev').value).then(function () { toast('Link copiat.'); }); };
       if (sh) bindSheet(sh);
+      bindDevicesCard();
       $('lk-save').onclick = function () {
         var b = this, links = {};
         view.querySelectorAll('[data-lk]').forEach(function (i) { links[i.dataset.lk] = i.value.trim(); });

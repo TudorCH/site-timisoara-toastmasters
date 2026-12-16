@@ -331,10 +331,11 @@
 
     const CATS = [
       { id: 'all',      ro: 'Toate',                   en: 'All' },
-      { id: 'ghiduri',  ro: 'Ghiduri & tehnici',       en: 'Guides & techniques' },
-      { id: 'povesti',  ro: 'Povești de membri',       en: 'Member stories' },
+      { id: 'povesti',    ro: 'Povești de membri',       en: 'Member stories' },
+      { id: 'comunicare', ro: 'Comunicare de zi cu zi',  en: 'Everyday communication' },
+      { id: 'ghiduri',    ro: 'Ghiduri & tehnici',       en: 'Guides & techniques' },
+      { id: 'club',       ro: 'Despre club',             en: 'About the club' },
       { id: 'evenimente', ro: 'Evenimente & concursuri', en: 'Events & contests' },
-      { id: 'club',     ro: 'Despre club',             en: 'About the club' },
     ];
 
     // Lista e generată la build din content/blog/*.md (scripts/build-blog.mjs).
@@ -369,7 +370,8 @@
       document.getElementById('blog-soon').classList.toggle('hidden', !none);
       document.getElementById('blog-filters').classList.toggle('hidden', none);
 
-      document.getElementById('blog-filters').innerHTML = CATS.map(c => {
+      // Only the categories that have articles get a filter
+      document.getElementById('blog-filters').innerHTML = CATS.filter(c => c.id === 'all' || POSTS.some(p => p.cat === c.id)).map(c => {
         const on = c.id === active;
         return `<button type="button" role="tab" aria-selected="${on}" onclick="blogFilter('${c.id}')"
           class="flex-shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors border ${on ? 'bg-white/[.12] border-white/15 text-white' : 'bg-[#123a5e]/35 border-[#4f7ba3]/25 text-white/65 hover:text-white'}">${c[lang()]}</button>`;

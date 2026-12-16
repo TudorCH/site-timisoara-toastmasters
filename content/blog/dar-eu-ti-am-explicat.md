@@ -2,7 +2,7 @@
 title: "Dar eu ți-am explicat!"
 date: 2026-12-15
 order: 6
-category: povesti
+category: comunicare
 author: "Bianca Teliban"
 excerpt: "Depozite reorganizate altfel decât ne-am gândit, chipsuri proteice și de ce „Ai înțeles?” e cea mai inutilă întrebare după o explicație."
 featured: false

@@ -2,7 +2,7 @@
 title: "Putem să nu fim de acord și să ne mai placem?"
 date: 2026-12-15
 order: 10
-category: povesti
+category: comunicare
 author: "Bianca Teliban"
 excerpt: "Un cuplu care lucrează împreună, observații concrete în loc de etichete și întrebarea „ce ar trebui să aflu ca să-mi schimb părerea?”."
 featured: false

@@ -19,8 +19,9 @@ const PHOTOS = path.join(ROOT, 'Profile Pictures', 'membri');
 const WITH_DRAFTS = process.argv.includes('--drafts');
 
 const CATS = {
-  ghiduri: 'Ghiduri & tehnici',
   povesti: 'Povești de membri',
+  comunicare: 'Comunicare de zi cu zi',
+  ghiduri: 'Ghiduri & tehnici',
   evenimente: 'Evenimente & concursuri',
   club: 'Despre club',
 };

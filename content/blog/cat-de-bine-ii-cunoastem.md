@@ -2,7 +2,7 @@
 title: "Cât de bine cunoaștem oamenii pe care îi cunoaștem?"
 date: 2026-12-15
 order: 9
-category: povesti
+category: comunicare
 author: "Bianca Teliban"
 excerpt: "Patru răspunsuri la „Cu ce te ocupi?”, un jurnal alimentar cu o pizza la ora zece și tot ce nu știm despre oamenii pe care îi vedem zilnic."
 featured: false

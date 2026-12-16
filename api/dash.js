@@ -1,9 +1,13 @@
 // Club dashboard (/dashboard): sign-in, the shared home and the modules behind it.
 //
-// Sign-in (cookie tm_dash, 30 days, signed with a key derived from the server secret):
+// Sign-in (cookie tm_dash, 90 days per device, signed with a key derived from the server secret):
 //   POST ?action=code      { email }          sends a 6-digit code to an email from the club roster (Resend)
 //   POST ?action=verify    { email, code }    checks it, sets the session; officers also get the board cookie
-//   POST ?action=logout
+//   POST ?action=logout                       also forgets this device
+//   GET  ?action=devices                      the devices signed in to my account (email-code sessions)
+//   POST ?action=device-out { id, member? }   signs one device out; member = someone else's (admin only)
+//   POST ?action=devices-out { member? }      signs out all my other devices, or all of a member's (admin)
+//   GET  ?action=devices-all                  admin: every member's devices
 //   GET  ?action=me                           who is signed in (or 401)
 //   GET  ?action=dev&t=TOKEN[&as=X]           preview deployments only: signs in as admin without a password;
 //                                             as = a position (vpe, treas...), membru, or a member id (opens as that person)
@@ -73,7 +77,7 @@ const {
 } = require('./_lib/meeting-statistics');
 
 const COOKIE = 'tm_dash';
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 90;
 const BOARD_DAYS = 7;
 const CODE_TTL = 600;          // a code lasts 10 minutes
 const CODE_TRIES = 5;
@@ -123,8 +127,9 @@ function readSession(req) {
 }
 const blogCookie = () => `tm_blog=${signBlog(Date.now() + BOARD_DAYS * 86400000)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`;
 function setSession(res, s, withBoard, withBlog) {
-  const exp = Date.now() + SESSION_DAYS * 86400000;
-  const cookies = [`${COOKIE}=${signSession(Object.assign({}, s, { exp }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`];
+  // A cookie written again (new role, admin cookies) keeps the expiry of its sign-in; a new sign-in gets 90 days.
+  const exp = s.exp > Date.now() ? s.exp : Date.now() + SESSION_DAYS * 86400000;
+  const cookies = [`${COOKIE}=${signSession(Object.assign({}, s, { exp }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round((exp - Date.now()) / 1000)}`];
   // Site admins (SITE_ADMIN_SHA256) also get the board cookie: /admin, /admin/stats and /admin/membri open without a password.
   if (withBoard) {
     const bexp = Date.now() + BOARD_DAYS * 86400000;
@@ -136,6 +141,88 @@ function setSession(res, s, withBoard, withBlog) {
   // The blog editor has a separate cookie so access does not imply other board permissions.
   if (withBlog) cookies.push(blogCookie());
   res.setHeader('Set-Cookie', cookies);
+}
+// ── Devices ────────────────────────────────────────────────────────────────────────────────
+// Every sign-in with the email code is one device: a field of the member's hash, keyed by a random id that
+// the signed cookie carries. Removing the field signs that device out at its next request.
+// Stored: when it signed in, last seen (to the hour), when it expires and "Chrome · Android". No IP.
+const devKey = (id) => k('dash:devices:' + id);
+const devPub = (sid) => sha256('dev:' + sid).slice(0, 16);   // the id the page sees, never the cookie's
+function deviceLabel(ua) {
+  ua = String(ua || '');
+  const b = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const o = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+    : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : '';
+  return o ? b + ' · ' + o : b;
+}
+async function addDevice(req, id, exp) {
+  const sid = crypto.randomBytes(16).toString('hex'), now = Date.now();
+  const d = { c: now, s: now, e: exp, d: deviceLabel(req.headers['user-agent']) };
+  await pipeline([['HSET', devKey(id), sid, JSON.stringify(d)], ['EXPIRE', devKey(id), SESSION_DAYS * 86400 + 86400]]);
+  return sid;
+}
+// [{ sid, c, s, e, d }] still valid, newest first; expired ones are removed on the way
+function devicesFrom(flat) {
+  const list = [], gone = [];
+  for (let i = 0; flat && i < flat.length; i += 2) {
+    const d = parseJson(flat[i + 1]);
+    if (d && d.e > Date.now()) list.push(Object.assign({ sid: flat[i] }, d)); else gone.push(flat[i]);
+  }
+  return { list: list.sort((a, b) => b.s - a.s), gone };
+}
+async function devicesOf(id) {
+  const [flat] = await pipeline([['HGETALL', devKey(id)]]);
+  const { list, gone } = devicesFrom(flat);
+  if (gone.length) await pipeline([['HDEL', devKey(id)].concat(gone)]);
+  return list;
+}
+const devView = (list, cur) => list.map((d) => ({ id: devPub(d.sid), label: d.d, since: d.c, seen: d.s, current: d.sid === cur || undefined }));
+// The session cookie is still listed (not signed out from another device). Sessions without an id are the
+// password and dev sign-ins of test deploys, and cookies from before devices existed (given an id at /me).
+async function deviceAlive(s) {
+  if (!s.sid || !configured()) return true;
+  const [raw] = await pipeline([['HGET', devKey(s.id), s.sid]]);
+  const d = parseJson(raw);
+  if (!d) return false;
+  if (Date.now() - d.s > 3600000) {
+    d.s = Date.now();
+    await pipeline([['HSET', devKey(s.id), s.sid, JSON.stringify(d)]]);
+  }
+  return true;
+}
+const clearCookies = (res) => res.setHeader('Set-Cookie', [`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`, 'tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0', 'tm_blog=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);
+async function devicesApi(action, s, req, res) {
+  const body = req.method === 'POST' ? parseBody(req) : {};
+  const other = str(body.member || req.query.member, 80);
+  if (other && other !== s.id && s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
+  if (!s.sid && !(s.role === 'admin' && (action === 'devices-all' || (other && other !== s.id)))) {
+    return res.status(403).json({ error: 'Dispozitivele se văd doar când ești intrat cu codul primit pe email.' });
+  }
+  const who = other || s.id;
+  if (action === 'devices' && req.method === 'GET') return res.status(200).json({ devices: devView(await devicesOf(who), s.sid) });
+  if (action === 'device-out' && req.method === 'POST') {
+    const list = await devicesOf(who), d = list.find((x) => devPub(x.sid) === String(body.id || ''));
+    if (!d) return res.status(404).json({ error: 'Dispozitivul nu mai e conectat.' });
+    await pipeline([['HDEL', devKey(who), d.sid]]);
+    if (d.sid === s.sid) clearCookies(res);
+    return res.status(200).json({ ok: true, self: d.sid === s.sid, devices: devView(list.filter((x) => x !== d), s.sid) });
+  }
+  if (action === 'devices-out' && req.method === 'POST') {
+    const list = await devicesOf(who), out = list.filter((x) => x.sid !== s.sid);
+    if (out.length) await pipeline([['HDEL', devKey(who)].concat(out.map((x) => x.sid))]);
+    return res.status(200).json({ ok: true, removed: out.length, devices: devView(list.filter((x) => x.sid === s.sid), s.sid) });
+  }
+  if (action === 'devices-all' && req.method === 'GET') {
+    if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
+    const { members } = await roster();
+    const people = [{ id: CLUB_ID, name: 'Contul clubului' }].concat(members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name })));
+    const flats = await pipeline(people.map((p) => ['HGETALL', devKey(p.id)]));
+    const out = people.map((p, i) => ({ id: p.id, name: p.name, devices: devView(devicesFrom(flats[i]).list, s.sid) }))
+      .filter((p) => p.devices.length).sort((a, b) => b.devices[0].seen - a.devices[0].seen);
+    return res.status(200).json({ people: out });
+  }
+  return res.status(404).json({ error: 'Necunoscut.' });
 }
 const isOfficer = (s) => s && (s.role === 'admin' || s.role === 'ofiter');
 
@@ -224,7 +311,8 @@ async function verifyCode(req, res) {
   if (c.id === CLUB_ID && CLUB_EMAILS.includes(email)) {
     const board = isSiteAdminEmail(email);
     const blog = isBlogEmail(email);
-    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club', board }, board, blog);
+    const exp = Date.now() + SESSION_DAYS * 86400000, sid = await addDevice(req, CLUB_ID, exp);
+    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club', board, sid, exp }, board, blog);
     return res.status(200).json({ ok: true, name: 'Timișoara Toastmasters', role: 'admin' });
   }
   const { members, officers } = await roster();
@@ -232,7 +320,8 @@ async function verifyCode(req, res) {
   if (!m) return res.status(401).json({ error: 'Nu te mai găsim în lista clubului.' });
   const role = roleOf(m, officers);
   const board = isSiteAdmin(m);
-  setSession(res, Object.assign({ id: m.id, name: m.name, role }, board ? { board: true } : {}), board, isBlogAdmin(m));
+  const exp = Date.now() + SESSION_DAYS * 86400000, sid = await addDevice(req, m.id, exp);
+  setSession(res, Object.assign({ id: m.id, name: m.name, role, sid, exp }, board ? { board: true } : {}), board, isBlogAdmin(m));
   return res.status(200).json({ ok: true, name: m.name, role });
 }
 const devToken = () => process.env.DEV_ACCESS_TOKEN || hmac(secret(), 'tm-dash-dev-link').slice(0, 40);
@@ -1102,12 +1191,18 @@ module.exports = async function handler(req, res) {
     if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
     if (action === 'verify' && req.method === 'POST') return await verifyCode(req, res);
     if (action === 'logout' && req.method === 'POST') {
-      res.setHeader('Set-Cookie', [`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`, 'tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0', 'tm_blog=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);
+      const out = readSession(req);
+      if (out && out.sid && configured()) await pipeline([['HDEL', devKey(out.id), out.sid]]);
+      clearCookies(res);
       return res.status(200).json({ ok: true });
     }
 
     let s = readSession(req);
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
+    if (!(await deviceAlive(s))) {
+      clearCookies(res);
+      return res.status(401).json({ error: 'Ai fost deconectat de pe acest dispozitiv. Intră din nou.' });
+    }
     let sessionRoster = null, roleChanged = false;
     if (s.role === 'admin' && s.id !== CLUB_ID && s.via !== 'password' && s.via !== 'dev' && configured()) {
       sessionRoster = await roster();
@@ -1119,6 +1214,7 @@ module.exports = async function handler(req, res) {
         roleChanged = true;
       }
     }
+    if (/^devices?(-out|-all)?$|^device-out$/.test(action)) return configured() ? await devicesApi(action, s, req, res) : res.status(503).json({ error: 'fără bază de date' });
     if (action === 'me') {
       const ro = configured() ? (sessionRoster || await roster()) : null;
       const officers = ro ? ro.officers : DEFAULT_OFFICERS;
@@ -1133,10 +1229,16 @@ module.exports = async function handler(req, res) {
       const siteAdmin = (s.id === CLUB_ID && CLUB_EMAILS.some(isSiteAdminEmail)) || isSiteAdmin(member);
       const blog = (s.id === CLUB_ID && CLUB_EMAILS.some(isBlogEmail)) || isBlogAdmin(member);
       const board = siteAdmin || s.via === 'password' || (s.via === 'dev' && !!s.board);
+      // Cookies from before devices existed: listed now, with 90 days from today
+      if (!s.sid && s.id && (!s.via || s.via === 'club') && configured()) {
+        const exp = Date.now() + SESSION_DAYS * 86400000;
+        s = Object.assign({}, s, { sid: await addDevice(req, s.id, exp), exp });
+        roleChanged = true;
+      }
       if (roleChanged) setSession(res, s, board, blog);
       else if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board, blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });

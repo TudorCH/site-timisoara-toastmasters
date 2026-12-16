@@ -32,8 +32,9 @@ collections:
         name: category
         widget: select
         options:
-          - { label: "Ghiduri & tehnici", value: ghiduri }
           - { label: "Povești de membri", value: povesti }
+          - { label: "Comunicare de zi cu zi", value: comunicare }
+          - { label: "Ghiduri & tehnici", value: ghiduri }
           - { label: "Evenimente & concursuri", value: evenimente }
           - { label: "Despre club", value: club }
       - { label: Autor, name: author, widget: string, required: false, hint: "Lasă gol pentru „Echipa clubului”." }
