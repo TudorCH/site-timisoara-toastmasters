@@ -32,6 +32,22 @@ const SEED = {
   },
 };
 
+const PREPARED_SPEECHES_BY_DATE = {
+  '2026-07-01': 2, '2026-07-08': 1, '2026-07-15': 1, '2026-07-22': 1, '2026-07-29': 3,
+  '2026-08-05': 3, '2026-08-12': 1, '2026-08-19': 2, '2026-08-26': 3,
+  '2026-09-02': 0, '2026-09-09': 1, '2026-09-16': 1, '2026-09-23': 0, '2026-09-30': 2,
+  '2026-10-07': 1, '2026-10-14': 2, '2026-10-21': 1, '2026-10-28': 3,
+  '2026-11-04': 2, '2026-11-11': 2, '2026-11-18': 6, '2026-11-25': 2,
+};
+// Prepared counts come from speaker assignments; the existing total supplies the improv remainder.
+SEED.entries.forEach((entry) => {
+  const prepared = PREPARED_SPEECHES_BY_DATE[entry.date];
+  if (prepared != null) {
+    entry.preparedSpeeches = prepared;
+    entry.improvisedSpeeches = entry.speeches - prepared;
+  }
+});
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const FIELDS = {
   speeches: { min: 0, max: 100, integer: true },
@@ -75,6 +91,17 @@ function cleanEntry(input) {
   return { entry };
 }
 
+function restoreSeededSpeechCounts(entry, seeded) {
+  if (!entry || !seeded || entry.preparedSpeeches != null || entry.improvisedSpeeches != null || !Number.isFinite(seeded.preparedSpeeches)) return entry;
+  const total = Number.isFinite(entry.speeches) ? entry.speeches : seeded.speeches;
+  if (!Number.isFinite(total) || total < seeded.preparedSpeeches) return entry;
+  return Object.assign({}, entry, {
+    speeches: total,
+    preparedSpeeches: seeded.preparedSpeeches,
+    improvisedSpeeches: total - seeded.preparedSpeeches,
+  });
+}
+
 function monthlySummaries(entries, monthlyNotes) {
   const groups = {};
   (Array.isArray(entries) ? entries : []).forEach((entry) => {
@@ -107,7 +134,7 @@ function monthlySummaries(entries, monthlyNotes) {
     const date = new Date(row.month + '-01T12:00:00Z');
     date.setUTCMonth(date.getUTCMonth() - 1);
     const previous = byMonth[date.toISOString().slice(0, 7)];
-    const fields = ['participants', 'guests', 'speeches', 'quality', 'duration'];
+    const fields = ['participants', 'guests', 'preparedSpeeches', 'improvisedSpeeches', 'quality', 'duration'];
     if (previous && fields.every((field) => row[field] != null && previous[field] != null && previous[field] !== 0)) {
       row.status = fields.reduce((sum, field) => sum + (row[field] - previous[field]) / previous[field], 0);
     }
@@ -115,4 +142,4 @@ function monthlySummaries(entries, monthlyNotes) {
   return rows;
 }
 
-module.exports = { SEED, validDate, cleanEntry, monthlySummaries };
+module.exports = { SEED, validDate, cleanEntry, restoreSeededSpeechCounts, monthlySummaries };

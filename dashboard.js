@@ -1256,7 +1256,7 @@
       var isLatest = latest && m.month === latest.month;
       var stats = [
         ['Participanți', m.participants], ['Invitați', m.guests], ['Pregătite', m.preparedSpeeches],
-        ['Improvizate', m.improvisedSpeeches], ['Discursuri total', m.speeches], ['Calitate', m.quality], ['Durată medie', m.duration],
+        ['Improvizate', m.improvisedSpeeches], ['Calitate', m.quality], ['Durată medie', m.duration],
       ];
       var change = Number.isFinite(m.status)
         ? '<span class="pill ' + (m.status > 0 ? 'good' : m.status < 0 ? 'bad' : '') + '">' + (m.status > 0 ? '+' : '') + statNumber(m.status * 100) + '% față de luna precedentă</span>'
@@ -1297,9 +1297,8 @@
         kpi('Invitați / ședință', statNumber(latest.guests), statMonth(latest.month)) +
         kpi('Pregătite / ședință', statNumber(latest.preparedSpeeches), statMonth(latest.month)) +
         kpi('Improvizate / ședință', statNumber(latest.improvisedSpeeches), statMonth(latest.month)) +
-        kpi('Discursuri total / ședință', statNumber(latest.speeches), statMonth(latest.month)) +
         kpi('Durata ședinței', statNumber(latest.duration), 'minute · ' + statMonth(latest.month)) + '</div>' : '') + '</section>' +
-      '<section class="card"><div class="stats-section-head"><div><h2>Evoluție lunară</h2><p class="muted small">Variația totală însumează schimbările pentru participanți, invitați, discursuri, calitate și durată.</p></div></div>' +
+      '<section class="card"><div class="stats-section-head"><div><h2>Evoluție lunară</h2><p class="muted small">Variația totală însumează schimbările pentru participanți, invitați, discursuri pregătite și improvizate, calitate și durată.</p></div></div>' +
       (monthCards ? '<div class="stats-month-grid">' + monthCards + '</div>' : '<div class="empty">Nu există încă statistici lunare.</div>') + '</section>' +
       '<section class="card"><div class="stats-section-head"><div><h2>Istoric pe ședințe</h2><p class="muted small">Selectează o lună pentru a vedea înregistrările.</p></div></div>' +
       (history || '<div class="empty">Nu există încă statistici pentru ședințe.</div>') + '</section></div>';

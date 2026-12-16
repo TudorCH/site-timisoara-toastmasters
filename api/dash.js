@@ -65,7 +65,10 @@ const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('.
 const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
 const { sendMail, reminderPlan } = require('./_lib/reminders');
 const SH = require('./_lib/sheet');
-const { SEED: MEETING_STATS_SEED, validDate: validStatsDate, cleanEntry: cleanStatsEntry, monthlySummaries } = require('./_lib/meeting-statistics');
+const {
+  SEED: MEETING_STATS_SEED, validDate: validStatsDate, cleanEntry: cleanStatsEntry,
+  restoreSeededSpeechCounts, monthlySummaries,
+} = require('./_lib/meeting-statistics');
 
 const COOKIE = 'tm_dash';
 const SESSION_DAYS = 30;
@@ -1034,7 +1037,10 @@ async function meetingStatistics() {
   for (let i = 0; Array.isArray(storedEntries) && i < storedEntries.length; i += 2) {
     const stored = parseJson(storedEntries[i + 1]);
     const cleaned = cleanStatsEntry(stored);
-    if (validStatsDate(storedEntries[i]) && cleaned.entry && cleaned.entry.date === storedEntries[i]) entries[storedEntries[i]] = cleaned.entry;
+    const date = storedEntries[i];
+    if (validStatsDate(date) && cleaned.entry && cleaned.entry.date === date) {
+      entries[date] = restoreSeededSpeechCounts(cleaned.entry, entries[date]);
+    }
   }
   const monthlyNotes = Object.assign({}, MEETING_STATS_SEED.monthlyNotes);
   for (let i = 0; Array.isArray(storedNotes) && i < storedNotes.length; i += 2) {
