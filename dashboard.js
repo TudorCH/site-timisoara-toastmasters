@@ -1742,7 +1742,7 @@
     var pos = ws ? (ws.pos || 'pres') : '';
     var mp = ws ? mandateProgress() : null;
     var prep = PREP[pos] || ['#formulare', 'Formulare roluri'];
-    var nextCard = next ? '<div class="hero-card next-card"><div class="nc-top"><div class="nc-when"><small>Următoarea ședință</small><b>' + esc(cap(fmtDate(next.date, true))) + '</b></div>' +
+    var nextCard = next ? '<div class="hero-card next-card"><div class="nc-top"><div class="nc-when"><small>Ședința de miercuri</small><b>' + (function () { var d = new Date(next.date + 'T12:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; })() + '</b></div>' +
       '<div class="nc-time" aria-label="de la 19:30 la 21:00"><b>19:30-21:00</b></div></div>' +
       (function () {
         var rc = roleCount(next);
@@ -1750,7 +1750,13 @@
         var sp = rc.spTotal ? ' · ' + (rc.spFree ? rc.spFree + '/' + rc.spTotal + (rc.spTotal === 1 ? ' discurs disponibil' : ' discursuri disponibile') : 'toate discursurile ocupate') : '';
         return '<span class="nc-count"><b>' + roles + '</b>' + sp + '</span>';
       })() +
-      '<span class="row" style="gap:6px;margin-top:6px"><a class="btn btn-gold btn-xs" href="' + (officer() ? '/admin/agenda' : '#roluri') + '">Agenda</a><a class="btn btn-ghost btn-xs" href="' + prep[0] + '">' + (pos ? 'Pregătire' : 'Ia un rol') + '</a></span></div>' : '';
+      // Acțiunile: agenda mereu; „Ia un rol” și „Ține un discurs” doar cât mai e ceva liber
+      (function () {
+        var rc = roleCount(next);
+        return '<span class="row nc-actions"><a class="btn btn-gold btn-xs" href="' + (officer() ? '/admin/agenda' : '#roluri') + '">Agenda</a>' +
+          (rc.free ? '<a class="btn btn-ghost btn-xs" href="#roluri">Ia un rol</a>' : '') +
+          (rc.spFree ? '<a class="btn btn-ghost btn-xs" href="#roluri">Ține un discurs</a>' : '') + '</span>';
+      })() + '</div>' : '';
     var third = '';
     // Obiectivele mandatului (Club Success Plan) țin de Președinte, ca DCP-ul
     if (ws && pos === 'pres') third = '<div class="hero-card"><small>Progres obiective mandat</small><b>' + (mp == null ? '-' : mp + '%') + '</b><div class="stat-bar"><i style="width:' + (mp || 0) + '%"></i></div><span class="muted small">' + (mp == null ? '<a href="#rol/pres">Adaugă obiective în Club Success Plan</a>' : (wsItems('pres', 'obiective') || []).length + ' obiective în Club Success Plan') + '</span></div>';
