@@ -191,12 +191,63 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .table th, .table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--hair); }
 .table th { color: var(--text-3); font-weight: 600; font-size: 12px; }
 .table td.num { font-variant-numeric: tabular-nums; }
-.stats-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-.stats-table { table-layout: auto !important; width: max-content; min-width: 100%; }
-.stats-table th { white-space: nowrap; }
-.stats-month-table { min-width: 1000px; }
-.stats-meeting-table { min-width: 1320px; }
-.stats-table td.stats-observation { min-width: 200px; max-width: 320px; white-space: normal; }
+.stats-page { gap: 16px; }
+.stats-intro-head, .stats-section-head, .stats-month-head, .stats-session-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.stats-intro-head { align-items: flex-start; }
+.stats-intro-head h2, .stats-section-head h2 { margin: 0 0 4px; }
+.stats-intro-head .muted { max-width: 680px; }
+.stats-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0; }
+.stats-year-picker { display: flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 12px; }
+.stats-section-head { margin-bottom: 14px; }
+.stats-section-head .muted { max-width: 760px; }
+.stats-kpis { margin-top: 16px; }
+.stats-month-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 12px; }
+.stats-month-card { min-width: 0; padding: 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--well); }
+.stats-month-card.latest { border-color: var(--gold-line); background: linear-gradient(145deg, var(--gold-soft), transparent 55%), var(--well); }
+.stats-month-head { align-items: flex-start; margin-bottom: 12px; }
+.stats-month-head h3, .stats-session-head h3 { margin: 0; font-size: 15px; }
+.stats-month-head .muted { margin-top: 2px; }
+.stats-month-head .pill { white-space: normal; text-align: right; justify-content: center; }
+.stats-month-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.stats-month-metric, .stats-session-metric { min-width: 0; display: grid; align-content: center; gap: 4px; padding: 9px 8px; border: 1px solid var(--hair); border-radius: 10px; background: var(--card); }
+.stats-month-metric small, .stats-session-metric small { color: var(--text-3); font-size: 10.5px; line-height: 1.25; }
+.stats-month-metric b, .stats-session-metric b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.stats-month-note { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.stats-comment-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 10px; border: 1px solid var(--hover-line); border-radius: 999px; background: var(--blue-soft); color: var(--blue-text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.stats-comment-btn:hover { border-color: var(--blue); }
+.stats-comment-btn svg, .stats-comment-empty svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.stats-comment-empty { display: inline-flex; align-items: center; gap: 7px; color: var(--text-3); font-size: 12.5px; }
+.stats-history { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--well); }
+.stats-history + .stats-history { margin-top: 8px; }
+.stats-history > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.stats-history > summary::-webkit-details-marker { display: none; }
+.stats-history > summary::after { content: '+'; color: var(--text-3); font-size: 20px; line-height: 1; }
+.stats-history[open] > summary::after { content: '−'; }
+.stats-history > summary span { display: grid; gap: 1px; }
+.stats-history > summary b { font-size: 14px; }
+.stats-history > summary small { color: var(--text-3); font-size: 12px; }
+.stats-history-list { display: grid; gap: 8px; padding: 0 10px 10px; }
+.stats-session { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); }
+.stats-session-head { margin-bottom: 10px; }
+.stats-session-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.stats-session-details { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
+.stats-session-note { display: flex; justify-content: flex-end; margin: 10px 0 0; }
+.stats-comment-content { min-height: 76px; padding: 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--well); white-space: pre-wrap; }
+@media (max-width: 900px) {
+  .stats-intro-head { flex-direction: column; }
+  .stats-actions { width: 100%; justify-content: space-between; }
+  .stats-month-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-session-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .stats-actions { align-items: stretch; flex-direction: column; }
+  .stats-actions .btn { width: 100%; }
+  .stats-year-picker { justify-content: space-between; }
+  .stats-month-metrics, .stats-session-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-session-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-month-head { flex-direction: column; }
+  .stats-month-head .pill { text-align: left; }
+}
 
 /* Kanban */
 .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
@@ -814,7 +865,7 @@ html.a11y-links :is(.view, .modal-card, .sheet-card) a:not(.btn):not(.tile):not(
 .prof-photo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .prof-photo [hidden] { display: none; }
 
-/* Name picker (assign a role): cards with photo, 3 per row, 3 rows visible, scrolls */
+/* Shared person picker: cards with photo, 3 per row, 3 rows visible, scrolls */
 .pk-box { display: grid; gap: 8px; }
 .pk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pk-q { max-width: 170px; }
@@ -825,6 +876,7 @@ html.a11y-links :is(.view, .modal-card, .sheet-card) a:not(.btn):not(.tile):not(
 .pk[hidden] { display: none; }
 .pk:hover { border-color: var(--hover-line); }
 .pk:active { transform: scale(.97); }
+.pk:disabled { opacity: .55; cursor: default; transform: none; }
 .pk[aria-checked="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px var(--blue-ring); }
 .pk-av { width: 42px !important; height: 42px !important; font-size: 13px; overflow: hidden; border-radius: 50% !important; flex-shrink: 0; }
 .pk-n { max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.25; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
