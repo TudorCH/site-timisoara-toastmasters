@@ -34,7 +34,9 @@ const SEED = {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const FIELDS = {
-  speeches: { min: 0, max: 50, integer: true },
+  speeches: { min: 0, max: 100, integer: true },
+  preparedSpeeches: { min: 0, max: 50, integer: true },
+  improvisedSpeeches: { min: 0, max: 50, integer: true },
   duration: { min: 0, max: 300 },
   readyAvg: { min: 0, max: 30 },
   improvAvg: { min: 0, max: 30 },
@@ -65,6 +67,10 @@ function cleanEntry(input) {
     }
     entry[field] = value;
   }
+  const hasPrepared = entry.preparedSpeeches != null;
+  const hasImprovised = entry.improvisedSpeeches != null;
+  if (hasPrepared !== hasImprovised) return { error: 'Completează atât discursurile pregătite, cât și pe cele improvizate.' };
+  if (hasPrepared) entry.speeches = entry.preparedSpeeches + entry.improvisedSpeeches;
   entry.notes = typeof input.notes === 'string' ? input.notes.trim().slice(0, 1200) : '';
   return { entry };
 }
@@ -88,6 +94,8 @@ function monthlySummaries(entries, monthlyNotes) {
       participants: avg('participants'),
       guests: avg('guests'),
       speeches: avg('speeches'),
+      preparedSpeeches: avg('preparedSpeeches'),
+      improvisedSpeeches: avg('improvisedSpeeches'),
       quality: avg('quality'),
       duration: avg('duration'),
       status: null,

@@ -1220,7 +1220,8 @@
   /* ═════════ Meeting statistics ═════════ */
   var MS = null;
   var STAT_FIELDS = [
-    ['speeches', 'Discursuri pregătite + improvizate', 0, 50, 1],
+    ['preparedSpeeches', 'Discursuri pregătite', 0, 50, 1, true],
+    ['improvisedSpeeches', 'Discursuri improvizate', 0, 50, 1, true],
     ['duration', 'Durata ședinței (minute)', 0, 300, 'any'],
     ['readyAvg', 'Durata medie a discursurilor pregătite (minute)', 0, 30, 'any'],
     ['improvAvg', 'Durata medie a discursurilor improvizate (minute)', 0, 30, 'any'],
@@ -1254,8 +1255,8 @@
     var monthCards = months.slice().reverse().map(function (m) {
       var isLatest = latest && m.month === latest.month;
       var stats = [
-        ['Participanți', m.participants], ['Invitați', m.guests], ['Discursuri', m.speeches],
-        ['Calitate', m.quality], ['Durată medie', m.duration],
+        ['Participanți', m.participants], ['Invitați', m.guests], ['Pregătite', m.preparedSpeeches],
+        ['Improvizate', m.improvisedSpeeches], ['Discursuri total', m.speeches], ['Calitate', m.quality], ['Durată medie', m.duration],
       ];
       var change = Number.isFinite(m.status)
         ? '<span class="pill ' + (m.status > 0 ? 'good' : m.status < 0 ? 'bad' : '') + '">' + (m.status > 0 ? '+' : '') + statNumber(m.status * 100) + '% față de luna precedentă</span>'
@@ -1274,7 +1275,8 @@
       var sessions = group.map(function (e) {
         return '<article class="stats-session"><header class="stats-session-head"><h3>' + esc(fmtDate(e.date, true)) + '</h3>' +
           (officer() ? '<button class="btn btn-ghost btn-xs" data-stat-edit="' + esc(e.date) + '">Editează</button>' : '') + '</header>' +
-          '<div class="stats-session-metrics">' + statMetric('Discursuri', e.speeches, '') + statMetric('Durata ședinței', e.duration, ' min') +
+          '<div class="stats-session-metrics">' + statMetric('Pregătite', e.preparedSpeeches, '') + statMetric('Improvizate', e.improvisedSpeeches, '') +
+          statMetric('Discursuri total', e.speeches, '') + statMetric('Durata ședinței', e.duration, ' min') +
           statMetric('Participanți', e.participants, '') + statMetric('Invitați', e.guests, '') + '</div>' +
           '<div class="stats-session-details">' + statMetric('Pregătite · medie', e.readyAvg, ' min') + statMetric('Improvizate · medie', e.improvAvg, ' min') +
           statMetric('Energie', e.energy, '/10') + statMetric('Implicare', e.engagement, '/10') + statMetric('Calitate', e.quality, '/10') + '</div>' +
@@ -1292,7 +1294,10 @@
       '<p class="muted">Urmărește participarea și evoluția ședințelor. Rezumatele se calculează automat din datele fiecărei ședințe.</p></div>' +
       '<div class="stats-actions">' + yearPicker + (officer() ? '<button class="btn btn-gold" id="stat-add">+ Completează statistica</button>' : '') + '</div></div>' +
       (latest ? '<div class="kpis kpis4 stats-kpis">' + kpi('Participanți / ședință', statNumber(latest.participants), statMonth(latest.month)) +
-        kpi('Invitați / ședință', statNumber(latest.guests), statMonth(latest.month)) + kpi('Discursuri / ședință', statNumber(latest.speeches), statMonth(latest.month)) +
+        kpi('Invitați / ședință', statNumber(latest.guests), statMonth(latest.month)) +
+        kpi('Pregătite / ședință', statNumber(latest.preparedSpeeches), statMonth(latest.month)) +
+        kpi('Improvizate / ședință', statNumber(latest.improvisedSpeeches), statMonth(latest.month)) +
+        kpi('Discursuri total / ședință', statNumber(latest.speeches), statMonth(latest.month)) +
         kpi('Durata ședinței', statNumber(latest.duration), 'minute · ' + statMonth(latest.month)) + '</div>' : '') + '</section>' +
       '<section class="card"><div class="stats-section-head"><div><h2>Evoluție lunară</h2><p class="muted small">Variația totală însumează schimbările pentru participanți, invitați, discursuri, calitate și durată.</p></div></div>' +
       (monthCards ? '<div class="stats-month-grid">' + monthCards + '</div>' : '<div class="empty">Nu există încă statistici lunare.</div>') + '</section>' +
@@ -1353,17 +1358,20 @@
   function editStatistics(entry) {
     if (!entry) return;
     var editing = MS.entries.some(function (e) { return e.date === entry.date; });
+    var legacySpeeches = Number.isFinite(entry.speeches) && !Number.isFinite(entry.preparedSpeeches) && !Number.isFinite(entry.improvisedSpeeches);
     var fields = STAT_FIELDS.map(function (x) {
       var value = entry[x[0]] == null ? '' : entry[x[0]];
-      return '<label class="lbl">' + x[1] + '<input class="in" type="number" name="' + x[0] + '" min="' + x[2] + '" max="' + x[3] + '" step="' + x[4] + '" value="' + esc(value) + '" /></label>';
+      return '<label class="lbl">' + x[1] + '<input class="in" type="number" name="' + x[0] + '" min="' + x[2] + '" max="' + x[3] + '" step="' + x[4] + '" value="' + esc(value) + '"' +
+        (x[5] && !editing ? ' required' : '') + ' /></label>';
     }).join('');
     modal(editing ? 'Statistica ședinței' : 'Adaugă statisticile ședinței', '<form class="stack" id="stat-entry-form">' +
       '<label class="lbl">Data ședinței<input class="in" type="date" name="date" required value="' + esc(entry.date || todayYmd()) + '"' + (editing ? ' readonly' : '') + ' /></label>' +
+      (legacySpeeches ? '<p class="muted small">Istoricul are doar totalul de ' + statNumber(entry.speeches) + ' discursuri, fără împărțire pe categorii. Dacă îl cunoști, completează ambele câmpuri; altfel totalul existent rămâne păstrat.</p>' : '') +
       '<div class="grid g2">' + fields + '</div><label class="lbl">Observații<textarea class="in" name="notes" rows="3" maxlength="1200">' + esc(entry.notes || '') + '</textarea></label>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></div></form>', function () {
       $('stat-entry-form').onsubmit = function (e) {
         e.preventDefault();
-        var f = new FormData(this), value = { date: f.get('date'), notes: f.get('notes') };
+        var f = new FormData(this), value = { date: f.get('date'), notes: f.get('notes'), speeches: entry.speeches };
         STAT_FIELDS.forEach(function (x) { value[x[0]] = f.get(x[0]); });
         api('statistics-save', { entry: value }).then(function (r) {
           MS = r; closeModal(); drawStatistics(); toast('Statisticile au fost salvate.');

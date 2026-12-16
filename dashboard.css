@@ -208,7 +208,7 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .stats-month-head h3, .stats-session-head h3 { margin: 0; font-size: 15px; }
 .stats-month-head .muted { margin-top: 2px; }
 .stats-month-head .pill { white-space: normal; text-align: right; justify-content: center; }
-.stats-month-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.stats-month-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .stats-month-metric, .stats-session-metric { min-width: 0; display: grid; align-content: center; gap: 4px; padding: 9px 8px; border: 1px solid var(--hair); border-radius: 10px; background: var(--card); }
 .stats-month-metric small, .stats-session-metric small { color: var(--text-3); font-size: 10.5px; line-height: 1.25; }
 .stats-month-metric b, .stats-session-metric b { font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -229,14 +229,14 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .stats-history-list { display: grid; gap: 8px; padding: 0 10px 10px; }
 .stats-session { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); }
 .stats-session-head { margin-bottom: 10px; }
-.stats-session-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.stats-session-metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .stats-session-details { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
 .stats-session-note { display: flex; justify-content: flex-end; margin: 10px 0 0; }
 .stats-comment-content { min-height: 76px; padding: 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--well); white-space: pre-wrap; }
 @media (max-width: 900px) {
   .stats-intro-head { flex-direction: column; }
   .stats-actions { width: 100%; justify-content: space-between; }
-  .stats-month-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-month-metrics, .stats-session-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stats-session-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
