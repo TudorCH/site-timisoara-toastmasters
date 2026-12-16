@@ -7,7 +7,7 @@ window.TM_CLUB = {
     'Corina Thorsnes', 'Daniel Roseti', 'David Duca', 'Florin Valcu', 'George Olteanu', 'Ionuț Cornean',
     'Isabela Boncilă', 'Lavinia Borza', 'Loredana Velica', 'Lucian Corcodel', 'Mihaela Bobei', 'Mihaela Cristina',
     'Nadejda Silosieva', 'Olga Lancea', 'Ovidiu Diatlov', 'Raul Nistor', 'Rebeca Peca',
-    'Robert Cernea', 'Serban Blidariu', 'Sergiu Foca', 'Sergiu Spătar', 'Sorin Săliștean', 'Tudor Chiu', 'Valentin Deleanu'
+    'Robert Cernea', 'Șerban Blidariu', 'Sergiu Foca', 'Sergiu Spătar', 'Sorin Săliștean', 'Tudor Chiu', 'Valentin Deleanu'
   ],
   club: {
     officers: { pres: 'Robert Cernea', vpe: 'Olga Lancea', vpm: 'Ionuț Cornean', vppr: 'Lavinia Borza', treas: 'Mihaela Cristina', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' },

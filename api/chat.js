@@ -186,7 +186,7 @@ CELE 8 COMPONENTE ALE SISTEMULUI TOASTMASTERS:
 1. Club de public speaking - spațiu sigur și structurat pentru exersat vorbitul în public
 2. Feedback pe discursuri - evaluare constructivă și imediată, cel mai rapid mod de a progresa
 3. Pathways - platformă de învățare cu 6 căi educaționale (programe personalizate), curriculum structurat cu zeci de proiecte, adaptat obiectivelor tale
-4. Roluri de suport - Toastmaster of the Evening, Gramatician, Cronometror (dezvoltă gândirea critică)
+4. Roluri de suport - Toastmaster of the Evening, Gramatician, Cronometru (dezvoltă gândirea critică)
 5. Leadership în acțiune - organizezi și motivezi echipe, competențe transferabile în carieră
 6. Comunitate caldă - oameni din domenii diverse, uniți de dorința de a crește și de a se exprima autentic
 7. Competiții Toastmasters - de la nivel de club până la nivel internațional
@@ -196,12 +196,12 @@ CE FACEM LA ȘEDINȚE:
 - Discursuri pregătite (membri susțin discursuri din programul Pathways)
 - Table Topics: discursuri improvizate de 2 minute pe un subiect dat pe loc
 - Evaluări constructive: fiecare discurs primește feedback detaliat
-- Roluri speciale: Moderator (Toastmaster of the Evening), Cronometror, Ah-Counter, Evaluator de gramatică etc.
+- Roluri speciale: Moderator (Toastmaster of the Evening), Cronometru, Ah-Counter, Evaluator de gramatică etc.
 
 PARCURSUL UNUI MEMBRU (5 pași):
 1. Vii ca invitat - observi cum funcționează totul, vorbești cu membrii. Zero presiune, vizitatorii pot veni GRATUIT, fără nicio obligație.
 2. Devii membru oficial - accesezi platforma Pathways și toate resursele Toastmasters International.
-3. Implicare treptată - preiei roluri mici (cronometror, evaluator de gramatică, numărător de cuvinte de umplutură) la ritmul tău.
+3. Implicare treptată - preiei roluri mici (cronometru, evaluator de gramatică, numărător de cuvinte de umplutură) la ritmul tău.
 4. Pathways + Mentorat - urmezi un curriculum personalizat de discursuri și proiecte de leadership, ghidat de un mentor.
 5. Performanță & Leadership - concurezi în competiții de public speaking, conduci echipe, devii model pentru noii membri.
 
@@ -296,7 +296,7 @@ ROLURILE DE LA O ȘEDINȚĂ (detaliat):
 - Evaluator: oferă feedback pe un discurs, de regulă 2-3 minute: ce a mers bine, ce se poate îmbunătăți, încurajare.
 - General Evaluator (Evaluatorul general): evaluează ședința în ansamblu, inclusiv evaluatorii.
 - Table Topics Master: propune subiectele pentru discursurile improvizate.
-- Timer (Cronometror): măsoară timpul și arată cartonașe sau lumini: verde la timpul minim, galben la mijloc, roșu la timpul maxim.
+- Timer (Cronometru): măsoară timpul și arată cartonașe sau lumini: verde la timpul minim, galben la mijloc, roșu la timpul maxim.
 - Ah-Counter: numără cuvintele de umplutură („ăăă”, „deci”, „practic”).
 - Grammarian (Gramatician): urmărește limbajul, propune „cuvântul zilei” și semnalează exprimările reușite sau greșite.
 - Table Topics durează de obicei 1-2 minute.

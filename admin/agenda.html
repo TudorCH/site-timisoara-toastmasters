@@ -137,14 +137,14 @@
     .sh-title .th { grid-row: 3; font-size: calc(11pt * var(--s)); color: #444; margin-top: calc(.8mm * var(--s)); }
     .sh-title .th b { color: #772432; }
     .sh-rows { margin-top: calc(6.5mm * var(--s)); position: relative; }
-    .r { display: grid; grid-template-columns: 15mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; margin-top: calc(5.8mm * var(--s)); align-items: start; }
+    .r { display: grid; grid-template-columns: 13mm minmax(0, 1fr) 36mm; column-gap: 4.5mm; margin-top: calc(5.8mm * var(--s)); align-items: start; }
     .r:first-child { margin-top: 0; }
     .r .t { font-weight: 800; }
     /* Timeline: each time in a cream pill, a maroon line down the gap with a dot at every section.
        The line's top and height are set from the first and last pill (placeLine). */
     .r .tm { position: relative; display: block; margin-top: -.45mm; padding: .45mm 0; border-radius: 99px; background: #f6ead0; color: #161616; text-align: center; font-size: calc(12pt * var(--s)); }
     .r .tm::after { content: ''; position: absolute; left: calc(100% + 2.25mm); top: 50%; width: 1.7mm; height: 1.7mm; margin: -.85mm 0 0 -.85mm; border-radius: 50%; background: #772432; z-index: 1; }
-    .tl-line { position: absolute; z-index: 0; left: calc(12mm + 2.25mm - .2mm); width: .4mm; background: #772432; opacity: .85; }
+    .tl-line { position: absolute; z-index: 0; left: calc(13mm + 2.25mm - .2mm); width: .4mm; background: #772432; opacity: .85; }
 
     /* ── Agenda themes (field "look"): header, date band, time pills, timeline and icons ── */
     .sheet.th-maroon .sh-head { background: linear-gradient(115deg, #4a1520 0%, #772432 55%, #9a3446 100%); }
@@ -454,7 +454,7 @@
       mission: 'este de a oferi un mediu de învățare pozitiv și de suport reciproc prin intermediul căruia fiecare membru are oportunitatea să-și dezvolte abilitățile de comunicare și de conducere, toate acestea ducând la creșterea încrederii în sine și la dezvoltarea sa personală.',
       roles: { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Fost Președinte' },
       open: 'Președintele deschide ședința', intro: 'Toastmaster-ul face remarci introductive', speakers: 'Toastmaster-ul prezintă vorbitorii',
-      titleLbl: 'Titlu:', free: 'Discurs liber', level: 'Nivel', tt: 'Toastmaster-ul prezintă discursurile improvizate', ge: 'Toastmaster-ul prezintă evaluatorul general',
+      titleLbl: 'Titlu:', free: 'Discurs liber', level: 'Nivel', tt: 'Toastmaster-ul prezintă maestrul discursurilor improvizate', ge: 'Toastmaster-ul prezintă evaluatorul general',
       evaluator: 'Evaluator discurs', ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', geEval: 'Oferă o evaluare generală a întâlnirii',
       close1: 'Toastmaster-ul redă președintelui', close2: 'Președintele închide întâlnirea', vote: 'Votare membru nou',
       end1: 'Închiderea evenimentului', end2: 'Socializare', at: 'la', theme: 'Tema serii', word: 'Cuvântul zilei'

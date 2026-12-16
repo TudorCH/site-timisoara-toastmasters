@@ -744,7 +744,7 @@
   }, true);
 
   /* ═════════ Role forms ═════════ */
-  var FORM_TABS = [['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['tt', 'Table Topics'], ['eval', 'Evaluator'], ['ge', 'Evaluator general'], ['vote', 'Vot']];
+  var FORM_TABS = [['timer', 'Cronometru'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['tt', 'Table Topics'], ['eval', 'Evaluator'], ['ge', 'Evaluator general'], ['vote', 'Vot']];
   var TIMER_LABEL = { speech: 'Discurs (5-7 min)', tt: 'Table Topic', eval: 'Evaluare', ice: 'Ice Breaker' };
   var F = { date: '', tab: '', forms: null, names: [] };
   var draftKey = function () { return 'tm-form:' + F.date + ':' + F.tab; };
@@ -781,7 +781,7 @@
   FORMS.timer = function (el) {
     var st = loadDraft({ rows: [] });
     var kinds = Object.keys(F.forms.timer);
-    el.innerHTML = '<h3>Cronometror</h3><div class="grid g2"><div class="stack">' +
+    el.innerHTML = '<h3>Cronometru</h3><div class="grid g2"><div class="stack">' +
       '<div class="grid g2"><label class="lbl">Cine vorbește<input class="in" id="tm-name" list="dl-names" /></label>' +
       '<label class="lbl">Tip<select class="in" id="tm-kind">' + kinds.map(function (k) { var l = F.forms.timer[k]; return '<option value="' + k + '">' + esc(TIMER_LABEL[k] || k) + ' · ' + l.join(' / ') + ' min</option>'; }).join('') + '</select></label></div>' +
       '<div class="clock" id="clock" title="Atinge ecranul complet ca să ieși"><div class="time" id="tm-time">0:00</div><div class="muted small" id="tm-hint">verde, galben, roșu la limitele clubului</div></div>' +
@@ -853,7 +853,7 @@
   };
   FORMS.tt = function (el) { textForm(el, 'tt', 'Table Topics', [['topics', 'Subiectele (câte unul pe rând)', 'text'], ['people', 'Cine a răspuns, în ordine', 'text'], ['notes', 'Note', 'text']]); };
   FORMS.eval = function (el) { textForm(el, 'eval', 'Evaluator', [['speaker', 'Pe cine evaluezi', 'name'], ['good', 'Ce a mers bine', 'text'], ['better', 'Ce poate îmbunătăți', 'text'], ['close', 'Încheiere și încurajare', 'text']]); };
-  FORMS.ge = function (el) { textForm(el, 'ge', 'Evaluator general', [['meeting', 'Despre ședință (ritm, timp, organizare)', 'text'], ['evals', 'Despre evaluări', 'text'], ['roles', 'Despre rolurile de ajutor (cronometror, Ah-counter, gramatician)', 'text']]); };
+  FORMS.ge = function (el) { textForm(el, 'ge', 'Evaluator general', [['meeting', 'Despre ședință (ritm, timp, organizare)', 'text'], ['evals', 'Despre evaluări', 'text'], ['roles', 'Despre rolurile de ajutor (cronometru, Ah-counter, gramatician)', 'text']]); };
   FORMS.vote = function (el) {
     var st = loadDraft({});
     el.innerHTML = '<h3>Vot</h3><p class="muted" style="margin-bottom:10px">Un vot pe persoană. Dacă trimiți din nou, se păstrează ultimul.</p><div class="stack">' +
@@ -876,7 +876,7 @@
         }).join('') + '</div>';
       }
       (by.timer || []).forEach(function (t) {
-        html += '<div class="card" style="margin-bottom:12px"><h2>Cronometror <span class="muted">' + esc(t.by) + '</span></h2><table class="table"><tbody>' + (t.data.rows || []).map(function (x) { return '<tr><td>' + who(x.name) + '</td><td>' + esc(TIMER_LABEL[x.kind] || x.kind) + '</td><td class="num">' + Math.floor(x.sec / 60) + ':' + String(x.sec % 60).padStart(2, '0') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        html += '<div class="card" style="margin-bottom:12px"><h2>Cronometru <span class="muted">' + esc(t.by) + '</span></h2><table class="table"><tbody>' + (t.data.rows || []).map(function (x) { return '<tr><td>' + who(x.name) + '</td><td>' + esc(TIMER_LABEL[x.kind] || x.kind) + '</td><td class="num">' + Math.floor(x.sec / 60) + ':' + String(x.sec % 60).padStart(2, '0') + '</td></tr>'; }).join('') + '</tbody></table></div>';
       });
       (by.ah || []).forEach(function (a) {
         html += '<div class="card" style="margin-bottom:12px"><h2>Ah-counter <span class="muted">' + esc(a.by) + '</span></h2><table class="table"><tbody>' + Object.keys(a.data.people || {}).map(function (n) {
@@ -1498,7 +1498,7 @@
   var RS = window.TM_ROLES, WS = null, WPOS = '', WMORE = {};
   var lei = function (n) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('ro-RO') + ' lei'; };
   var pillOf = function (v) { var c = RS.GOOD.indexOf(v) >= 0 ? ' good' : RS.BAD.indexOf(v) >= 0 ? ' bad' : RS.WAIT.indexOf(v) >= 0 ? ' gold' : ''; return '<span class="pill' + c + '">' + esc(v) + '</span>'; };
-  var ROLE_LABEL = { president: 'Președintele ședinței', tme: 'Toastmaster-ul serii', ttm: 'Table Topics Master', ge: 'Evaluator general', timer: 'Cronometror', ah: 'Ah-counter', gram: 'Gramatician', speaker: 'Vorbitor', evaluator: 'Evaluator', vote: 'Numărătoarea voturilor' };
+  var ROLE_LABEL = { president: 'Președintele ședinței', tme: 'Toastmaster-ul serii', ttm: 'Table Topics Master', ge: 'Evaluator general', timer: 'Cronometru', ah: 'Ah-counter', gram: 'Gramatician', speaker: 'Vorbitor', evaluator: 'Evaluator', vote: 'Numărătoarea voturilor' };
   function wsItems(pos, key) { return WS.dash[pos].sec[key]; }
   function canEditWs(pos) { return WS.edit.indexOf(pos) >= 0; }
   function cellOf(sec, it, k) {

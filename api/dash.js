@@ -73,7 +73,7 @@ const CLUB_ID = 'club';
 const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
 const ROLE_SLOTS = [
   ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics Master'], ['ge', 'Evaluator general'],
-  ['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
+  ['timer', 'Cronometru'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
 ];
 const POSITIONS = [
   [/past president/i, 'ipp'], [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
@@ -888,7 +888,7 @@ function cleanSpeech(b, s) {
 const MENTOR_PLAN = [
   ['meet', 'Prima întâlnire de cunoaștere'],
   ['path', 'Path ales în Basecamp'],
-  ['func', 'Primul rol de funcție (cronometror, Ah-counter, gramatician)'],
+  ['func', 'Primul rol de funcție (cronometru, Ah-counter, gramatician)'],
   ['ice', 'Ice Breaker'],
   ['tt', 'Primul Table Topic'],
   ['eval', 'Primul rol de evaluator'],

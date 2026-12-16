@@ -118,7 +118,7 @@
     s: [
       { key: 'checklist', w: 'checklist', t: 'Checklist logistică ședință', d: 'Bifezi pașii pentru următoarea ședință',
         f: [['pas', 'Pas', 't'], ['cand', 'Când', 's', ['înainte', 'după']]], cols: ['pas', 'cand'],
-        seed: [['Cheia sălii și accesul în clădire', 'înainte'], ['Steagul, standul și banner-ul', 'înainte'], ['Lumini pentru cronometror', 'înainte'], ['Ecusoane și agenda tipărită', 'înainte'], ['Clopoțelul și cronometrul', 'înainte'], ['Formulare de feedback și buletine de vot', 'înainte'], ['Masa pentru invitați', 'înainte'], ['Materialele strânse în cutie', 'după'], ['Sala lăsată în ordine', 'după'], ['Lucrurile uitate notate la incidente', 'după']].map(function (x) { return { pas: x[0], cand: x[1] }; }) },
+        seed: [['Cheia sălii și accesul în clădire', 'înainte'], ['Steagul, standul și banner-ul', 'înainte'], ['Lumini pentru cronometru', 'înainte'], ['Ecusoane și agenda tipărită', 'înainte'], ['Clopoțelul și cronometrul', 'înainte'], ['Formulare de feedback și buletine de vot', 'înainte'], ['Masa pentru invitați', 'înainte'], ['Materialele strânse în cutie', 'după'], ['Sala lăsată în ordine', 'după'], ['Lucrurile uitate notate la incidente', 'după']].map(function (x) { return { pas: x[0], cand: x[1] }; }) },
       { key: 'inventar', t: 'Inventar', d: 'Obiect, cantitate, stare și locație',
         f: [['obiect', 'Obiect', 't'], ['cantitate', 'Cantitate', 'num'], ['stare', 'Stare', 's', ['bună', 'uzată', 'defectă']], ['locatie', 'Unde e', 't']] },
       { key: 'imprumuturi', t: 'Împrumuturi', d: 'Cine are echipamentele clubului',
