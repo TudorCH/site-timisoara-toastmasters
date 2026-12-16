@@ -830,3 +830,8 @@ html[data-skin="glass"]:not([data-theme="dark"]) .pk { background: rgba(255, 255
 html[data-skin="glass"] .pk[aria-checked="true"] { border-color: #fff; background: rgba(255, 255, 255, .22); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
 html[data-skin="glass"]:not([data-theme="dark"]) .pk[aria-checked="true"] { border-color: #004165; background: rgba(0, 65, 101, .08); box-shadow: 0 0 0 2px rgba(0, 65, 101, .18); }
 @media (max-width: 900px) { .pk-q { font-size: 16px; max-width: 150px; } }
+
+/* Classic home header: one card fills the width on phones (the 84% carousel only when there are two),
+   and the next-meeting card is wide enough on desktop for its three buttons on one line */
+@media (max-width: 900px) { .hero-card:only-child { flex: 1 1 100%; } .hero-cards:has(> .hero-card:only-child) { overflow: visible; } }
+@media (min-width: 901px) { .hero-card.next-card { max-width: 400px; } }
