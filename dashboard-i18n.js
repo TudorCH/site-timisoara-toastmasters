@@ -510,7 +510,7 @@
     "Mentorat": "Mentoring", "Diplome": "Certificates",
     "MyToast de rol": "Officer MyToast", "Rolul meu": "My role",
     "Board idei": "Idea board", "Membri": "Members",
-    "Agenda maker": "Agenda maker", "Cuvântul serii": "Word of the evening", "Ecusoane": "Name badges",
+    "Agenda maker": "Agenda maker", "Cuvântul serii": "Word of the evening", "Votare Table Topics": "Table Topics vote", "Votare TT": "TT vote", "Ecusoane": "Name badges",
     "Administrare site": "Site admin", "Articole blog": "Blog articles",
     "Admin": "Admin", "Ofițer": "Officer", "ofițer": "officer", "Membru": "Member", "membru": "member",
     "· parolă board": "· board password", "· link dev": "· dev link",

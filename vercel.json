@@ -33,6 +33,8 @@
     { "source": "/admin/ecusoane", "destination": "/admin/ecusoane.html" },
     { "source": "/admin/membri", "destination": "/admin/membri.html" },
     { "source": "/admin/cuvant", "destination": "/admin/cuvant.html" },
+    { "source": "/admin/vot", "destination": "/admin/vot.html" },
+    { "source": "/v/:id", "destination": "/vot.html" },
     { "source": "/mytoast", "destination": "/dashboard.html" }
   ],
   "crons": [

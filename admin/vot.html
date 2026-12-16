@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Votare Table Topics | Timișoara Toastmasters</title>
+  <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/admin/admin-ui.js"></script>
+  <link rel="stylesheet" href="/admin/admin-ui.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+  <style>
+    :root { --page: #00151f; --card: rgba(18, 58, 94, .35); --line: rgba(79, 123, 163, .22); --hair: rgba(255,255,255,.08); --text: #fff; --text-2: rgba(255,255,255,.75); --text-3: rgba(255,255,255,.55); --gold: #F2DF74; --good: #4ade80; --bad: #f87171; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    header { background: linear-gradient(to bottom, #00253b, #001c2d); border-bottom: 1px solid var(--hair); }
+    header .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+    .wrap { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { width: 34px; height: 34px; }
+    .brand b { display: block; font-size: 14px; }
+    .brand > span > span { display: block; font-size: 11px; color: var(--gold); font-weight: 600; }
+    .spacer { flex: 1; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn:hover { border-color: rgba(255,255,255,.35); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .btn.gold { background: var(--gold); color: #00273E; border-color: transparent; }
+    .btn.danger { color: var(--bad); }
+    .btn.big { padding: 11px 16px; font-size: 15px; border-radius: 12px; }
+    .btn svg { width: 15px; height: 15px; flex: none; }
+    .app { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 24px; padding: 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
+    @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+    .col { display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 12px; }
+    .card h1, .card h2 { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; }
+    .card h1 { font-size: 18px; } .card h2 { font-size: 15px; }
+    label { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); font-weight: 500; }
+    .input { width: 100%; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 8px 11px; }
+    .input:focus { outline: none; border-color: rgba(242,223,116,.6); }
+    select.input option { background: var(--opt-bg, #0a2536); }
+    .hint { color: var(--text-3); font-size: 12.5px; margin: 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .g2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); }
+    .pill i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .pill.draft { color: var(--text-2); } .pill.open { color: var(--good); } .pill.closed { color: #fbbf24; } .pill.revealed { color: var(--gold); }
+    .pill.open i { animation: pulse 1.4s infinite; }
+    @keyframes pulse { 50% { opacity: .3; } }
+    /* Speakers */
+    .people { display: grid; gap: 6px; }
+    .person { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--soft, rgba(255,255,255,.06)); }
+    .person .n { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .person .x { border: 0; background: none; cursor: pointer; color: var(--text-3); padding: 2px 6px; font-size: 18px; line-height: 1; }
+    .person .x:hover { color: var(--bad); }
+    /* Results */
+    .res { display: grid; gap: 8px; }
+    .bar { display: grid; gap: 3px; }
+    .bar .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .bar .t span:last-child { color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .bar .track { height: 10px; border-radius: 6px; background: var(--soft, rgba(255,255,255,.08)); overflow: hidden; }
+    .bar .fill { height: 100%; border-radius: 6px; background: var(--text-3); transition: width .4s ease; }
+    .bar.win .fill { background: var(--gold); }
+    .bar.win .t span:first-child::after { content: ' 🏆'; }
+    .veil { position: relative; }
+    .veil.hide .res { filter: blur(9px); pointer-events: none; user-select: none; }
+    .count { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; font-weight: 800; line-height: 1; }
+    .copy { display: flex; gap: 6px; } .copy .input { font-size: 12.5px; }
+    details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
+    .msg { font-size: 12.5px; min-height: 1em; margin: 0; }
+    .msg.err { color: var(--bad); }
+
+    .stage { width: 100%; overflow: hidden; }
+    #sheet-wrap { transform-origin: top left; width: 210mm; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    .stage-empty { border: 1px dashed var(--line); border-radius: 16px; padding: 60px 20px; text-align: center; color: var(--text-3); }
+
+    /* ═════════ A4 sheet with the QR code: white in any theme, for print ═════════ */
+    .sheet { width: 210mm; height: 297mm; background: #fff; color: #111; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16mm 18mm 18mm; font-family: Inter, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding-bottom: 5mm; border-bottom: .3mm solid #e3e6e8; }
+    .sheet .top .id { display: flex; align-items: center; gap: 4mm; text-align: left; line-height: 1.15; }
+    .sheet .top img { width: 16mm; height: 16mm; object-fit: contain; }
+    .sheet .top b { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 13pt; letter-spacing: .06em; text-transform: uppercase; color: #004165; }
+    .sheet .top span { font-size: 9pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #772432; }
+    .sheet .top .dt { font-size: 12pt; font-weight: 600; color: #004165; text-align: right; }
+    .sheet .mid { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7mm; }
+    .sheet .kicker { font-size: 13pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #772432; }
+    .sheet h2 { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 30pt; line-height: 1.1; color: #004165; text-wrap: balance; max-width: 165mm; }
+    .sheet .qr { width: 120mm; height: 120mm; padding: 6mm; border: .6mm solid #004165; border-radius: 6mm; background: #fff; }
+    .sheet .qr svg { width: 100%; height: 100%; display: block; }
+    .sheet .how { font-size: 15pt; color: #333; }
+    .sheet .url { font-size: 13pt; font-weight: 700; color: #004165; letter-spacing: .02em; }
+    .sheet .band { position: absolute; left: 0; right: 0; bottom: 0; height: 4mm; background: linear-gradient(90deg, #004165 0 70%, #772432 70% 100%); }
+
+    /* ═════════ Projector view: big QR, live vote count, then the winner ═════════ */
+    #show { position: fixed; inset: 0; z-index: 50; background: #fff; color: #004165; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4vw; padding: 5vh 6vw; font-family: Inter, Arial, sans-serif; }
+    #show .l { display: grid; gap: 2.4vh; }
+    #show .l img { width: 9vh; height: 9vh; }
+    #show .k { font-size: 2.6vh; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #772432; }
+    #show h2 { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 6.4vh; line-height: 1.08; }
+    #show .u { font-size: 3vh; font-weight: 700; }
+    #show .c { font-size: 3vh; color: #333; }
+    #show .c b { font-size: 5vh; color: #004165; font-family: 'Plus Jakarta Sans', sans-serif; }
+    #show .q { justify-self: center; width: min(82vh, 44vw); aspect-ratio: 1; }
+    #show .q svg { width: 100%; height: 100%; display: block; }
+    #show .win { grid-column: 1 / -1; text-align: center; display: grid; gap: 3vh; justify-items: center; }
+    #show .win .trophy { font-size: 16vh; line-height: 1; }
+    #show .win .names { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 10vh; line-height: 1.05; }
+    #show .close { position: absolute; top: 2vh; right: 2vw; border: 1px solid #c9d3dc; background: #fff; color: #004165; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+    #show .band { position: absolute; left: 0; right: 0; bottom: 0; height: 1.4vh; background: linear-gradient(90deg, #004165 0 70%, #772432 70% 100%); }
+    @media (max-aspect-ratio: 1/1) { #show { grid-template-columns: 1fr; text-align: center; } #show .l { justify-items: center; } #show .q { width: 70vw; } }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff; }
+      header, .col, #show { display: none !important; }
+      .app { display: block; padding: 0; max-width: none; }
+      .stage { height: auto !important; overflow: visible; }
+      #sheet-wrap { transform: none !important; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Votare Table Topics</span></span></a>
+    <span class="spacer"></span>
+    <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
+  </div>
+</header>
+
+<div class="app">
+  <div class="col">
+    <!-- Votes saved in this browser -->
+    <div class="card" id="pick-card" hidden>
+      <label>Voturile tale<select id="pick" class="input"></select></label>
+    </div>
+
+    <!-- New vote -->
+    <div class="card" id="new-card">
+      <h1>Vot nou</h1>
+      <p class="hint">Publicul votează de pe telefon, fără cont: scanează codul QR și apasă pe un nume. Poți crea votul înainte de ședință și adăuga vorbitorii pe parcurs.</p>
+      <label>Ce se votează<input id="n-title" class="input" maxlength="80" value="Cel mai bun vorbitor Table Topics" /></label>
+      <div class="g2">
+        <label>Ședința<input id="n-date" class="input" type="date" /></label>
+        <label>Limba paginii de vot<select id="n-lang" class="input"><option value="ro">Română</option><option value="en">English</option></select></label>
+      </div>
+      <label>Vorbitori (unul pe rând, opțional acum)<textarea id="n-people" class="input" rows="4" placeholder="Îi poți adăuga și după, pe măsură ce vorbesc"></textarea></label>
+      <div class="row"><button class="btn gold big" type="button" id="n-create">Creează votul</button><button class="btn" type="button" id="n-cancel" hidden>Renunță</button></div>
+      <p class="msg" id="n-msg"></p>
+    </div>
+
+    <!-- Current vote -->
+    <div class="card" id="vote-card" hidden>
+      <div class="row" style="justify-content:space-between"><h1 id="v-title"></h1><span class="pill" id="v-status"></span></div>
+      <p class="hint" id="v-sub"></p>
+      <div class="row" id="v-actions"></div>
+      <p class="msg" id="v-msg"></p>
+    </div>
+
+    <div class="card" id="people-card" hidden>
+      <h2>Vorbitori</h2>
+      <div class="people" id="people"></div>
+      <form class="copy" id="add-form" autocomplete="off"><input id="add" class="input" maxlength="60" list="names" placeholder="Nume vorbitor" /><button class="btn" type="submit">Adaugă</button></form>
+      <datalist id="names"></datalist>
+      <p class="hint">Numele apar pe telefoane imediat. Un vorbitor șters își pierde voturile.</p>
+    </div>
+
+    <div class="card" id="res-card" hidden>
+      <div class="row" style="justify-content:space-between">
+        <div><div class="count" id="r-total">0</div><div class="hint">voturi primite</div></div>
+        <button class="btn" type="button" id="r-toggle" aria-pressed="false"></button>
+      </div>
+      <div class="veil hide" id="veil"><div class="res" id="res"></div></div>
+    </div>
+
+    <div class="card" id="more-card" hidden>
+      <label>Linkul de vot (același cu codul QR)<span class="copy"><input id="l-vote" class="input" readonly /><button class="btn" type="button" data-copy="l-vote">Copiază</button></span></label>
+      <details>
+        <summary>Gestionare și alte opțiuni</summary>
+        <div style="display:grid;gap:12px;margin-top:12px">
+          <label>Link de gestionare (pentru alt telefon sau alt ofițer; cine îl are vede rezultatele)<span class="copy"><input id="l-admin" class="input" readonly /><button class="btn" type="button" data-copy="l-admin">Copiază</button></span></label>
+          <div class="g2">
+            <label>Ce se votează<input id="e-title" class="input" maxlength="80" /></label>
+            <label>Limba paginii de vot<select id="e-lang" class="input"><option value="ro">Română</option><option value="en">English</option></select></label>
+          </div>
+          <div class="row"><button class="btn" type="button" id="e-save">Salvează</button><button class="btn" type="button" id="e-reset">Șterge voturile primite</button><button class="btn danger" type="button" id="e-delete">Șterge votul</button></div>
+          <p class="hint">Votul se șterge singur după 120 de zile. Fiecare telefon are un singur vot: dacă votează din nou, i se schimbă votul, nu se adună.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div>
+    <div class="row" id="stage-tools" style="margin-bottom:12px" hidden>
+      <button class="btn gold" type="button" id="present"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Proiectează</button>
+      <button class="btn" type="button" id="download"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Descarcă foaia</button>
+      <button class="btn" type="button" id="print"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button>
+      <span class="msg" id="dl-msg"></span>
+    </div>
+    <div class="stage" id="stage" hidden><div id="sheet-wrap" data-export-reset><div class="sheet" id="sheet"></div></div></div>
+    <div class="stage-empty" id="stage-empty">Creează un vot ca să apară aici codul QR, gata de proiectat sau de printat.</div>
+  </div>
+</div>
+
+<div id="show" hidden></div>
+
+<script src="/vendor/qrcode.min.js"></script>
+<script src="/admin/admin-export.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
+  var RO = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+  var EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DAYS_RO = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
+  var DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var parse = function (s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); };
+  var addDays = function (s, n) { var d = parse(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  var fmt = function (s, en) { var p = parse(s); return en ? DAYS_EN[p.getUTCDay()] + ', ' + EN[p.getUTCMonth()] + ' ' + p.getUTCDate() + ', ' + p.getUTCFullYear() : DAYS_RO[p.getUTCDay()] + ', ' + p.getUTCDate() + ' ' + RO[p.getUTCMonth()] + ' ' + p.getUTCFullYear(); };
+  // Ședințele sunt miercurea; ultima din lună e în engleză
+  var nextWed = function () { var d = parse(TODAY); return addDays(TODAY, (3 - d.getUTCDay() + 7) % 7); };
+  var autoLang = function (s) { return parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth() ? 'en' : 'ro'; };
+  var TITLE_EN = 'Best Table Topics Speaker', TITLE_RO = 'Cel mai bun vorbitor Table Topics';
+
+  // ── Keys kept in this browser: { id: { key, title, date } } ──
+  var STORE = 'tm_votes';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
+  var persist = function () { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {} };
+  // A management link: /admin/vot#id=abc234&k=... (the key stays after #, never sent to the server in a URL)
+  (function () {
+    var h = new URLSearchParams(location.hash.slice(1));
+    if (/^[a-z2-9]{6}$/.test(h.get('id') || '') && (h.get('k') || '').length >= 20) {
+      saved[h.get('id')] = Object.assign(saved[h.get('id')] || {}, { key: h.get('k') });
+      persist(); localStorage.setItem('tm_vote_cur', h.get('id'));
+      history.replaceState(null, '', location.pathname);
+    }
+  })();
+
+  var cur = null, showResults = false, timer = null, busy = false;
+  var api = function (action, body, q) {
+    var opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : { credentials: 'same-origin' };
+    return fetch('/api/admin?action=' + action + (q || ''), opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('Eroare ' + r.status)); return j; });
+    });
+  };
+  var voteUrl = function (id) { return location.origin + '/v/' + id; };
+  var shortUrl = function (id) { return location.host.replace(/^www\./, '') + '/v/' + id; };
+  var adminUrl = function (id) { return location.origin + '/admin/vot#id=' + id + '&k=' + saved[id].key; };
+  var msg = function (id, t, err) { $(id).textContent = t || ''; $(id).classList.toggle('err', !!err); };
+
+  // ── QR as SVG (crisp at any size, prints well) ──
+  function qrSvg(text) {
+    var q = qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="Cod QR pentru vot"><rect width="' + n + '" height="' + n + '" fill="#fff"/><path fill="#00273E" d="' + d + '"/></svg>';
+  }
+
+  // ── New vote ──
+  $('n-date').value = nextWed();
+  $('n-lang').value = autoLang($('n-date').value);
+  $('n-date').addEventListener('change', function () {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(this.value)) return;
+    var t = $('n-title').value.trim(), l = autoLang(this.value);
+    $('n-lang').value = l;
+    if (t === TITLE_RO || t === TITLE_EN) $('n-title').value = l === 'en' ? TITLE_EN : TITLE_RO;
+  });
+  $('n-lang').addEventListener('change', function () {
+    var t = $('n-title').value.trim();
+    if (t === TITLE_RO || t === TITLE_EN) $('n-title').value = this.value === 'en' ? TITLE_EN : TITLE_RO;
+  });
+  $('n-create').addEventListener('click', function () {
+    var b = this; b.disabled = true; msg('n-msg', 'Se creează…');
+    api('vote-create', { title: $('n-title').value, date: $('n-date').value, lang: $('n-lang').value, candidates: $('n-people').value.split('\n') })
+      .then(function (j) {
+        saved[j.vote.id] = { key: j.key, title: j.vote.title, date: j.vote.date }; persist();
+        $('n-people').value = ''; msg('n-msg', '');
+        select(j.vote.id, j.vote);
+      }, function (e) { msg('n-msg', e.message, true); })
+      .then(function () { b.disabled = false; });
+  });
+  $('n-cancel').addEventListener('click', function () { var id = localStorage.getItem('tm_vote_cur'); if (id && saved[id]) select(id); });
+
+  // ── Picker ──
+  function renderPicker() {
+    var ids = Object.keys(saved).sort(function (a, b) { return (saved[b].date || '').localeCompare(saved[a].date || ''); });
+    $('pick-card').hidden = !ids.length;
+    $('pick').innerHTML = ids.map(function (id) { return '<option value="' + id + '">' + esc((saved[id].date ? fmt(saved[id].date).replace(/^\S+ /, '') + ' · ' : '') + (saved[id].title || id)) + '</option>'; }).join('') + '<option value="">+ Vot nou</option>';
+    $('pick').value = cur ? cur.id : '';
+  }
+  $('pick').addEventListener('change', function () { if (this.value) select(this.value); else newMode(); });
+  function newMode() {
+    cur = null; clearTimeout(timer);
+    try { localStorage.removeItem('tm_vote_cur'); } catch (e) {}
+    ['vote-card', 'people-card', 'res-card', 'more-card', 'stage', 'stage-tools'].forEach(function (x) { $(x).hidden = true; });
+    $('new-card').hidden = false; $('stage-empty').hidden = false;
+    $('n-cancel').hidden = !Object.keys(saved).length;
+    renderPicker();
+  }
+
+  function select(id, vote) {
+    try { localStorage.setItem('tm_vote_cur', id); } catch (e) {}
+    cur = { id: id };
+    $('new-card').hidden = true; $('stage-empty').hidden = true;
+    ['vote-card', 'people-card', 'res-card', 'more-card', 'stage', 'stage-tools'].forEach(function (x) { $(x).hidden = false; });
+    showResults = false;
+    if (vote) apply(vote); else refresh();
+    renderPicker();
+  }
+  function refresh() {
+    if (!cur) return;
+    var id = cur.id;
+    clearTimeout(timer);
+    return api('vote-admin', null, '&id=' + id + '&key=' + encodeURIComponent(saved[id].key)).then(function (j) { if (cur && cur.id === id) apply(j.vote); }, function (e) {
+      if (/nu mai există|Cheie greșită/.test(e.message)) {
+        delete saved[id]; persist(); newMode(); msg('n-msg', e.message, true);
+      } else { msg('v-msg', 'Nu am putut actualiza: ' + e.message, true); schedule(); }
+    });
+  }
+  // Live while the vote is open; slower otherwise, and paused in a hidden tab
+  function schedule() {
+    clearTimeout(timer);
+    if (!cur) return;
+    timer = setTimeout(function () { if (document.hidden) schedule(); else refresh(); }, cur.status === 'open' ? 2500 : 10000);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && cur) refresh(); });
+
+  var STATUS = { draft: 'Nedeschis', open: 'Se votează', closed: 'Închis', revealed: 'Câștigător anunțat' };
+  function apply(v) {
+    var changedSheet = !cur || cur.title !== v.title || cur.date !== v.date || cur.lang !== v.lang || cur.id !== v.id;
+    cur = v;
+    saved[v.id] = Object.assign(saved[v.id] || {}, { title: v.title, date: v.date }); persist();
+    $('v-title').textContent = v.title;
+    $('v-status').className = 'pill ' + v.status; $('v-status').innerHTML = '<i></i>' + STATUS[v.status];
+    $('v-sub').textContent = fmt(v.date) + ' · pagina de vot în ' + (v.lang === 'en' ? 'engleză' : 'română');
+    var A = {
+      open: '<button class="btn gold big" type="button" data-st="open">Deschide votul</button>',
+      close: '<button class="btn gold big" type="button" data-st="closed">Închide votul</button>',
+      reveal: '<button class="btn gold big" type="button" data-st="revealed">Anunță câștigătorul</button>',
+      reopen: '<button class="btn" type="button" data-st="open">Redeschide votul</button>',
+      hide: '<button class="btn" type="button" data-st="closed">Ascunde câștigătorul de pe telefoane</button>'
+    };
+    $('v-actions').innerHTML = v.status === 'draft' ? A.open : v.status === 'open' ? A.close : v.status === 'closed' ? A.reveal + A.reopen : A.hide + A.reopen;
+    if (v.status === 'draft') msg('v-msg', v.candidates.length ? 'Telefoanele care au scanat deja codul așteaptă: lista apare singură când deschizi votul.' : 'Adaugă vorbitorii, apoi deschide votul.');
+    else if (v.status === 'open') msg('v-msg', 'Telefoanele văd lista acum. Poți adăuga vorbitori și în timpul votului.');
+    else if (v.status === 'closed') msg('v-msg', 'Nu se mai primesc voturi. Telefoanele arată „Votul s-a încheiat”.');
+    else msg('v-msg', 'Telefoanele și ecranul de proiecție arată câștigătorul.');
+
+    // Speakers (skip while the person is typing in the field)
+    $('people').innerHTML = v.candidates.length ? v.candidates.map(function (c, i) {
+      return '<div class="person"><span class="n">' + esc(c.name) + '</span><button class="x" type="button" data-del="' + i + '" aria-label="Șterge ' + esc(c.name) + '">×</button></div>';
+    }).join('') : '<p class="hint">Niciun vorbitor încă.</p>';
+
+    // Results
+    var r = v.results, max = Math.max(1, Math.max.apply(null, [0].concat(v.candidates.map(function (c) { return r.counts[c.id] || 0; }))));
+    $('r-total').textContent = r.total;
+    var rows = v.candidates.slice().sort(function (a, b) { return (r.counts[b.id] || 0) - (r.counts[a.id] || 0); });
+    $('res').innerHTML = rows.length ? rows.map(function (c) {
+      var n = r.counts[c.id] || 0, win = r.winners.indexOf(c.name) !== -1;
+      return '<div class="bar' + (win ? ' win' : '') + '"><div class="t"><span>' + esc(c.name) + '</span><span>' + n + (r.total ? ' · ' + Math.round(n * 100 / r.total) + '%' : '') + '</span></div><div class="track"><div class="fill" style="width:' + (n * 100 / max) + '%"></div></div></div>';
+    }).join('') + (r.winners.length > 1 ? '<p class="hint">Egalitate între ' + esc(r.winners.join(' și ')) + '.</p>' : '') : '<p class="hint">Rezultatele apar aici.</p>';
+    toggleResults(showResults);
+
+    $('l-vote').value = voteUrl(v.id); $('l-admin').value = adminUrl(v.id);
+    if (document.activeElement !== $('e-title')) $('e-title').value = v.title;
+    $('e-lang').value = v.lang;
+    if (changedSheet) renderSheet();
+    if (!$('show').hidden) renderShow();
+    renderPicker();
+    schedule();
+  }
+  function toggleResults(on) {
+    showResults = on;
+    $('veil').classList.toggle('hide', !on);
+    $('r-toggle').setAttribute('aria-pressed', String(on));
+    $('r-toggle').textContent = on ? 'Ascunde rezultatele' : 'Arată rezultatele';
+  }
+  $('r-toggle').addEventListener('click', function () { toggleResults(!showResults); });
+
+  function update(changes, done) {
+    if (!cur || busy) return Promise.resolve();
+    busy = true;
+    return api('vote-update', Object.assign({ id: cur.id, key: saved[cur.id].key }, changes))
+      .then(function (j) { apply(j.vote); if (done) done(); }, function (e) { msg('v-msg', e.message, true); })
+      .then(function () { busy = false; });
+  }
+  $('v-actions').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-st]'); if (!b) return;
+    var st = b.getAttribute('data-st');
+    if (st === 'revealed' && cur.results.total === 0 && !confirm('Nu a votat nimeni încă. Anunți totuși?')) return;
+    update({ status: st }, function () { if (st === 'revealed' && !$('show').hidden) renderShow(); });
+  });
+  $('people').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var i = +b.getAttribute('data-del'), c = cur.candidates[i];
+    if ((cur.results.counts[c.id] || 0) > 0 && !confirm(c.name + ' are deja voturi. Le ștergi odată cu numele?')) return;
+    update({ candidates: cur.candidates.filter(function (_, j) { return j !== i; }) });
+  });
+  $('add-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var names = $('add').value.split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!names.length) return;
+    update({ candidates: cur.candidates.concat(names.map(function (n) { return { name: n }; })) }, function () { $('add').value = ''; $('add').focus(); });
+  });
+  $('e-save').addEventListener('click', function () { update({ title: $('e-title').value, lang: $('e-lang').value }); });
+  $('e-reset').addEventListener('click', function () { if (confirm('Ștergi toate voturile primite? Vorbitorii rămân.')) update({ reset: true }); });
+  $('e-delete').addEventListener('click', function () {
+    if (!confirm('Ștergi votul cu totul? Codul QR nu va mai funcționa.')) return;
+    var id = cur.id;
+    api('vote-delete', { id: id, key: saved[id].key }).then(function () { delete saved[id]; persist(); newMode(); }, function (e) { msg('v-msg', e.message, true); });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    var inp = $(b.getAttribute('data-copy'));
+    (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(function () { b.textContent = 'Copiat'; }, function () { inp.select(); document.execCommand('copy'); b.textContent = 'Copiat'; })
+      .then(function () { setTimeout(function () { b.textContent = 'Copiază'; }, 1500); });
+  });
+
+  // ── The A4 sheet ──
+  function renderSheet() {
+    var v = cur, en = v.lang === 'en';
+    $('sheet').innerHTML =
+      '<div class="top"><div class="id"><img src="/logo.webp" alt="" /><div><b>Timișoara Toastmasters</b><span>Where Leaders Are Made</span></div></div><div class="dt">' + esc(fmt(v.date, en)) + '</div></div>' +
+      '<div class="mid"><div class="kicker">' + (en ? 'Vote now' : 'Votează acum') + '</div><h2>' + esc(v.title) + '</h2>' +
+      '<div class="qr">' + qrSvg(voteUrl(v.id)) + '</div>' +
+      '<div class="how">' + (en ? 'Scan with your phone camera and tap a name. No account needed.' : 'Scanează cu camera telefonului și apasă pe un nume. Nu ai nevoie de cont.') + '</div>' +
+      '<div class="url">' + esc(shortUrl(v.id)) + '</div></div><div class="band"></div>';
+    scale();
+  }
+  function scale() {
+    var stage = $('stage'), wrap = $('sheet-wrap'), sheet = $('sheet');
+    if (stage.hidden) return;
+    var k = Math.min(1, stage.clientWidth / sheet.offsetWidth);
+    wrap.style.transform = 'scale(' + k + ')';
+    stage.style.height = (sheet.offsetHeight * k) + 'px';
+  }
+  window.addEventListener('resize', scale);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scale);
+  $('print').addEventListener('click', function () { var t = document.title; document.title = 'Vot ' + (cur ? cur.date : ''); window.print(); document.title = t; });
+  TMExport.button($('download'), {
+    name: function () { return 'vot-table-topics-' + cur.date; },
+    pages: function () { return [$('sheet')]; },
+    size: function () { return { w: 210, h: 297 }; },
+    scale: 3,
+    status: function (m, kind) { msg('dl-msg', m, kind === 'err'); }
+  });
+
+  // ── Projector view ──
+  function renderShow() {
+    var v = cur, en = v.lang === 'en', r = v.results;
+    if (v.status === 'revealed') {
+      $('show').innerHTML = '<button class="close" type="button">Închide (Esc)</button><div class="win"><div class="k">' + esc(v.title) + '</div><div class="trophy">🏆</div>' +
+        '<div class="names">' + (r.winners.length ? r.winners.map(esc).join('<br>') : '…') + '</div>' +
+        (r.winners.length > 1 ? '<div class="c">' + (en ? 'It\'s a tie!' : 'Egalitate!') + '</div>' : '') + '<div class="c">' + (en ? 'Congratulations!' : 'Felicitări!') + '</div></div><div class="band"></div>';
+      return;
+    }
+    var state = v.status === 'open' ? (en ? 'Votes received' : 'Voturi primite') : v.status === 'closed' ? (en ? 'Voting closed' : 'Votul s-a încheiat') : (en ? 'Voting opens soon' : 'Votul începe în curând');
+    $('show').innerHTML = '<button class="close" type="button">Închide (Esc)</button>' +
+      '<div class="l"><img src="/logo.webp" alt="" /><div class="k">' + (en ? 'Vote now' : 'Votează acum') + '</div><h2>' + esc(v.title) + '</h2>' +
+      '<div class="c">' + (en ? 'Scan with your phone camera and tap a name.' : 'Scanează cu camera telefonului și apasă pe un nume.') + '</div>' +
+      '<div class="u">' + esc(shortUrl(v.id)) + '</div>' +
+      '<div class="c">' + state + (v.status !== 'draft' ? ': <b>' + r.total + '</b>' : '') + '</div></div>' +
+      '<div class="q">' + qrSvg(voteUrl(v.id)) + '</div><div class="band"></div>';
+  }
+  function openShow() {
+    renderShow(); $('show').hidden = false;
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+  }
+  function closeShow() { $('show').hidden = true; if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
+  $('present').addEventListener('click', openShow);
+  $('show').addEventListener('click', function (e) { if (e.target.closest('.close')) closeShow(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('show').hidden) closeShow(); });
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && !$('show').hidden) $('show').hidden = true; });
+
+  // Names from earlier agendas, for autocomplete
+  api('agendas').then(function (j) { $('names').innerHTML = (j.names || []).map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); }, function () {});
+
+  var start = localStorage.getItem('tm_vote_cur');
+  if (start && saved[start]) select(start); else newMode();
+})();
+</script>
+</body>
+</html>

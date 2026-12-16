@@ -14,9 +14,15 @@
 //   GET  ?action=words                   words from 60 days ago on, by meeting date
 //   POST ?action=word-save   { date, word, definition, example, by }   also fills that agenda's word
 //   POST ?action=word-delete { date }
+// Best Table Topics speaker vote (/admin/vot creates it, /v/<id> is the voters' page from the QR code), see _lib/votes.js:
+//   POST ?action=vote-create { title, date, lang, candidates }   returns the organizer's key
+//   GET  ?action=vote-admin&id=&key=     vote + results          POST ?action=vote-update { id, key, ...changes }
+//   POST ?action=vote-delete { id, key }
+//   GET  ?action=vote&id=                public: ballot, no login  POST ?action=vote-cast { id, c }
 // Needs ADMIN_PASSWORD in Vercel; stats need the Upstash Redis integration (see _lib/store.js).
 const { configured, pipeline, k, day, hmac, secret, clientIp, envNames, ENV } = require('./_lib/store');
 const { sign, safeEqual, isAuthed, isBlog, sameOrigin, parseBody } = require('./_lib/auth');
+const votes = require('./_lib/votes');
 
 const COOKIE = 'tm_admin';
 const SESSION_DAYS = 7;
@@ -257,6 +263,19 @@ module.exports = async function handler(req, res) {
       if (action === 'agenda-save') return await agendaSave(req, res);
       if (action === 'agenda-delete') return await agendaDelete(req, res);
       return await agendaSettings(req, res);
+    }
+    // Votes: organizer actions need the vote's key; voting itself needs no login (rate-limited per network)
+    if (action === 'vote' && req.method === 'GET') return await votes.publicGet(req, res);
+    if (action === 'vote-cast' && req.method === 'POST') {
+      if (await votes.castRateLimited(req)) return res.status(429).json({ error: 'too_many' });
+      return await votes.cast(req, res);
+    }
+    if (action === 'vote-admin' && req.method === 'GET') return await votes.adminGet(req, res);
+    if (/^vote-(create|update|delete)$/.test(action || '') && req.method === 'POST') {
+      if (await agendaRateLimited(req)) return res.status(429).json({ error: 'Prea multe modificări. Mai încearcă peste o oră.' });
+      if (action === 'vote-create') return await votes.create(req, res);
+      if (action === 'vote-update') return await votes.update(req, res);
+      return await votes.remove(req, res);
     }
     const blogSession = action === 'session' && req.method === 'GET' && ENV === 'production' && isBlog(req);
     if (!isAuthed(req) && !blogSession) return res.status(401).json({ error: 'Neautentificat.' });

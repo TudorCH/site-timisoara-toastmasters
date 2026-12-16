@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#004165" />
+  <title>Vot | Timișoara Toastmasters</title>
+  <link rel="icon" type="image/webp" href="/logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" />
+  <style>
+    :root { --navy: #004165; --maroon: #772432; --gold: #F2DF74; --ink: #0f1c26; --muted: #5b6874; --line: rgba(0,65,101,.14); --good: #15803d; color-scheme: light; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; }
+    body { background: #f4f6f9; color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+    button { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    header { background: linear-gradient(155deg, #002d47 0%, #004165 45%, #0b6198 100%); color: #fff; padding: 22px 20px 26px; padding-top: max(22px, env(safe-area-inset-top)); }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .brand img { width: 30px; height: 30px; }
+    .kicker { margin-top: 18px; font-size: 13px; color: var(--gold); font-weight: 600; }
+    h1 { margin: 4px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800; }
+    main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 14px; align-content: start; }
+    .hint { color: var(--muted); font-size: 14.5px; margin: 0; }
+    .list { display: grid; gap: 10px; }
+    .opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px 16px; min-height: 62px; background: #fff; border: 2px solid var(--line); border-radius: 16px; cursor: pointer; font-size: 18px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,45,71,.06); transition: border-color .15s, background .15s, transform .1s; }
+    .opt:active { transform: scale(.985); }
+    .opt .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #b9c4ce; display: grid; place-items: center; }
+    .opt[aria-checked="true"] { border-color: var(--navy); background: #eaf2f8; }
+    .opt[aria-checked="true"] .dot { border-color: var(--navy); background: var(--navy); }
+    .opt[aria-checked="true"] .dot::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+    .opt .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .send { width: 100%; padding: 16px; border: 0; border-radius: 16px; background: var(--navy); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+    .send:disabled { background: #b9c4ce; cursor: default; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 20px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+    .panel .big { font-size: 44px; line-height: 1; }
+    .panel b.who { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; color: var(--navy); line-height: 1.2; }
+    .ok { color: var(--good); font-weight: 700; }
+    .linkbtn { border: 0; background: none; color: var(--navy); text-decoration: underline; font-weight: 600; cursor: pointer; padding: 6px; }
+    .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #dbe3ea; border-top-color: var(--navy); animation: s 1s linear infinite; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    .err { color: #b91c1c; font-size: 14.5px; margin: 0; text-align: center; }
+    footer { height: 6px; background: linear-gradient(90deg, #004165 0 70%, #772432 70% 100%); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/logo.webp" alt="" />Timișoara Toastmasters</div>
+  <div class="kicker" id="kicker"></div>
+  <h1 id="title">&nbsp;</h1>
+</header>
+<main id="main" aria-live="polite"><div class="panel"><div class="spin" role="status" aria-label="Se încarcă"></div></div></main>
+<footer></footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var T = {
+    ro: { kicker: 'Votează', pick: 'Apasă pe numele celui care ți-a plăcut cel mai mult, apoi pe „Trimite votul”.', send: 'Trimite votul', change: 'Schimbă votul',
+      thanks: 'Mulțumim, ai votat!', you: 'Votul tău', canChange: 'Îl poți schimba până se închide votul.', changeBtn: 'Schimbă votul',
+      wait: 'Votul începe în curând', waitSub: 'Lasă pagina deschisă: lista apare singură când se deschide votul.',
+      closed: 'Votul s-a încheiat', closedSub: 'Câștigătorul se anunță în sală.', winner: 'Câștigătorul', winners: 'Câștigătorii', congrats: 'Felicitări!',
+      notFound: 'Votul nu există sau a fost șters.', notOpen: 'Votul nu mai e deschis.', tooMany: 'Prea multe voturi din această rețea. Încearcă de pe datele mobile.',
+      net: 'Nu am putut trimite votul. Verifică internetul și încearcă din nou.', badCand: 'Lista s-a schimbat. Alege din nou.', sending: 'Se trimite…', months: ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'] },
+    en: { kicker: 'Vote', pick: 'Tap the name of the speaker you liked most, then “Send my vote”.', send: 'Send my vote', change: 'Change my vote',
+      thanks: 'Thank you for voting!', you: 'Your vote', canChange: 'You can change it until voting closes.', changeBtn: 'Change my vote',
+      wait: 'Voting opens soon', waitSub: 'Keep this page open: the list appears on its own when voting opens.',
+      closed: 'Voting has closed', closedSub: 'The winner will be announced in the room.', winner: 'The winner', winners: 'The winners', congrats: 'Congratulations!',
+      notFound: 'This vote doesn\'t exist or was deleted.', notOpen: 'Voting is no longer open.', tooMany: 'Too many votes from this network. Try on mobile data.',
+      net: 'Couldn\'t send your vote. Check your connection and try again.', badCand: 'The list changed. Please choose again.', sending: 'Sending…', months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] }
+  };
+  var id = (location.pathname.match(/\/v\/([a-z2-9]{6})\/?$/) || [])[1] || new URLSearchParams(location.search).get('id') || '';
+  // A device id, kept also here in case the browser drops the cookie
+  var dev = '';
+  try { dev = localStorage.getItem('tm_voter') || ''; if (!/^[a-f0-9]{32}$/.test(dev)) { dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('tm_voter', dev); } } catch (e) {}
+
+  var v = null, t = T.ro, choice = null, editing = false, timer = null, sending = false;
+
+  function load() {
+    clearTimeout(timer);
+    return fetch('/api/admin?action=vote&id=' + encodeURIComponent(id) + '&d=' + dev, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { if (x.j.error === 'not_found') return notFound(); throw new Error(); }
+        var first = !v; v = x.j; t = T[v.lang] || T.ro;
+        document.documentElement.lang = v.lang;
+        if (first || choice === null) choice = v.mine;
+        render();
+      })
+      .catch(function () { if (!v) $('main').innerHTML = '<p class="err">' + t.net + '</p>'; })
+      .then(function () { if (v) schedule(); });
+  }
+  function schedule() {
+    clearTimeout(timer);
+    // Waiting for the vote to open, or for the winner: poll; while choosing, slowly (new speakers)
+    var ms = v.status === 'draft' || v.status === 'closed' ? 3000 : v.status === 'open' ? 6000 : 0;
+    if (ms) timer = setTimeout(function () { if (document.hidden || sending) schedule(); else load(); }, ms);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && v) load(); });
+
+  function notFound() { $('title').textContent = ''; $('main').innerHTML = '<div class="panel"><div class="big">🤔</div><p class="hint">' + t.notFound + '</p></div>'; }
+
+  function header() {
+    var p = v.date.split('-');
+    $('kicker').textContent = t.kicker + ' · ' + (+p[2]) + ' ' + t.months[+p[1] - 1] + ' ' + p[0];
+    $('title').textContent = v.title;
+    document.title = v.title + ' | Timișoara Toastmasters';
+  }
+  function render(err) {
+    header();
+    var m = $('main');
+    if (!(v.status === 'open' && (!v.mine || editing))) m.removeAttribute('data-sig');
+    if (v.status === 'draft') { m.innerHTML = '<div class="panel"><div class="spin"></div><b class="who">' + t.wait + '</b><p class="hint">' + t.waitSub + '</p></div>'; return; }
+    if (v.status === 'closed') { m.innerHTML = '<div class="panel"><div class="big">🗳️</div><b class="who">' + t.closed + '</b><p class="hint">' + t.closedSub + '</p>' + mineLine() + '</div>'; return; }
+    if (v.status === 'revealed') {
+      var w = v.winners || [];
+      m.innerHTML = '<div class="panel"><div class="big">🏆</div><p class="hint">' + (w.length > 1 ? t.winners : t.winner) + '</p><b class="who">' + w.map(esc).join('<br>') + '</b><p class="ok">' + t.congrats + '</p></div>';
+      return;
+    }
+    // Open
+    if (v.mine && !editing) {
+      m.innerHTML = '<div class="panel"><div class="big">✅</div><p class="ok">' + t.thanks + '</p><p class="hint">' + t.you + ':</p><b class="who">' + esc(nameOf(v.mine)) + '</b><p class="hint">' + t.canChange + '</p><button class="linkbtn" type="button" id="edit">' + t.changeBtn + '</button></div>';
+      $('edit').onclick = function () { editing = true; choice = v.mine; render(); };
+      return;
+    }
+    // Keep the radios still while polling: rebuild only when the list changed
+    var sig = JSON.stringify(v.candidates) + '|' + choice;
+    if (m.getAttribute('data-sig') === sig && !err) return;
+    m.setAttribute('data-sig', sig);
+    m.innerHTML = '<p class="hint">' + t.pick + '</p><div class="list" role="radiogroup">' + v.candidates.map(function (c) {
+      return '<button class="opt" type="button" role="radio" aria-checked="' + (c.id === choice) + '" data-c="' + esc(c.id) + '"><span class="dot"></span><span class="nm">' + esc(c.name) + '</span></button>';
+    }).join('') + '</div><button class="send" type="button" id="send"' + (choice && nameOf(choice) ? '' : ' disabled') + '>' + (v.mine ? t.change : t.send) + '</button>' + (err ? '<p class="err">' + err + '</p>' : '');
+    m.querySelector('.list').onclick = function (e) {
+      var b = e.target.closest('[data-c]'); if (!b) return;
+      choice = b.getAttribute('data-c');
+      m.querySelectorAll('.opt').forEach(function (o) { o.setAttribute('aria-checked', String(o === b)); });
+      $('send').disabled = false; m.setAttribute('data-sig', JSON.stringify(v.candidates) + '|' + choice);
+    };
+    $('send').onclick = send;
+  }
+  function nameOf(cid) { var c = (v.candidates || []).filter(function (x) { return x.id === cid; })[0]; return c ? c.name : ''; }
+  function mineLine() { return v.mine && nameOf(v.mine) ? '<p class="hint">' + t.you + ': <b>' + esc(nameOf(v.mine)) + '</b></p>' : ''; }
+
+  function send() {
+    if (!choice || sending) return;
+    sending = true; $('send').disabled = true; $('send').textContent = t.sending;
+    fetch('/api/admin?action=vote-cast', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, c: choice, d: dev }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        sending = false;
+        if (x.ok) { v.mine = x.j.mine; editing = false; if (navigator.vibrate) navigator.vibrate(30); render(); return; }
+        if (x.j.error === 'not_open') { load(); return; }
+        if (x.j.error === 'not_found') return notFound();
+        if (x.j.error === 'bad_candidate') { choice = null; load().then(function () { render(t.badCand); }); return; }
+        render(x.j.error === 'too_many' ? t.tooMany : t.net);
+      }, function () { sending = false; render(t.net); });
+  }
+
+  if (!/^[a-z2-9]{6}$/.test(id)) notFound(); else load();
+})();
+</script>
+</body>
+</html>
