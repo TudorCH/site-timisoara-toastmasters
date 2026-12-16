@@ -3,9 +3,9 @@
 // there is one; these are the defaults for a fresh start.
 window.TM_CLUB = {
   members: [
-    'Adriana Stamatin', 'Anca Bac', 'Andrada Roman', 'Andrei Hleba', 'Bianca Teliban', 'Casian Pera',
+    'Adriana Stamatin', 'Anca Bâc', 'Andrada Roman', 'Andrei Hleba', 'Bianca Teliban', 'Casian Pera',
     'Corina Thorsnes', 'Daniel Roseti', 'David Duca', 'Florin Valcu', 'George Olteanu', 'Ionuț Cornean',
-    'Isabela Boncila', 'Lavinia Borza', 'Loredana Velica', 'Lucian Corcodel', 'Mihaela Bobei', 'Mihaela Cristina',
+    'Isabela Boncilă', 'Lavinia Borza', 'Loredana Velica', 'Lucian Corcodel', 'Mihaela Bobei', 'Mihaela Cristina',
     'Nadejda Silosieva', 'Olga Lancea', 'Ovidiu Diatlov', 'Raul Nistor', 'Rebeca Peca',
     'Robert Cernea', 'Serban Blidariu', 'Sergiu Foca', 'Sergiu Spătar', 'Sorin Săliștean', 'Tudor Chiu', 'Valentin Deleanu'
   ],
@@ -18,6 +18,6 @@ window.TM_CLUB = {
   // Roster import (/admin/membri): members known in the club by another name than the one in the
   // Toastmasters export, and people to leave out. Keyed by a fingerprint of the export name, so the
   // official names are not written here: sha256('tm-name:' + nameKey(name)).slice(0, 16).
-  importAliases: { 'ae5dc78f1527267e': 'Rebeca Peca', '733a05654d0b23b9': 'Bianca Teliban', '2a1cf8bcd18b7177': 'Anca Bac', '370580068bd90b85': 'Andrada Roman', '2c0fc6b9e3a460ed': 'Mihaela Cristina' },
+  importAliases: { 'ae5dc78f1527267e': 'Rebeca Peca', '733a05654d0b23b9': 'Bianca Teliban', '2a1cf8bcd18b7177': 'Anca Bâc', '370580068bd90b85': 'Andrada Roman', '2c0fc6b9e3a460ed': 'Mihaela Cristina' },
   importExclude: ['624fc98130d593d1', 'a007ea162b8068ee']
 };
