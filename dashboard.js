@@ -1715,6 +1715,7 @@
     if (dcpHtml) return '<div class="home">' + col([dcpHtml, tilesHtml]) + col(cards) + '</div>';
     return tilesHtml + '<div class="home home-even">' + col(cards.slice(0, 3)) + col(cards.slice(3)) + '</div>';
   }
+  var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
   function heroStatus(next) {
     if (!next) return 'Nicio ședință programată deocamdată.';
     var d = new Date(next.date + 'T12:00:00'), when = d.getDate() + ' ' + MONTHS[d.getMonth()];
@@ -1726,8 +1727,8 @@
     var pos = ws ? (ws.pos || 'pres') : '';
     var mp = ws ? mandateProgress() : null;
     var prep = PREP[pos] || ['#formulare', 'Formulare roluri'];
-    var nextCard = next ? '<div class="hero-card"><small>Următoarea ședință</small><b>' + esc(fmtShort(next.date)) + ' · 19:30</b>' +
-      '<span class="muted small">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Agenda e completă') + '</span>' +
+    var nextCard = next ? '<div class="hero-card"><small>Următoarea ședință</small><b>' + esc(cap(fmtDate(next.date, true))) + '</b>' +
+      '<span class="muted small">De la ora 19:30 · ' + (next.open ? (next.open === 1 ? 'un rol liber' : next.open + ' roluri libere') + ' din ' + next.slots.length : 'toate rolurile sunt ocupate') + '</span>' +
       '<span class="row" style="gap:6px;margin-top:6px"><a class="btn btn-gold btn-xs" href="' + (officer() ? '/admin/agenda' : '#roluri') + '">Agenda</a><a class="btn btn-ghost btn-xs" href="' + prep[0] + '">' + (pos ? 'Pregătire' : 'Ia un rol') + '</a></span></div>' : '';
     var third = '';
     // Obiectivele mandatului (Club Success Plan) țin de Președinte, ca DCP-ul
