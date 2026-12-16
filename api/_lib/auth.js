@@ -18,6 +18,13 @@ function isAuthed(req) {
   if (!m || !process.env.ADMIN_PASSWORD) return false;
   return Number(m[1]) > Date.now() && safeEqual(sign(m[1]), `${m[1]}.${m[2]}`);
 }
+// Blog editor (/admin, /api/gh): on the live site only the blog admin (BLOG_SHA256 in dash.js) gets the tm_blog cookie.
+const signBlog = exp => `${exp}.${hmac(signingKey(), 'blog:' + exp)}`;
+function isBlog(req) {
+  const m = /(?:^|;\s*)tm_blog=([0-9]+)\.([a-f0-9]{64})/.exec(req.headers.cookie || '');
+  if (!m || !process.env.ADMIN_PASSWORD) return false;
+  return Number(m[1]) > Date.now() && safeEqual(signBlog(m[1]), `${m[1]}.${m[2]}`);
+}
 const sameOrigin = req => {
   const o = req.headers.origin;
   try { return !o || new URL(o).host === (req.headers['x-forwarded-host'] || req.headers.host); } catch { return false; }
@@ -27,4 +34,4 @@ const parseBody = req => {
   return req.body || {};
 };
 
-module.exports = { sign, safeEqual, isAuthed, sameOrigin, parseBody };
+module.exports = { sign, signBlog, safeEqual, isAuthed, isBlog, sameOrigin, parseBody };

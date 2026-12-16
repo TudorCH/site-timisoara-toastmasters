@@ -4,7 +4,7 @@
 // Contents read/write) on its way to api.github.com.
 //   /api/gh/<github path>  ->  https://api.github.com/<github path>   (rewrite in vercel.json)
 // Only /user and this repository's paths are allowed, and the editor can only write to the blog's branch.
-const { isAuthed, sameOrigin } = require('./_lib/auth');
+const { isAuthed, isBlog, sameOrigin } = require('./_lib/auth');
 
 const REPO = 'TudorCH/site-timisoara-toastmasters';
 const API = 'https://api.github.com';
@@ -35,6 +35,8 @@ module.exports = async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex');
   if (WRITE.has(req.method) && !sameOrigin(req)) return res.status(403).json({ message: 'Origine invalidă.' });
   if (!isAuthed(req)) return res.status(401).json({ message: 'Neautentificat. Intră cu parola de board.' });
+  // On the live site the articles are edited only by the blog admin (tm_blog cookie, set by MyToast)
+  if (process.env.VERCEL_ENV === 'production' && !isBlog(req)) return res.status(403).json({ message: 'Editorul de articole e deschis doar administratorului blogului.' });
   const token = process.env.GITHUB_CMS_TOKEN;
   if (!token) return res.status(503).json({ message: 'Lipsește GITHUB_CMS_TOKEN în Vercel.' });
 

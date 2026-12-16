@@ -58,7 +58,7 @@
 // taken here shows up in the agenda maker at once. Phone numbers are never stored.
 const crypto = require('crypto');
 const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('./_lib/store');
-const { sign: signBoard, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
+const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
 const { sendMail, reminderPlan } = require('./_lib/reminders');
 const SH = require('./_lib/sheet');
 
@@ -111,7 +111,8 @@ function readSession(req) {
   if (ENV !== 'production' && isBoard(req)) return { name: 'Board', role: 'admin', via: 'password' };
   return null;
 }
-function setSession(res, s, withBoard) {
+const blogCookie = () => `tm_blog=${signBlog(Date.now() + BOARD_DAYS * 86400000)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`;
+function setSession(res, s, withBoard, withBlog) {
   const exp = Date.now() + SESSION_DAYS * 86400000;
   const cookies = [`${COOKIE}=${signSession(Object.assign({}, s, { exp }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`];
   // Site admins (SITE_ADMIN_SHA256) also get the board cookie: /admin, /admin/stats and /admin/membri open without a password.
@@ -119,6 +120,8 @@ function setSession(res, s, withBoard) {
     const bexp = Date.now() + BOARD_DAYS * 86400000;
     cookies.push(`tm_admin=${signBoard(bexp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`);
   }
+  // The blog editor (articles) is only for the blog admin
+  if (withBoard && withBlog) cookies.push(blogCookie());
   res.setHeader('Set-Cookie', cookies);
 }
 const isOfficer = (s) => s && (s.role === 'admin' || s.role === 'ofiter');
@@ -137,6 +140,9 @@ async function roster() {
 const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', 'ad0d01e824973f6ee870498107af6a19017570be466e44e824692e66a6c57592'];
 const isSiteAdmin = (m) => (m.emails || []).some((e) => SITE_ADMIN_SHA256.includes(sha256(String(e).toLowerCase())));
 const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu (site)
+// The blog editor (articles in /admin, the "Articole blog" tool in MyToast) is only for Tudor.
+const BLOG_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];
+const isBlogAdmin = (m) => !!m && (m.emails || []).some((e) => BLOG_SHA256.includes(sha256(String(e).toLowerCase())));
 function roleOf(member, officers) {
   const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   const mine = (member.emails || []).map((e) => String(e).toLowerCase());
@@ -207,7 +213,7 @@ async function verifyCode(req, res) {
   if (!m) return res.status(401).json({ error: 'Nu te mai găsim în lista clubului.' });
   const role = roleOf(m, officers);
   const board = isSiteAdmin(m);
-  setSession(res, Object.assign({ id: m.id, name: m.name, role }, board ? { board: true } : {}), board);
+  setSession(res, Object.assign({ id: m.id, name: m.name, role }, board ? { board: true } : {}), board, isBlogAdmin(m));
   return res.status(200).json({ ok: true, name: m.name, role });
 }
 const devToken = () => process.env.DEV_ACCESS_TOKEN || hmac(secret(), 'tm-dash-dev-link').slice(0, 40);
@@ -1028,7 +1034,7 @@ module.exports = async function handler(req, res) {
     if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
     if (action === 'verify' && req.method === 'POST') return await verifyCode(req, res);
     if (action === 'logout' && req.method === 'POST') {
-      res.setHeader('Set-Cookie', [`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`, 'tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);
+      res.setHeader('Set-Cookie', [`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`, 'tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0', 'tm_blog=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);
       return res.status(200).json({ ok: true });
     }
 
@@ -1043,7 +1049,10 @@ module.exports = async function handler(req, res) {
         people = members.filter((m) => m.id && m.name).map((m) => ({ id: m.id, name: m.name, role: roleOf(m, officers), pos: posOf(m, officers) }))
           .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
       }
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board: !!(s.board || s.via === 'password'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
+      // Blog admin: the editor's cookie is renewed here too, so an older session gets it without signing in again
+      const blog = !!(ro && s.id && isBlogAdmin(ro.members.find((x) => x.id === s.id)));
+      if (blog) res.setHeader('Set-Cookie', blogCookie());
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board: !!(s.board || s.via === 'password'), blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });

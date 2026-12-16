@@ -7,7 +7,7 @@ cover: https://i.ytimg.com/vi/ti_1SrL4Y0A/maxresdefault.jpg
 excerpt: "Structură, storytelling și vulnerabilitate: cum lecțiile exersate săptămână de săptămână la club au ajuns într-un videoclip personal care a depășit 100.000 de vizualizări în 24 de ore."
 title_en: "Beyond the Stage: When Toastmasters Lessons Come to Life"
 excerpt_en: "Structure, storytelling and vulnerability: how the lessons practiced week after week at the club shaped a personal video that passed 100,000 views in 24 hours."
-featured: true
+featured: false
 draft: false
 ---
 

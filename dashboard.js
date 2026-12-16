@@ -54,6 +54,7 @@
   // Badges are printed by the Sergeant at Arms; admins keep access
   // Site admins (Tudor, Robert) also manage the site: blog, statistics, member import
   var siteAdmin = function () { return !!(realMe && realMe.board) && !viewAs; };
+  var blogAdmin = function () { return !!(realMe && realMe.blog) && !viewAs; };   // editorul de articole: doar Tudor
   var canBadges = function () { return role() === 'admin' || posNow() === 'saa'; };
   // Diplomas belong to the President, VPE and VPM (and to admins signed in without a position, e.g. the board password)
   var DIPLOMA_POS = ['pres', 'vpe', 'vpm'];
@@ -178,6 +179,7 @@
     badge: 'M4 5h16v14H4zM8 10h8M8 14h5',
     word: 'M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM8 7h8M8 11h6',
     stats: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+    blog: 'M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z',
     ext: 'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3',
     path2: 'M12 20l-7-7 3-3 4 4 8-8 3 3z',
     grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -231,6 +233,7 @@
     var tools = '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + '<span>Ecusoane</span></a>' : '') +
       (siteAdmin() ? '<a href="/admin/stats">' + svg('stats') + '<span>Administrare site</span></a>' : '') +
+      (blogAdmin() ? '<a href="/admin">' + svg('blog') + '<span>Articole blog</span></a>' : '') +
       '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
     $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
       (realMe && realMe.role === 'admin' ? '<label class="lbl sheet-va">Vezi ca<select class="in" id="sh-va">' + $('sel-viewas').innerHTML + '</select></label>' : '') +
@@ -502,6 +505,7 @@
       var tools = [['/admin/agenda', 'agenda', 'Agenda maker'], ['/admin/cuvant', 'word', 'Cuvântul serii']];
       if (canBadges()) tools.push(['/admin/ecusoane', 'badge', 'Ecusoane']);
       if (siteAdmin()) tools.push(['/admin/stats', 'stats', 'Administrare site']);
+      if (blogAdmin()) tools.push(['/admin', 'blog', 'Articole blog']);
       if (canDiplomas()) tools.push(['#diplome', 'dip', 'Diplome']);
       tools.push(['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 1]);
       if (role() === 'admin') tools.push(['/admin/stats', 'stats', 'Statistici site']);

@@ -16,7 +16,7 @@
 //   POST ?action=word-delete { date }
 // Needs ADMIN_PASSWORD in Vercel; stats need the Upstash Redis integration (see _lib/store.js).
 const { configured, pipeline, k, day, hmac, secret, clientIp, envNames, ENV } = require('./_lib/store');
-const { sign, safeEqual, isAuthed, sameOrigin, parseBody } = require('./_lib/auth');
+const { sign, safeEqual, isAuthed, isBlog, sameOrigin, parseBody } = require('./_lib/auth');
 
 const COOKIE = 'tm_admin';
 const SESSION_DAYS = 7;
@@ -256,7 +256,8 @@ module.exports = async function handler(req, res) {
       return await agendaSettings(req, res);
     }
     if (!isAuthed(req)) return res.status(401).json({ error: 'Neautentificat.' });
-    if (action === 'session' && req.method === 'GET') return res.status(200).json({ ok: true });
+    // blog: may open the articles editor; branch: where the editor commits (main on the live site, dev on previews)
+    if (action === 'session' && req.method === 'GET') return res.status(200).json({ ok: true, blog: ENV !== 'production' || isBlog(req), branch: process.env.CMS_BRANCH || (ENV === 'production' ? 'main' : 'dev') });
     if (action === 'stats' && req.method === 'GET') return await stats(req, res);
     if (action === 'delete' && req.method === 'POST') return await remove(req, res);
     return res.status(400).json({ error: 'Acțiune necunoscută.' });

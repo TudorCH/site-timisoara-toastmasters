@@ -5,7 +5,7 @@ category: club
 author: "Sergiu Foca"
 cover: /Images/blog/sergiu1.jpg
 excerpt: "Vrei să vorbești mai bine în public și ai auzit din întâmplare de Toastmasters? Citește în continuare și află de ce merită să vii la una dintre ședințele noastre gratuite de vorbit în public."
-featured: false
+featured: true
 draft: false
 ---
 

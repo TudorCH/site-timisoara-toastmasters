@@ -58,7 +58,10 @@
       return fetch('/api/admin?action=' + action, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}))
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Eroare ' + r.status); e.status = r.status; throw e; } return j; }); });
     }
-    function startCms() {
+    var branch = 'dev';
+    function startCms(j) {
+      if (j && j.blog === false) return noBlog();
+      if (j && j.branch) branch = j.branch;
       if (started) return; started = true;
       gate.hidden = true;
       // A stand-in token: the proxy ignores it and uses the board session instead, so Decap skips its GitHub login screen
@@ -66,7 +69,7 @@
       var s = document.createElement('script');
       s.src = 'https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js';
       s.onload = function () {
-        CMS.init({ config: { backend: { name: 'github', api_root: location.origin + '/api/gh', base_url: location.origin } } });
+        CMS.init({ config: { backend: { name: 'github', branch: branch, api_root: location.origin + '/api/gh', base_url: location.origin } } });
         // "Log out" in Decap clears its session: end the board session too and go back to the password form
         setInterval(function () {
           var has = null; try { has = localStorage.getItem(KEY); } catch (e) {}
@@ -75,13 +78,19 @@
       };
       document.body.appendChild(s);
     }
+    // Signed in, but the articles editor is only for the blog admin
+    function noBlog() {
+      gate.hidden = false;
+      var f = document.getElementById('gate-form'); f.hidden = true;
+      var p = gate.querySelector('.card > p'); if (p) p.textContent = 'Editorul de articole e deschis doar administratorului blogului.';
+    }
     function showGate() { gate.hidden = false; try { localStorage.removeItem(KEY); } catch (e) {} document.getElementById('pw').focus(); }
     document.getElementById('gate-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = document.getElementById('go'), err = document.getElementById('err');
       btn.disabled = true; err.textContent = '';
       api('login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('pw').value }) })
-        .then(startCms, function (x) { err.textContent = x.message; })
+        .then(function () { return api('session'); }).then(startCms, function (x) { err.textContent = x.message; })
         .then(function () { btn.disabled = false; });
     });
     api('session').then(startCms, showGate);
