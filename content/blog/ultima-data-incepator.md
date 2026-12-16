@@ -4,6 +4,7 @@ date: 2026-12-15
 order: 4
 category: povesti
 author: "Bianca Teliban"
+cover: Bianca4_smvds1
 excerpt: "La 36 de ani, stand-up comedy, Table Topics și cât de repede decidem, ca adulți, că nu suntem făcuți pentru ceva."
 featured: false
 draft: false

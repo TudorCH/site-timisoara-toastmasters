@@ -4,6 +4,7 @@ date: 2026-12-15
 order: 3
 category: povesti
 author: "Bianca Teliban"
+cover: Bianca3_tzw5zc
 excerpt: "Despre cinci-șapte minute de discurs, pauzele din stand-up și ce înseamnă să fii cu adevărat atent la omul care vorbește."
 featured: false
 draft: false
