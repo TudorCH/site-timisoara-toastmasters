@@ -510,7 +510,7 @@
         return '<section class="card meet' + (MEET_OPEN[m.date] === false || (MEET_OPEN[m.date] === undefined && mi > 0 && phone()) ? ' shut' : '') + '" data-meetd="' + m.date + '"><div class="meet-head" role="button" tabindex="0"><h2>' + esc(phone() ? fmtShort(m.date) : fmtDate(m.date, true)) + '</h2><div class="row">' +
           '<span class="pill lang">' + (m.lang === 'en' ? 'în engleză' : 'în română') + '</span>' +
           (m.waiting ? '<span class="pill wait">' + m.waiting + ' în așteptare</span>' : '') +
-          '<span class="pill ' + (m.open ? 'gold' : 'good') + '">' + (m.open ? m.open + ' libere' : 'complet') + '</span>' +
+          (function () { var rc = roleCount(m); return '<span class="pill ' + (rc.free ? 'gold' : 'good') + '">' + (rc.free ? rc.free + '/' + rc.total + ' libere' : 'complet') + '</span>'; })() +
           (rv && m.waiting > 1 ? '<button class="btn btn-ghost btn-xs" data-approve-all="' + m.date + '">Aprobă tot</button>' : '') + '</div></div>' +
           '<div class="slots">' + m.slots.map(function (s) {
             var p = s.pending;
@@ -1715,20 +1715,33 @@
     if (dcpHtml) return '<div class="home">' + col([dcpHtml, tilesHtml]) + col(cards) + '</div>';
     return tilesHtml + '<div class="home home-even">' + col(cards.slice(0, 3)) + col(cards.slice(3)) + '</div>';
   }
+  // Roluri libere „adevărate”: discursurile nu se numără (nu le iei ca pe un rol), iar evaluatorul
+  // unui discurs se numără doar când discursul are vorbitor. 6 roluri + 2 discursuri = 8 roluri.
+  function roleCount(m) {
+    var taken = function (x) { return !!(x && (x.name || (x.pending && !x.pending.remove))); };
+    var by = {}; (m.slots || []).forEach(function (x) { by[x.slot] = x; });
+    var list = (m.slots || []).filter(function (x) {
+      if (/\.speaker$/.test(x.slot)) return false;
+      var ev = /^speeches\.(\d+)\.evaluator$/.exec(x.slot);
+      return !ev || taken(by['speeches.' + ev[1] + '.speaker']);
+    });
+    return { free: list.filter(function (x) { return !taken(x); }).length, total: list.length };
+  }
   var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
   function heroStatus(next) {
     if (!next) return 'Nicio ședință programată deocamdată.';
     var d = new Date(next.date + 'T12:00:00'), when = d.getDate() + ' ' + MONTHS[d.getMonth()];
     if (next.mine.length) return 'Pe ' + when + ' ești ' + esc(next.mine.join(' și ')) + '.';
-    if (next.open) return 'Pe ' + when + ' ' + (next.open === 1 ? 'mai e un rol liber.' : 'mai sunt ' + next.open + ' roluri libere.');
+    var rc = roleCount(next);
+    if (rc.free) return 'Pe ' + when + ' ' + (rc.free === 1 ? 'mai e un rol liber.' : 'mai sunt ' + rc.free + ' roluri libere.');
     return 'Toate rolurile pentru ' + when + ' sunt ocupate.';
   }
   function heroHtml(h, first, next, ws) {
     var pos = ws ? (ws.pos || 'pres') : '';
     var mp = ws ? mandateProgress() : null;
     var prep = PREP[pos] || ['#formulare', 'Formulare roluri'];
-    var nextCard = next ? '<div class="hero-card"><small>Următoarea ședință</small><b>' + esc(cap(fmtDate(next.date, true))) + '</b>' +
-      '<span class="muted small">De la ora 19:30 · ' + (next.open ? (next.open === 1 ? 'un rol liber' : next.open + ' roluri libere') + ' din ' + next.slots.length : 'toate rolurile sunt ocupate') + '</span>' +
+    var nextCard = next ? '<div class="hero-card"><div class="hc-head"><small>Următoarea ședință</small>' + (function () { var rc = roleCount(next); return '<span class="pill' + (rc.free ? ' gold' : ' good') + '">' + (rc.free ? rc.free + '/' + rc.total + ' roluri libere' : 'roluri complete') + '</span>'; })() + '</div><b>' + esc(cap(fmtDate(next.date, true))) + '</b>' +
+      '<span class="muted small">De la ora 19:30</span>' +
       '<span class="row" style="gap:6px;margin-top:6px"><a class="btn btn-gold btn-xs" href="' + (officer() ? '/admin/agenda' : '#roluri') + '">Agenda</a><a class="btn btn-ghost btn-xs" href="' + prep[0] + '">' + (pos ? 'Pregătire' : 'Ia un rol') + '</a></span></div>' : '';
     var third = '';
     // Obiectivele mandatului (Club Success Plan) țin de Președinte, ca DCP-ul
