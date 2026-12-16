@@ -1736,9 +1736,15 @@
       var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0], path = PM.my.path || (club ? club.name : ''), lvl = PM.my.level || (club ? club.completed : 0);
       third = '<div class="hero-card"><small>Parcursul meu educațional</small><b>' + esc(path || 'Alege path-ul') + '</b><div class="lvl">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</div><span class="muted small">' + lvl + '/5 niveluri · <a href="#parcurs">continuă</a></span></div>';
     }
-    // Cifra mare din dreapta (vizibilă doar în stilul Sticlă): rolurile făcute de tine
-    var rsMine = h.roleStats && h.roleStats.mine;
-    var big = rsMine ? '<div class="hero-big"><small>Roluri făcute</small><b>' + rsMine.roles + '</b></div>' : '';
+    // Cifra mare din dreapta (vizibilă doar în stilul Sticlă): câte zile mai sunt până la ședință.
+    // Rolurile și discursurile nu apar aici, sunt deja în „Rolurile mele” și „Activitatea mea”.
+    var big = '';
+    if (next) {
+      var days = Math.round((new Date(next.date + 'T12:00:00') - new Date(todayYmd() + 'T12:00:00')) / 864e5);
+      big = days <= 0 ? '<div class="hero-big"><b>Azi</b><small>e ședință</small></div>'
+        : days === 1 ? '<div class="hero-big"><b>Mâine</b><small>e ședință</small></div>'
+        : '<div class="hero-big"><b>' + days + '</b><small>zile până la ședință</small></div>';
+    }
     var hero = '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted hero-status">' + heroStatus(next) + '</p></div></div>' + big +
       '<div class="hero-cards">' + nextCard + third + '</div></section>';
     var mine = '';
