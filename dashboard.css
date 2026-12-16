@@ -737,3 +737,10 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 .my-actions { flex-wrap: nowrap; }
 @media (max-width: 900px) { .my-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .my-actions .btn { min-height: 40px; } }
 .basecamp-btn { width: 100%; min-height: 48px; margin-top: 4px; font-size: 15px; }
+
+/* Sign-in: everything centred (logo above the name, title, label, field, buttons, messages) */
+.login-card { text-align: center; }
+.login-card .brand { flex-direction: column; gap: 8px; }
+.login-card .brand img { width: 52px; height: 52px; }
+.login-card .in { text-align: center; }
+.login-card .in-code { padding-left: calc(12px + .4em); }   /* letter-spacing trails the last digit */
