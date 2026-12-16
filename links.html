@@ -179,8 +179,27 @@
     /* Blue only where white glass sits: behind the header at the top and behind the map bar, socials and
        footer at the bottom; white in between. The stops follow the real positions (set by the script at the end). */
     html { background: #004165; }
-    body { background: linear-gradient(180deg, #004165 0, #3d86c6 var(--g-head, 100px), #e8f1f9 calc(var(--g-head, 100px) + 34px), #ffffff calc(var(--g-head, 100px) + 70px),
-      #ffffff calc(var(--g-bar, 640px) - 150px), #d3e5f5 var(--g-bar, 640px), #4f93cf var(--g-soc, 720px), #004165 100%); }
+    body { background: linear-gradient(180deg,
+      #004165 0,
+      #1f6aa8 calc(var(--g-head, 100px) * .55),
+      #3d86c6 calc(var(--g-head, 100px) * .85),
+      #4f93cf calc(var(--g-head, 100px) * 1.00 + var(--g-bar, 640px) * 0.00),
+      #6ea6da calc(var(--g-head, 100px) * 0.92 + var(--g-bar, 640px) * 0.08),
+      #8fbbe5 calc(var(--g-head, 100px) * 0.84 + var(--g-bar, 640px) * 0.16),
+      #b0d0ee calc(var(--g-head, 100px) * 0.75 + var(--g-bar, 640px) * 0.25),
+      #d0e4f6 calc(var(--g-head, 100px) * 0.66 + var(--g-bar, 640px) * 0.34),
+      #eaf3fb calc(var(--g-head, 100px) * 0.58 + var(--g-bar, 640px) * 0.42),
+      #ffffff calc(var(--g-head, 100px) * 0.52 + var(--g-bar, 640px) * 0.48),
+      #ffffff calc(var(--g-head, 100px) * 0.48 + var(--g-bar, 640px) * 0.52),
+      #eaf3fb calc(var(--g-head, 100px) * 0.42 + var(--g-bar, 640px) * 0.58),
+      #d0e4f6 calc(var(--g-head, 100px) * 0.34 + var(--g-bar, 640px) * 0.66),
+      #b0d0ee calc(var(--g-head, 100px) * 0.25 + var(--g-bar, 640px) * 0.75),
+      #8fbbe5 calc(var(--g-head, 100px) * 0.16 + var(--g-bar, 640px) * 0.84),
+      #6ea6da calc(var(--g-head, 100px) * 0.08 + var(--g-bar, 640px) * 0.92),
+      #4f93cf calc(var(--g-head, 100px) * 0.00 + var(--g-bar, 640px) * 1.00),
+      #3d86c6 calc(var(--g-soc, 720px) + 30px),
+      #1f6aa8 calc(var(--g-soc, 720px) + 110px),
+      #004165 100%); }
     .glow { display: none; }   /* a clean white-to-blue run, no loose blobs */
     body { color: var(--text); }
     .glow { opacity: .9; }
