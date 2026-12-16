@@ -814,8 +814,8 @@ function cleanBoard(b) {
 const DEFAULT_FORMS = {
   theme: 'navy',
   roles: { timer: true, ah: true, gram: true, eval: true, tt: true, vote: true, ge: true },
-  // role: the Ah-counter, Timer and GE reports (3 min), gram: the grammarian's (5 min), as on the club's timer sheet
-  timer: { speech: [5, 6, 7], tt: [1, 1.5, 2], eval: [2, 2.5, 3], ice: [4, 5, 6], role: [2, 2.5, 3], gram: [4, 4.5, 5] },
+  // role: the Ah-counter, Timer and GE reports (3 min), gram: the grammarian's (6 min)
+  timer: { speech: [5, 6, 7], tt: [1, 1.5, 2], eval: [2, 2.5, 3], ice: [4, 5, 6], role: [2, 2.5, 3], gram: [5, 5.5, 6] },
   fillers: ['ăăă', 'îîî', 'deci', 'practic', 'gen', 'adică', 'și așa', 'like', 'um', 'you know'],
   vote: ['Cel mai bun vorbitor', 'Cel mai bun evaluator', 'Cel mai bun Table Topic'],
 };
