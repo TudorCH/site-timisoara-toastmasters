@@ -225,7 +225,7 @@
   function openSheet() {
     var cur = (location.hash || '#home').slice(1).split('/')[0];
     var items = ROUTES.filter(allowed).map(function (r) {
-      if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid">';
+      if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid sg">';
       return '<a href="#' + r.id + (r.id === 'rol' && me.pos ? '/' + me.pos : '') + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
     }).join('');
     var tools = '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
@@ -234,7 +234,7 @@
       '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
     $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
       (realMe && realMe.role === 'admin' ? '<label class="lbl sheet-va">Vezi ca<select class="in" id="sh-va">' + $('sel-viewas').innerHTML + '</select></label>' : '') +
-      '<div class="sheet-grid">' + items + '</div><div class="sep">Unelte</div><div class="sheet-grid">' + tools + '</div>';
+      '<div class="sheet-grid sg">' + items + '</div><div class="sep">Unelte</div><div class="sheet-grid sg">' + tools + '</div>';
     if ($('sh-va')) { $('sh-va').value = $('sel-viewas').value; $('sh-va').onchange = function () { $('sel-viewas').value = this.value; $('sel-viewas').dispatchEvent(new Event('change')); closeSheet(); }; }
     $('sh-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
     $('sheet-body').querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSheet); });
@@ -432,7 +432,7 @@
       if (me.mentees > 0) short.push(['#mentor', 'mentor', 'Menteii mei', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees')]);
       short.push(officer() ? ['#rol' + (me.pos ? '/' + me.pos : ''), 'stats', me.pos ? 'MyToast ' + window.TM_ROLES.POS_SHORT[me.pos] : 'MyToast de rol', 'Secțiunile funcției tale'] : ['#parcurs', 'path2', 'Parcursul meu', 'Discursuri, obiective, cotizație']);
       short.push(officer() ? ['#membri', 'users', 'Membri', 'Lista clubului'] : ['#calendar', 'cal', 'Calendar', 'Ședințe și evenimente']);
-      var tilesHtml = '<div class="tiles tiles-compact">' + short.map(function (t) {
+      var tilesHtml = '<div class="tiles tiles-compact sg">' + short.map(function (t) {
         return (t[0] === '@tools' ? '<button type="button" class="tile" id="home-tools">' : '<a class="tile" href="' + t[0] + '">') + '<span class="ic">' + svg(t[1]) + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small>' + (t[0] === '@tools' ? '</button>' : '</a>');
       }).join('') + '</div>';
       var tools = [['/admin/agenda', 'agenda', 'Agenda maker'], ['/admin/cuvant', 'word', 'Cuvântul serii']];
@@ -441,7 +441,10 @@
       if (canDiplomas()) tools.push(['#diplome', 'dip', 'Diplome']);
       tools.push(['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 1]);
       if (role() === 'admin') tools.push(['/admin/stats', 'stats', 'Statistici site']);
-      var dcpHtml = dcpCard(h.dcp, h.members);
+      // DCP e treaba Președintelui: lui îi apare cardul întreg; ceilalți ofițeri văd doar un rând discret, membrii nimic
+      var isPres = posNow() === 'pres';
+      var dcpHtml = isPres ? dcpCard(h.dcp, h.members) : '';
+      var dcpMini = !isPres && officer() && h.dcp ? '<a class="card dcp-mini" href="#rol/pres"><span class="muted small">Progres DCP</span><b>' + h.dcp.done + '/10</b><span class="dcp-mini-bar"><i style="width:' + (h.dcp.done * 10) + '%"></i></span></a>' : '';
       var nextHtml = next ? '<div class="card next stack">' +
         '<div class="row"><span class="pill gold">Următoarea ședință</span><span class="pill">' + (next.lang === 'en' ? 'în engleză' : 'în română') + '</span>' + (next.theme ? '<span class="pill">Tema: ' + esc(next.theme) + '</span>' : '') + '</div>' +
         '<div class="date">' + esc(fmtDate(next.date, true)) + ', 19:30</div>' +
@@ -453,7 +456,7 @@
         : '<div class="empty">Niciun eveniment programat.' + (officer() ? '<br><a href="#calendar">Adaugă unul</a>' : '') + '</div>';
       var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
         : '<div class="empty">Nicio zi de naștere în următoarele 30 de zile' + (h.members ? '' : '<br>(lista de membri nu e încă importată)') + '.</div>';
-      var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(h.officers[k]) + '</span><div class="grow">' + esc(h.officers[k]) + '<div class="muted small">' + OFF_LABEL[k] + '</div></div></div>'; }).join('');
+      var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) { return '<div class="off"><span class="avatar" style="width:40px;height:40px;font-size:13px;overflow:hidden">' + face(h.officers[k]) + '</span><span class="off-t"><b>' + esc(h.officers[k]) + '</b><small>' + OFF_LABEL[k] + '</small></span></div>'; }).join('');
       var rs = h.roleStats, rsList = (rs && rs.list) || [], rsMax = rsList.length ? rsList[0].roles : 1;
       var statRow = function (x, i) {
         return '<div class="li stat-row"><span class="rank">' + (i + 1) + '</span><span class="avatar" style="width:30px;height:30px;font-size:11px;border-radius:50%;overflow:hidden">' + face(x.name) + '</span>' +
@@ -466,12 +469,12 @@
       var waitHtml = waitN ? '<section class="card review-bar"><div class="grow"><b>' + waitN + (waitN === 1 ? ' cerere de rol așteaptă' : ' cereri de roluri așteaptă') + ' aprobarea ta</b><p class="muted small">Ce aprobi intră automat în agendă.</p></div><a class="btn btn-gold" href="#roluri">Vezi cererile</a></section>' : '';
       view.innerHTML =
         heroHtml(h, first, next, officer() && rr[1]) + waitHtml +
-        '<div class="home"><div class="stack" style="gap:16px">' + dcpHtml + tilesHtml + '</div>' +
-        '<div class="stack" style="gap:16px"><div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>' +
-        '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>' +
-        '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>' +
-        '<div class="card"><h2>Cine a făcut cele mai multe roluri' + (rsList.length > 8 ? ' <button class="btn btn-ghost btn-xs" id="rs-all">Toți (' + rsList.length + ')</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>' +
-        '<div class="card"><h2>Comitetul clubului</h2><div class="list">' + offHtml + '</div></div></div></div>';
+        homeCols(dcpHtml, tilesHtml, [
+          '<div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>',
+          '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>',
+          '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>',
+          '<div class="card"><h2>Cele mai multe roluri' + (rsList.length > 8 ? ' <button class="btn btn-ghost btn-xs" id="rs-all">Toți (' + rsList.length + ')</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
+          '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
       view.querySelectorAll('.mydash [data-row]').forEach(function (b) { b.onclick = function () { location.hash = '#rol/' + b.dataset.row.split('|')[0]; }; });
       view.querySelectorAll('.mydash [data-chk]').forEach(function (c) {
         c.onchange = function () {
@@ -1704,24 +1707,39 @@
       '<p class="dcp-next">' + (nxt ? 'Mai ' + (nxt[0] - n === 1 ? 'lipsește <b>1 obiectiv</b>' : 'lipsesc <b>' + (nxt[0] - n) + ' obiective</b>') + ' până la <b>' + nxt[1] + '</b>.' : 'Toate cele trei niveluri sunt atinse.') + '</p>' +
       '<p class="muted small" style="margin:0">Pe lângă obiective: minimum 20 de membri sau +5 membri noi net la final de an. Acum: ' + members + ' membri.</p></section>';
   }
+  // Propoziția de sub salut: ce contează acum pentru tine la următoarea ședință
+  // Acasă: cu DCP (Președintele), DCP + scurtături în stânga și restul în dreapta;
+  // fără DCP, scurtăturile pe toată lățimea și cardurile împărțite egal pe două coloane
+  function homeCols(dcpHtml, tilesHtml, cards) {
+    var col = function (list) { return '<div class="stack" style="gap:16px">' + list.join('') + '</div>'; };
+    if (dcpHtml) return '<div class="home">' + col([dcpHtml, tilesHtml]) + col(cards) + '</div>';
+    return tilesHtml + '<div class="home home-even">' + col(cards.slice(0, 3)) + col(cards.slice(3)) + '</div>';
+  }
+  function heroStatus(next) {
+    if (!next) return 'Nicio ședință programată deocamdată.';
+    var d = new Date(next.date + 'T12:00:00'), when = d.getDate() + ' ' + MONTHS[d.getMonth()];
+    if (next.mine.length) return 'Pe ' + when + ' ești ' + esc(next.mine.join(' și ')) + '.';
+    if (next.open) return 'Pe ' + when + ' ' + (next.open === 1 ? 'mai e un rol liber.' : 'mai sunt ' + next.open + ' roluri libere.');
+    return 'Toate rolurile pentru ' + when + ' sunt ocupate.';
+  }
   function heroHtml(h, first, next, ws) {
     var pos = ws ? (ws.pos || 'pres') : '';
-    var roleT = pos ? RS.D[pos].t.replace('MyToast ', '') : (role() === 'admin' ? 'Admin' : 'Membru');
     var mp = ws ? mandateProgress() : null;
     var prep = PREP[pos] || ['#formulare', 'Formulare roluri'];
     var nextCard = next ? '<div class="hero-card"><small>Următoarea ședință</small><b>' + esc(fmtShort(next.date)) + ' · 19:30</b>' +
-      '<span class="muted small">' + (next.mine.length ? 'Rolul tău: <b style="color:var(--text)">' + esc(next.mine.join(', ')) + '</b> <span class="pill good">Confirmat</span>' : next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + '</span>' +
+      '<span class="muted small">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Agenda e completă') + '</span>' +
       '<span class="row" style="gap:6px;margin-top:6px"><a class="btn btn-gold btn-xs" href="' + (officer() ? '/admin/agenda' : '#roluri') + '">Agenda</a><a class="btn btn-ghost btn-xs" href="' + prep[0] + '">' + (pos ? 'Pregătire' : 'Ia un rol') + '</a></span></div>' : '';
     var third = '';
-    if (ws) third = '<div class="hero-card"><small>Progres obiective mandat</small><b>' + (mp == null ? '-' : mp + '%') + '</b><div class="stat-bar"><i style="width:' + (mp || 0) + '%"></i></div><span class="muted small">' + (mp == null ? '<a href="#rol/pres">Adaugă obiective în Club Success Plan</a>' : (wsItems('pres', 'obiective') || []).length + ' obiective în Club Success Plan') + '</span></div>';
-    else if (PM) {
+    // Obiectivele mandatului (Club Success Plan) țin de Președinte, ca DCP-ul
+    if (ws && pos === 'pres') third = '<div class="hero-card"><small>Progres obiective mandat</small><b>' + (mp == null ? '-' : mp + '%') + '</b><div class="stat-bar"><i style="width:' + (mp || 0) + '%"></i></div><span class="muted small">' + (mp == null ? '<a href="#rol/pres">Adaugă obiective în Club Success Plan</a>' : (wsItems('pres', 'obiective') || []).length + ' obiective în Club Success Plan') + '</span></div>';
+    else if (!ws && PM) {
       var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0], path = PM.my.path || (club ? club.name : ''), lvl = PM.my.level || (club ? club.completed : 0);
       third = '<div class="hero-card"><small>Parcursul meu educațional</small><b>' + esc(path || 'Alege path-ul') + '</b><div class="lvl">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</div><span class="muted small">' + lvl + '/5 niveluri · <a href="#parcurs">continuă</a></span></div>';
     }
     // Cifra mare din dreapta (vizibilă doar în stilul Sticlă): rolurile făcute de tine
     var rsMine = h.roleStats && h.roleStats.mine;
     var big = rsMine ? '<div class="hero-big"><small>Roluri făcute</small><b>' + rsMine.roles + '</b></div>' : '';
-    var hero = '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted">Mandat 2026-2027 · ' + esc(roleT) + '</p></div></div>' + big +
+    var hero = '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted hero-status">' + heroStatus(next) + '</p></div></div>' + big +
       '<div class="hero-cards">' + nextCard + third + '</div></section>';
     var mine = '';
     if (ws) {
