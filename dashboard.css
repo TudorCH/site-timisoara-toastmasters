@@ -1149,10 +1149,15 @@ html:not([data-skin="glass"]) .hero-cards { grid-column: 1 / -1; display: grid; 
 html:not([data-skin="glass"]) .hero-card, html:not([data-skin="glass"]) .hero-card.next-card { min-width: 0; max-width: none; flex: none; }
 @media (max-width: 900px) {
   html:not([data-skin="glass"]) .hero { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  html:not([data-skin="glass"]) .hero-big { display: flex; justify-content: flex-start; align-items: baseline; gap: 8px; text-align: left; padding-left: 58px; margin-top: -6px; }
+  html:not([data-skin="glass"]) .hero-big { display: flex; justify-content: flex-start; align-items: baseline; gap: 8px; text-align: left; margin-top: -4px; }
   html:not([data-skin="glass"]) .hero-big b { font-size: 26px; }
   html:not([data-skin="glass"]) .hero-big small { font-size: 13px; }
   html:not([data-skin="glass"]) .hero-cards { grid-template-columns: minmax(0, 1fr); }
-  html:not([data-skin="glass"]) .nc-actions { flex-wrap: nowrap; }
-  html:not([data-skin="glass"]) .nc-actions .btn { flex: 1 1 auto; justify-content: center; padding-inline: 10px; white-space: nowrap; }
+}
+/* Acasă, ambele stiluri, pe telefon: avatarul e deja în bara de sus, așa că în card salutul, zilele, cardul
+   ședinței și butoanele pornesc de la aceeași margine; butoanele stau pe un rând, cu lățimi egale. */
+@media (max-width: 900px) {
+  .hero-hi > .avatar { display: none !important; }
+  .hero .nc-actions { flex-wrap: nowrap; }
+  .hero .nc-actions .btn { flex: 1 1 0; justify-content: center; padding-inline: 8px; white-space: nowrap; }
 }
