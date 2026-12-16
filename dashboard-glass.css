@@ -11,12 +11,14 @@
 html[data-skin="glass"],
 html[data-skin="glass"] .formwrap:not(.theme-light) {
   color-scheme: dark;
-  --g-bg: radial-gradient(110% 75% at 90% 110%, rgba(119, 36, 50, .55), transparent 60%),
-          radial-gradient(80% 60% at 10% -10%, rgba(0, 110, 160, .55), transparent 70%),
-          linear-gradient(160deg, #002d47 0%, #004165 50%, #00537f 100%);
-  --g-panel: rgba(255, 255, 255, .1);
+  --g-bg: radial-gradient(38% 28% at 12% 22%, rgba(0, 160, 220, .75), transparent 70%),
+          radial-gradient(42% 30% at 92% 48%, rgba(160, 40, 64, .8), transparent 70%),
+          radial-gradient(30% 20% at 78% 6%, rgba(242, 223, 116, .38), transparent 70%),
+          radial-gradient(45% 30% at 20% 88%, rgba(40, 120, 200, .6), transparent 70%),
+          linear-gradient(160deg, #001c2d 0%, #003555 50%, #004165 100%);
+  --g-panel: rgba(255, 255, 255, .08);
   --g-panel-solid: #0b4b70;
-  --g-blur: blur(22px) saturate(150%);
+  --g-blur: blur(26px) saturate(170%);
   --g-row: rgba(0, 20, 34, .38);
   --g-row-hover: rgba(0, 20, 34, .5);
   --g-edge: rgba(255, 255, 255, .24);
@@ -54,6 +56,15 @@ html[data-skin="glass"] :is(.card, .login-card, .side, .tile, .hero-card, .modal
   -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
 }
 html[data-skin="glass"] :is(.card, .tile, .login-card) { border-color: var(--g-edge); box-shadow: var(--card-shadow); }
+/* Luciul sticlei: o lumină în colțul de sus și o muchie mai deschisă sus decât jos */
+html[data-skin="glass"] :is(.card, .tile, .login-card, .hero-card, .side, .tabbar.dock) {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .04) 40%, rgba(255, 255, 255, 0) 60%);
+  border-top-color: rgba(255, 255, 255, .42); border-left-color: rgba(255, 255, 255, .3);
+}
+html[data-skin="glass"]:not([data-theme="dark"]) :is(.card, .tile, .login-card, .hero-card, .side, .tabbar.dock) {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .2) 45%, rgba(255, 255, 255, 0) 65%);
+  border-top-color: #fff; border-left-color: rgba(255, 255, 255, .95);
+}
 html[data-skin="glass"] .card { padding: 22px; }
 html[data-skin="glass"] .card h2 { font-size: 19px; font-weight: 700; letter-spacing: -.015em; margin-bottom: 14px; }
 html[data-skin="glass"] .card h2 .muted { font-size: 13.5px; }
@@ -158,11 +169,12 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 html[data-skin="glass"]:not([data-theme="dark"]),
 html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   color-scheme: light;
-  --g-bg: radial-gradient(70% 55% at 8% -5%, rgba(0, 83, 127, .22), transparent 70%),
-          radial-gradient(60% 50% at 100% 105%, rgba(119, 36, 50, .13), transparent 70%),
-          radial-gradient(50% 40% at 85% 10%, rgba(242, 223, 116, .22), transparent 70%),
-          linear-gradient(165deg, #f3f7fb 0%, #e8eff6 55%, #eef1f6 100%);
-  --g-panel: rgba(255, 255, 255, .62);
+  --g-bg: radial-gradient(38% 28% at 12% 20%, rgba(0, 120, 180, .38), transparent 70%),
+          radial-gradient(40% 28% at 92% 50%, rgba(160, 40, 64, .26), transparent 70%),
+          radial-gradient(34% 22% at 78% 6%, rgba(242, 223, 116, .6), transparent 70%),
+          radial-gradient(45% 30% at 20% 88%, rgba(0, 83, 127, .28), transparent 70%),
+          linear-gradient(165deg, #f3f7fb 0%, #e9f0f7 55%, #eef1f6 100%);
+  --g-panel: rgba(255, 255, 255, .5);
   --g-panel-solid: #ffffff;
   --g-row: rgba(0, 65, 101, .055);
   --g-row-hover: rgba(0, 65, 101, .09);
