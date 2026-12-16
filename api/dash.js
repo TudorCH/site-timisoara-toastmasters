@@ -250,6 +250,41 @@ const BLOG_SHA256 = [
 ];
 const isBlogEmail = (email) => BLOG_SHA256.includes(sha256(String(email).toLowerCase()));
 const isBlogAdmin = (m) => !!m && (m.emails || []).some(isBlogEmail);
+// The articles editor in MyToast (#blog). On the live site: the blog admins above; on test deploys any admin.
+async function blogAllowed(s, ro) {
+  if (s.id === CLUB_ID) return CLUB_EMAILS.some(isBlogEmail) || (ENV !== 'production' && s.role === 'admin');
+  if (ENV !== 'production' && s.role === 'admin') return true;
+  if (!s.id || !configured()) return false;
+  const r = ro || await roster();
+  return isBlogAdmin(r.members.find((m) => m.id === s.id));
+}
+async function blogApi(action, s, ro, req, res) {
+  if (!(await blogAllowed(s, ro))) return res.status(403).json({ error: 'Doar administratorii blogului pot edita articolele.' });
+  const BS = require('./_lib/blog-store');
+  const { CATS } = require('./_lib/blog-render');
+  const reply = (r) => (r.error ? res.status(r.status || 400).json({ error: r.error }) : res.status(200).json(r));
+  if (action === 'blog' && req.method === 'GET') {
+    const posts = (await BS.sources(true)).map((p) => {
+      const words = String(p.body || '').split(/\s+/).filter(Boolean).length;
+      const out = Object.assign({}, p, { minutes: Math.max(1, Math.round(words / 200)) });
+      delete out.body;
+      return out;
+    });
+    return res.status(200).json({ posts, cats: CATS, db: configured() });
+  }
+  if (action === 'blog-get' && req.method === 'GET') {
+    const post = await BS.source(String(req.query.slug || ''), true);
+    return post ? res.status(200).json({ post, cats: CATS }) : res.status(404).json({ error: 'Articolul nu mai există.' });
+  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Metodă nepermisă.' });
+  const b = parseBody(req);
+  if (action === 'blog-render') return res.status(200).json({ html: await BS.toHtml(String(b.body || '').slice(0, 200000)) });
+  if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+  if (action === 'blog-save') return reply(await BS.save(b.post, b.slug, s.name));
+  if (action === 'blog-delete') return reply(await BS.remove(b.slug, !!b.revert));
+  if (action === 'blog-img') return reply(await BS.saveImage(b.img));
+  return res.status(400).json({ error: 'Acțiune necunoscută.' });
+}
 function roleOf(member, officers) {
   const mine = (member.emails || []).map((e) => String(e).toLowerCase());
   if (mine.some((e) => ADMIN_EMAIL_SHA256.includes(sha256(e)))) return 'admin';
@@ -1216,6 +1251,7 @@ module.exports = async function handler(req, res) {
       }
     }
     if (/^devices?(-out|-all)?$|^device-out$/.test(action)) return configured() ? await devicesApi(action, s, req, res) : res.status(503).json({ error: 'fără bază de date' });
+    if (/^blog(-get|-save|-delete|-img|-render)?$/.test(action)) return await blogApi(action, s, sessionRoster, req, res);
     if (action === 'me') {
       const ro = configured() ? (sessionRoster || await roster()) : null;
       const officers = ro ? ro.officers : DEFAULT_OFFICERS;
@@ -1239,7 +1275,7 @@ module.exports = async function handler(req, res) {
       if (roleChanged) setSession(res, s, board, blog);
       else if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });

@@ -18,7 +18,8 @@ function isAuthed(req) {
   if (!m || !process.env.ADMIN_PASSWORD) return false;
   return Number(m[1]) > Date.now() && safeEqual(sign(m[1]), `${m[1]}.${m[2]}`);
 }
-// Blog editor (/admin, /api/gh): on the live site only the blog admin (BLOG_SHA256 in dash.js) gets the tm_blog cookie.
+// tm_blog: set by MyToast for the blog admins (BLOG_SHA256 in dash.js). The articles editor is now MyToast's #blog page,
+// which checks the session itself on every call.
 const signBlog = exp => `${exp}.${hmac(signingKey(), 'blog:' + exp)}`;
 function isBlog(req) {
   const m = /(?:^|;\s*)tm_blog=([0-9]+)\.([a-f0-9]{64})/.exec(req.headers.cookie || '');

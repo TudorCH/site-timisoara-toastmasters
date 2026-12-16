@@ -437,8 +437,11 @@
       render();
     };
 
-    fetch('/blog-posts.json', { cache: 'no-cache' })
-      .then(r => r.ok ? r.json() : [])
+    // The list comes from /api/blog: the repo's articles plus the ones written in MyToast.
+    // blog-posts.json (made at deploy) is the fallback when the API does not answer.
+    const listFrom = url => fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    listFrom('/api/blog?action=list')
+      .catch(() => listFrom('/blog-posts.json'))
       .catch(() => [])
       .then(list => { POSTS = Array.isArray(list) ? list : []; render(); });
   })();

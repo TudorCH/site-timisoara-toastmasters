@@ -73,7 +73,7 @@
   // Diplomas belong to the President, VPE and VPM (and to admins signed in without a position, e.g. the board password)
   var DIPLOMA_POS = ['pres', 'vpe', 'vpm'];
   var canDiplomas = function () { return me && (DIPLOMA_POS.indexOf(me.pos) >= 0 || (!me.pos && role() === 'admin')); };
-  var allowed = function (r, routing) { return (!r.off || officer()) && (!r.dip || canDiplomas()) && (!r.ment || (me && (me.mentees > 0 || (routing && me.mentees == null)))); };
+  var allowed = function (r, routing) { return (!r.blog || blogAdmin()) && (!r.off || officer()) && (!r.dip || canDiplomas()) && (!r.ment || (me && (me.mentees > 0 || (routing && me.mentees == null)))); };
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
   // Avatar content: the member's photo when there is one (member-photos.js), else the initials
   // Phones (touch): a text field opens the keyboard. Used by the keyboard handling below and by modal().
@@ -309,6 +309,7 @@
     { id: 'parcurs', t: 'Parcursul meu', short: 'Parcurs', ic: 'path2', tab: 1 },
     { id: 'mentor', t: 'Mentorat', ic: 'mentor', ment: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
+    { id: 'blog', t: 'Articole blog', short: 'Blog', ic: 'blog', blog: 1 },
     { sep: 'Ofițeri', off: 1 },
     { id: 'rol', t: 'MyToast de rol', ic: 'stats', off: 1 },
     { id: 'board', t: 'Board idei', ic: 'board', off: 1 },
@@ -345,7 +346,6 @@
     var tools = '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + '<span>Ecusoane</span></a>' : '') +
       (siteAdmin() ? '<a href="/admin/stats">' + svg('stats') + '<span>Administrare site</span></a>' : '') +
-      (blogAdmin() ? '<a href="/admin">' + svg('blog') + '<span>Articole blog</span></a>' : '') +
       '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
     $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
       (realMe && realMe.role === 'admin' ? '<label class="lbl sheet-va">Vezi ca<select class="in" id="sh-va">' + $('sel-viewas').innerHTML + '</select></label>' : '') +
@@ -729,7 +729,7 @@
       var tools = [['/admin/agenda', 'agenda', 'Agenda maker'], ['/admin/cuvant', 'word', 'Cuvântul serii']];
       if (canBadges()) tools.push(['/admin/ecusoane', 'badge', 'Ecusoane']);
       if (siteAdmin()) tools.push(['/admin/stats', 'stats', 'Administrare site']);
-      if (blogAdmin()) tools.push(['/admin', 'blog', 'Articole blog']);
+      if (blogAdmin()) tools.push(['#blog', 'blog', 'Articole blog']);
       if (canDiplomas()) tools.push(['#diplome', 'dip', 'Diplome']);
       tools.push(['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 1]);
       // DCP e treaba Președintelui: lui îi apare cardul întreg; ceilalți ofițeri văd doar un rând discret, membrii nimic
@@ -1935,6 +1935,180 @@
   }
 
   /* ═════════ Settings (officers) ═════════ */
+  /* ── Articole blog (#blog): written and published from here, saved in the site's database ── */
+  // Blog admins only (Tudor, Robert, the club account). A repo article (content/blog/*.md) changed here is
+  // saved over it; deleting one hides it, and it can be brought back.
+  var BLOG_CLD = 'https://res.cloudinary.com/dnxcej0q5/image/upload/';
+  var blogImg = function (src, w) { return !src ? '' : /^https?:/.test(src) || src.charAt(0) === '/' ? src : BLOG_CLD + 'w_' + w + ',q_auto,f_auto/' + src; };
+  var blogDirty = false;
+  window.addEventListener('beforeunload', function (e) { if (blogDirty && /^#blog\//.test(location.hash)) { e.preventDefault(); e.returnValue = ''; } });
+  VIEWS.blog = function () {
+    blogDirty = false;
+    var slug = decodeURIComponent(location.hash.split('/')[1] || '');
+    if (slug) return blogEditor(slug === 'nou' ? '' : slug);
+    return api('blog').then(drawBlogList);
+  };
+  function blogPills(p) {
+    return (p.hidden ? '<span class="pill bad">Ascuns</span>' : '') + (p.draft ? '<span class="pill">Ciornă</span>' : '') +
+      (p.featured ? '<span class="pill gold">Recomandat</span>' : '') + (p.edited ? '<span class="pill">Modificat în MyToast</span>' : '');
+  }
+  function drawBlogList(r) {
+    var posts = r.posts || [], cats = r.cats || {};
+    view.innerHTML = '<div class="card stack">' +
+      '<div class="blog-head"><div><h2>Articole blog</h2><p class="muted small">Scrii, modifici și publici direct de aici. Schimbările apar pe site în câteva secunde.</p></div><a class="btn btn-gold" href="#blog/nou">+ Articol nou</a></div>' +
+      (r.db === false ? '<p class="err">Baza de date nu e conectată: articolele nu pot fi salvate.</p>' : '') +
+      (posts.length ? '<div class="blog-list">' + posts.map(function (p) {
+        var cover = blogImg(p.cover, 240);
+        return '<a class="blog-row' + (p.hidden ? ' is-hidden' : '') + '" href="#blog/' + encodeURIComponent(p.slug) + '">' +
+          '<span class="blog-thumb">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" />' : svg('blog')) + '</span>' +
+          '<span class="blog-main"><b data-no-tr>' + esc(p.title) + '</b><small>' + esc(fmtDate(p.date)) + ' · ' + esc(cats[p.category] || p.category) + ' · ' + p.minutes + ' min' + (p.author ? ' · ' + esc(p.author) : '') + '</small>' +
+          '<span class="blog-tags">' + blogPills(p) + '</span></span></a>';
+      }).join('') + '</div>' : '<p class="muted">Niciun articol încă.</p>') + '</div>';
+  }
+  // A picture for the blog: at most 1600 px wide, webp (jpeg where webp is missing), small enough for the database
+  function blogPicture(f) {
+    return new Promise(function (ok, no) {
+      if (!/^image\//.test(f.type || 'image/')) return no(new Error('Alege o imagine.'));
+      var img = new Image(), u = URL.createObjectURL(f);
+      img.onload = function () {
+        URL.revokeObjectURL(u);
+        var w = Math.min(1600, img.naturalWidth), out = '';
+        for (var tries = 0; tries < 4; tries++, w = Math.round(w * 0.8)) {
+          var h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement('canvas'), x = c.getContext('2d');
+          c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
+          for (var q = 0.82; q >= 0.5; q -= 0.12) {
+            out = c.toDataURL('image/webp', q);
+            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
+            if (out.length <= 430000) return ok(out);
+          }
+        }
+        no(new Error('Imaginea e prea mare.'));
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); no(new Error('Imaginea nu a putut fi deschisă. Încearcă o poză JPG sau PNG.')); };
+      img.src = u;
+    });
+  }
+  function uploadBlogPicture(f) { return blogPicture(f).then(function (img) { return api('blog-img', { img: img }); }).then(function (r) { return r.url; }); }
+  function blogEditor(slug) {
+    return Promise.all([slug ? api('blog-get', undefined, '&slug=' + encodeURIComponent(slug)) : null, api('blog')]).then(function (r) {
+      var cats = r[1].cats || {};
+      var p = r[0] ? r[0].post : { title: '', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), category: '', author: realMe.name || '', cover: '', excerpt: '', body: '', draft: true, featured: false, title_en: '', excerpt_en: '' };
+      var authors = (realMe.people || []).map(function (x) { return x.name; });
+      var fromRepo = p.origin === 'repo';
+      var tool = function (k, label, title) { return '<button type="button" class="btn btn-ghost btn-xs" data-md="' + k + '" title="' + title + '">' + label + '</button>'; };
+      view.innerHTML = '<form class="card stack blog-ed" id="be-f" novalidate>' +
+        '<div class="blog-head"><a class="btn btn-ghost btn-sm" href="#blog" id="be-back">← Toate articolele</a><span class="blog-tags">' + blogPills(p) + '</span></div>' +
+        (p.hidden ? '<div class="blog-note">Articolul e ascuns: nu apare pe site. <button type="button" class="btn btn-gold btn-sm" id="be-restore">Repune pe site</button></div>' : '') +
+        '<label class="lbl">Titlu<input class="in be-title" name="title" required maxlength="200" value="' + esc(p.title) + '" /></label>' +
+        '<div class="grid g3"><label class="lbl">Data publicării<input class="in" type="date" name="date" required value="' + esc(p.date) + '" /></label>' +
+        '<label class="lbl">Categorie<select class="in" name="category" required><option value="">Alege…</option>' + Object.keys(cats).map(function (c) { return '<option value="' + c + '"' + (p.category === c ? ' selected' : '') + '>' + esc(cats[c]) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="lbl">Autor<input class="in" name="author" maxlength="120" list="be-authors" value="' + esc(p.author) + '" placeholder="Echipa clubului" /></label></div>' +
+        '<datalist id="be-authors">' + authors.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>' +
+        '<label class="lbl">Rezumat<textarea class="in" name="excerpt" rows="2" maxlength="600">' + esc(p.excerpt) + '</textarea><small class="muted">1–2 fraze. Apare pe cardul din listă și când articolul e distribuit pe Facebook.</small></label>' +
+        '<div class="lbl">Copertă<div class="be-cover"><div class="be-cover-img" id="be-cover-img"></div><div class="stack" style="gap:8px">' +
+        '<div class="row"><label class="btn btn-ghost btn-sm">Încarcă imagine<input type="file" accept="image/*" id="be-cover-file" hidden /></label><button type="button" class="btn btn-ghost btn-sm" id="be-cover-x">Elimină</button></div>' +
+        '<input class="in in-sm" name="cover" maxlength="500" value="' + esc(p.cover) + '" placeholder="sau un link către imagine" style="width:100%" /><small class="muted">Ideal 1600×900 (16:9).</small></div></div></div>' +
+        '<div class="lbl">Conținut<div class="be-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="write">Scrie</button><button type="button" role="tab" aria-selected="false" data-tab="preview">Previzualizare</button></div>' +
+        '<div class="be-tools" id="be-tools">' + tool('b', '<b>B</b>', 'Îngroșat') + tool('i', '<i>I</i>', 'Cursiv') + tool('h2', 'H2', 'Subtitlu') + tool('h3', 'H3', 'Subtitlu mic') + tool('ul', '• Listă', 'Listă') + tool('ol', '1. Listă', 'Listă numerotată') + tool('q', '❝ Citat', 'Citat') + tool('a', 'Link', 'Link') +
+        '<label class="btn btn-ghost btn-xs" title="Imagine în text">Imagine<input type="file" accept="image/*" id="be-body-file" hidden /></label></div>' +
+        '<textarea class="in be-body" name="body" id="be-body" rows="18">' + esc(p.body) + '</textarea>' +
+        '<div class="be-preview" id="be-preview" data-no-tr hidden></div>' +
+        '<small class="muted">Formatare: **îngroșat**, *cursiv*, ## Subtitlu, - listă, &gt; citat, [text](link). Un rând gol începe un paragraf nou.</small></div>' +
+        '<div class="row"><label class="pill"><input type="checkbox" name="draft"' + (p.draft ? ' checked' : '') + ' /> Ciornă (nu apare pe site)</label>' +
+        '<label class="pill"><input type="checkbox" name="featured"' + (p.featured ? ' checked' : '') + ' /> Recomandat (apare mare, primul în listă)</label></div>' +
+        '<details class="be-en"><summary>În engleză (opțional)</summary><div class="stack" style="margin-top:10px">' +
+        '<label class="lbl">Titlu (engleză)<input class="in" name="title_en" maxlength="200" value="' + esc(p.title_en) + '" /></label>' +
+        '<label class="lbl">Rezumat (engleză)<textarea class="in" name="excerpt_en" rows="2" maxlength="600">' + esc(p.excerpt_en) + '</textarea></label>' +
+        '<small class="muted">Afișate când vizitatorul alege EN. Textul articolului rămâne cel scris mai sus.</small></div></details>' +
+        '<div class="row be-foot"><span class="row">' +
+        (slug && !p.hidden ? '<button type="button" class="btn btn-danger" id="be-del">' + (fromRepo ? 'Ascunde de pe site' : 'Șterge') + '</button>' : '') +
+        (p.edited ? '<button type="button" class="btn btn-ghost" id="be-revert">Revino la varianta inițială</button>' : '') + '</span>' +
+        '<span class="row">' + (slug && !p.draft && !p.hidden ? '<a class="btn btn-ghost" href="/blog/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener">Vezi pe site ↗</a>' : '') +
+        '<button class="btn btn-gold" id="be-save">' + (slug ? 'Salvează' : 'Salvează articolul') + '</button></span></div></form>';
+
+      var form = $('be-f'), body = $('be-body');
+      form.addEventListener('input', function () { blogDirty = true; });
+      $('be-back').onclick = function (e) { if (blogDirty && !confirm('Ai modificări nesalvate. Ieși fără să le salvezi?')) e.preventDefault(); else blogDirty = false; };
+      // Cover preview follows the field
+      var coverShow = function () {
+        var u = blogImg(form.cover.value.trim(), 800);
+        $('be-cover-img').innerHTML = u ? '<img src="' + esc(u) + '" alt="" />' : '<span class="muted small">Fără copertă</span>';
+      };
+      coverShow();
+      form.cover.addEventListener('input', coverShow);
+      $('be-cover-x').onclick = function () { form.cover.value = ''; blogDirty = true; coverShow(); };
+      $('be-cover-file').onchange = function () {
+        var f = this.files[0]; this.value = ''; if (!f) return;
+        $('be-cover-img').innerHTML = '<span class="muted small">Se încarcă…</span>';
+        uploadBlogPicture(f).then(function (u) { form.cover.value = u; blogDirty = true; coverShow(); }, function (e) { coverShow(); fail(e); });
+      };
+      // Markdown buttons: wrap the selection or start the selected lines
+      var wrap = function (a, b, ph) {
+        var s = body.selectionStart, e = body.selectionEnd, sel = body.value.slice(s, e) || ph;
+        body.setRangeText(a + sel + b, s, e, 'end');
+        if (sel === ph) body.setSelectionRange(s + a.length, s + a.length + sel.length);
+        body.focus(); blogDirty = true;
+      };
+      var lines = function (pre) {
+        var v = body.value, s = v.lastIndexOf('\n', body.selectionStart - 1) + 1, e = v.indexOf('\n', body.selectionEnd); if (e < 0) e = v.length;
+        var n = 0, out = v.slice(s, e).split('\n').map(function (l) { n++; return (typeof pre === 'function' ? pre(n) : pre) + l.replace(/^(#{1,3} |[-*] |\d+\. |> )/, ''); }).join('\n');
+        body.setRangeText(out, s, e, 'select'); body.focus(); blogDirty = true;
+      };
+      var MD = {
+        b: function () { wrap('**', '**', 'text'); }, i: function () { wrap('*', '*', 'text'); },
+        h2: function () { lines('## '); }, h3: function () { lines('### '); }, ul: function () { lines('- '); },
+        ol: function () { lines(function (n) { return n + '. '; }); }, q: function () { lines('> '); },
+        a: function () { var u = prompt('Adresa linkului (https://…)', 'https://'); if (u && u !== 'https://') wrap('[', '](' + u.trim() + ')', 'text'); },
+      };
+      $('be-tools').querySelectorAll('[data-md]').forEach(function (b) { b.onclick = function () { MD[b.dataset.md](); }; });
+      $('be-body-file').onchange = function () {
+        var f = this.files[0]; this.value = ''; if (!f) return;
+        var at = body.selectionEnd;
+        toast('Se încarcă imaginea…');
+        uploadBlogPicture(f).then(function (u) {
+          body.setRangeText('\n\n![](' + u + ')\n\n', at, at, 'end'); blogDirty = true; toast('Imaginea a fost adăugată.');
+        }, fail);
+      };
+      // Write / Preview
+      form.querySelectorAll('[data-tab]').forEach(function (t) {
+        t.onclick = function () {
+          var pv = t.dataset.tab === 'preview';
+          form.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+          body.hidden = pv; $('be-tools').hidden = pv; $('be-preview').hidden = !pv;
+          if (pv) {
+            $('be-preview').innerHTML = '<p class="muted small">Se pregătește…</p>';
+            api('blog-render', { body: body.value }).then(function (r) { $('be-preview').innerHTML = r.html || '<p class="muted">Nimic de arătat încă.</p>'; }, fail);
+          }
+        };
+      });
+      var after = function (msg) { return function () { blogDirty = false; toast(msg); location.hash = '#blog'; }; };
+      if ($('be-restore')) $('be-restore').onclick = function () { api('blog-delete', { slug: slug, revert: true }).then(after('Articolul e din nou pe site.'), fail); };
+      if ($('be-revert')) $('be-revert').onclick = function () {
+        if (confirm('Renunți la modificările făcute în MyToast? Articolul revine la varianta inițială.')) api('blog-delete', { slug: slug, revert: true }).then(after('Articolul a revenit la varianta inițială.'), fail);
+      };
+      if ($('be-del')) $('be-del').onclick = function () {
+        var q = fromRepo ? 'Ascunzi articolul de pe site? Îl poți repune oricând din lista de articole.' : 'Ștergi definitiv articolul „' + p.title + '”?';
+        if (confirm(q)) api('blog-delete', { slug: slug }).then(after(fromRepo ? 'Articolul a fost ascuns.' : 'Articolul a fost șters.'), fail);
+      };
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        if (!form.title.value.trim()) { form.title.focus(); return toast('Articolul are nevoie de un titlu.', true); }
+        if (!form.category.value) { form.category.focus(); return toast('Alege o categorie.', true); }
+        if (!body.value.trim()) { if (body.hidden) form.querySelector('[data-tab="write"]').click(); body.focus(); return toast('Articolul nu are conținut.', true); }
+        var post = {};
+        ['title', 'date', 'category', 'author', 'excerpt', 'cover', 'body', 'title_en', 'excerpt_en'].forEach(function (k) { post[k] = form[k].value; });
+        post.draft = form.draft.checked; post.featured = form.featured.checked;
+        if (p.author_photo) post.author_photo = p.author_photo;
+        if (p.order) post.order = p.order;
+        var btn = $('be-save'); btn.disabled = true;
+        api('blog-save', { slug: slug, post: post }).then(function (r) {
+          blogDirty = false;
+          toast(post.draft ? 'Salvat ca ciornă.' : 'Salvat. Articolul e pe site.');
+          if (!slug || r.post.slug !== slug) location.hash = '#blog/' + encodeURIComponent(r.post.slug); else route();
+        }, fail).then(function () { btn.disabled = false; });
+      };
+    });
+  }
   VIEWS.setari = function () {
     return Promise.all([api('forms'), role() === 'admin' && me.env !== 'production' ? api('devlink').catch(function () { return null; }) : Promise.resolve(null), role() === 'admin' ? api('sheet-setup').catch(function () { return null; }) : null, api('links').catch(function () { return { links: {} }; })]).then(function (r) {
       var f = r[0].forms, dev = r[1], sh = r[2], lk = r[3].links || {};

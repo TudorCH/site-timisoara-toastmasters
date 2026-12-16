@@ -8,11 +8,11 @@
     "watch:css": "tailwindcss -i ./src/input.css -o ./output.css --watch"
   },
   "devDependencies": {
-    "gray-matter": "^4.0.3",
-    "marked": "^18.1.1",
     "tailwindcss": "^3.4.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0"
+    "@anthropic-ai/sdk": "^1.14.0",
+    "gray-matter": "^4.0.3",
+    "marked": "^18.1.1"
   }
 }

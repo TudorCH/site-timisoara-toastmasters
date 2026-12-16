@@ -1073,3 +1073,49 @@ button.dev-person small { font-size: 12px; }
 .role-info .ri-facts { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--hair); font-size: 13.5px; line-height: 1.45; }
 .role-info .ri-facts div { display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
 .role-info .ri-facts b { color: var(--text-3); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; padding-top: 2px; }
+
+/* ── Articole blog (#blog) ── */
+.blog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.blog-head h2 { margin: 0 0 4px; }
+.blog-list { display: grid; gap: 8px; }
+.blog-row { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--hair); border-radius: 12px; background: var(--well); color: inherit; text-decoration: none; transition: border-color .15s; }
+.blog-row:hover { border-color: var(--hover-line); }
+.blog-row.is-hidden { opacity: .6; }
+.blog-thumb { flex: 0 0 auto; width: 96px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--soft-2); color: var(--text-3); }
+.blog-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.blog-thumb svg { width: 22px; height: 22px; }
+.blog-main { min-width: 0; display: grid; gap: 3px; }
+.blog-main b { font-size: 14.5px; line-height: 1.3; }
+.blog-main small { color: var(--text-3); font-size: 12px; }
+.blog-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.blog-tags:empty { display: none; }
+.blog-tags .pill { font-size: 11px; padding: 1px 8px; }
+.blog-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--gold-line); border-radius: 10px; background: var(--gold-soft); font-size: 13px; }
+.blog-ed .lbl { display: grid; gap: 6px; }
+.be-title { font-size: 18px; font-weight: 700; }
+.be-cover { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.be-cover-img { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--soft-2); border: 1px solid var(--hair); }
+.be-cover-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.be-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--soft-2); justify-self: start; }
+.be-tabs button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.be-tabs button[aria-selected="true"] { background: var(--card-solid, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.be-tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.be-tools[hidden], .be-body[hidden], .be-preview[hidden] { display: none; }
+.be-body { min-height: 360px; font-size: 15px; line-height: 1.65; }
+.be-preview { min-height: 360px; padding: 14px 16px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--field); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.be-preview > * + * { margin-top: .9em; }
+.be-preview h2 { font-size: 20px; margin-top: 1.4em; }
+.be-preview h3 { font-size: 17px; margin-top: 1.2em; }
+.be-preview ul, .be-preview ol { padding-left: 1.4em; }
+.be-preview blockquote { margin-left: 0; border-left: 4px solid var(--gold-line); padding-left: 12px; color: var(--text-2); font-style: italic; }
+.be-preview img { max-width: 100%; height: auto; border-radius: 10px; }
+.be-preview a { color: var(--blue-text); }
+.be-en summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.be-foot { justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--hair); padding-top: 12px; }
+@media (max-width: 700px) {
+  .blog-thumb { width: 72px; }
+  .blog-ed .grid.g3 { grid-template-columns: minmax(0, 1fr); }
+  .be-cover { grid-template-columns: minmax(0, 1fr); }
+  .be-foot, .be-foot > .row { width: 100%; }
+  .be-foot .btn { flex: 1 1 auto; }
+}

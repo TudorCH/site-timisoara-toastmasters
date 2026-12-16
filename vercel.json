@@ -13,7 +13,10 @@
     { "source": "/membri",          "destination": "/mytoast",   "permanent": false },
     { "source": "/membri.html",     "destination": "/mytoast",   "permanent": false },
     { "source": "/dashboard",       "destination": "/mytoast",   "permanent": true },
-    { "source": "/dashboard.html",  "destination": "/mytoast",   "permanent": true }
+    { "source": "/dashboard.html",  "destination": "/mytoast",   "permanent": true },
+    { "source": "/admin",           "destination": "/mytoast#blog", "permanent": false },
+    { "source": "/admin/",          "destination": "/mytoast#blog", "permanent": false },
+    { "source": "/admin/index.html", "destination": "/mytoast#blog", "permanent": false }
   ],
   "rewrites": [
     { "source": "/",           "destination": "/home.html"      },
@@ -23,9 +26,8 @@
     { "source": "/cookies",    "destination": "/cookies.html"   },
     { "source": "/blog",       "destination": "/blog.html"      },
     { "source": "/links",      "destination": "/links.html"     },
-    { "source": "/blog/:slug", "destination": "/blog/:slug.html" },
-    { "source": "/api/gh/:path*", "destination": "/api/gh?path=:path*" },
-    { "source": "/admin",      "destination": "/admin/index.html" },
+    { "source": "/blog/:slug", "destination": "/api/blog?action=page&slug=:slug" },
+    { "source": "/sitemap-blog.xml", "destination": "/api/blog?action=sitemap" },
     { "source": "/admin/stats", "destination": "/admin/stats.html" },
     { "source": "/admin/agenda", "destination": "/admin/agenda.html" },
     { "source": "/admin/ecusoane", "destination": "/admin/ecusoane.html" },
@@ -41,7 +43,8 @@
   "functions": {
     "api/*.js": {
       "memory": 256,
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "{content/blog/**,blog.html,404.html,Profile Pictures/membri/**}"
     }
   },
   "headers": [
