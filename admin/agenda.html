@@ -47,6 +47,27 @@
     @media (max-width: 1000px) { .app { grid-template-columns: minmax(0, 1fr); } }
     .toolbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .toolbar select.input { width: auto; min-width: 240px; max-width: 100%; }
+    @media (max-width: 600px) {
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "saved saved" "new dup" "save del" "download print" "canva canva" "status status";
+        gap: 8px;
+      }
+      #saved { grid-area: saved; }
+      #btn-new { grid-area: new; }
+      #btn-dup { grid-area: dup; }
+      #btn-save { grid-area: save; }
+      #btn-del { grid-area: del; }
+      .toolbar > .dl-wrap { grid-area: download; width: 100%; min-width: 0; }
+      .toolbar > .dl-wrap #btn-dl { width: 100%; min-width: 0; }
+      #btn-print { grid-area: print; }
+      #btn-canva { grid-area: canva; min-height: 48px; }
+      .toolbar > .status { grid-area: status; }
+      .toolbar > .btn { width: 100%; min-width: 0; }
+      .toolbar select.input { grid-column: 1 / -1; width: 100%; min-width: 0; }
+      .status { margin-left: 0; }
+    }
     .status { font-size: 12px; color: var(--text-3); margin-left: 4px; }
     .status.dirty { color: var(--gold); }
     .status.err { color: var(--bad); }
@@ -62,6 +83,8 @@
     .body { padding: 0 18px 18px; display: grid; gap: 10px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .roles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .book-fields { display: grid; gap: 10px; margin-top: 8px; }
     label.f { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); font-weight: 500; min-width: 0; }
     .input, select.input { width: 100%; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .15); border-radius: 9px; padding: 8px 10px; font-size: 13.5px; min-width: 0; }
     .input:focus { outline: none; border-color: rgba(242, 223, 116, .6); }
@@ -81,6 +104,20 @@
     textarea.input { resize: vertical; line-height: 1.5; font-size: 13px; }
     .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
     .check input { width: 16px; height: 16px; accent-color: var(--gold); }
+    .agenda-lang-control { display: flex; align-items: center; }
+    .agenda-lang-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 4px 6px; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+    .agenda-lang-toggle:focus-visible { outline: 2px solid rgba(242,223,116,.6); outline-offset: 2px; }
+    .agenda-lang-toggle::before, .agenda-lang-toggle::after { font: 800 11px/1 Inter, sans-serif; letter-spacing: .06em; transition: color .2s, opacity .2s; }
+    .agenda-lang-toggle::before { content: 'RO'; color: #fff; }
+    .agenda-lang-toggle::after { content: 'EN'; color: rgba(255,255,255,.38); }
+    .agenda-lang-toggle[aria-checked="true"]::before { color: rgba(255,255,255,.38); }
+    .agenda-lang-toggle[aria-checked="true"]::after { color: #fff; }
+    .agenda-lang-toggle .tm-glide { position: relative; display: inline-block; flex-shrink: 0; border-radius: 999px; }
+    .agenda-lang-toggle .tm-glide-lang { width: 50px; height: 26px; overflow: hidden; background: linear-gradient(to right, #004165 0 64%, #FCD116 64% 82%, #CE1126 82%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.28), inset 2px 2px 5px rgba(0,0,0,.35); }
+    .agenda-lang-toggle[aria-checked="true"] .tm-glide-lang { background: #004165 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M0 0v30h60v-30z' fill='%23004165'/%3E%3Cpath d='M0 0L60 30M60 0L0 30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0 0L60 30M60 0L0 30' stroke='%23C8102E' stroke-width='3'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='5'/%3E%3C/svg%3E") center / cover no-repeat; }
+    .agenda-lang-toggle .tm-glide-txt { display: none; }
+    .agenda-lang-toggle .tm-glide-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #004165 url("/Images/globe-knob.png") center / 100% 100% no-repeat; box-shadow: 0 1px 4px rgba(0,0,0,.45), 0 0 0 1.5px #fff; transition: transform .25s cubic-bezier(.4,0,.2,1); }
+    .agenda-lang-toggle[aria-checked="true"] .tm-glide-knob { transform: translateX(24px); }
 
     .speech { border: 1px solid var(--hair); background: rgba(0,0,0,.15); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
     .speech-head { display: flex; align-items: center; gap: 6px; }
@@ -281,9 +318,14 @@
       <div class="body">
         <div class="row2">
           <label class="f">Data<input class="input" type="date" data-k="date" /></label>
-          <label class="f">Limba agendei
-            <select class="input" data-k="lang"><option value="ro">Română</option><option value="en">English</option></select>
-          </label>
+          <div class="f"><span>Limba agendei</span>
+            <div class="agenda-lang-control">
+              <button type="button" id="agenda-lang-toggle" class="agenda-lang-toggle" role="switch" aria-checked="false" aria-label="Limba agendei: Română" title="Română / English">
+                <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"></span></span>
+              </button>
+              <select class="input" data-k="lang" hidden><option value="ro">Română</option><option value="en">English</option></select>
+            </div>
+          </div>
         </div>
         <p class="hint" id="lang-hint"></p>
         <label class="f">Titlu<input class="input" data-k="title" data-ph-title /></label>
@@ -304,18 +346,26 @@
     <details class="card" open>
       <summary>Roluri</summary>
       <div class="body">
-        <div class="row2">
-          <label class="f">Președinte (deschide / închide)<input class="input" data-k="roles.president" list="names" /></label>
-          <label class="f">Toastmaster-ul serii<input class="input" data-k="roles.tme" list="names" /></label>
+        <div>
+          <p class="hint" id="president-note"></p>
+          <label class="f" id="president-field" hidden>Președinte<input class="input" data-k="roles.president" list="names" /></label>
+          <label class="check"><input type="checkbox" data-k="roles.altOpener" /> Deschide altcineva ședința</label>
+          <label class="f" id="opener-field" hidden>Cine deschide?<input class="input" data-k="roles.opener" list="names" /></label>
         </div>
-        <div class="row2">
-          <label class="f">Maestrul discursurilor improvizate<input class="input" data-k="roles.ttm" list="names" /></label>
+        <div class="roles-grid">
+          <label class="f">Toastmaster<input class="input" data-k="roles.tme" list="names" /></label>
+          <label class="f">Table Topic<input class="input" data-k="roles.ttm" list="names" /></label>
           <label class="f">Evaluator general<input class="input" data-k="roles.ge" list="names" /></label>
-        </div>
-        <div class="row3">
-          <label class="f">Numărătorul de Ă-uri<input class="input" data-k="roles.ah" list="names" /></label>
+          <label class="f">Numărător A-uri<input class="input" data-k="roles.ah" list="names" /></label>
           <label class="f">Gramatician<input class="input" data-k="roles.gram" list="names" /></label>
           <label class="f">Cronometror<input class="input" data-k="roles.timer" list="names" /></label>
+        </div>
+        <div>
+          <label class="check"><input type="checkbox" data-k="book.on" /> Momentul Cărții lunii (3 min)</label>
+          <div class="book-fields" id="book-fields" hidden>
+            <label class="f">Alege titlul cărții<input class="input" data-k="book.title" /></label>
+            <label class="f">Alege cine prezintă<input class="input" data-k="book.presenter" list="names" /></label>
+          </div>
         </div>
       </div>
     </details>
@@ -453,9 +503,10 @@
       officers: 'Ofițeri', weekly: 'Întâlnire săptămânală', wed: 'Miercuri', location: 'Locație', missionH: 'Misiunea clubului', social: 'Rețele Social Media',
       mission: 'este de a oferi un mediu de învățare pozitiv și de suport reciproc prin intermediul căruia fiecare membru are oportunitatea să-și dezvolte abilitățile de comunicare și de conducere, toate acestea ducând la creșterea încrederii în sine și la dezvoltarea sa personală.',
       roles: { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Fost Președinte' },
-      open: 'Președintele deschide ședința', intro: 'Toastmaster-ul face remarci introductive', speakers: 'Toastmaster-ul prezintă vorbitorii',
+      open: 'Președintele deschide ședința', altOpen: 'Deschiderea ședinței', intro: 'Toastmaster-ul face remarci introductive', speakers: 'Toastmaster-ul prezintă vorbitorii',
       titleLbl: 'Titlu:', free: 'Discurs liber', level: 'Nivel', tt: 'Toastmaster-ul prezintă maestrul discursurilor improvizate', ge: 'Toastmaster-ul prezintă evaluatorul general',
       evaluator: 'Evaluator discurs', ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometror', geEval: 'Oferă o evaluare generală a întâlnirii',
+      book: 'Cartea lunii',
       close1: 'Toastmaster-ul redă președintelui', close2: 'Președintele închide întâlnirea', vote: 'Votare membru nou',
       end1: 'Închiderea evenimentului', end2: 'Socializare', at: 'la', theme: 'Tema serii', word: 'Cuvântul zilei'
     },
@@ -464,9 +515,10 @@
       officers: 'Officers', weekly: 'Weekly meeting', wed: 'Wednesday', location: 'Location', missionH: 'Club mission', social: 'Social media',
       mission: 'provides a supportive and positive learning experience in which members are empowered to develop communication and leadership skills, resulting in greater self-confidence and personal growth.',
       roles: { pres: 'President', vpe: 'VP Education', vpm: 'VP Membership', vppr: 'VP Public Relations', treas: 'Treasurer', saa: 'Sergeant at Arms', sec: 'Secretary', ipp: 'Immediate Past President' },
-      open: 'The President opens the meeting', intro: 'The Toastmaster makes opening remarks', speakers: 'The Toastmaster introduces the speakers',
+      open: 'The President opens the meeting', altOpen: 'Meeting opening', intro: 'The Toastmaster makes opening remarks', speakers: 'The Toastmaster introduces the speakers',
       titleLbl: 'Title:', free: 'Free speech', level: 'Level', tt: 'The Toastmaster introduces the Table Topics Master', ge: 'The Toastmaster introduces the General Evaluator',
       evaluator: 'Speech evaluator', ah: 'Ah-Counter', gram: 'Grammarian', timer: 'Timer', geEval: 'General evaluation of the meeting',
+      book: 'Book of the month',
       close1: 'The Toastmaster hands over to the President', close2: 'The President closes the meeting', vote: 'New member vote',
       end1: 'End of the meeting', end2: 'Networking', at: 'at', theme: 'Theme', word: 'Word of the day'
     }
@@ -500,6 +552,8 @@
   // Minutes per evaluation-block role (shown as (3') etc.)
   var EV = { evaluator: 3, ah: 3, gram: 6, timer: 3, ge: 3 };
   var DRAFT_KEY = 'tm-agenda-draft';
+  var FIXED_PRESIDENT = 'Robert Cernea';
+  var PRESIDENT_UNTIL = '2027-07-31';
 
   var state = null, savedDates = [], settings = null, offline = false, dbReady = false, dirty = false;
 
@@ -537,6 +591,9 @@
   // Extra item at the end of the meeting (business meeting, a birthday...): what, who leads it, minutes
   function blankExtra() { return { text: '', name: '', min: 10 }; }
   function clubDefaults() { return clone((settings && settings.club) || DEFAULT_CLUB); }
+  function presidentFor(date, club) {
+    return date <= PRESIDENT_UNTIL ? FIXED_PRESIDENT : ((club && club.officers && club.officers.pres) || FIXED_PRESIDENT);
+  }
   // Word of the evening chosen for that meeting in the members' dashboard, if any
   var words = {};
   function wordFor(date) { return (words[date] && words[date].word) || ''; }
@@ -544,7 +601,8 @@
     var club = clubDefaults();
     return {
       v: 1, date: date, lang: isLastWednesday(date) ? 'en' : 'ro', title: '', theme: '', word: wordFor(date), start: '19:30',
-      roles: { president: club.officers.pres || '', tme: '', ttm: '', ge: '', ah: '', gram: '', timer: '' },
+      roles: { president: presidentFor(date, club), altOpener: false, opener: '', tme: '', ttm: '', ge: '', ah: '', gram: '', timer: '' },
+      book: { on: false, title: '', presenter: '' },
       speeches: [blankSpeech(), blankSpeech()],
       dur: { open: 5, intro: 5, speeches: '', tt: 25, eval: '', close: 10 },
       vote: { on: false, name: club.officers.vpm || '' },
@@ -554,10 +612,15 @@
   function normalize(a) {
     var base = newAgenda(a.date || nextWednesday());
     var out = Object.assign(base, a);
-    ['roles', 'dur', 'vote'].forEach(function (k) { out[k] = Object.assign(base[k], a[k] || {}); });
+    ['roles', 'dur', 'vote', 'book'].forEach(function (k) { out[k] = Object.assign(base[k], a[k] || {}); });
     out.club = Object.assign(clubDefaults(), a.club || {});
     ['venue', 'address', 'qr'].forEach(function (k) { if (!String(out.club[k] || '').trim()) out.club[k] = DEFAULT_CLUB[k]; });
     out.club.officers = Object.assign({}, DEFAULT_CLUB.officers, (a.club && a.club.officers) || {});
+    if (out.date <= PRESIDENT_UNTIL && out.roles.president && out.roles.president !== FIXED_PRESIDENT && !out.roles.altOpener) {
+      out.roles.opener = out.roles.president;
+      out.roles.altOpener = true;
+    }
+    out.roles.president = presidentFor(out.date, out.club);
     out.speeches = (Array.isArray(a.speeches) ? a.speeches : []).map(function (s) { return Object.assign(blankSpeech(), s || {}); });
     eduOnlyAt2(out.speeches);
     out.speeches.forEach(function (s, i) { if (noEval(s, i)) s.evaluator = ''; });
@@ -580,14 +643,14 @@
     var evRoles = nEv + 4;                                         // speech evaluators + Ah-Counter, Grammarian, Timer, GE
     var evSum = nEv * EV.evaluator + EV.ah + EV.gram + EV.timer + EV.ge;
     var autoEv = ceil5(evSum + evRoles);                           // + ~1' hand-over per report
-    // Every time on the agenda falls on a 5-minute mark: the start and each section's length are
-    // rounded up to the next multiple of 5.
+    // Sections are rounded up to 5-minute marks; the optional book moment keeps its exact 3-minute slot.
     var d = a.dur, t = ceil5(toMin(a.start)), T = {};
     var step = function (v, def) { return ceil5(Math.max(0, num(v, def))); };
     T.open = t; t += step(d.open, 5);
     T.intro = t; t += step(d.intro, 5);
+    if (a.book && a.book.on) { T.book = t; t += 3; }
     T.speakers = t; t += n ? step(d.speeches, autoSp) : 0;
-    T.tt = t; t += step(d.tt, 25);
+    T.tt = ceil5(t); t = T.tt + step(d.tt, 25);
     T.ge = t; t += step(d.eval, autoEv);
     T.close = t; t += step(d.close, 10);
     // Extra items after the closing, each with its own start time
@@ -654,8 +717,9 @@
     if (c.qr) side += '<div class="qr"><h4>' + l.social + '</h4>' + qrImg(c.qr) + '</div>';
 
     var rows = '';
-    rows += row('', fmt(T.open), l.open, who(a.roles.president));
+    rows += row('', fmt(T.open), a.roles.altOpener ? l.altOpen : l.open, who(a.roles.altOpener ? a.roles.opener : a.roles.president));
     rows += row('', fmt(T.intro), l.intro, who(a.roles.tme));
+    if (a.book && a.book.on) rows += row('', fmt(T.book), l.book + ' (3\'): <b>' + (a.book.title ? esc(a.book.title) : '…') + '</b>', who(a.book.presenter));
     if (a.speeches.length) {
       rows += row('', fmt(T.speakers), l.speakers, '');
       a.speeches.forEach(function (s) {
@@ -736,11 +800,25 @@
       if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
     });
     document.querySelector('[data-ph-title]').placeholder = L[state.lang].title;
+    syncSpecialFields();
+    syncLangToggle();
     renderSpeeches();
     renderExtras();
     enhancePeople(document);
     document.querySelectorAll('.pick').forEach(function (w) { w.classList.remove('other'); syncPick(w); });
     langHint();
+  }
+  function syncSpecialFields() {
+    var fixedPresident = state.date <= PRESIDENT_UNTIL;
+    $('president-note').textContent = fixedPresident ? 'Președinte: ' + state.roles.president + ' (până în iulie 2027)' : '';
+    $('president-field').hidden = fixedPresident;
+    $('opener-field').hidden = !state.roles.altOpener;
+    $('book-fields').hidden = !state.book.on;
+  }
+  function syncLangToggle() {
+    var en = state.lang === 'en', button = $('agenda-lang-toggle');
+    button.setAttribute('aria-checked', String(en));
+    button.setAttribute('aria-label', 'Limba agendei: ' + (en ? 'English' : 'Română'));
   }
 
   // ── Person fields: a dropdown of members, plus "Alt nume…" for guests / new members ──
@@ -892,6 +970,11 @@
     // Path or level changed: the project field may switch between a list and free text.
     var pl = /^speeches\.(\d+)\.(path|level)$/.exec(k), sp = pl && state.speeches[+pl[1]], before = sp && projectOptions(sp);
     setPath(state, k, v);
+    if (k === 'roles.altOpener') {
+      if (!v) state.roles.opener = '';
+      $('opener-field').hidden = !v;
+    }
+    if (k === 'book.on') $('book-fields').hidden = !v;
     if (sp) {
       var after = projectOptions(sp);
       if (before !== after) {
@@ -915,6 +998,9 @@
     if (k === 'date') {
       state.lang = isLastWednesday(state.date) ? 'en' : 'ro';
       document.querySelector('[data-k="lang"]').value = state.lang;
+      state.roles.president = presidentFor(state.date, state.club);
+      document.querySelector('[data-k="roles.president"]').value = state.roles.president;
+      syncSpecialFields();
       if (!state.word && wordFor(state.date)) { state.word = wordFor(state.date); document.querySelector('[data-k="word"]').value = state.word; }
       langHint();
     }
@@ -922,10 +1008,16 @@
     // Ice Breaker is 4–6 minutes; the other Level 1 projects 5–7.
     var m = /^speeches\.(\d+)\.project$/.exec(k);
     if (m && /ice\s*breaker/i.test(v)) { state.speeches[+m[1]].min = 6; var mi = document.querySelector('[data-k="speeches.' + m[1] + '.min"]'); if (mi) mi.value = 6; }
+    syncLangToggle();
     changed();
   }
   $('form').addEventListener('input', onField);
   $('form').addEventListener('change', onField);
+  $('agenda-lang-toggle').addEventListener('click', function () {
+    var select = document.querySelector('[data-k="lang"]');
+    select.value = state.lang === 'en' ? 'ro' : 'en';
+    select.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   $('speeches').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-remove')) {
@@ -1189,6 +1281,7 @@
       set('lang', ch.lang);
       ['title', 'theme', 'word', 'start', 'social'].forEach(function (k) { set(k, ch[k]); });
       Object.keys(ch.roles || {}).forEach(function (k) { set('roles.' + k, ch.roles[k]); });
+      if (ch.book) ['on', 'title', 'presenter'].forEach(function (k) { set('book.' + k, ch.book[k]); });
       if (Array.isArray(ch.speeches)) {
         a.speeches = ch.speeches.map(function (s) {
           return Object.assign(blankSpeech(), s, { level: Math.min(5, Math.max(1, +s.level || 1)), min: Math.min(45, Math.max(1, +s.min || 7)) });

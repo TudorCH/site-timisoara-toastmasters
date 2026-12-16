@@ -4,7 +4,7 @@
 window.TM_CLUB = {
   members: [
     'Adriana Stamatin', 'Anca Bâc', 'Andrada Roman', 'Andrei Hleba', 'Bianca Teliban', 'Casian Pera',
-    'Corina Thorsnes', 'Daniel Roseti', 'David Duca', 'Florin Valcu', 'George Olteanu', 'Ionuț Cornean',
+    'Corina Thorsnes', 'Daniel Roseti', 'David Duca', 'Florin Vâlcu', 'George Olteanu', 'Ionuț Cornean',
     'Isabela Boncilă', 'Lavinia Borza', 'Loredana Velica', 'Lucian Corcodel', 'Mihaela Bobei', 'Mihaela Cristina',
     'Nadejda Silosieva', 'Olga Lancea', 'Ovidiu Diatlov', 'Raul Nistor', 'Rebeca Peca',
     'Robert Cernea', 'Șerban Blidariu', 'Sergiu Foca', 'Sergiu Spătar', 'Sorin Săliștean', 'Tudor Chiu', 'Valentin Deleanu'

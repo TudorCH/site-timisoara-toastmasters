@@ -31,7 +31,8 @@ CE COMPLETEZI (câmpurile din "changes"):
 - date: data ședinței, YYYY-MM-DD. Ședințele sunt miercurea. Dacă tabelul are mai multe ședințe (coloane sau rânduri pe date), alege data cerută de utilizator; dacă nu spune, alege ședința cu data cea mai apropiată de "data de azi" care nu a trecut încă, și spune în reply ce dată ai ales.
 - lang: "en" doar dacă se spune explicit că ședința e în engleză; altfel null (editorul pune singur engleza la ultima miercuri din lună).
 - title, theme (tema serii), word (cuvântul zilei), start (ora de început, HH:MM).
-- roles: president (deschide și închide ședința), tme (Toastmaster-ul serii / TME / Toastmaster of the Evening), ttm (maestrul discursurilor improvizate / Table Topics Master), ge (evaluator general / General Evaluator), ah (numărătorul de Ă-uri / Ah-Counter), gram (gramatician / Grammarian), timer (cronometru / Timer).
+- roles: president (Președinte; Robert Cernea până în iulie 2027), opener (cine deschide dacă e altcineva decât Robert), altOpener (true doar când a fost menționat un alt deschizător; altfel null), tme (Toastmaster-ul serii / TME / Toastmaster of the Evening), ttm (maestrul discursurilor improvizate / Table Topics Master), ge (evaluator general / General Evaluator), ah (numărătorul de Ă-uri / Ah-Counter), gram (gramatician / Grammarian), timer (cronometru / Timer).
+- book: on (true doar dacă se cere momentul Cărții lunii; altfel null), title (titlul cărții), presenter (cine o prezintă). Momentul durează 3 minute și apare înainte de discursurile pregătite.
 - speeches: lista COMPLETĂ a discursurilor pregătite, în ordinea din agendă. Fiecare: speaker, evaluator (evaluatorul acelui discurs), title, min (durata maximă în minute: Ice Breaker 6, celelalte proiecte de nivel 1-2 de obicei 7; dacă e dată, folosește-o), free (true pentru un discurs liber, în afara Pathways: atunci path și project sunt "" și level 1; altfel false), path, level (1-5), project, note (ex. "moment educațional"; altfel "").
 - vote_on / vote_name: votare membru nou și cine o conduce. social: locul de socializare de după ședință.
 
@@ -46,7 +47,7 @@ REGULI:
 REPLY: 1-4 propoziții scurte, prietenoase: ce ai completat, ce n-ai găsit sau ce e nesigur (ex. un nume greu de citit). Fără liniuțe lungi (— sau –). Fără emoji.`;
 
 // Structured outputs allow at most 16 parameters with union types (anyOf) per request, so text fields
-// use "" for "leave unchanged" instead of null; only speeches and vote_on keep a null option.
+// use "" for "leave unchanged" instead of null; nullable booleans distinguish "unchanged" from false.
 // The handler turns "" back into null, which the page reads as "leave the field as it is".
 const S = { type: 'string' };
 const SCHEMA = {
@@ -58,14 +59,22 @@ const SCHEMA = {
     changes: {
       type: 'object',
       additionalProperties: false,
-      required: ['date', 'lang', 'title', 'theme', 'word', 'start', 'roles', 'speeches', 'vote_on', 'vote_name', 'social'],
+      required: ['date', 'lang', 'title', 'theme', 'word', 'start', 'roles', 'book', 'speeches', 'vote_on', 'vote_name', 'social'],
       properties: {
         date: S, lang: { type: 'string', enum: ['', 'ro', 'en'] },
         title: S, theme: S, word: S, start: S,
         roles: {
           type: 'object', additionalProperties: false,
-          required: ['president', 'tme', 'ttm', 'ge', 'ah', 'gram', 'timer'],
-          properties: { president: S, tme: S, ttm: S, ge: S, ah: S, gram: S, timer: S },
+          required: ['president', 'opener', 'altOpener', 'tme', 'ttm', 'ge', 'ah', 'gram', 'timer'],
+          properties: {
+            president: S, opener: S, altOpener: { anyOf: [{ type: 'boolean' }, { type: 'null' }] },
+            tme: S, ttm: S, ge: S, ah: S, gram: S, timer: S,
+          },
+        },
+        book: {
+          type: 'object', additionalProperties: false,
+          required: ['on', 'title', 'presenter'],
+          properties: { on: { anyOf: [{ type: 'boolean' }, { type: 'null' }] }, title: S, presenter: S },
         },
         speeches: {
           anyOf: [{ type: 'null' }, {
@@ -95,6 +104,7 @@ function emptyToNull(ch) {
   if (!ch || typeof ch !== 'object') return null;
   const fix = (o, keys) => keys.forEach((k) => { if (typeof o[k] === 'string' && !o[k].trim()) o[k] = null; });
   fix(ch, ['date', 'lang', 'title', 'theme', 'word', 'start', 'vote_name', 'social']);
+  if (ch.book && typeof ch.book === 'object') fix(ch.book, ['title', 'presenter']);
   if (ch.roles && typeof ch.roles === 'object') fix(ch.roles, Object.keys(ch.roles));
   return ch;
 }
