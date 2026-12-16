@@ -71,6 +71,7 @@ const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('.
 const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
 const { sendMail, reminderPlan } = require('./_lib/reminders');
 const SH = require('./_lib/sheet');
+const { withPlan, SEED } = require('./_lib/club-events');
 const {
   SEED: MEETING_STATS_SEED, validDate: validStatsDate, cleanEntry: cleanStatsEntry,
   restoreSeededSpeechCounts, monthlySummaries,
@@ -708,7 +709,7 @@ async function home(s) {
   const dcpRows = withSeeds('pres', parseJson(rawPres), officers).sec.dcp || [];
   const dcp = { done: dcpRows.filter((x) => +x.f.tinta && +x.f.realizat >= +x.f.tinta).length, total: 10 };
   const today = day();
-  const events = (parseJson(rawEvents) || []).filter((e) => e.date >= today).sort((a, b) => (a.date + (a.time || '') < b.date + (b.time || '') ? -1 : 1)).slice(0, 5);
+  const events = withPlan(parseJson(rawEvents)).filter((e) => e.date >= today).slice(0, 5);
   // Birthdays in the next 30 days: name and day.month only
   const now = new Date(today + 'T12:00:00Z');
   const birthdays = [];
@@ -956,7 +957,7 @@ async function workspaceContext(s) {
   return {
     officers, today, members: members.length, rosterAt: updated,
     meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '', from: x.pending.from || '', replace: !!x.pending.replace, remove: !!x.pending.remove } : undefined })) })),
-    events: (parseJson(rawEvents) || []).filter((e) => e.date >= today).slice(0, 6),
+    events: withPlan(parseJson(rawEvents)).filter((e) => e.date >= today).slice(0, 6),
     board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
     people, speeches: speeches.slice(0, 80),
   };
@@ -1302,7 +1303,7 @@ module.exports = async function handler(req, res) {
 
     if (action === 'events' && req.method === 'GET') {
       const [raw] = await pipeline([['GET', k('dash:events')]]);
-      return res.status(200).json({ events: parseJson(raw) || [] });
+      return res.status(200).json({ events: withPlan(parseJson(raw)) });
     }
     if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
@@ -1313,9 +1314,13 @@ module.exports = async function handler(req, res) {
         const e = cleanEvent(body.event);
         if (!e) return res.status(400).json({ error: 'Evenimentul are nevoie de o dată.' });
         list = list.filter((x) => x.id !== e.id).concat(e).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-300);
-      } else list = list.filter((x) => x.id !== str(body.id, 20));
+      } else {
+        const gone = str(body.id, 20), planned = SEED.find((x) => x.id === gone);
+        // A planned event (from the club's plan in the code) stays deleted through a marker
+        list = list.filter((x) => x.id !== gone).concat(planned ? [{ id: gone, date: planned.date, hidden: true }] : []);
+      }
       await pipeline([['SET', k('dash:events'), JSON.stringify(list)]]);
-      return res.status(200).json({ events: list });
+      return res.status(200).json({ events: withPlan(list) });
     }
 
     if (action === 'board' || action === 'board-save') {

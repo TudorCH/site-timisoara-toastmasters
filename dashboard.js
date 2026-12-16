@@ -510,13 +510,14 @@
   $('s-skin').addEventListener('click', function () { setSkin(document.documentElement.getAttribute('data-skin') === 'glass' ? 'classic' : 'glass'); syncSettings(); });
   ['still', 'contrast', 'links'].forEach(function (k) { $('s-' + k).addEventListener('click', function () { A11Y[k] = !A11Y[k]; saveA11y(); syncSettings(); }); });
   $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { A11Y.fs = +b.dataset.fs || 0; saveA11y(); syncSettings(); }); });
-  // RO / EN switch (top bar and sign-in): saved under the site's key, then the page reloads in that language
-  document.querySelectorAll('[data-lang-pick]').forEach(function (b) {
-    b.setAttribute('aria-pressed', String(b.dataset.langPick === (EN_UI ? 'en' : 'ro')));
+  // RO / EN switch, the same one as on the site (top bar and sign-in): on = English. Saved under the
+  // site's key, then the page reloads in that language.
+  document.querySelectorAll('[data-lang-toggle]').forEach(function (b) {
+    b.setAttribute('aria-checked', String(EN_UI));
     b.addEventListener('click', function () {
-      if (b.dataset.langPick === (EN_UI ? 'en' : 'ro')) return;
-      try { localStorage.setItem('tmt_lang', b.dataset.langPick); } catch (e) { /* private mode: stays as is */ }
-      location.reload();
+      try { localStorage.setItem('tmt_lang', EN_UI ? 'ro' : 'en'); } catch (e) { /* private mode: stays as is */ }
+      b.setAttribute('aria-checked', String(!EN_UI));
+      setTimeout(function () { location.reload(); }, 260);   // let the knob slide first
     });
   });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });

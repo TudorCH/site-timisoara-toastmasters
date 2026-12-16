@@ -1014,14 +1014,30 @@ html[data-skin="glass"] .prof-menu { background: var(--g-panel-solid); }
 .meet-flag svg, .meet-flag i { display: block; width: 100%; height: 100%; }
 .mf-ro { background: linear-gradient(to right, #004165 33.3%, #FCD116 33.3% 66.6%, #CE1126 66.6%); }
 
-/* RO / EN switch (top bar and the sign-in card): two small segments, the current language filled */
-.lang-sw { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); flex-shrink: 0; }
-.lang-sw button { min-width: 34px; height: 26px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: .04em; cursor: pointer; }
-.lang-sw button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
-.lang-sw button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+/* RO / EN switch: the site's navbar switch (src/input.css, .tm-glide-lang), copied because MyToast
+   doesn't load the site's CSS. The knob is the flag of the current language; the empty side names the other. */
+.tm-lang-btn { display: inline-flex; align-items: center; flex-shrink: 0; padding: 3px; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.tm-lang-btn:focus-visible { outline: 2px solid rgba(242,223,116,.6); outline-offset: 2px; }
+.tm-lang-btn .tm-glide { position: relative; display: inline-block; flex-shrink: 0; width: 60px; height: 30px; border-radius: 999px; box-sizing: border-box;
+  background: linear-gradient(180deg, #163a54, #1f4a68); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 2px 2px 4px rgba(0,0,0,.4), inset -1px -1px 2px rgba(255,255,255,.08), 0 1px 0 rgba(255,255,255,.04); transition: background .25s, box-shadow .25s; }
+.tm-lang-btn .tm-glide-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: flex;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.55), 2px 2px 5px rgba(0,0,0,.5); transition: transform .28s cubic-bezier(.3,.7,.4,1); }
+.tm-lang-btn .tm-glide-knob > span { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; }
+.tm-lang-btn .tm-glide-knob svg { display: block; width: 24px; height: 24px; }
+.tm-lang-btn .tm-flag-ro { display: block; background: linear-gradient(to right, #004165 33%, #FCD116 33% 66%, #CE1126 66%); }
+.tm-lang-btn .tm-flag-en { display: none; }
+.tm-lang-btn .tm-glide-txt { position: absolute; top: 50%; transform: translateY(-50%); font: 800 8.5px/1 Inter, system-ui, sans-serif; letter-spacing: .05em; color: rgba(255,255,255,.75); }
+.tm-lang-btn .tm-txt-en { right: 7px; }
+.tm-lang-btn .tm-txt-ro { left: 7px; display: none; }
+.tm-lang-btn[aria-checked="true"] .tm-glide { background: linear-gradient(180deg, #22506f, #2b5f82); border-color: rgba(255,255,255,.22); box-shadow: inset 2px 2px 4px rgba(0,0,0,.35), inset -1px -1px 2px rgba(255,255,255,.1), 0 1px 0 rgba(255,255,255,.04); }
+.tm-lang-btn[aria-checked="true"] .tm-glide-knob { transform: translateX(30px); }
+.tm-lang-btn[aria-checked="true"] .tm-txt-ro { display: block; }
+.tm-lang-btn[aria-checked="true"] .tm-txt-en { display: none; }
+.tm-lang-btn[aria-checked="true"] .tm-flag-ro { display: none; }
+.tm-lang-btn[aria-checked="true"] .tm-flag-en { display: block; }
 .login-card { position: relative; }
-.login-card > .lang-sw { position: absolute; top: 14px; right: 14px; }
-@media (max-width: 900px) { .top-right .lang-sw button { min-width: 30px; height: 24px; padding: 0 6px; } }
+.login-card > .tm-lang-btn { position: absolute; top: 12px; right: 12px; }
 
 /* Connected devices (profile, and Settings for the admin) */
 .dev-open { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
