@@ -11,7 +11,7 @@
 //   GET  ?action=seed&t=TOKEN                 preview only: imports the member list from DASH_SEED_ROSTER
 //   On test deploys the board password (tm_admin cookie from /admin) also counts as an admin session;
 //   on the public site only the email code signs in.
-// Roles: admin (President, the club address, ADMIN_EMAIL_SHA256 or ADMIN_EMAILS), ofiter (any club position), membru.
+// Roles: admin (Tudor's account or the club address), ofiter (any club position), membru.
 //
 // Modules (every action needs a session; "officer" means ofiter or admin):
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
@@ -127,7 +127,7 @@ function setSession(res, s, withBoard, withBlog) {
   if (withBoard) {
     const bexp = Date.now() + BOARD_DAYS * 86400000;
     cookies.push(`tm_admin=${signBoard(bexp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`);
-  }
+  } else cookies.push('tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');
   // The blog editor has a separate cookie so access does not imply other board permissions.
   if (withBlog) cookies.push(blogCookie());
   res.setHeader('Set-Cookie', cookies);
@@ -142,12 +142,12 @@ async function roster() {
   const officers = Object.assign({}, DEFAULT_OFFICERS, (settings.club && settings.club.officers) || {});
   return { members: Array.isArray(r.members) ? r.members : [], officers, settings, updated: r.updated || 0 };
 }
-// MyToast admin role follows the President, club address and ADMIN_EMAILS; it does not grant /admin access.
+// MyToast admin access is limited to Tudor and the club account; it is separate from site-admin access.
 // Site admin access is separately limited to these two email hashes because the repo is public.
 const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408'];
 const isSiteAdminEmail = (email) => SITE_ADMIN_SHA256.includes(sha256(String(email).toLowerCase()));
 const isSiteAdmin = (m) => !!m && (m.emails || []).some(isSiteAdminEmail);
-const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu (site)
+const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu
 // The blog editor is limited to Tudor, Robert, and the club account.
 const BLOG_SHA256 = [
   'e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e',
@@ -157,14 +157,12 @@ const BLOG_SHA256 = [
 const isBlogEmail = (email) => BLOG_SHA256.includes(sha256(String(email).toLowerCase()));
 const isBlogAdmin = (m) => !!m && (m.emails || []).some(isBlogEmail);
 function roleOf(member, officers) {
-  const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   const mine = (member.emails || []).map((e) => String(e).toLowerCase());
-  if (mine.some((e) => emails.includes(e) || ADMIN_EMAIL_SHA256.includes(sha256(e)))) return 'admin';
+  if (mine.some((e) => ADMIN_EMAIL_SHA256.includes(sha256(e)))) return 'admin';
   let pos = '';
   for (const [re, kk] of POSITIONS) if (re.test(member.position || '')) { pos = kk; break; }
   const mk = nameKey(member.name);
   for (const [kk, n] of Object.entries(officers)) if (n && nameKey(n) === mk) { pos = pos || kk; }
-  if (pos === 'pres') return 'admin';
   return pos ? 'ofiter' : 'membru';
 }
 
@@ -1087,8 +1085,19 @@ module.exports = async function handler(req, res) {
 
     let s = readSession(req);
     if (!s) return res.status(401).json({ error: 'Nu ești logat.' });
+    let sessionRoster = null, roleChanged = false;
+    if (s.role === 'admin' && s.id !== CLUB_ID && s.via !== 'password' && s.via !== 'dev' && configured()) {
+      sessionRoster = await roster();
+      const member = sessionRoster.members.find((m) => m.id === s.id);
+      if (!member) return res.status(401).json({ error: 'Sesiunea nu mai este validă. Intră din nou.' });
+      const currentRole = roleOf(member, sessionRoster.officers);
+      if (currentRole !== s.role) {
+        s = Object.assign({}, s, { role: currentRole });
+        roleChanged = true;
+      }
+    }
     if (action === 'me') {
-      const ro = configured() ? await roster() : null;
+      const ro = configured() ? (sessionRoster || await roster()) : null;
       const officers = ro ? ro.officers : DEFAULT_OFFICERS;
       let people;
       if (s.role === 'admin' && ro) {
@@ -1101,7 +1110,8 @@ module.exports = async function handler(req, res) {
       const siteAdmin = (s.id === CLUB_ID && CLUB_EMAILS.some(isSiteAdminEmail)) || isSiteAdmin(member);
       const blog = (s.id === CLUB_ID && CLUB_EMAILS.some(isBlogEmail)) || isBlogAdmin(member);
       const board = siteAdmin || s.via === 'password' || (s.via === 'dev' && !!s.board);
-      if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
+      if (roleChanged) setSession(res, s, board, blog);
+      else if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
       return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', env: ENV, board, blog, pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
     }
@@ -1132,7 +1142,7 @@ module.exports = async function handler(req, res) {
       }
       else if (ROLES.POS.includes(as)) {
         const { officers } = await roster();
-        if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: as === 'pres' ? 'admin' : 'ofiter', via: 'test', real: s.name, pos: as };
+        if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: 'ofiter', via: 'test', real: s.name, pos: as };
       }
     }
 
