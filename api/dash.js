@@ -49,6 +49,9 @@
 //   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
 //                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
 //   POST ?action=member-delete { id }           VPM or admin
+//   GET  ?action=statistics                     signed-in members: meeting statistics and monthly summaries
+//   POST ?action=statistics-save { entry }       officer: add or update one meeting's statistics
+//   POST ?action=statistics-note { month, observation } officer: update a monthly observation
 //   POST ?action=sheet-push { secret, grid }      from the Apps Script in the club's Google Sheet (see _lib/sheet.js):
 //                                               changed cells become role requests that wait for VPE
 //   GET  ?action=sheet-setup                    admin: sync status and the script to paste in the sheet
@@ -62,6 +65,7 @@ const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('.
 const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
 const { sendMail, reminderPlan } = require('./_lib/reminders');
 const SH = require('./_lib/sheet');
+const { SEED: MEETING_STATS_SEED, validDate: validStatsDate, cleanEntry: cleanStatsEntry, monthlySummaries } = require('./_lib/meeting-statistics');
 
 const COOKIE = 'tm_dash';
 const SESSION_DAYS = 30;
@@ -1021,6 +1025,25 @@ async function photoVersions() {
   return out;
 }
 
+async function meetingStatistics() {
+  const [storedEntries, storedNotes] = await pipeline([
+    ['HGETALL', k('dash:meeting-statistics:entries')],
+    ['HGETALL', k('dash:meeting-statistics:notes')],
+  ]);
+  const entries = Object.fromEntries(MEETING_STATS_SEED.entries.map((entry) => [entry.date, entry]));
+  for (let i = 0; Array.isArray(storedEntries) && i < storedEntries.length; i += 2) {
+    const stored = parseJson(storedEntries[i + 1]);
+    const cleaned = cleanStatsEntry(stored);
+    if (validStatsDate(storedEntries[i]) && cleaned.entry && cleaned.entry.date === storedEntries[i]) entries[storedEntries[i]] = cleaned.entry;
+  }
+  const monthlyNotes = Object.assign({}, MEETING_STATS_SEED.monthlyNotes);
+  for (let i = 0; Array.isArray(storedNotes) && i < storedNotes.length; i += 2) {
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(storedNotes[i])) monthlyNotes[storedNotes[i]] = String(storedNotes[i + 1] || '').slice(0, 1200);
+  }
+  const list = Object.values(entries).sort((a, b) => a.date.localeCompare(b.date));
+  return { entries: list, months: monthlySummaries(list, monthlyNotes) };
+}
+
 // ── Router ─────────────────────────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   require('./_lib/spelling').wrapJson(res);
@@ -1088,6 +1111,23 @@ module.exports = async function handler(req, res) {
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
+    if (action === 'statistics' && req.method === 'GET') return res.status(200).json(await meetingStatistics());
+    if (action === 'statistics-save' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica statisticile.' });
+      const { entry, error } = cleanStatsEntry(parseBody(req).entry);
+      if (!entry) return res.status(400).json({ error });
+      await pipeline([['HSET', k('dash:meeting-statistics:entries'), entry.date, JSON.stringify(entry)]]);
+      return res.status(200).json(await meetingStatistics());
+    }
+    if (action === 'statistics-note' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica observațiile.' });
+      const body = parseBody(req);
+      const month = body.month;
+      if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return res.status(400).json({ error: 'Luna nu este validă.' });
+      const observation = typeof body.observation === 'string' ? body.observation.trim().slice(0, 1200) : '';
+      await pipeline([['HSET', k('dash:meeting-statistics:notes'), month, observation]]);
+      return res.status(200).json(await meetingStatistics());
+    }
     if (action === 'signup' && req.method === 'POST') return await signup(req, res, s, true);
     if (action === 'unsign' && req.method === 'POST') return await signup(req, res, s, false);
     if (action === 'assign' && req.method === 'POST') return await assignRole(req, res, s);

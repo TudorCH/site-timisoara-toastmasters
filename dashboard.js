@@ -127,7 +127,7 @@
   // After the first page, warm the cache for the pages people open next
   function prefetch() {
     var go = function () {
-      ['home', 'meetings', 'events', 'my'].concat(officer() ? ['ws'] : []).forEach(function (a, i) {
+      ['home', 'meetings', 'events', 'my', 'statistics'].concat(officer() ? ['ws'] : []).forEach(function (a, i) {
         setTimeout(function () { api(a).catch(function () { /* not allowed for this role */ }); }, i * 150);
       });
     };
@@ -194,6 +194,7 @@
     { id: 'roluri', t: 'Înscriere la roluri', short: 'Roluri', ic: 'roles', tab: 1 },
     { id: 'formulare', t: 'Formulare roluri', short: 'Formulare', ic: 'forms', tab: 1 },
     { id: 'calendar', t: 'Calendar', ic: 'cal', tab: 1 },
+    { id: 'statistici', t: 'Statistici ședințe', short: 'Statistici', ic: 'stats', tab: 1 },
     { id: 'parcurs', t: 'Parcursul meu', short: 'Parcurs', ic: 'path2', tab: 1 },
     { id: 'mentor', t: 'Mentorat', ic: 'mentor', ment: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
@@ -1190,6 +1191,104 @@
         closeModal(); saveBoard();
       };
       if ($('kc-del')) $('kc-del').onclick = function () { B.cards = B.cards.filter(function (x) { return x.id !== c.id; }); closeModal(); saveBoard(); };
+    });
+  }
+
+  /* ═════════ Meeting statistics ═════════ */
+  var MS = null;
+  var STAT_FIELDS = [
+    ['speeches', 'Discursuri pregătite + improvizate', 0, 50, 1],
+    ['duration', 'Durata ședinței (minute)', 0, 300, 'any'],
+    ['readyAvg', 'Durata medie a discursurilor pregătite (minute)', 0, 30, 'any'],
+    ['improvAvg', 'Durata medie a discursurilor improvizate (minute)', 0, 30, 'any'],
+    ['participants', 'Participanți', 0, 200, 1],
+    ['guests', 'Invitați', 0, 200, 1],
+    ['energy', 'Energie (1–10)', 1, 10, 1],
+    ['engagement', 'Implicare (1–10)', 1, 10, 1],
+    ['quality', 'Calitate (1–10)', 1, 10, 1],
+  ];
+  var statNumber = function (value) {
+    return Number.isFinite(value) ? value.toLocaleString('ro-RO', { maximumFractionDigits: 2 }) : '—';
+  };
+  var statMonth = function (month) {
+    var parts = month.split('-');
+    return MONTHS[Number(parts[1]) - 1].charAt(0).toUpperCase() + MONTHS[Number(parts[1]) - 1].slice(1) + ' ' + parts[0];
+  };
+  VIEWS.statistici = function () {
+    return api('statistics').then(function (r) { MS = r; drawStatistics(); });
+  };
+  function drawStatistics() {
+    var months = MS.months || [], entries = (MS.entries || []).slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+    var monthRows = months.slice().reverse().map(function (m) {
+      return '<tr><td>' + esc(statMonth(m.month)) + '</td><td class="num">' + statNumber(m.participants) + '</td><td class="num">' + statNumber(m.guests) + '</td>' +
+        '<td class="num">' + statNumber(m.speeches) + '</td><td class="num">' + statNumber(m.quality) + '</td><td class="num">' + statNumber(m.duration) + '</td>' +
+        '<td class="num">' + (Number.isFinite(m.status) ? statNumber(m.status * 100) + '%' : '—') + '</td><td class="stats-observation">' + (m.observation ? esc(m.observation) : '<span class="muted">—</span>') + '</td>' +
+        (officer() ? '<td><button class="btn btn-ghost btn-xs" data-stat-note="' + esc(m.month) + '">Modifică</button></td>' : '') + '</tr>';
+    }).join('');
+    var meetingRows = entries.map(function (e) {
+      return '<tr><td>' + esc(fmtDate(e.date, true)) + '</td><td class="num">' + statNumber(e.speeches) + '</td><td class="num">' + statNumber(e.duration) + '</td>' +
+        '<td class="num">' + statNumber(e.readyAvg) + '</td><td class="num">' + statNumber(e.improvAvg) + '</td><td class="num">' + statNumber(e.participants) + '</td>' +
+        '<td class="num">' + statNumber(e.guests) + '</td><td class="num">' + statNumber(e.energy) + '</td><td class="num">' + statNumber(e.engagement) + '</td>' +
+        '<td class="num">' + statNumber(e.quality) + '</td><td class="stats-observation">' + (e.notes ? esc(e.notes) : '<span class="muted">—</span>') + '</td>' +
+        (officer() ? '<td><button class="btn btn-ghost btn-xs" data-stat-edit="' + esc(e.date) + '">Modifică</button></td>' : '') + '</tr>';
+    }).join('');
+    var entryCount = entries.length;
+    view.innerHTML = '<section class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Statistici ședințe</h2>' +
+      '<p class="muted" style="margin:6px 0 0">Date istorice importate din foaia „Sistem Statistic”. Rezumatele lunare sunt calculate automat.</p></div>' +
+      (officer() ? '<button class="btn btn-gold btn-sm" id="stat-add">+ Adaugă ședință</button>' : '') + '</div>' +
+      '<div class="kpis kpis4" style="margin-top:14px">' + kpi('Ședințe înregistrate', entryCount) + kpi('Luni cu date', months.length) +
+      (months.length ? kpi('Ultima lună', statMonth(months[months.length - 1].month)) : '') + '</div></section>' +
+      '<section class="card"><h2>Progres lunar</h2><p class="muted small">Schimbarea față de luna precedentă este suma variațiilor pentru participanți, invitați, discursuri, calitate și durata ședinței.</p>' +
+      '<div class="stats-table-wrap"><table class="table stats-table stats-month-table"><thead><tr><th>Luna</th><th>Participanți</th><th>Invitați</th><th>Discursuri</th><th>Calitate</th><th>Durată (min)</th><th>Schimbare</th><th>Observația principală</th>' +
+      (officer() ? '<th></th>' : '') + '</tr></thead><tbody>' + (monthRows || '<tr><td colspan="9" class="muted">Nu există încă statistici lunare.</td></tr>') + '</tbody></table></div></section>' +
+      '<section class="card"><h2>Statistici pe ședințe</h2><div class="stats-table-wrap"><table class="table stats-table stats-meeting-table"><thead><tr><th>Data</th><th>Discursuri</th><th>Durată (min)</th><th>Medie pregătite (min)</th><th>Medie improvizate (min)</th><th>Participanți</th><th>Invitați</th><th>Energie</th><th>Implicare</th><th>Calitate</th><th>Observații</th>' +
+      (officer() ? '<th></th>' : '') + '</tr></thead><tbody>' + (meetingRows || '<tr><td colspan="12" class="muted">Nu există încă statistici pentru ședințe.</td></tr>') + '</tbody></table></div></section>';
+    if ($('stat-add')) $('stat-add').onclick = function () {
+      var date = todayYmd(), existing = entries.filter(function (e) { return e.date === date; })[0];
+      editStatistics(existing || { date: date });
+    };
+    view.querySelectorAll('[data-stat-edit]').forEach(function (b) {
+      b.onclick = function () { editStatistics(MS.entries.filter(function (e) { return e.date === b.dataset.statEdit; })[0]); };
+    });
+    view.querySelectorAll('[data-stat-note]').forEach(function (b) {
+      b.onclick = function () {
+        var m = MS.months.filter(function (x) { return x.month === b.dataset.statNote; })[0];
+        editMonthlyObservation(m);
+      };
+    });
+  }
+  function editStatistics(entry) {
+    if (!entry) return;
+    var editing = MS.entries.some(function (e) { return e.date === entry.date; });
+    var fields = STAT_FIELDS.map(function (x) {
+      var value = entry[x[0]] == null ? '' : entry[x[0]];
+      return '<label class="lbl">' + x[1] + '<input class="in" type="number" name="' + x[0] + '" min="' + x[2] + '" max="' + x[3] + '" step="' + x[4] + '" value="' + esc(value) + '" /></label>';
+    }).join('');
+    modal(editing ? 'Statistica ședinței' : 'Adaugă statisticile ședinței', '<form class="stack" id="stat-entry-form">' +
+      '<label class="lbl">Data ședinței<input class="in" type="date" name="date" required value="' + esc(entry.date || todayYmd()) + '"' + (editing ? ' readonly' : '') + ' /></label>' +
+      '<div class="grid g2">' + fields + '</div><label class="lbl">Observații<textarea class="in" name="notes" rows="3" maxlength="1200">' + esc(entry.notes || '') + '</textarea></label>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></div></form>', function () {
+      $('stat-entry-form').onsubmit = function (e) {
+        e.preventDefault();
+        var f = new FormData(this), value = { date: f.get('date'), notes: f.get('notes') };
+        STAT_FIELDS.forEach(function (x) { value[x[0]] = f.get(x[0]); });
+        api('statistics-save', { entry: value }).then(function (r) {
+          MS = r; closeModal(); drawStatistics(); toast('Statisticile au fost salvate.');
+        }).catch(fail);
+      };
+    });
+  }
+  function editMonthlyObservation(month) {
+    if (!month) return;
+    modal('Observația principală · ' + statMonth(month.month), '<form class="stack" id="stat-note-form">' +
+      '<label class="lbl">Observație<textarea class="in" name="observation" rows="4" maxlength="1200">' + esc(month.observation || '') + '</textarea></label>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></div></form>', function () {
+      $('stat-note-form').onsubmit = function (e) {
+        e.preventDefault();
+        api('statistics-note', { month: month.month, observation: new FormData(this).get('observation') }).then(function (r) {
+          MS = r; closeModal(); drawStatistics(); toast('Observația lunară a fost salvată.');
+        }).catch(fail);
+      };
     });
   }
 
