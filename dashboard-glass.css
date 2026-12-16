@@ -41,7 +41,7 @@ html[data-skin="glass"] .formwrap:not(.theme-light) {
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 12, 22, .18), 0 22px 50px rgba(0, 12, 22, .32);
   --shadow-lg: 0 30px 80px rgba(0, 12, 22, .5);
   --dock-shadow: 0 18px 44px rgba(0, 12, 22, .4), inset 0 1px 0 rgba(255, 255, 255, .35);
-  --r: 22px;
+  --r: 22px; --r-in: 14px;
 }
 /* Fundalul: un strat fix, pictat o singură dată (nu se repictează la scroll pe telefon) */
 html[data-skin="glass"] { background: #004165; }
@@ -77,7 +77,7 @@ html[data-skin="glass"] .muted { color: var(--text-3); }
   html[data-skin="glass"] .view { padding: 14px 32px 60px; }
 }
 html[data-skin="glass"] .side-brand small, html[data-skin="glass"] .brand small { color: rgba(255, 255, 255, .75); letter-spacing: .18em; text-transform: uppercase; font-size: 10.5px; }
-html[data-skin="glass"] .nav a { color: rgba(255, 255, 255, .88); border-radius: 14px; padding: 10px 12px; }
+html[data-skin="glass"] .nav a { color: rgba(255, 255, 255, .88); border-radius: 12px; padding: 10px 12px; }
 html[data-skin="glass"] .nav a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
 html[data-skin="glass"] .nav a[aria-current="page"] { background: rgba(255, 255, 255, .24); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
 html[data-skin="glass"] .nav .sep { color: rgba(255, 255, 255, .6); }
@@ -94,7 +94,7 @@ html[data-skin="glass"] .btn-gold { box-shadow: 0 6px 18px rgba(242, 223, 116, .
 /* Aprobarea e albă, ca „Allow”; respingerea e translucidă, ca „No” */
 html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: #004165; border-color: #fff; box-shadow: 0 6px 18px rgba(0, 12, 22, .25); }
 html[data-skin="glass"] [data-no] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .34); color: #fff; }
-html[data-skin="glass"] .in { border-radius: 14px; }
+
 html[data-skin="glass"] .in::placeholder { color: rgba(255, 255, 255, .55); }
 html[data-skin="glass"] select.in option { background: #004165; color: #fff; }
 html[data-skin="glass"] .seg { background: rgba(255, 255, 255, .1); border-color: var(--g-edge); }
@@ -122,14 +122,14 @@ html[data-skin="glass"] :is(.kpi, .stat-bar) { background: var(--g-row); border-
 html[data-skin="glass"]:not([data-theme="dark"]) .kpi { background: rgba(255, 255, 255, .28); border: 1px solid rgba(255, 255, 255, .7); }
 html[data-skin="glass"] .stat-bar i { background: linear-gradient(90deg, #fff, rgba(255, 255, 255, .7)); }
 html[data-skin="glass"] .tile { border-radius: var(--r); }
-html[data-skin="glass"] .tile .ic { background: rgba(255, 255, 255, .18); color: #fff; border-radius: 12px; }
+html[data-skin="glass"] .tile .ic { background: rgba(255, 255, 255, .18); color: #fff; border-radius: 10px; }
 html[data-skin="glass"] .pill { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .24); color: #fff; }
 html[data-skin="glass"] .pill.gold { background: rgba(242, 223, 116, .22); border-color: rgba(242, 223, 116, .55); color: #FFF2B0; }
 html[data-skin="glass"] .pill.good { background: rgba(52, 199, 89, .22); border-color: rgba(120, 230, 150, .5); color: #d6ffe1; }
 html[data-skin="glass"] .empty { color: var(--text-3); }
 
 /* ── Înscriere la roluri: fiecare slot e un rând ca în „Who wants it” ── */
-html[data-skin="glass"] .slot { background: var(--g-row); border: 1px solid transparent; border-radius: 16px; padding: 12px 14px; }
+html[data-skin="glass"] .slot { background: var(--g-row); border: 1px solid transparent; border-radius: var(--r-in); padding: 12px 14px; }
 html[data-skin="glass"] .slot .t small { color: rgba(255, 255, 255, .72); }
 html[data-skin="glass"] .slot .t b { font-size: 15px; }
 html[data-skin="glass"] .slot.open { border: 1px dashed rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .06); }
@@ -147,8 +147,9 @@ html[data-skin="glass"] .modal-card { border-radius: 26px; }
 html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast-ink); font-weight: 600; }
 
 @media (max-width: 900px) {
-  html[data-skin="glass"] { --g-blur: blur(14px) saturate(140%); --r: 20px; }
+  html[data-skin="glass"] { --g-blur: blur(14px) saturate(140%); --r: 20px; --r-in: 13px; }
   html[data-skin="glass"] .top { background: rgba(0, 54, 84, .6); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--g-edge-soft); }
+  html[data-skin="glass"] .tabbar.dock a, html[data-skin="glass"] .tabbar.dock button { border-radius: 22px; }
   html[data-skin="glass"] .tabbar.dock { border: 1px solid var(--g-edge); border-radius: 28px; -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); }
   html[data-skin="glass"] .tabbar.dock a, html[data-skin="glass"] .tabbar.dock button { color: rgba(255, 255, 255, .8); }
   html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: #004165; }

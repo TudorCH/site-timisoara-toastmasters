@@ -684,3 +684,28 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 }
 .home-even { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
 @media (max-width: 900px) { .home-even { grid-template-columns: minmax(0, 1fr); } }
+
+/* ═════════ Colțuri: dreptunghiuri rotunjite, concentrice ═════════
+   Regula: un element așezat în interiorul altuia are raza = raza părintelui minus spațiul dintre ele,
+   dar niciodată sub pragul tipului său. Butoanele și etichetele nu mai sunt „pastile”.
+   Card 16 (Sticlă 22) → blocuri interioare 12 (Sticlă 14) → butoane mici în ele 8.
+   Rămân rotunde: pozele, barele de progres, mânerele de tras. */
+:root { --r-in: 12px; --r-btn: 12px; --r-btn-sm: 10px; --r-btn-xs: 8px; --r-tag: 7px; --r-field: 12px; }
+.btn { border-radius: var(--r-btn); }
+.btn-sm { border-radius: var(--r-btn-sm); }
+.btn-xs { border-radius: var(--r-btn-xs); }
+.pill, .rtab { border-radius: var(--r-tag); }
+.env-pill { border-radius: 6px; }
+.in { border-radius: var(--r-field); }
+.in-sm { border-radius: var(--r-btn-sm); }
+/* Comutatorul segmentat: cutie 12, spațiu 4 → butoane 8 */
+.seg { border-radius: 12px; }
+.seg button { border-radius: 8px; }
+.kpi, .slot, .off, .hero-card .kpi, .li.tool-li { border-radius: var(--r-in); }
+.tile .ic { border-radius: 10px; }
+.sheet-grid a { border-radius: 14px; }
+@media (max-width: 900px) {
+  /* Dock: raza 26, spațiu 6 → butoanele din el 20 */
+  .tabbar.dock a, .tabbar.dock button { border-radius: 20px; }
+  .slot .btn-xs { border-radius: var(--r-btn-xs); }
+}
