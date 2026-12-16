@@ -17,6 +17,21 @@
   var POS = ['pres', 'vpe', 'vpm', 'vppr', 'treas', 'sec', 'saa', 'ipp'];
   var POS_SHORT = { pres: 'Președinte', vpe: 'VPE', vpm: 'VPM', vppr: 'VPPR', treas: 'Trezorier', sec: 'Secretar', saa: 'Sergent', ipp: 'IPP' };
 
+  // The 10 DCP goals, as the club writes them, with their targets. DCP_OLD: the earlier wording, renamed
+  // when read so the President's saved progress keeps its numbers (api/dash.js, withSeeds).
+  var DCP_GOALS = [
+    ['4 membri finalizează Nivelul 1 în Pathways', 4],
+    ['2 membri finalizează Nivelul 2 în Pathways', 2],
+    ['Alți 2 membri finalizează Nivelul 2 în Pathways', 2],
+    ['2 membri finalizează Nivelul 3 în Pathways', 2],
+    ['1 membru finalizează Nivelul 4, Nivelul 5 sau DTM', 1],
+    ['Încă 1 membru finalizează Nivelul 4, Nivelul 5 sau DTM', 1],
+    ['4 membri noi înscriși în anul respectiv', 4],
+    ['Încă 4 membri noi înscriși (total 8 membri noi)', 4],
+    ['Minim 4 ofițeri participă la ambele runde de training (vară: iunie–august și iarnă: noiembrie–februarie)', 4],
+    ['Lista ofițerilor depusă la timp (până la 30 iunie) și plățile de cotizație (octombrie și aprilie) achitate la timp (minim 8 membri)', 1],
+  ];
+  var DCP_OLD = ['Level 1: 4 membri', 'Level 2: 2 membri', 'Încă 2 membri Level 2', 'Level 3: 2 membri', 'Level 4, Path Completion sau DTM: 1 membru', 'Încă 1 membru Level 4+', '4 membri noi', 'Încă 4 membri noi', 'Training ofițeri: 4 în fiecare rundă', 'Cotizații și raportul de ofițeri la timp'];
   var D = {};
   D.pres = {
     t: 'MyToast Președinte', d: 'Management strategic și monitorizarea clubului',
@@ -29,7 +44,7 @@
         f: [['titlu', 'Raport', 't'], ['perioada', 'Perioada', 't'], ['link', 'Link', 't'], ['note', 'Note', 'l']] },
       { key: 'dcp', t: 'Distinguished Club Program', d: 'Cele 10 obiective DCP, realizat față de țintă',
         f: [['obiectiv', 'Obiectiv DCP', 't'], ['realizat', 'Realizat', 'num'], ['tinta', 'Țintă', 'num'], ['note', 'Note', 'l']], cols: ['obiectiv', 'realizat', 'tinta'],
-        seed: [['Level 1: 4 membri', 0, 4], ['Level 2: 2 membri', 0, 2], ['Încă 2 membri Level 2', 0, 2], ['Level 3: 2 membri', 0, 2], ['Level 4, Path Completion sau DTM: 1 membru', 0, 1], ['Încă 1 membru Level 4+', 0, 1], ['4 membri noi', 0, 4], ['Încă 4 membri noi', 0, 4], ['Training ofițeri: 4 în fiecare rundă', 0, 4], ['Cotizații și raportul de ofițeri la timp', 0, 1]].map(function (x) { return { obiectiv: x[0], realizat: String(x[1]), tinta: String(x[2]) }; }) },
+        seed: DCP_GOALS.map(function (x) { return { obiectiv: x[0], realizat: '0', tinta: String(x[1]) }; }) },
       { key: 'board', link: '#board', w: 'boardByOwner', t: 'Taskurile ofițerilor', d: 'Sarcinile fiecărui ofițer din board-ul de idei' },
       { key: 'calendar', link: '#calendar', w: 'events', t: 'Calendar strategic', d: 'Concursuri, traininguri și workshopuri' },
       { key: 'obiective', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
@@ -88,7 +103,7 @@
         cols: ['titlu', 'canal', 'data', 'etapa'] },
       { key: 'campanii', t: 'Campanii de promovare', d: 'Obiective, buget, canale și rezultate',
         f: [['nume', 'Campanie', 't'], ['canale', 'Canale', 't'], ['buget', 'Buget', 'm'], ['perioada', 'Perioada', 't'], ['rezultate', 'Rezultate', 'l']] },
-      { key: 'site', link: '/admin', t: 'Administrare site', d: 'Articole, evenimente și pagini publice' },
+      { key: 'site', link: '#blog', t: 'Administrare site', d: 'Articole, evenimente și pagini publice' },
       { key: 'analytics', link: '/admin/stats', t: 'Analytics', d: 'Vizite pe site și formulare trimise' },
       { key: 'media', drive: 'media', t: 'Media library', d: 'Fotografii, video și materiale grafice' },
       { key: 'consimtamant', drive: 'consimtamant', t: 'Consimțământ media', d: 'Acordurile pentru folosirea imaginilor' },
@@ -201,7 +216,7 @@
   var BAD = ['întârziat', 'respins', 'pierdut', 'defectă', 'deschis', 'nu', 'refuzat', 'respinsă', 'amânat'];
   var WAIT = ['de aprobat', 'de plătit', 'de alocat mentor', 'de făcut', 'nouă', 'de verificat', 'aprobare'];
 
-  var api = { D: D, LINKS: LINKS, POS: POS, POS_SHORT: POS_SHORT, PATHS: PATHS, GOOD: GOOD, BAD: BAD, WAIT: WAIT };
+  var api = { D: D, DCP_GOALS: DCP_GOALS, DCP_OLD: DCP_OLD, LINKS: LINKS, POS: POS, POS_SHORT: POS_SHORT, PATHS: PATHS, GOOD: GOOD, BAD: BAD, WAIT: WAIT };
   api.section = function (pos, key) { var d = D[pos]; return d ? d.s.filter(function (x) { return x.key === key; })[0] || null : null; };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TM_ROLES = api;
 })(typeof window !== 'undefined' ? window : this);

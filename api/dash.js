@@ -87,7 +87,8 @@ const CLUB_EMAILS = ['toastmasterstimisoara1@gmail.com'];
 const CLUB_ID = 'club';
 const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
 const ROLE_SLOTS = [
-  ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics Master'], ['ge', 'Evaluator general'],
+  // Short, so each fits on one line next to the buttons on a phone
+  ['tme', 'Toastmaster'], ['ttm', 'Table Topics'], ['ge', 'GE'],
   ['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
 ];
 const POSITIONS = [
@@ -874,6 +875,11 @@ function withSeeds(pos, ws, officers) {
   ws = ws && typeof ws === 'object' ? ws : {};
   ws.sec = ws.sec || {}; ws.state = ws.state || {};
   ROLES.D[pos].s.forEach((sec) => { if (sec.f && !Array.isArray(ws.sec[sec.key])) ws.sec[sec.key] = seedItems(pos, sec, officers); });
+  // DCP goals saved with the earlier wording get the current one (same order, same targets)
+  if (pos === 'pres' && Array.isArray(ws.sec.dcp)) ws.sec.dcp.forEach((x) => {
+    const i = x && x.f ? ROLES.DCP_OLD.indexOf(x.f.obiectiv) : -1;
+    if (i >= 0) x.f = Object.assign({}, x.f, { obiectiv: ROLES.DCP_GOALS[i][0] });
+  });
   return ws;
 }
 async function allWorkspaces(officers) {

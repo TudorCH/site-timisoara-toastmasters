@@ -28,6 +28,18 @@
     "Meniu": "Menu", "Meniu rapid": "Quick menu",
     "Profilul meu": "My profile",
     "Ieși": "Sign out", "Ieși din cont": "Sign out",
+    "Toastmaster": "Toastmaster", "Table Topics": "Table Topics", "GE": "GE",
+    // DCP goals (MyToast Președinte)
+    "4 membri finalizează Nivelul 1 în Pathways": "4 members complete Level 1 in Pathways",
+    "2 membri finalizează Nivelul 2 în Pathways": "2 members complete Level 2 in Pathways",
+    "Alți 2 membri finalizează Nivelul 2 în Pathways": "2 more members complete Level 2 in Pathways",
+    "2 membri finalizează Nivelul 3 în Pathways": "2 members complete Level 3 in Pathways",
+    "1 membru finalizează Nivelul 4, Nivelul 5 sau DTM": "1 member completes Level 4, Level 5 or DTM",
+    "Încă 1 membru finalizează Nivelul 4, Nivelul 5 sau DTM": "1 more member completes Level 4, Level 5 or DTM",
+    "4 membri noi înscriși în anul respectiv": "4 new members joined during the year",
+    "Încă 4 membri noi înscriși (total 8 membri noi)": "4 more new members joined (8 new members in total)",
+    "Minim 4 ofițeri participă la ambele runde de training (vară: iunie–august și iarnă: noiembrie–februarie)": "At least 4 officers attend both training rounds (summer: June–August and winter: November–February)",
+    "Lista ofițerilor depusă la timp (până la 30 iunie) și plățile de cotizație (octombrie și aprilie) achitate la timp (minim 8 membri)": "Officer list submitted on time (by 30 June) and dues paid on time in October and April (at least 8 members)",
     // Calendar: add to calendar, the month list
     "Adaugă în calendar": "Add to calendar",
     "Apple, Outlook și altele": "Apple, Outlook and others",
