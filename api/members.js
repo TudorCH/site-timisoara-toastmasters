@@ -257,23 +257,42 @@ async function importRosterCore(body) {
   return [200, { ok: true, count: list.length, officers }];
 }
 // Dashboard officers merge a club-sheet import without exposing existing member emails to the browser.
+// An email is a MyToast login, so this import never adds one to a member who already has an email and
+// never reuses an email another member has: otherwise an officer could sign in as someone else (an admin
+// included). Club positions come only from the Toastmasters export (board import in /admin), so they are
+// not taken from this file either: they would rewrite the officers of the agenda.
 async function importClubListCore(body) {
   const incoming = (Array.isArray(body.members) ? body.members : []).slice(0, MAX_MEMBERS).map(cleanMember).filter(Boolean);
   if (!incoming.length) return [400, { error: 'Lista de membri e goală.' }];
   const old = await readRoster(), merged = old.members.map((m) => Object.assign({}, m, { emails: (m.emails || []).slice() }));
-  const byKey = Object.create(null);
-  merged.forEach((m) => [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = byKey[nameKey(n)] || m; }));
+  const byKey = Object.create(null), taken = new Set();
+  merged.forEach((m) => {
+    [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = byKey[nameKey(n)] || m; });
+    m.emails.forEach((e) => taken.add(e));
+  });
+  let skippedEmails = 0;
   incoming.forEach((m) => {
+    const fresh = (m.emails || []).filter((e) => !taken.has(e));
     const hit = byKey[nameKey(m.name)] || (m.fullName && byKey[nameKey(m.fullName)]);
     if (!hit) {
+      skippedEmails += (m.emails || []).length - fresh.length;
+      Object.assign(m, { emails: fresh, position: '', futurePosition: '' });
+      fresh.forEach((e) => taken.add(e));
       merged.push(m);
       [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = m; });
       return;
     }
-    hit.emails = [...new Set((hit.emails || []).concat(m.emails || []))];
+    if (!hit.emails.length) {
+      hit.emails = fresh;
+      fresh.forEach((e) => taken.add(e));
+      skippedEmails += (m.emails || []).length - fresh.length;
+    } else {
+      skippedEmails += (m.emails || []).filter((e) => !hit.emails.includes(e)).length;
+    }
     ['birthday', 'mentor', 'memberSince', 'enrolled'].forEach((field) => { if (m[field]) hit[field] = m[field]; });
   });
-  return importRosterCore({ members: merged, leftOut: old.leftOut || [], syncAgenda: true });
+  const [code, out] = await importRosterCore({ members: merged, leftOut: old.leftOut || [], syncAgenda: true });
+  return [code, code === 200 ? Object.assign(out, { skippedEmails }) : out];
 }
 
 // The agenda builder's list of members follows the roster

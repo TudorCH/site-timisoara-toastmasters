@@ -15,13 +15,13 @@ Vin la Toastmasters din 2019. Am văzut nenumărate ședințe, interpretări, mo
 
 Din iunie, mi-am adus energia înapoi acolo unde mă regăsesc mai mereu, am urmărit cum se desfășoară actualele ședințe și apoi am identificat câte ceva de îmbunătățit. Avem oportunitatea de a fi un club puternic, cu 30 de membri înscriși în prezent, de unde și nevoia de a recapitula rolurile unei ședințe.
 
-Împreună cu comitetul de educație, alături de colegele mele Olga și Adriana, ne-am împărțit planurile în două: rolurile tehnice (numărător de ă-uri, gramatician și cronometru) și cele de moderare (toastmaster și table topics master). Mai este și rolul de evaluator general, pe care Olga l-a adus pe scenă în fața publicului.
+Împreună cu comitetul de educație, alături de colegele mele Olga și Adriana, ne-am împărțit planurile în două: rolurile tehnice (numărător de ă-uri, gramatician și cronometror) și cele de moderare (toastmaster și table topics master). Mai este și rolul de evaluator general, pe care Olga l-a adus pe scenă în fața publicului.
 
 ## Rolurile tehnice
 
 Primul moment educațional a fost tehnic, concis, ca un fel de lecție. Am expus în prim-plan ce facem și ce trebuie să facem pentru a ne încadra în timp și în rapoartele specifice. Mi-a plăcut feedbackul primit: „ai fost ca o profesoară”. Nu, nu i-am certat 😂, dar am reamintit că 9-10 minute la rolul de gramatician nu pot fi acceptate constant (maximul prevăzut fiind de 6 minute).
 
-Eu, Andrada, sunt o fire care uneori tinde să se plictisească ușor, așa că unele filtre au fost și în această direcție. Spre exemplu, la cronometru, să enumeri timpii și cele 3 culori (verde, galben și roșu) devine un scor greu de urmărit, ținând cont că acest raport e penultimul. O altfel de prezentare a tuturor timpilor poate menține interesul participanților la ședință: o prezentare pe culori, începând cu verde, pentru că mereu începem cu ce merge bine. Desigur, la sfârșitul prezentării le-am dat libertatea să își găsească propriul mod de a face lucrurile, ținând cont de regulile de bază ale unui raport tehnic.
+Eu, Andrada, sunt o fire care uneori tinde să se plictisească ușor, așa că unele filtre au fost și în această direcție. Spre exemplu, la cronometror, să enumeri timpii și cele 3 culori (verde, galben și roșu) devine un scor greu de urmărit, ținând cont că acest raport e penultimul. O altfel de prezentare a tuturor timpilor poate menține interesul participanților la ședință: o prezentare pe culori, începând cu verde, pentru că mereu începem cu ce merge bine. Desigur, la sfârșitul prezentării le-am dat libertatea să își găsească propriul mod de a face lucrurile, ținând cont de regulile de bază ale unui raport tehnic.
 
 ## Rolurile de moderare
 

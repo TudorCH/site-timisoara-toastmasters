@@ -134,9 +134,16 @@ function monthlySummaries(entries, monthlyNotes) {
     const date = new Date(row.month + '-01T12:00:00Z');
     date.setUTCMonth(date.getUTCMonth() - 1);
     const previous = byMonth[date.toISOString().slice(0, 7)];
+    // The month's trend: the average relative change of these indicators against the previous month.
+    // Duration counts the other way: a longer meeting (running over time) is not an improvement.
     const fields = ['participants', 'guests', 'preparedSpeeches', 'improvisedSpeeches', 'quality', 'duration'];
+    const lowerIsBetter = { duration: true };
     if (previous && fields.every((field) => row[field] != null && previous[field] != null && previous[field] !== 0)) {
-      row.status = fields.reduce((sum, field) => sum + (row[field] - previous[field]) / previous[field], 0);
+      const total = fields.reduce((sum, field) => {
+        const change = (row[field] - previous[field]) / previous[field];
+        return sum + (lowerIsBetter[field] ? -change : change);
+      }, 0);
+      row.status = total / fields.length;
     }
   });
   return rows;

@@ -64,7 +64,7 @@ Formatul este așa:
 6. Iar după, improvizezi pe baza acelui subiect maximum 2 minute.
 7. Închei, ești aplaudat, mergi la loc și ești mândru de tine (pentru că ai de ce).
 
-Ca să te poți încadra în timp, avem și un cronometru. Un coleg care îți arată culoarea verde la 1 minut din discurs. Este timpul minim alocat discursului. Îți arată galben la 1:30 din discurs. Este timpul optim alocat unui discurs improvizat. Ideal, îl închei aici, pe galben. Și vezi roșu când trec 2 minute din discursul tău, moment în care merită să găsești o încheiere.
+Ca să te poți încadra în timp, avem și un cronometror. Un coleg care îți arată culoarea verde la 1 minut din discurs. Este timpul minim alocat discursului. Îți arată galben la 1:30 din discurs. Este timpul optim alocat unui discurs improvizat. Ideal, îl închei aici, pe galben. Și vezi roșu când trec 2 minute din discursul tău, moment în care merită să găsești o încheiere.
 
 Nu îți place subiectul? Îl poți schimba. Nu îți vine să vorbești la subiect? Te poți lega de 1-2 cuvinte din el și improviza pe baza lor.
 
@@ -102,7 +102,7 @@ Avem așa:
 
 - **Numărătorul de ă-uri:** este atent la fluența vorbitorilor dintr-o seară. Pentru asta, numără fiecare „ă”, fiecare pauză, interjecție, prelungire de vocală, repetiție, cuvintele-cârjă pe care le repetăm fără să ne dăm seama etc.
 - **Gramaticianul:** un rol temut, deși se practică empatic și cu bunăvoință. Gramaticianul ne spune finuț dacă am făcut o greșeală gramaticală și cum ar fi corect… dar ne spune și ce expresii frumoase am avut. Pe lângă asta, gramaticianul selectează un cuvânt al serii, mai puțin cunoscut, pe care ne provoacă să-l folosim pe scenă.
-- **Cronometrul:** are un cronometru și cartonașe colorate, cu ajutorul cărora ne ajută să ne încadrăm în timp.
+- **Cronometrorul:** are un cronometru și cartonașe colorate, cu ajutorul cărora ne ajută să ne încadrăm în timp.
 
 Fiecare iese rând pe rând, la final de ședință, și ne spune ce a observat. Niciodată pentru a leza, umili sau supăra. Și mereu pentru a ajuta pe oricine dorește să devină un vorbitor mai bun în public.
 

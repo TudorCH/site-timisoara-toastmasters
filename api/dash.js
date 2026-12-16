@@ -81,7 +81,7 @@ const CLUB_ID = 'club';
 const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
 const ROLE_SLOTS = [
   ['tme', 'Toastmaster-ul serii'], ['ttm', 'Table Topics Master'], ['ge', 'Evaluator general'],
-  ['timer', 'Cronometru'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
+  ['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'],
 ];
 const POSITIONS = [
   [/past president/i, 'ipp'], [/president/i, 'pres'], [/education/i, 'vpe'], [/membership/i, 'vpm'], [/public relations|\bpr\b/i, 'vppr'],
@@ -127,7 +127,10 @@ function setSession(res, s, withBoard, withBlog) {
   if (withBoard) {
     const bexp = Date.now() + BOARD_DAYS * 86400000;
     cookies.push(`tm_admin=${signBoard(bexp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`);
-  } else cookies.push('tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');
+  }
+  // On the live site /admin opens only through MyToast, so a session without site-admin access drops the
+  // board cookie. On test deploys the board password is a sign-in of its own and is left alone.
+  else if (ENV === 'production') cookies.push('tm_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');
   // The blog editor has a separate cookie so access does not imply other board permissions.
   if (withBlog) cookies.push(blogCookie());
   res.setHeader('Set-Cookie', cookies);
@@ -143,7 +146,8 @@ async function roster() {
   return { members: Array.isArray(r.members) ? r.members : [], officers, settings, updated: r.updated || 0 };
 }
 // MyToast admin access is limited to Tudor and the club account; it is separate from site-admin access.
-// Site admin access is separately limited to these two email hashes because the repo is public.
+// Site admin access (/admin: site stats, board import) is separately limited to Tudor and the club account,
+// kept as SHA-256 of the email because the repo is public.
 const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408'];
 const isSiteAdminEmail = (email) => SITE_ADMIN_SHA256.includes(sha256(String(email).toLowerCase()));
 const isSiteAdmin = (m) => !!m && (m.emails || []).some(isSiteAdminEmail);
@@ -911,7 +915,7 @@ function cleanSpeech(b, s) {
 const MENTOR_PLAN = [
   ['meet', 'Prima întâlnire de cunoaștere'],
   ['path', 'Path ales în Basecamp'],
-  ['func', 'Primul rol de funcție (cronometru, Ah-counter, gramatician)'],
+  ['func', 'Primul rol de funcție (cronometror, Ah-counter, gramatician)'],
   ['ice', 'Ice Breaker'],
   ['tt', 'Primul Table Topic'],
   ['eval', 'Primul rol de evaluator'],
