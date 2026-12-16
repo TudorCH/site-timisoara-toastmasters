@@ -72,7 +72,7 @@
     .flag { position: relative; display: inline-block; width: 16px; height: 16px; border-radius: 999px; overflow: hidden; flex: 0 0 auto;
       box-shadow: 0 0 0 1.5px rgba(255,255,255,.55), 0 1px 3px rgba(0,0,0,.4); }
     .flag > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .flag-ro { background: linear-gradient(to right, #002B7F 33.3%, #FCD116 33.3% 66.6%, #CE1126 66.6%); }
+    .flag-ro { background: linear-gradient(to right, #004165 33.3%, #FCD116 33.3% 66.6%, #CE1126 66.6%); }
     .flag-uk, .flag.is-en .flag-ro { display: none; }
     .flag.is-en .flag-uk { display: block; }
     .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--muted); }
@@ -195,7 +195,7 @@
       </div>
       <!-- Same RO / EN switch as the site's navbar -->
       <button type="button" role="switch" data-lang-switch onclick="setLang(tmtLang() === 'en' ? 'ro' : 'en')" aria-checked="false" aria-label="English" title="Română / English" class="tm-lang-btn">
-        <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#002B7F 33%,#FCD116 33% 66%,#CE1126 66%)"></span><span class="tm-flag-en" style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#012169"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span>
+        <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#004165 33%,#FCD116 33% 66%,#CE1126 66%)"></span><span class="tm-flag-en" style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span>
       </button>
       <!-- MyToast sign-in: profile-style avatar -->
       <a href="/mytoast" class="icon-btn flex-shrink-0" data-link="membri" aria-label="Zona membrilor" data-i18n-aria="footer-nav-members" title="Zona membrilor" data-i18n-title="footer-nav-members">
@@ -215,7 +215,7 @@
           <!-- Meeting language: RO flag on regular Wednesdays, UK flag on the last Wednesday (English) -->
           <span id="next-flag" class="flag" role="img" aria-label="în română" title="în română">
             <span class="flag-ro"></span>
-            <svg class="flag-uk" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" fill="#012169"/><path d="M0 0L22 22M22 0L0 22" stroke="#fff" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="#fff"/><rect x="0" y="9" width="22" height="4" fill="#fff"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg>
+            <svg class="flag-uk" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="#fff" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="#fff"/><rect x="0" y="9" width="22" height="4" fill="#fff"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg>
           </span>
         </p>
         <p class="mt-1 text-sm font-bold text-white" id="next-when">Miercuri · 19:30</p>

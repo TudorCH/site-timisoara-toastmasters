@@ -177,11 +177,11 @@ html[lang="en"] .tm-lang-btn::after { color: #fff; }
 [aria-checked="true"] .tm-glide-lang {
   width: 50px; height: 26px; border: 0; overflow: hidden;
   /* the knob sits on the left: blue runs under it, so the three colours show evenly in the free part */
-  background: linear-gradient(to right, #002B7F 0 64%, #FCD116 64% 82%, #CE1126 82%);
+  background: linear-gradient(to right, #004165 0 64%, #FCD116 64% 82%, #CE1126 82%);
   box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.28), inset 2px 2px 5px rgba(0,0,0,.35);
 }
 html[lang="en"] .tm-lang-btn .tm-glide-lang {
-  background: #012169 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' preserveAspectRatio='xMidYMid slice'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") -12px center / auto 100% no-repeat;  /* centred in the free part, left of the knob */
+  background: #004165 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' preserveAspectRatio='xMidYMid slice'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23004165'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") -12px center / auto 100% no-repeat;  /* centred in the free part, left of the knob */
 }
 /* the old inner labels and the flags inside the knob give way to a knob with the Toastmasters globe (white lines on navy) */
 .tm-lang-btn .tm-glide-txt,
@@ -189,7 +189,7 @@ html[lang="en"] .tm-lang-btn .tm-glide-lang {
 .tm-lang-btn .tm-glide-lang .tm-glide-knob,
 [aria-checked="true"] .tm-lang-btn .tm-glide-lang .tm-glide-knob {
   top: 3px; left: 3px; width: 20px; height: 20px;
-  background: #002B7F url("/Images/globe-knob.png") center / 100% 100% no-repeat;
+  background: #004165 url("/Images/globe-knob.png") center / 100% 100% no-repeat;
   box-shadow: 0 1px 4px rgba(0,0,0,.45), 0 0 0 1.5px #fff;
   transition: transform .25s cubic-bezier(.4,0,.2,1);
 }
@@ -199,3 +199,13 @@ html[lang="en"] .tm-lang-btn .tm-glide-lang .tm-glide-knob { transform: translat
 /* the tagline stays on one line under the (possibly two-line) name */
 @media (max-width: 389px) { #navbar > div > div > a:first-child .text-gold { white-space: nowrap; } }
 @media (max-width: 345px) { #navbar > div > div > a:first-child .text-gold { font-size: 8.5px; letter-spacing: 0; } }
+
+/* MyToast sign-in in the navbar: white frosted glass, the navy showing through (same feel as the MyToast dock) */
+.tm-login { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff;
+  background: linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.10));
+  border: 1px solid rgba(255,255,255,.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,20,40,.25);
+  backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  transition: background .2s, border-color .2s, transform .2s; }
+.tm-login:hover { background: linear-gradient(160deg, rgba(255,255,255,.36), rgba(255,255,255,.16)); border-color: rgba(255,255,255,.5); transform: translateY(-1px); }
+.tm-login:focus-visible { outline: 2px solid rgba(242,223,116,.7); outline-offset: 2px; }
