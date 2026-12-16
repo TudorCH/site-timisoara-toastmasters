@@ -11,7 +11,7 @@ window.TM_CLUB = {
   ],
   club: {
     officers: { pres: 'Robert Cernea', vpe: 'Olga Lancea', vpm: 'Ionuț Cornean', vppr: 'Lavinia Borza', treas: 'Mihaela Cristina', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' },
-    venue: 'Clădirea ASIROM, etaj 8', address: 'Piața Consiliul Europei 1', qr: 'https://timisoaratoastmasters.ro/links'
+    venue: 'Clădirea ASIROM, etajul 8', address: 'Piața Consiliul Europei nr. 1, Timișoara', qr: 'https://timisoaratoastmasters.ro/links'
   },
   // Board order (used for the agenda's officers list and the board badges)
   officerKeys: ['pres', 'vpe', 'vpm', 'vppr', 'treas', 'saa', 'sec', 'ipp'],

@@ -6,6 +6,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Agende | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/admin/admin-ui.js"></script>
+  <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" />
@@ -240,11 +242,9 @@
 
 <header>
   <div class="wrap">
-    <a class="brand" href="/"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Agende ședințe</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Agende ședințe</span></span></a>
     <span class="spacer"></span>
-    <a class="btn" href="/admin/ecusoane">Ecusoane</a>
-    <a class="btn" href="/admin/stats">Statistici</a>
-    <a class="btn" href="/admin" title="Editorul de articole">Blog</a>
+    <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
 </header>
 
@@ -255,13 +255,13 @@
     <button id="btn-new" class="btn" type="button">+ Agendă nouă</button>
     <button id="btn-dup" class="btn" type="button" title="Copiază agenda curentă pe miercurea următoare">Duplică</button>
     <button id="btn-save" class="btn gold" type="button">Salvează</button>
-    <button id="btn-print" class="btn" type="button" title="Din fereastra de print alege „Salvează ca PDF”">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-      Print / PDF
-    </button>
-    <button id="btn-png" class="btn" type="button" title="Imagine pentru WhatsApp sau Instagram">
+    <button id="btn-dl" class="btn" type="button" title="PDF, PNG sau JPG: alegi după ce apeși">
       <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      PNG
+      Descarcă
+    </button>
+    <button id="btn-print" class="btn" type="button">
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print
     </button>
     <button id="btn-canva" class="btn" type="button" title="Descarcă imaginea agendei și deschide Canva; acolo tragi fișierul în pagină sau îl încarci din Uploads">
       <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
@@ -392,7 +392,7 @@
 
   <!-- ═══ Preview ═══ -->
   <div class="preview">
-    <div class="stage" id="stage"><div class="sheet-wrap" id="sheet-wrap"><div class="sheet" id="sheet"></div></div></div>
+    <div class="stage" id="stage"><div class="sheet-wrap" id="sheet-wrap" data-export-reset><div class="sheet" id="sheet"></div></div></div>
     <p class="preview-hint">Previzualizare A4. La print alege „Salvează ca PDF” și bifează „Grafică de fundal” dacă lipsesc culorile.</p>
   </div>
 </div>
@@ -436,6 +436,9 @@
   </div>
 </aside>
 
+<script src="/member-photos.js"></script>
+<script src="/admin/admin-people.js"></script>
+<script src="/admin/admin-export.js"></script>
 <script>
 (function () {
   'use strict';
@@ -552,7 +555,9 @@
     var base = newAgenda(a.date || nextWednesday());
     var out = Object.assign(base, a);
     ['roles', 'dur', 'vote'].forEach(function (k) { out[k] = Object.assign(base[k], a[k] || {}); });
-    out.club = Object.assign(clubDefaults(), a.club || {});    out.club.officers = Object.assign({}, DEFAULT_CLUB.officers, (a.club && a.club.officers) || {});
+    out.club = Object.assign(clubDefaults(), a.club || {});
+    ['venue', 'address', 'qr'].forEach(function (k) { if (!String(out.club[k] || '').trim()) out.club[k] = DEFAULT_CLUB[k]; });
+    out.club.officers = Object.assign({}, DEFAULT_CLUB.officers, (a.club && a.club.officers) || {});
     out.speeches = (Array.isArray(a.speeches) ? a.speeches : []).map(function (s) { return Object.assign(blankSpeech(), s || {}); });
     eduOnlyAt2(out.speeches);
     out.speeches.forEach(function (s, i) { if (noEval(s, i)) s.evaluator = ''; });
@@ -754,8 +759,17 @@
       inp.setAttribute('data-pick', '');
       var src = inp.getAttribute('data-choice') || 'members';
       var wrap = document.createElement('div'); wrap.className = 'pick'; wrap.setAttribute('data-src', src);
-      var sel = document.createElement('select'); sel.className = 'input';
       var lbl = inp.closest('label');
+      if (src === 'members') {
+        // Persoanele: un câmp-buton care deschide căutarea cu cardurile membrilor (și „Membru nou”)
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'input pp-field';
+        b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', lbl ? lbl.firstChild.textContent.trim() : 'Persoană');
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(b); wrap.appendChild(inp); inp.hidden = true;
+        syncPick(wrap);
+        return;
+      }
+      var sel = document.createElement('select'); sel.className = 'input';
       sel.setAttribute('aria-label', lbl ? lbl.firstChild.textContent.trim() : 'Persoană');
       inp.placeholder = src === 'members' ? 'Scrie numele' : 'Scrie aici';
       inp.parentNode.insertBefore(wrap, inp);
@@ -766,6 +780,12 @@
   function syncPick(wrap) {
     var sel = wrap.querySelector('select'), inp = wrap.querySelector('input');
     var src = wrap.getAttribute('data-src') || 'members', opts = optionsFor(src);
+    if (src === 'members') {
+      var b = wrap.querySelector('.pp-field'), who = inp.value.trim();
+      b.disabled = inp.disabled;
+      b.innerHTML = who ? '<span class="pk-av">' + TMPeople.face(who) + '</span><span class="pp-v">' + esc(who) + '</span>' : '<span class="pp-v empty">Alege</span>';
+      return;
+    }
     var v = inp.value.trim();
     var other = wrap.classList.contains('other') || (v && opts.indexOf(v) === -1);
     sel.innerHTML = '<option value="">—</option>' + opts.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') +
@@ -783,6 +803,20 @@
     inp.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
+  $('form').addEventListener('click', function (e) {
+    var b = e.target.closest('.pp-field'); if (!b || b.disabled) return;
+    e.preventDefault();
+    var wrap = b.parentNode, inp = wrap.querySelector('input'), lbl = wrap.closest('label');
+    TMPeople.open({
+      title: lbl ? lbl.firstChild.textContent.trim() : 'Alege persoana', names: members, value: inp.value, clear: true, saveNew: true,
+      onPick: function (name, info) {
+        inp.value = name; syncPick(wrap);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        if (info.isNew && info.save) { setMembers(members.concat([name])); saveMembers('Am adăugat ' + name + ' în lista de membri.'); }
+      }
+    });
+  });
+
   // ── Members list ──
   function setMembers(list) {
     var seen = {};
@@ -795,13 +829,16 @@
   }
   $('btn-members').addEventListener('click', function () {
     setMembers($('members').value.split(/\r?\n/));
+    saveMembers('Lista de membri a fost salvată.');
+  });
+  function saveMembers(done) {
     try { localStorage.setItem(MEMBERS_KEY, JSON.stringify(members)); } catch (e) {}
     if (!dbReady) { setStatus('Lista de membri e salvată doar în acest browser (baza de date nu e conectată).'); return; }
     var next = Object.assign({}, settings || {}, { members: members });
     api('agenda-settings', { method: 'POST', body: JSON.stringify({ settings: next }) }).then(function () {
-      settings = next; setStatus('Lista de membri a fost salvată.');
+      settings = next; setStatus(done);
     }, function (e) { setStatus(e.message, 'err'); });
-  });
+  }
   function langHint() {
     $('lang-hint').textContent = isLastWednesday(state.date) ? 'Ultima miercuri din lună: ședința e în engleză.' : '';
   }
@@ -833,8 +870,9 @@
     var wrap = inp.closest('.pick');
     if (wrap) {
       var sel = wrap.querySelector('select');
-      if (off) { inp.value = ''; syncPick(wrap); }
-      sel.disabled = off;
+      if (off) inp.value = '';
+      syncPick(wrap);
+      if (sel) sel.disabled = off;
       wrap.classList.toggle('off', off);
     }
     var lbl = inp.closest('.ev-f'); if (lbl) lbl.classList.toggle('off', off);
@@ -1016,41 +1054,29 @@
     var t = document.title; document.title = 'Agenda ' + state.date;
     window.print(); document.title = t;
   });
-  $('btn-png').addEventListener('click', function () { exportPng(this); });
-  // Canva: opens Canva in a new tab right away (inside the click, so the browser does not block it)
-  // and downloads the agenda image here; the image is then dragged into Canva or added from Uploads.
-  $('btn-canva').addEventListener('click', function () {
-    window.open('https://www.canva.com/', '_blank', 'noopener');
-    exportPng(this, 'Imagine descărcată. În Canva, trage fișierul în pagină sau încarcă-l din Uploads.');
+  // Descarcă: PDF, PNG sau JPG (alegi după ce apeși). Foaia A4 la ~385 dpi; codul QR e redesenat cu module mari
+  // în copia desenată, fiindcă html2canvas netezește imaginile mici când le mărește.
+  var exporter = TMExport.button($('btn-dl'), {
+    name: function () { return 'agenda-' + state.date; },
+    pages: function () { return [$('sheet')]; },
+    size: function () { return { w: 210, h: 297 }; },
+    scale: 4,
+    clone: function (doc) {
+      var url = state.club && state.club.qr, qr = doc.querySelector('#sheet .qr-code');
+      if (url && qr && typeof qrcode === 'function') {
+        try { var q = qrcode(0, 'H'); q.addData(url); q.make(); qr.src = q.createDataURL(24, 0); } catch (e) {}
+      }
+    },
+    status: function (m, kind) { setStatus(kind === 'ok' && dirty ? m + ' (agenda nu e salvată)' : m, kind === 'err' ? 'err' : kind === 'ok' && dirty ? 'dirty' : ''); }
   });
-  function exportPng(btn, doneMsg) {
-    btn.disabled = true; setStatus('Se pregătește imaginea…');
-    loadScript('/vendor/html2canvas.min.js').then(function () {
-      // High quality: 4x the A4 sheet (3176 x 4492 px, about 385 dpi). The QR is redrawn with large
-      // modules in the copy, since html2canvas smooths small images when it scales them up.
-      return window.html2canvas($('sheet'), { scale: 4, backgroundColor: '#ffffff', useCORS: true,
-        onclone: function (doc) {
-          doc.getElementById('sheet-wrap').style.transform = 'none';
-          var url = state.club && state.club.qr, qr = doc.querySelector('#sheet .qr-code');
-          if (url && qr && typeof qrcode === 'function') {
-            try { var q = qrcode(0, 'H'); q.addData(url); q.make(); qr.src = q.createDataURL(24, 0); } catch (e) {}
-          }
-        } });
-    }).then(function (canvas) {
-      canvas.toBlob(function (blob) {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'agenda-' + state.date + '.png';
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        var msg = doneMsg || 'Imagine descărcată';
-        setStatus(dirty ? msg + ' (agenda nu e salvată)' : msg, dirty ? 'dirty' : '');
-      }, 'image/png');
-    }).catch(function () { setStatus('Nu am putut crea imaginea.', 'err'); }).then(function () { btn.disabled = false; });
-  }
-  function loadScript(src) {
-    return new Promise(function (ok, fail) {
-      if (document.querySelector('script[src="' + src + '"]')) return ok();
-      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
-    });
-  }
+  // Canva: deschide Canva imediat (în click, ca browserul să nu-l blocheze) și descarcă aici imaginea agendei;
+  // în Canva o tragi în pagină sau o adaugi din Uploads.
+  $('btn-canva').addEventListener('click', function () {
+    var btn = this; window.open('https://www.canva.com/', '_blank', 'noopener');
+    btn.disabled = true;
+    exporter.run('png').then(function () { setStatus('Imagine descărcată. În Canva, trage fișierul în pagină sau încarcă-l din Uploads.'); },
+      function () { setStatus('Nu am putut crea imaginea.', 'err'); }).then(function () { btn.disabled = false; });
+  });
   window.addEventListener('beforeunload', function (e) { if (dirty && dbReady) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('resize', scalePreview);
 

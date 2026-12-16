@@ -6,6 +6,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Cuvântul serii | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/admin/admin-ui.js"></script>
+  <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
@@ -26,6 +28,7 @@
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: #fff; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn:hover { border-color: rgba(255,255,255,.35); }
     .btn.gold { background: var(--gold); color: #00273E; border-color: transparent; }
+    .btn svg { width: 15px; height: 15px; }
     .app { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 24px; padding: 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
     @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 10px; }
@@ -77,10 +80,9 @@
 <body>
 <header>
   <div class="wrap">
-    <a class="brand" href="/"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Cuvântul serii</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Cuvântul serii</span></span></a>
     <span class="spacer"></span>
-    <a class="btn" href="/mytoast">MyToast</a>
-    <a class="btn" href="/admin/agenda">Agende</a>
+    <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
 </header>
 
@@ -108,12 +110,13 @@
     <label>Orientare
       <span class="seg" role="group"><button type="button" data-o="landscape" aria-pressed="true">Orizontal</button><button type="button" data-o="portrait" aria-pressed="false">Vertical</button></span>
     </label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" id="print">Print / PDF</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" id="download"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Descarcă</button><button class="btn" type="button" id="print"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button></div>
     <p class="hint" id="note"></p>
   </div>
-  <div class="stage" id="stage"><div id="sheet-wrap"><div class="sheet" id="sheet"></div></div></div>
+  <div class="stage" id="stage"><div id="sheet-wrap" data-export-reset><div class="sheet" id="sheet"></div></div></div>
 </div>
 
+<script src="/admin/admin-export.js"></script>
 <script>
 (function () {
   'use strict';
@@ -192,6 +195,14 @@
     render();
   });
   $('print').addEventListener('click', function () { var t = document.title; document.title = 'Cuvantul serii ' + $('date').value; window.print(); document.title = t; });
+  // Descarcă: PDF, PNG sau JPG (alegi după ce apeși); foaia la mărimea ei reală, A4 orizontal sau vertical
+  TMExport.button($('download'), {
+    name: function () { return 'cuvantul-serii-' + $('date').value; },
+    pages: function () { return [$('sheet')]; },
+    size: function () { return orient === 'portrait' ? { w: 210, h: 297 } : { w: 297, h: 210 }; },
+    scale: 3,
+    status: function (m, kind) { $('note').textContent = m; $('note').style.color = kind === 'err' ? 'var(--bad, #f87171)' : ''; }
+  });
   window.addEventListener('resize', scale);
 
   // Meetings: the next 8 on the chosen weekday plus any date with a chosen word; ?date= preselects one
