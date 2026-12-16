@@ -183,14 +183,14 @@ html[lang="en"] .tm-lang-btn::after { color: #fff; }
 html[lang="en"] .tm-lang-btn .tm-glide-lang {
   background: #012169 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' preserveAspectRatio='xMidYMid slice'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") -12px center / auto 100% no-repeat;  /* centred in the free part, left of the knob */
 }
-/* the old inner labels and the flags inside the knob give way to a plain white knob */
+/* the old inner labels and the flags inside the knob give way to a knob with the Toastmasters globe (white lines on navy) */
 .tm-lang-btn .tm-glide-txt,
 .tm-lang-btn .tm-glide-knob > span { display: none !important; }
 .tm-lang-btn .tm-glide-lang .tm-glide-knob,
 [aria-checked="true"] .tm-lang-btn .tm-glide-lang .tm-glide-knob {
   top: 3px; left: 3px; width: 20px; height: 20px;
-  background: linear-gradient(145deg, #ffffff, #e9edf2);
-  box-shadow: 0 1px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.06);
+  background: #002B7F url("/Images/globe-knob.png") center / 100% 100% no-repeat;
+  box-shadow: 0 1px 4px rgba(0,0,0,.45), 0 0 0 1.5px #fff;
   transition: transform .25s cubic-bezier(.4,0,.2,1);
 }
 html[lang="en"] .tm-lang-btn .tm-glide-lang .tm-glide-knob { transform: translateX(24px); }  /* 50 - 3 - 3 - 20 */
