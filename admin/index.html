@@ -33,7 +33,7 @@
     <div class="card">
       <div class="brand"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Administrare blog</span></span></div>
       <h1>Blog</h1>
-      <p>Pentru administratorii site-ului.</p>
+      <p>Pentru administratorii blogului.</p>
       <form id="gate-form">
         <input id="pw" type="password" autocomplete="current-password" required aria-label="Parolă" />
         <div class="err" id="err" role="alert"></div>
@@ -43,7 +43,7 @@
         // Public site: no board password; the page opens after signing in to the dashboard with the email code
         if (/(^|\.)timisoaratoastmasters\.ro$/.test(location.hostname)) (function () {
           var f = document.getElementById('gate-form'); f.hidden = true;
-          f.insertAdjacentHTML('afterend', '<p style="margin:14px 0">Intră în MyToast cu codul primit pe email. Administrarea e deschisă doar pentru administratorii site-ului.</p><a href="/mytoast" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#f2df74;color:#0b1b26;font-weight:700;text-decoration:none">Intră cu codul pe email</a>');
+          f.insertAdjacentHTML('afterend', '<p style="margin:14px 0">Intră în MyToast cu codul primit pe email. Editorul e disponibil doar persoanelor autorizate pentru blog.</p><a href="/mytoast" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#f2df74;color:#0b1b26;font-weight:700;text-decoration:none">Intră cu codul pe email</a>');
         })();
       </script>
     </div>

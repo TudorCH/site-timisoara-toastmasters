@@ -238,7 +238,10 @@ module.exports = async function handler(req, res) {
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Origine invalidă.' });
     if (action === 'login' && req.method === 'POST') return await login(req, res);
     if (action === 'logout' && req.method === 'POST') {
-      res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
+      res.setHeader('Set-Cookie', [
+        `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`,
+        'tm_blog=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0',
+      ]);
       return res.status(200).json({ ok: true });
     }
     // Agendas are open (no password, by the club's choice); writes are rate-limited per IP.
@@ -255,7 +258,8 @@ module.exports = async function handler(req, res) {
       if (action === 'agenda-delete') return await agendaDelete(req, res);
       return await agendaSettings(req, res);
     }
-    if (!isAuthed(req)) return res.status(401).json({ error: 'Neautentificat.' });
+    const blogSession = action === 'session' && req.method === 'GET' && ENV === 'production' && isBlog(req);
+    if (!isAuthed(req) && !blogSession) return res.status(401).json({ error: 'Neautentificat.' });
     // blog: may open the articles editor; branch: where the editor commits (main on the live site, dev on previews)
     if (action === 'session' && req.method === 'GET') return res.status(200).json({ ok: true, blog: ENV !== 'production' || isBlog(req), branch: process.env.CMS_BRANCH || (ENV === 'production' ? 'main' : 'dev') });
     if (action === 'stats' && req.method === 'GET') return await stats(req, res);

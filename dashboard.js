@@ -17,6 +17,16 @@
   var DOW = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
   var ROLE_NAME = { admin: 'Admin', ofiter: 'Ofițer', membru: 'Membru' };
   var OFF_LABEL = { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Președinte precedent' };
+  var COMMITTEE_INFO = {
+    pres: { title: 'Președinte', person: 'Robert Cernea', duties: ['Conduce și coordonează întâlnirile clubului', 'Dezvoltă echipa de lideri și susține membrii', 'Stabilește direcția strategică și viziunea clubului'], social: 'https://www.linkedin.com/in/robert-cernea/', network: 'LinkedIn' },
+    vpe: { title: 'Vicepreședinte Educație', person: 'Olga Lancea', duties: ['Coordonează programul educațional al clubului', 'Planifică discursurile și rolurile din întâlniri', 'Sprijină dezvoltarea și progresul membrilor'], social: 'https://www.linkedin.com/in/olga-lancea/', network: 'LinkedIn' },
+    vpm: { title: 'Vicepreședinte Membri', person: 'Ionuț Cornean', duties: ['Recrutează și integrează membri noi în club', 'Menține contactul cu membrii și le oferă suport', 'Recunoaște contribuțiile și motivează implicarea membrilor'], social: 'https://www.linkedin.com/in/ionut-cornean/', network: 'LinkedIn' },
+    vppr: { title: 'Vicepreședinte Relații Publice', person: 'Lavinia Borza', duties: ['Promovează clubul pe rețelele sociale și în comunitate', 'Dezvoltă parteneriate și relații cu organizații externe', 'Gestionează comunicarea și imaginea publică a clubului'], social: 'https://www.instagram.com/laviniaborza.marketing/', network: 'Instagram' },
+    sec: { title: 'Secretar', person: 'Tudor Chiu', duties: ['Gestionează documentele și procesele verbale ale clubului', 'Păstrează evidența ședințelor și a deciziilor boardului', 'Administrează corespondența și arhiva clubului'], social: 'https://www.linkedin.com/in/tudor-chiu-181b3b182/', network: 'LinkedIn' },
+    treas: { title: 'Trezorier', person: 'Mihaela Cristina', duties: ['Administrează și gestionează finanțele clubului', 'Întocmește bugetul anual și rapoartele financiare', 'Asigură transparența financiară și respectarea procedurilor financiare ale organizației'], social: 'https://www.linkedin.com/in/mihaela-cristina-867092276/', network: 'LinkedIn' },
+    saa: { title: 'Sergent', person: 'Sergiu Spătar', duties: ['Menține ordinea și disciplina în timpul întâlnirilor', 'Asigură desfășurarea fluentă a ședințelor de club', 'Oferă sprijin liderilor de rol și membrilor atunci când este necesar'], social: 'https://www.linkedin.com/in/sergiu-sp%C4%83tar-534947216/', network: 'LinkedIn' },
+    ipp: { title: 'Fost Președinte', person: 'Adriana Stamatin', duties: ['Oferă continuitate și consultanță echipei de conducere', 'Susține dezvoltarea strategică pe termen lung a clubului', 'Este mentor și resursă pentru liderii clubului'], social: 'https://www.linkedin.com/in/stamatin-adriana-michaela-57236590/', network: 'LinkedIn' }
+  };
 
   function fmtDate(ymd, withDow) {
     var d = new Date(ymd + 'T12:00:00');
@@ -54,7 +64,7 @@
   // Badges are printed by the Sergeant at Arms; admins keep access
   // Site admins (Tudor, Robert) also manage the site: blog, statistics, member import
   var siteAdmin = function () { return !!(realMe && realMe.board) && !viewAs; };
-  var blogAdmin = function () { return !!(realMe && realMe.blog) && !viewAs; };   // editorul de articole: doar Tudor
+  var blogAdmin = function () { return !!(realMe && realMe.blog) && !viewAs; };   // editorul de articole: Tudor, Robert și contul clubului
   var canBadges = function () { return role() === 'admin' || posNow() === 'saa'; };
   // Diplomas belong to the President, VPE and VPM (and to admins signed in without a position, e.g. the board password)
   var DIPLOMA_POS = ['pres', 'vpe', 'vpm'];
@@ -150,6 +160,19 @@
     // Forms put the cursor in the first field; views like the profile focus the title (no phone keyboard)
     var f = $('modal-body').querySelector('[data-nofocus]') ? null : $('modal-body').querySelector('input,textarea,select,button');
     if (f) f.focus(); else { $('modal-title').tabIndex = -1; $('modal-title').focus(); }
+  }
+  function showCommitteeProfile(position, name) {
+    var profile = COMMITTEE_INFO[position];
+    name = String(name || '').trim();
+    if (!profile || !name) return;
+    var social = profile.social && name.toLowerCase() === profile.person.toLowerCase()
+      ? '<a class="committee-profile-social" href="' + profile.social + '" target="_blank" rel="noopener noreferrer">' + esc(profile.network) + ' ↗</a>'
+      : '';
+    var html = '<article class="committee-profile"><div class="committee-profile-photo">' + face(name) + '</div>' +
+      '<div class="committee-profile-info"><p class="committee-profile-role">' + esc(profile.title) + '</p><ul>' +
+      profile.duties.map(function (duty) { return '<li>' + esc(duty) + '</li>'; }).join('') +
+      '</ul>' + social + '</div></article>';
+    modal(name, html);
   }
   swipeClose(document.querySelector('.modal-card'), function () { closeModal(); });
   var closeT = null;
@@ -525,7 +548,10 @@
         : '<div class="empty">Niciun eveniment programat.' + (officer() ? '<br><a href="#calendar">Adaugă unul</a>' : '') + '</div>';
       var bdHtml = h.birthdays.length ? h.birthdays.map(function (b) { return '<div class="li"><span class="avatar" style="width:30px;height:30px;font-size:11px;overflow:hidden">' + face(b.name) + '</span><div class="grow">' + esc(b.name) + '</div><span class="pill' + (b.days === 0 ? ' gold' : '') + '">' + (b.days === 0 ? 'azi 🎂' : b.days === 1 ? 'mâine' : fmtDate(b.date)) + '</span></div>'; }).join('')
         : '<div class="empty">Nicio zi de naștere în următoarele 30 de zile' + (h.members ? '' : '<br>(lista de membri nu e încă importată)') + '.</div>';
-      var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) { return '<div class="off"><span class="avatar" style="width:40px;height:40px;font-size:13px;overflow:hidden">' + face(h.officers[k]) + '</span><span class="off-t"><b>' + esc(h.officers[k]) + '</b><small>' + OFF_LABEL[k] + '</small></span></div>'; }).join('');
+      var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return h.officers[k]; }).map(function (k) {
+        return '<button type="button" class="off" data-committee="' + k + '" aria-haspopup="dialog" aria-label="Deschide profilul: ' + esc(h.officers[k]) + ', ' + esc(OFF_LABEL[k]) + '">' +
+          '<span class="avatar" style="width:40px;height:40px;font-size:13px;overflow:hidden">' + face(h.officers[k]) + '</span><span class="off-t"><b>' + esc(h.officers[k]) + '</b><small>' + esc(OFF_LABEL[k]) + '</small></span></button>';
+      }).join('');
       var rs = h.roleStats, rsList = (rs && rs.list) || [], rsMax = rsList.length ? rsList[0].roles : 1;
       var statRow = function (x, i) {
         return '<div class="li stat-row"><span class="rank">' + (i + 1) + '</span><span class="avatar" style="width:30px;height:30px;font-size:11px;border-radius:50%;overflow:hidden">' + face(x.name) + '</span>' +
@@ -545,6 +571,9 @@
           '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>',
           '<div class="card"><h2>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
           '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
+      view.querySelectorAll('.mydash [data-committee]').forEach(function (b) {
+        b.onclick = function () { showCommitteeProfile(b.dataset.committee, h.officers[b.dataset.committee]); };
+      });
       view.querySelectorAll('.mydash [data-row]').forEach(function (b) { b.onclick = function () { location.hash = '#rol/' + b.dataset.row.split('|')[0]; }; });
       view.querySelectorAll('.mydash [data-chk]').forEach(function (c) {
         c.onchange = function () {
@@ -1776,10 +1805,10 @@
         });
       });
       if (!rows.length) return '<div class="empty">Nimic nu așteaptă aprobare.</div>';
-      return '<div class="list">' + rows.map(function (r) {
+      return '<div class="list approvals-list">' + rows.map(function (r) {
         var t = r.sec.f.filter(function (x) { return x[2] === 't' && r.it.f[x[0]]; })[0];
-        return '<div class="li"><span class="pill">' + RS.POS_SHORT[r.p] + '</span><div class="grow"><b>' + esc(t ? r.it.f[t[0]] : r.sec.t) + '</b><div class="muted small">' + esc(r.sec.t) + (r.it.f.suma ? ' · ' + lei(r.it.f.suma) : '') + (r.it.by ? ' · ' + esc(r.it.by) : '') + '</div></div>' +
-          (WS.approve ? '<button class="btn btn-gold btn-xs" data-appr="' + r.p + '|' + r.sec.key + '|' + r.it.id + '|aprobat">Aprobă</button><button class="btn btn-ghost btn-xs" data-appr="' + r.p + '|' + r.sec.key + '|' + r.it.id + '|respins">Respinge</button>' : '') + '</div>';
+        return '<div class="li"><div class="approval-main"><span class="pill">' + RS.POS_SHORT[r.p] + '</span><div class="grow"><b>' + esc(t ? r.it.f[t[0]] : r.sec.t) + '</b><div class="muted small">' + esc(r.sec.t) + (r.it.f.suma ? ' · ' + lei(r.it.f.suma) : '') + (r.it.by ? ' · ' + esc(r.it.by) : '') + '</div></div></div>' +
+          (WS.approve ? '<div class="approval-actions"><button class="btn btn-gold btn-xs" data-appr="' + r.p + '|' + r.sec.key + '|' + r.it.id + '|aprobat">Aprobă</button><button class="btn btn-ghost btn-xs" data-appr="' + r.p + '|' + r.sec.key + '|' + r.it.id + '|respins">Respinge</button></div>' : '') + '</div>';
       }).join('') + '</div>';
     },
     boardByOwner: function () {

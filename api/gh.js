@@ -34,7 +34,8 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   if (WRITE.has(req.method) && !sameOrigin(req)) return res.status(403).json({ message: 'Origine invalidă.' });
-  if (!isAuthed(req)) return res.status(401).json({ message: 'Neautentificat. Intră cu parola de board.' });
+  const blogSession = process.env.VERCEL_ENV === 'production' && isBlog(req);
+  if (!isAuthed(req) && !blogSession) return res.status(401).json({ message: 'Neautentificat. Intră în MyToast.' });
   // On the live site the articles are edited only by the blog admin (tm_blog cookie, set by MyToast)
   if (process.env.VERCEL_ENV === 'production' && !isBlog(req)) return res.status(403).json({ message: 'Editorul de articole e deschis doar administratorului blogului.' });
   const token = process.env.GITHUB_CMS_TOKEN;

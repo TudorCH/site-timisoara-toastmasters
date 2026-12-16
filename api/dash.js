@@ -128,8 +128,8 @@ function setSession(res, s, withBoard, withBlog) {
     const bexp = Date.now() + BOARD_DAYS * 86400000;
     cookies.push(`tm_admin=${signBoard(bexp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${BOARD_DAYS * 86400}`);
   }
-  // The blog editor (articles) is only for the blog admin
-  if (withBoard && withBlog) cookies.push(blogCookie());
+  // The blog editor has a separate cookie so access does not imply other board permissions.
+  if (withBlog) cookies.push(blogCookie());
   res.setHeader('Set-Cookie', cookies);
 }
 const isOfficer = (s) => s && (s.role === 'admin' || s.role === 'ofiter');
@@ -148,9 +148,14 @@ const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af
 const isSiteAdminEmail = (email) => SITE_ADMIN_SHA256.includes(sha256(String(email).toLowerCase()));
 const isSiteAdmin = (m) => !!m && (m.emails || []).some(isSiteAdminEmail);
 const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu (site)
-// The blog editor (articles in /admin, the "Articole blog" tool in MyToast) is only for Tudor.
-const BLOG_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];
-const isBlogAdmin = (m) => !!m && (m.emails || []).some((e) => BLOG_SHA256.includes(sha256(String(e).toLowerCase())));
+// The blog editor is limited to Tudor, Robert, and the club account.
+const BLOG_SHA256 = [
+  'e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e',
+  '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408',
+  'ad0d01e824973f6ee870498107af6a19017570be466e44e824692e66a6c57592',
+];
+const isBlogEmail = (email) => BLOG_SHA256.includes(sha256(String(email).toLowerCase()));
+const isBlogAdmin = (m) => !!m && (m.emails || []).some(isBlogEmail);
 function roleOf(member, officers) {
   const emails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   const mine = (member.emails || []).map((e) => String(e).toLowerCase());
@@ -214,7 +219,8 @@ async function verifyCode(req, res) {
   await pipeline([['DEL', ck]]);
   if (c.id === CLUB_ID && CLUB_EMAILS.includes(email)) {
     const board = isSiteAdminEmail(email);
-    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club', board }, board);
+    const blog = isBlogEmail(email);
+    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club', board }, board, blog);
     return res.status(200).json({ ok: true, name: 'Timișoara Toastmasters', role: 'admin' });
   }
   const { members, officers } = await roster();
@@ -1093,7 +1099,7 @@ module.exports = async function handler(req, res) {
       // Refresh admin cookies from the current allowlists, including for sessions established before a policy change.
       const member = ro && s.id ? ro.members.find((x) => x.id === s.id) : null;
       const siteAdmin = (s.id === CLUB_ID && CLUB_EMAILS.some(isSiteAdminEmail)) || isSiteAdmin(member);
-      const blog = !!(member && isBlogAdmin(member));
+      const blog = (s.id === CLUB_ID && CLUB_EMAILS.some(isBlogEmail)) || isBlogAdmin(member);
       const board = siteAdmin || s.via === 'password' || (s.via === 'dev' && !!s.board);
       if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
