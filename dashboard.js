@@ -824,7 +824,7 @@
             if (p && p.remove) extra = '<small class="wait-t">Sheet: rol golit</small>';
             else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
             var av = who ? '<span class="avatar" style="overflow:hidden" data-person="' + esc(who) + '">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
-            return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + av + '<div class="t"><small class="slot-lbl">' + roleLabel(s.slot, s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
+            return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + roleInfoBtn(s.slot, s.label) + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
               (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
@@ -854,16 +854,9 @@
     });
   }
   /* The "i" next to a role: what it does, from /role-info.js */
-  // The label with the "i" glued to its last word, so the icon never sits alone on a line
-  function roleLabel(slot, label) {
-    // translated whole first: once split in two, neither half matches the dictionary
-    var b = roleInfoBtn(slot, label), t = window.TM_TR ? window.TM_TR(label) : label, i = t.lastIndexOf(' ');
-    if (!b) return esc(label);
-    return esc(t.slice(0, i + 1)) + '<span class="nw">' + esc(t.slice(i + 1)) + b + '</span>';
-  }
   function roleInfoBtn(slot, label) {
     var k = window.TM_ROLE_INFO && window.TM_ROLE_INFO.keyOf(slot);
-    return k && window.TM_ROLE_INFO[k] ? '<button type="button" class="role-i" data-rinfo="' + k + '" aria-label="Ce face rolul: ' + esc(label) + '" title="Ce face rolul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg></button>' : '';
+    return k && window.TM_ROLE_INFO[k] ? '<button type="button" class="role-i" data-rinfo="' + k + '" aria-label="Ce face rolul: ' + esc(label) + '" title="Ce face rolul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7"/><circle cx="12" cy="6.2" r="1.9" fill="currentColor" stroke="none"/></svg></button>' : '';
   }
   function showRoleInfo(k) {
     var R = window.TM_ROLE_INFO[k]; if (!R) return;

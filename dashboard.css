@@ -1057,14 +1057,14 @@ button.dev-person .grow { display: flex; flex-direction: column; min-width: 0; }
 button.dev-person small { font-size: 12px; }
 
 /* The "i" next to a role, and the window it opens */
-/* the icon sits on the label's line, the height of the text, glued to the last word (.nw) */
-.slot .t small.slot-lbl { line-height: 16px; }
-.slot-lbl .nw { white-space: nowrap; }
-.role-i { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; vertical-align: top;
-  border: 0; border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer; transition: color .15s, background-color .15s; }
-.role-i::after { content: ''; position: absolute; inset: -7px; }   /* a bigger target for the finger, same look */
-.role-i svg { width: 15px; height: 15px; }
-.role-i:hover, .role-i:focus-visible { color: var(--blue-text); background: var(--blue-soft); outline: none; }
+/* the "i" sits on the role's top-right corner, like the language flag on the meeting card */
+.slot { position: relative; }
+.role-i { position: absolute; top: -7px; right: -7px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0;
+  border: 0; border-radius: 50%; background: #004165; color: #fff; cursor: pointer;
+  box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, .25); transition: transform .15s var(--ease), background-color .15s; }
+.role-i::after { content: ''; position: absolute; inset: -8px; }   /* a bigger target for the finger, same look */
+.role-i svg { width: 12px; height: 12px; }
+.role-i:hover, .role-i:focus-visible { background: #0a5a8a; transform: scale(1.1); outline: none; }
 .role-info .ri-lead { margin: 0; font-size: 15px; line-height: 1.5; }
 .role-info .ri-sec ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; line-height: 1.45; }
 .role-info .ri-facts { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--hair); font-size: 13.5px; line-height: 1.45; }
