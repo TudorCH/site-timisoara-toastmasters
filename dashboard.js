@@ -342,7 +342,31 @@
     themeColor();
     try { localStorage.setItem('tm-skin', k); } catch (e) {}
   }
-  $('b-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
+  /* ── Settings (gear in the top bar): theme, style and accessibility ── */
+  var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}') || {}; } catch (e) { A11Y = {}; }
+  function saveA11y() {
+    var h = document.documentElement;
+    if (A11Y.fs) h.setAttribute('data-fs', A11Y.fs); else h.removeAttribute('data-fs');
+    h.classList.toggle('a11y-still', !!A11Y.still); h.classList.toggle('a11y-contrast', !!A11Y.contrast); h.classList.toggle('a11y-links', !!A11Y.links);
+    try { localStorage.setItem('tm-dash-a11y', JSON.stringify(A11Y)); } catch (e) {}
+  }
+  function syncSettings() {
+    var h = document.documentElement, on = function (id, v) { $(id).setAttribute('aria-checked', v ? 'true' : 'false'); };
+    on('s-theme', h.getAttribute('data-theme') === 'dark'); on('s-skin', h.getAttribute('data-skin') === 'glass');
+    on('s-still', A11Y.still); on('s-contrast', A11Y.contrast); on('s-links', A11Y.links);
+    $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.fs === (+A11Y.fs || 0))); });
+  }
+  function setOpen(open) {
+    $('setpop').hidden = !open; $('b-set').setAttribute('aria-expanded', String(open));
+    if (open) { syncSettings(); $('s-theme').focus(); }
+  }
+  $('b-set').addEventListener('click', function (e) { e.stopPropagation(); setOpen($('setpop').hidden); });
+  document.addEventListener('click', function (e) { if (!$('setpop').hidden && !e.target.closest('.set-wrap')) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('setpop').hidden) { setOpen(false); $('b-set').focus(); } });
+  $('s-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); syncSettings(); });
+  $('s-skin').addEventListener('click', function () { setSkin(document.documentElement.getAttribute('data-skin') === 'glass' ? 'classic' : 'glass'); syncSettings(); });
+  ['still', 'contrast', 'links'].forEach(function (k) { $('s-' + k).addEventListener('click', function () { A11Y[k] = !A11Y[k]; saveA11y(); syncSettings(); }); });
+  $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { A11Y.fs = +b.dataset.fs || 0; saveA11y(); syncSettings(); }); });
   ['b-logout', 'b-logout2'].forEach(function (id) { $(id).addEventListener('click', function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); }); });
   function applyViewAs() {
     var o = realMe.officers || {}, pp = person();
@@ -374,8 +398,6 @@
         '<div class="prof-head"><span class="avatar prof-av">' + face(me.name) + '</span><div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></div></div>' +
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
-        '<div class="lbl prof-theme">Tema<div class="seg" role="radiogroup" aria-label="Tema">' + [['light', 'Luminoasă'], ['dark', 'Întunecată']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (th === t[0]) + '" data-th="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
-        '<div class="lbl prof-theme">Stil<div class="seg" role="radiogroup" aria-label="Stil">' + [['glass', 'Sticlă'], ['classic', 'Clasic']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (sk === t[0]) + '" data-sk="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
         '<p class="muted small">Numele, emailul și poza le actualizează secretarul clubului.</p>' +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
         el.querySelectorAll('[data-th]').forEach(function (b) {
