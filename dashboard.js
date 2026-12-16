@@ -374,8 +374,6 @@
         '<div class="prof-head"><span class="avatar prof-av">' + face(me.name) + '</span><div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></div></div>' +
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         '<label class="lbl">Despre mine<textarea class="in" name="bio" maxlength="600" rows="3" placeholder="Câteva rânduri despre tine: ce lucrezi, ce vrei să exersezi în club">' + esc(m.bio || '') + '</textarea></label>' +
-        '<div class="grid g2"><label class="lbl">Path Pathways<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option' + (x === m.path ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
-        '<label class="lbl">Nivel finalizat<select class="in" name="level">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === m.level ? ' selected' : '') + '>' + (i || '-') + '</option>'; }).join('') + '</select></label></div>' +
         '<div class="lbl prof-theme">Tema<div class="seg" role="radiogroup" aria-label="Tema">' + [['light', 'Luminoasă'], ['dark', 'Întunecată']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (th === t[0]) + '" data-th="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="lbl prof-theme">Stil<div class="seg" role="radiogroup" aria-label="Stil">' + [['glass', 'Sticlă'], ['classic', 'Clasic']].map(function (t) { return '<button type="button" role="radio" aria-checked="' + (sk === t[0]) + '" data-sk="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
         '<p class="muted small">Numele, emailul și poza le actualizează secretarul clubului.</p>' +
@@ -395,7 +393,7 @@
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
         el.querySelector('#prof-f').onsubmit = function (e) {
           e.preventDefault();
-          var f = new FormData(this), my = Object.assign({}, PM.my, { bio: f.get('bio'), path: f.get('path'), level: +f.get('level') || 0 });
+          var f = new FormData(this), my = Object.assign({}, PM.my, { bio: f.get('bio') });
           api('my-save', { my: my }).then(function (r) {
             PM.my = r.my; closeModal(); toast('Profil salvat.');
             var v = (location.hash || '#home').slice(1).split('/')[0];
@@ -483,7 +481,8 @@
         };
       });
       $('home-tools').onclick = function () {
-        modal('Unelte', '<div class="list">' + tools.map(function (t) { return '<a class="li tool-li" href="' + t[0] + '"' + (t[3] ? ' target="_blank" rel="noopener"' : '') + '><span class="ic">' + svg(t[1]) + '</span><span class="grow">' + t[2] + (t[3] ? ' ↗' : '') + '</span></a>'; }).join('') + '</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-ghost" data-close>Închide</button></div>', function (el) {
+        // Aceeași grilă ca meniul de pe telefon (3 pe rând, fără locuri goale)
+        modal('Unelte', '<div class="sheet-grid sg tools-grid">' + tools.map(function (t) { return '<a href="' + t[0] + '"' + (t[3] ? ' target="_blank" rel="noopener"' : '') + '>' + svg(t[1]) + '<span>' + t[2] + (t[3] ? ' ↗' : '') + '</span></a>'; }).join('') + '</div><div class="row tools-close"><button type="button" class="btn btn-ghost btn-sm" data-close>Închide</button></div>', function (el) {
           el.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { closeModal(); }); });
         });
       };
@@ -1760,10 +1759,7 @@
     var third = '';
     // Obiectivele mandatului (Club Success Plan) țin de Președinte, ca DCP-ul
     if (ws && pos === 'pres') third = '<div class="hero-card"><small>Progres obiective mandat</small><b>' + (mp == null ? '-' : mp + '%') + '</b><div class="stat-bar"><i style="width:' + (mp || 0) + '%"></i></div><span class="muted small">' + (mp == null ? '<a href="#rol/pres">Adaugă obiective în Club Success Plan</a>' : (wsItems('pres', 'obiective') || []).length + ' obiective în Club Success Plan') + '</span></div>';
-    else if (!ws && PM) {
-      var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0], path = PM.my.path || (club ? club.name : ''), lvl = PM.my.level || (club ? club.completed : 0);
-      third = '<div class="hero-card"><small>Parcursul meu educațional</small><b>' + esc(path || 'Alege path-ul') + '</b><div class="lvl">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</div><span class="muted small">' + lvl + '/5 niveluri · <a href="#parcurs">continuă</a></span></div>';
-    }
+    // Membrii: path-ul educațional stă în cardul „Activitatea mea”, nu într-un card separat
     // Cifra mare din dreapta (vizibilă doar în stilul Sticlă): câte zile mai sunt până la ședință.
     // Rolurile și discursurile nu apar aici, sunt deja în „Rolurile mele” și „Activitatea mea”.
     var big = '';
@@ -1783,11 +1779,17 @@
         (SIGNATURE[pos] ? '<div class="sig" style="margin-top:16px">' + SIGNATURE[pos]() + '</div>' : '') + '</section>';
     } else if (PM) {
       var hist = PM.history;
-      mine = '<section class="card mydash"><h2><span>Activitatea mea</span><a class="btn btn-ghost btn-xs" href="#parcurs">Parcursul meu</a></h2><div class="kpis kpis4">' +
+      var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0], path = club ? club.name : '', lvl = club ? club.completed : 0;
+      var goalsN = PM.my.goals.length;
+      mine = '<section class="card mydash"><h2><span>Activitatea mea</span><a class="btn btn-ghost btn-xs" href="#parcurs">Parcursul meu</a></h2>' +
+        '<a class="my-path" href="#parcurs"><span class="my-path-t"><small>Path</small><b>' + esc(path || 'Încă fără path') + '</b></span><span class="my-path-l">Nivelul ' + lvl + ' din 5</span>' +
+        '<span class="lvl">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</span></a>' +
+        '<div class="kpis kpis4">' +
         (function () { var SP = mySpeeches(); return kpi('Discursuri', SP.total, SP.total ? (SP.confirmed === SP.total ? 'toate confirmate' : SP.confirmed + ' confirmate, ' + (SP.total - SP.confirmed) + ' la VPE') : ''); })() +
         kpi('Roluri îndeplinite', hist.length) + kpi('Următoarele roluri', PM.upcoming.length) +
-        kpi('Obiective atinse', PM.my.goals.filter(function (g) { return g.done; }).length + '/' + PM.my.goals.length) + '</div>' +
-        '<div class="row ws-quick"><a class="btn btn-gold btn-sm" href="#roluri">Înscrie-te la un rol</a><a class="btn btn-ghost btn-sm" href="#parcurs">Programează un discurs</a><a class="btn btn-ghost btn-sm" href="#parcurs">Actualizează obiectiv</a><a class="btn btn-ghost btn-sm" href="#calendar">Calendar</a></div></section>';
+        kpi('Obiective atinse', goalsN ? PM.my.goals.filter(function (g) { return g.done; }).length + '/' + goalsN : '-') + '</div>' +
+        // „Ia un rol” e deja în cardul ședinței și Calendarul în scurtături: aici rămân acțiunile de parcurs
+        '<div class="row my-actions"><a class="btn btn-gold btn-sm" href="#parcurs">Programează discurs</a><a class="btn btn-ghost btn-sm" href="#parcurs">' + (goalsN ? 'Obiectivele mele' : 'Adaugă obiectiv') + '</a></div></section>';
     }
     return hero + mine;
   }
@@ -2060,7 +2062,8 @@
   function drawMy() {
     var m = PM.my, me_ = PM.me, today = todayYmd();
     var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0];
-    var path = m.path || (club ? club.name : ''), level = m.level || (club ? club.completed : 0);
+    // Path-ul și nivelul vin doar din exportul clubului, pe care îl importă VPE; membrul nu le schimbă
+    var path = club ? club.name : '', level = club ? club.completed : 0;
     var seg = [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= level ? 'on' : '') + '"></i>'; }).join('');
     var SP = mySpeeches(), confirmed = SP.confirmed;
     // Journey: everything on one timeline
@@ -2084,9 +2087,9 @@
       (me_.officer ? '<a class="btn btn-ghost btn-sm head-btn" href="#rol/' + me_.officer + '">MyToast ' + esc(RS.POS_SHORT[me_.officer]) + '</a>' : '') + '</div>' +
       '<div class="kpis" style="margin-top:14px">' + kpi('Roluri făcute', PM.history.length, PM.history.length ? 'toate confirmate' : '') + kpi('Discursuri', SP.total, SP.total ? (confirmed === SP.total ? 'toate confirmate' : confirmed + ' confirmate, ' + (SP.total - confirmed) + ' la VPE') : '') + kpi('Următoarele roluri', PM.upcoming.length) + kpi('Obiective atinse', m.goals.filter(function (g) { return g.done; }).length + '/' + m.goals.length) + '</div></div>' +
       '<div class="ws-grid">' +
-      '<section class="card ws-sec"><h2>Parcursul meu educațional</h2><div class="stack"><div class="lvl">' + seg + '</div><p class="small" style="margin:0"><b>' + esc(path || 'Alege-ți path-ul') + '</b>' + (level ? ' · nivelul ' + level + ' din 5' : '') + '</p>' +
+      '<section class="card ws-sec"><h2>Parcursul meu educațional</h2><div class="stack"><div class="lvl">' + seg + '</div><p class="small" style="margin:0"><b>' + esc(path || 'Încă fără path') + '</b>' + (level ? ' · nivelul ' + level + ' din 5' : '') + '</p>' +
         (club ? '<p class="muted small">Din exportul clubului: ' + PM.pathways.paths.map(function (p) { return esc(p.name) + ' L' + p.completed; }).join(', ') + (PM.pathways.titles && PM.pathways.titles.length ? ' · ' + esc(PM.pathways.titles.join(', ')) : '') + '</p>' : '') +
-        '<div class="grid g2"><label class="lbl">Path<select class="in" id="my-path"><option value="">alege</option>' + PM.paths.map(function (p) { return '<option' + (p === m.path ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label><label class="lbl">Nivel finalizat<select class="in" id="my-level">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === m.level ? ' selected' : '') + '>' + (i || '-') + '</option>'; }).join('') + '</select></label></div>' +
+        '<p class="muted small" style="margin:0">Path-ul și nivelul le actualizează VPE, din exportul Toastmasters al clubului. Dacă ai terminat un nivel și nu apare aici, spune-i VPE.</p>' +
         '<div class="row"><a class="btn btn-ghost btn-sm" href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">Pathways Basecamp ↗</a></div></div></section>' +
       '<section class="card ws-sec"><h2>Următoarele mele roluri <a class="btn btn-ghost btn-xs" href="#roluri">Înscrie-te</a></h2><div class="list">' + (PM.upcoming.length ? PM.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + new Date(u.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(u.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill good">confirmat</span>' + rvBtns(u.date, slotOf(u.date, me.name, u.role, u.n), ROLE_LABEL[u.role] || u.role, me.name) + '</div>'; }).join('') : '<div class="empty">Niciun rol programat.<br><a href="#roluri">Alege unul</a></div>') + '</div></section>' +
       '<section class="card ws-sec"><h2>Obiectivele mele <button class="btn btn-ghost btn-xs" id="my-goal">+ Obiectiv</button></h2><div class="list">' + (m.goals.length ? m.goals.map(function (g) {
@@ -2103,8 +2106,6 @@
       '<section class="card ws-sec wide"><h2>My Toastmasters Journey <span class="muted">' + j.length + ' momente</span></h2>' + (j.length ? '<ol class="journey">' + j.slice(0, WMORE.journey ? 400 : 14).map(function (x) { return '<li class="j-' + x.k + '"><small>' + esc(x.k === 'start' ? fmtMonth(x.d) : fmtDate(x.d)) + '</small><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ol>' + (j.length > 14 && !WMORE.journey ? '<button class="btn btn-ghost btn-xs" id="my-jall">Tot parcursul (' + j.length + ')</button>' : '') : '<div class="empty">Parcursul tău începe cu primul rol.</div>') + '</section>' +
       '<section class="card ws-sec"><h2>Biblioteca clubului</h2><div class="list">' + [['https://basecamp.toastmasters.org/', 'Pathways Basecamp'], ['https://www.toastmasters.org/education/pathways', 'Despre Pathways'], ['https://www.toastmasters.org/resources', 'Resurse Toastmasters International'], ['/blog', 'Blogul clubului'], ['#formulare', 'Formulare pentru roluri']].map(function (l) { return '<div class="li"><a href="' + l[0] + '"' + (l[0][0] === 'h' ? ' target="_blank" rel="noopener"' : '') + '>' + l[1] + (l[0][0] === 'h' ? ' ↗' : '') + '</a></div>'; }).join('') + '</div></section>' +
       '</div>';
-    $('my-path').onchange = function () { m.path = this.value; saveMy('Path salvat.'); };
-    $('my-level').onchange = function () { m.level = +this.value; saveMy('Nivel salvat.'); };
     view.querySelectorAll('[data-goal]').forEach(function (c) { c.onchange = function () { m.goals.forEach(function (g) { if (g.id === c.dataset.goal) g.done = c.checked ? today : ''; }); saveMy(c.checked ? 'Bravo!' : ''); }; });
     view.querySelectorAll('[data-gdel]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); m.goals = m.goals.filter(function (g) { return g.id !== b.dataset.gdel; }); saveMy(); }; });
     view.querySelectorAll('[data-wdel]').forEach(function (b) { b.onclick = function () { m.wins = m.wins.filter(function (w) { return w.id !== b.dataset.wdel; }); saveMy(); }; });

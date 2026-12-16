@@ -1158,7 +1158,10 @@ module.exports = async function handler(req, res) {
     if (action === 'mentor-n' && req.method === 'GET') return res.status(200).json({ n: await menteeCount(s) });
     if (action === 'mentor-save' && req.method === 'POST') return await mentorSave(req, res, s);
     if (action === 'my-save' && req.method === 'POST') {
-      const my = cleanMy(parseBody(req).my);
+      // Path-ul și nivelul nu se schimbă de aici: le gestionează VPE (exportul clubului). Se păstrează ce era salvat.
+      const [rawOld] = await pipeline([['GET', myKey(s)]]);
+      const old = cleanMy(parseJson(rawOld));
+      const my = Object.assign(cleanMy(parseBody(req).my), { path: old.path, level: old.level });
       await pipeline([['SET', myKey(s), JSON.stringify(my)]]);
       return res.status(200).json({ my });
     }

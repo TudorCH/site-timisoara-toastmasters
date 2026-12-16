@@ -261,3 +261,10 @@ html[data-skin="glass"] .nc-time { background: var(--g-row); border-color: trans
 html[data-skin="glass"]:not([data-theme="dark"]) .nc-time { background: rgba(255, 255, 255, .45); border-color: rgba(255, 255, 255, .8); box-shadow: inset 0 1px 0 #fff; }
 html[data-skin="glass"] .nc-when small { color: rgba(255, 255, 255, .78); }
 html[data-skin="glass"]:not([data-theme="dark"]) .nc-when small { color: #566b7c; }
+
+html[data-skin="glass"] .my-path { background: var(--g-row); border-color: transparent; }
+html[data-skin="glass"]:not([data-theme="dark"]) .my-path { background: rgba(255, 255, 255, .35); border-color: rgba(255, 255, 255, .75); }
+html[data-skin="glass"] .sheet-grid a { background: rgba(255, 255, 255, .08); border-color: var(--g-edge-soft); color: #fff; }
+html[data-skin="glass"] .sheet-grid a svg { color: #fff; }
+html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a { background: rgba(255, 255, 255, .4); border-color: rgba(255, 255, 255, .8); color: #0a1f2f; }
+html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a svg { color: #004165; }
