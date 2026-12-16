@@ -466,10 +466,16 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
   .btn { min-height: 40px; }
   .btn-xs { min-height: 32px; padding: 5px 12px; }
   .in { font-size: 16px; padding: 12px; }
-  .in-sm { font-size: 14px; }
+  /* 16px: below that, iPhone Safari zooms the page in when a field is tapped */
+  .in-sm { font-size: 16px; }
   /* Bottom-sheet dialogs */
   .modal { align-items: flex-end; padding: 0; }
+  /* Keyboard open (see the visualViewport code in dashboard.js): the sheet rests on the keyboard and fits
+     the visible area; the bottom menu and the toast step aside while typing */
+  .modal { padding-bottom: var(--kb, 0px); }
+  html.kb-open .tabbar.dock, html.kb-open .toast { display: none; }
   .modal-card { max-width: none; border-radius: 24px 24px 0 0; max-height: 90dvh; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); animation: sheetUp .26s var(--ease); border-bottom: 0; }
+  .modal-card { max-height: min(90dvh, calc(var(--vvh, 100dvh) - 12px)); }
   .modal-card::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 99px; background: var(--grab); margin: 0 auto 12px; }
   .modal-card .grid.g2 { grid-template-columns: minmax(0, 1fr); }
   .modal-card .row[style*="flex-end"], .modal-card .row[style*="space-between"] { position: sticky; bottom: -20px; background: var(--modal-bg); padding: 10px 0 4px; }

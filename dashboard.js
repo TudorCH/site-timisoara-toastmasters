@@ -72,6 +72,12 @@
   var allowed = function (r, routing) { return (!r.off || officer()) && (!r.dip || canDiplomas()) && (!r.ment || (me && (me.mentees > 0 || (routing && me.mentees == null)))); };
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
   // Avatar content: the member's photo when there is one (member-photos.js), else the initials
+  // Phones (touch): a text field opens the keyboard. Used by the keyboard handling below and by modal().
+  var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var isField = function (el) {
+    return !!el && (/^(TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable ||
+      (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|file|color|range|hidden)$/i.test(el.type)));
+  };
   var face = function (n) { return (window.TM_PHOTOS && window.TM_PHOTOS.img(n)) || initials(n); };
   // Small round avatar + name, for lists and tables
   var who = function (n, px) {
@@ -159,6 +165,8 @@
     if (onMount) onMount($('modal-body'));
     // Forms put the cursor in the first field; views like the profile focus the title (no phone keyboard)
     var f = $('modal-body').querySelector('[data-nofocus]') ? null : $('modal-body').querySelector('input,textarea,select,button');
+    // On a phone a text field is not focused on open: the keyboard would pop up while the sheet slides in
+    if (f && coarse && isField(f)) f = null;
     if (f) f.focus(); else { $('modal-title').tabIndex = -1; $('modal-title').focus(); }
   }
   // The same card as on the site (despre-noi): the photo, a white panel with the name and the role,
@@ -341,11 +349,38 @@
   // Swipe the sheet or a bottom-sheet modal down to close it
   function swipeClose(el, close) {
     var y0 = null, dy = 0;
-    el.addEventListener('touchstart', function (e) { if (el.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+    // Not from a field or while typing: dragging in a text field selects text, it must not move the sheet
+    el.addEventListener('touchstart', function (e) { if (el.scrollTop > 0 || isField(e.target) || isField(document.activeElement)) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
     el.addEventListener('touchmove', function (e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = dy ? 'translateY(' + dy + 'px)' : ''; }, { passive: true });
     el.addEventListener('touchend', function () { if (y0 == null) return; el.style.transform = ''; if (dy > 90) close(); y0 = null; });
   }
   swipeClose(document.querySelector('.sheet-card'), closeSheet);
+  // Phone keyboard. iOS does not shrink the page when the keyboard opens, so a sheet pinned to the bottom
+  // ends up under it. Track the visible area (visualViewport): --kb lifts the sheet above the keyboard,
+  // --vvh fits it in what is left, kb-open hides the bottom menu while typing, and the focused field is
+  // scrolled into sight once the keyboard is up. (Android resizes the page itself: interactive-widget.)
+  (function () {
+    var vv = window.visualViewport, root = document.documentElement;
+    function sync() {
+      var kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      root.style.setProperty('--kb', kb + 'px');
+      if (vv) root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+      root.classList.toggle('kb-open', coarse && isField(document.activeElement));
+    }
+    function reveal() {
+      var el = document.activeElement;
+      if (!coarse || !isField(el)) return;
+      var r = el.getBoundingClientRect(), top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
+      if (r.top < top + 8 || r.bottom > top + h - 8) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    if (vv) {
+      vv.addEventListener('resize', function () { sync(); reveal(); });
+      vv.addEventListener('scroll', sync);
+    }
+    document.addEventListener('focusin', function () { sync(); setTimeout(reveal, 350); });
+    document.addEventListener('focusout', function () { setTimeout(sync, 80); });
+    sync();
+  })();
   var routeN = 0;
   function route() {
     var id = (location.hash || '#home').slice(1).split('/')[0];
@@ -636,8 +671,13 @@
           '<div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>',
           '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>',
           '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>',
-          '<div class="card"><h2>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
+          '<div class="card"><h2><span>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</span>' + (rsList.length > 5 ? '<button type="button" class="btn btn-ghost btn-xs" data-top-all>Vezi tot</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
           '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
+      // The whole ranking, in a sheet; each person opens their card
+      var topAll = view.querySelector('[data-top-all]');
+      if (topAll) topAll.onclick = function () {
+        modal('Clasament roluri' + (rs && rs.reset ? ' din 2027' : ''), '<div class="list top-all" data-nofocus>' + rsList.map(statRow).join('') + '</div>');
+      };
       view.querySelectorAll('.mydash [data-row]').forEach(function (b) { b.onclick = function () { location.hash = '#rol/' + b.dataset.row.split('|')[0]; }; });
       view.querySelectorAll('.mydash [data-chk]').forEach(function (c) {
         c.onchange = function () {
