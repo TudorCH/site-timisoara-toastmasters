@@ -28,6 +28,14 @@
     "Meniu": "Menu", "Meniu rapid": "Quick menu",
     "Profilul meu": "My profile",
     "Ieși": "Sign out", "Ieși din cont": "Sign out",
+    // Calendar: add to calendar, the month list
+    "Adaugă în calendar": "Add to calendar",
+    "Apple, Outlook și altele": "Apple, Outlook and others",
+    "Google Calendar": "Google Calendar",
+    "Fără ședință": "No meeting",
+    "19:30 · ASIROM, etajul 8": "19:30 · ASIROM, 8th floor",
+    "Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara": "ASIROM Building, 8th floor, Piața Consiliul Europei nr. 1, Timișoara",
+    "Evenimentul nu mai există.": "The event no longer exists.",
     // MyToast blog editor (#blog)
     "Blog": "Blog",
     "Ascuns": "Hidden",

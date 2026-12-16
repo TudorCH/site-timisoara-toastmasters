@@ -531,7 +531,7 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .head-desc { margin-top: 2px; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--text-3); text-underline-offset: 3px; }
 .cal-list .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--blue-dot); }
-.cal-list .dot.meet { background: var(--gold); } .cal-list .dot.bday { background: #ec4899; } .cal-list .dot.off { background: var(--muted-dot); }
+.cal-list .dot.is-meet { background: var(--gold); } .cal-list .dot.is-bday { background: #ec4899; } .cal-list .dot.is-off { background: var(--muted-dot); }
 .kpi small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi .muted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -1119,3 +1119,22 @@ button.dev-person small { font-size: 12px; }
   .be-foot, .be-foot > .row { width: 100%; }
   .be-foot .btn { flex: 1 1 auto; }
 }
+
+/* Calendar, phones: the month's list. The date, the dot and the title line up on the first line; the time,
+   kind and place go under the title. */
+.cal-li { width: 100%; align-items: flex-start; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--hair); color: inherit; font: inherit; font-size: 14px; }
+button.cal-li { cursor: pointer; }
+button.cal-li:hover .cal-li-main b { color: var(--blue-text); }
+.cal-li .d { padding-top: 1px; }
+.cal-list .cal-li .dot { margin-top: 8px; }
+.cal-li-main { flex: 1; min-width: 0; display: grid; gap: 2px; padding-top: 2px; }
+.cal-li-main b { font-size: 14.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.cal-li-main small { color: var(--text-3); font-size: 12px; line-height: 1.35; }
+.cal-li.is-off .cal-li-main b { color: var(--text-3); font-weight: 500; }
+.cal-li-go { align-self: center; color: var(--text-3); font-size: 20px; line-height: 1; padding: 0 2px; }
+/* Add to calendar (event and meeting windows) */
+.cal-add { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.cal-add-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cal-add-btns .btn { justify-content: center; gap: 8px; }
+.cal-add-btns svg { width: 18px; height: 18px; flex: 0 0 18px; }
+@media (max-width: 480px) { .cal-add-btns { grid-template-columns: minmax(0, 1fr); } }

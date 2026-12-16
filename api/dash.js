@@ -1337,6 +1337,29 @@ module.exports = async function handler(req, res) {
     if (action === 'assign' && req.method === 'POST') return await assignRole(req, res, s);
     if ((action === 'signup-review' || action === 'signup-review-all') && req.method === 'POST') return await reviewSignups(req, res, s, action === 'signup-review-all');
 
+    // "Adaugă în calendar": one event (id) or one Wednesday meeting (meet) as an .ics file
+    if (action === 'ics' && req.method === 'GET') {
+      const ICS = require('./_lib/ics');
+      let ev = null;
+      const meet = String(req.query.meet || '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(meet) && new Date(meet + 'T12:00:00Z').getUTCDay() === 3) {
+        const d = new Date(meet + 'T12:00:00Z'), last = new Date(d.getTime() + 7 * 86400000).getUTCMonth() !== d.getUTCMonth();
+        ev = { uid: 'sedinta-' + meet, title: 'Ședință Timișoara Toastmasters' + (last ? ' (în engleză)' : ''), date: meet, time: '19:30', minutes: 90,
+          place: 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri', url: 'https://timisoaratoastmasters.ro/mytoast#roluri' };
+      } else {
+        const [raw] = configured() ? await pipeline([['GET', k('dash:events')]]) : [null];
+        const e = withPlan(parseJson(raw)).find((x) => x.id === String(req.query.id || ''));
+        if (e) {
+          ev = { uid: 'eveniment-' + e.id, title: e.title, date: e.date, time: e.time || '', minutes: 120, place: e.place || '',
+            desc: [e.desc, e.link].filter(Boolean).join('\n\n'), url: /^https:\/\/[^\s]+$/.test(e.link || '') ? e.link : '' };
+        }
+      }
+      if (!ev) return res.status(404).json({ error: 'Evenimentul nu mai există.' });
+      const name = (ev.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'eveniment').slice(0, 60);
+      res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+      res.setHeader('Content-Disposition', 'inline; filename="' + name + '.ics"');
+      return res.status(200).send(ICS.build(ev));
+    }
     if (action === 'events' && req.method === 'GET') {
       const [raw] = await pipeline([['GET', k('dash:events')]]);
       return res.status(200).json({ events: withPlan(parseJson(raw)) });

@@ -1184,7 +1184,8 @@
     var cells = '';
     for (var i = 0; i < 42; i++) {
       var d = new Date(CAL.y, CAL.m, 1 - startDow + i), ymd = ymdOf(d), items = '';
-      if (d.getDay() === 3) items += NO_MEETING.indexOf(ymd) >= 0 ? '<span class="ev off">pauză</span>' : '<button class="ev meet" data-meet="' + ymd + '">Ședință 19:30</button>';
+      // A special meeting on a break Wednesday (the anniversary) replaces the "break" mark
+      if (d.getDay() === 3 && !(NO_MEETING.indexOf(ymd) >= 0 && specialOn(ymd))) items += NO_MEETING.indexOf(ymd) >= 0 ? '<span class="ev off">pauză</span>' : '<button class="ev meet" data-meet="' + ymd + '">Ședință 19:30</button>';
       cache.events.filter(function (e) { return e.date === ymd; }).forEach(function (e) { items += '<button class="ev" data-ev="' + e.id + '">' + esc((e.time ? e.time + ' ' : '') + e.title) + '</button>'; });
       (bdays[ymd] || []).forEach(function (n) { items += '<span class="ev bday">🎂 ' + esc(n.split(' ')[0]) + '</span>'; });
       cells += '<div class="day' + (d.getMonth() !== CAL.m ? ' other' : '') + (ymd === today ? ' today' : '') + '"><span class="n">' + d.getDate() + '</span>' + items + '</div>';
@@ -1192,14 +1193,19 @@
     }
     // Phones: a list of the month under the grid (the grid only shows dots there)
     var agenda = [], dd = new Date(CAL.y, CAL.m, 1);
+    // [date, kind, title, details, attributes that open it]
     for (; dd.getMonth() === CAL.m; dd.setDate(dd.getDate() + 1)) {
       var y2 = ymdOf(dd);
-      if (dd.getDay() === 3) agenda.push([y2, NO_MEETING.indexOf(y2) >= 0 ? '<span class="muted">Fără ședință (pauză)</span>' : '<a href="#roluri">Ședință, 19:30</a>', NO_MEETING.indexOf(y2) >= 0 ? 'off' : 'meet']);
-      cache.events.filter(function (e) { return e.date === y2; }).forEach(function (e) { agenda.push([y2, '<button class="linkbtn" data-ev="' + e.id + '">' + esc((e.time ? e.time + ' · ' : '') + e.title) + '</button>', 'ev']); });
-      (bdays[y2] || []).forEach(function (n) { agenda.push([y2, '🎂 ' + esc(n), 'bday']); });
+      if (dd.getDay() === 3 && !(NO_MEETING.indexOf(y2) >= 0 && specialOn(y2))) agenda.push(NO_MEETING.indexOf(y2) >= 0 ? [y2, 'off', 'Fără ședință', 'pauză', ''] : [y2, 'meet', meetTitle(y2), '19:30 · ASIROM, etajul 8', 'data-meet="' + y2 + '"']);
+      cache.events.filter(function (e) { return e.date === y2; }).forEach(function (e) { agenda.push([y2, 'ev', e.title, [e.time, KIND[e.kind], e.place].filter(Boolean).join(' · '), 'data-ev="' + e.id + '"']); });
+      (bdays[y2] || []).forEach(function (n) { agenda.push([y2, 'bday', '🎂 ' + n, 'Zi de naștere', '']); });
     }
     var shown = agenda.filter(function (a) { return a[0] >= today || CAL.m !== new Date().getMonth() || CAL.y !== new Date().getFullYear(); });
-    var agendaHtml = '<div class="card cal-list mob-block"><h2>În ' + MONTHS[CAL.m] + '</h2><div class="list">' + (shown.length ? shown.map(function (a) { return '<div class="li"><div class="d"><b>' + (+a[0].slice(8)) + '</b><small>' + DOW3[new Date(a[0] + 'T12:00').getDay()] + '</small></div><span class="dot ' + a[2] + '"></span><div class="grow">' + a[1] + '</div></div>'; }).join('') : '<div class="empty">Nimic de acum până la final de lună.</div>') + '</div></div>';
+    var agendaHtml = '<div class="card cal-list mob-block"><h2>În ' + MONTHS[CAL.m] + '</h2><div class="list">' + (shown.length ? shown.map(function (a) {
+      var inner = '<span class="d"><b>' + (+a[0].slice(8)) + '</b><small>' + DOW3[new Date(a[0] + 'T12:00').getDay()] + '</small></span><span class="dot is-' + a[1] + '"></span>' +
+        '<span class="cal-li-main"><b' + (a[1] === 'ev' || a[1] === 'bday' ? ' data-no-tr' : '') + '>' + esc(a[2]) + '</b>' + (a[3] ? '<small>' + esc(a[3]) + '</small>' : '') + '</span>';
+      return a[4] ? '<button type="button" class="li cal-li is-' + a[1] + '" ' + a[4] + '>' + inner + '<span class="cal-li-go" aria-hidden="true">›</span></button>' : '<div class="li cal-li is-' + a[1] + '">' + inner + '</div>';
+    }).join('') : '<div class="empty">Nimic de acum până la final de lună.</div>') + '</div></div>';
     view.innerHTML = '<div class="row cal-head" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" id="c-prev" aria-label="Luna anterioară">‹</button><h2 class="grow" style="font-size:20px;text-transform:capitalize">' + MONTHS[CAL.m] + ' ' + CAL.y + '</h2><button class="btn btn-ghost btn-sm" id="c-today">Azi</button><button class="btn btn-ghost btn-sm" id="c-next" aria-label="Luna următoare">›</button>' +
       (officer() ? '<button class="btn btn-gold btn-sm" id="c-add"><span class="desk-only">Eveniment nou</span><span class="mob-only">+ Nou</span></button>' : '') + '</div>' +
       '<div class="cal">' + ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('') + cells + '</div>' +
@@ -1209,20 +1215,49 @@
     $('c-today').onclick = function () { CAL.y = new Date().getFullYear(); CAL.m = new Date().getMonth(); drawCal(); };
     if ($('c-add')) $('c-add').onclick = function () { editEvent({ date: todayYmd(), kind: 'altul' }); };
     view.querySelectorAll('[data-ev]').forEach(function (b) { b.onclick = function () { showEvent(cache.events.filter(function (e) { return e.id === b.dataset.ev; })[0]); }; });
-    view.querySelectorAll('[data-meet]').forEach(function (b) { b.onclick = function () { location.hash = '#roluri'; }; });
+    view.querySelectorAll('[data-meet]').forEach(function (b) { b.onclick = function () { showMeeting(b.dataset.meet); }; });
   }
-  function ics(e) {
-    var d = e.date.replace(/-/g, ''), t = (e.time || '19:00').replace(':', '') + '00';
-    var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Timisoara Toastmasters//RO', 'BEGIN:VEVENT', 'UID:' + e.id + '@timisoaratoastmasters.ro', 'DTSTART;TZID=Europe/Bucharest:' + d + 'T' + t,
-      'DURATION:PT2H', 'SUMMARY:' + e.title.replace(/[,;]/g, ' '), 'LOCATION:' + (e.place || '').replace(/[,;]/g, ' '), 'DESCRIPTION:' + (e.desc || '').replace(/\n/g, '\\n').replace(/[,;]/g, ' '), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body);
+  var specialOn = function (ymd) { return cache.events.some(function (e) { return e.date === ymd && e.kind === 'sedinta'; }); };
+  // The last Wednesday of the month is in English
+  function meetTitle(ymd) { var d = new Date(ymd + 'T12:00'); d.setDate(d.getDate() + 7); return d.getMonth() !== +ymd.slice(5, 7) - 1 ? 'Ședință în engleză' : 'Ședință'; }
+  var MEET_PLACE = 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara';
+  /* "Adaugă în calendar": Google Calendar opens with the event filled in; the .ics file (from /api/dash, so an
+     iPhone opens it straight in Calendar) goes to Apple Calendar, Outlook, Samsung and any other calendar app.
+     An event without a time is an all-day event. */
+  function gcalLink(o) {
+    var p = function (n) { return String(n).padStart(2, '0'); }, d = o.date.split('-').map(Number), dates;
+    if (/^\d{2}:\d{2}$/.test(o.time || '')) {
+      var t = o.time.split(':').map(Number), a = new Date(Date.UTC(d[0], d[1] - 1, d[2], t[0], t[1])), b = new Date(a.getTime() + (o.minutes || 120) * 60000);
+      var f = function (x) { return x.getUTCFullYear() + p(x.getUTCMonth() + 1) + p(x.getUTCDate()) + 'T' + p(x.getUTCHours()) + p(x.getUTCMinutes()) + '00'; };
+      dates = f(a) + '/' + f(b);
+    } else {
+      var n = new Date(Date.UTC(d[0], d[1] - 1, d[2] + 1));
+      dates = o.date.replace(/-/g, '') + '/' + n.getUTCFullYear() + p(n.getUTCMonth() + 1) + p(n.getUTCDate());
+    }
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(o.title) + '&dates=' + dates + '&ctz=Europe%2FBucharest' +
+      (o.desc ? '&details=' + encodeURIComponent(o.desc) : '') + (o.place ? '&location=' + encodeURIComponent(o.place) : '');
+  }
+  var GCAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#fff" stroke="#4285F4" stroke-width="2"/><path d="M3 9h18" stroke="#4285F4" stroke-width="2"/><path d="M8 2.5v3M16 2.5v3" stroke="#4285F4" stroke-width="2" stroke-linecap="round"/><text x="12" y="18.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#4285F4" font-family="Arial,sans-serif">31</text></svg>';
+  var ICS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2.5v3M16 2.5v3M12 12.5v5M9.5 15h5"/></svg>';
+  function calAddHtml(o, icsQuery) {
+    return '<div class="cal-add"><span class="lbl">Adaugă în calendar</span><div class="cal-add-btns">' +
+      '<a class="btn btn-ghost" href="' + esc(gcalLink(o)) + '" target="_blank" rel="noopener">' + GCAL_SVG + 'Google Calendar</a>' +
+      '<a class="btn btn-ghost" href="/api/dash?action=ics&' + icsQuery + '">' + ICS_SVG + 'Apple, Outlook și altele</a></div></div>';
   }
   function showEvent(e) {
     modal(e.title, '<div class="stack"><div class="row"><span class="pill gold">' + esc(fmtDate(e.date, true)) + (e.time ? ', ' + esc(e.time) : '') + '</span><span class="pill">' + esc(KIND[e.kind] || '') + '</span></div>' +
-      (e.place ? '<p>' + esc(e.place) + '</p>' : '') + (e.desc ? '<p class="muted" style="white-space:pre-wrap">' + esc(e.desc) + '</p>' : '') + (e.link ? '<p><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Link eveniment ↗</a></p>' : '') +
-      '<div class="row" style="justify-content:flex-end"><a class="btn btn-ghost" download="eveniment.ics" href="' + ics(e) + '">Adaugă în calendarul tău</a>' + (officer() ? '<button class="btn btn-gold" id="ev-edit">Modifică</button>' : '') + '</div></div>', function () {
+      (e.place ? '<p data-no-tr>' + esc(e.place) + '</p>' : '') + (e.desc ? '<p class="muted" style="white-space:pre-wrap" data-no-tr>' + esc(e.desc) + '</p>' : '') + (e.link ? '<p><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Link eveniment ↗</a></p>' : '') +
+      calAddHtml({ title: e.title, date: e.date, time: e.time, minutes: 120, place: e.place, desc: [e.desc, e.link].filter(Boolean).join('\n\n') }, 'id=' + encodeURIComponent(e.id)) +
+      (officer() ? '<div class="row" style="justify-content:flex-end"><button class="btn btn-gold" id="ev-edit">Modifică</button></div>' : '') + '</div>', function () {
       if ($('ev-edit')) $('ev-edit').onclick = function () { editEvent(e); };
     });
+  }
+  function showMeeting(ymd) {
+    var t = meetTitle(ymd);
+    modal(t + ', ' + fmtDate(ymd, true), '<div class="stack"><div class="row"><span class="pill gold">19:30 – 21:00</span><span class="pill">' + (t === 'Ședință' ? 'în română' : 'în engleză') + '</span></div>' +
+      '<p>' + MEET_PLACE + '</p>' +
+      calAddHtml({ title: t === 'Ședință' ? 'Ședință Timișoara Toastmasters' : 'Ședință Timișoara Toastmasters (în engleză)', date: ymd, time: '19:30', minutes: 90, place: MEET_PLACE, desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri' }, 'meet=' + ymd) +
+      '<div class="row" style="justify-content:flex-end"><a class="btn btn-gold" href="#roluri" data-close>Vezi rolurile</a></div></div>');
   }
   function editEvent(e) {
     modal(e.id ? 'Modifică evenimentul' : 'Eveniment nou', '<form class="stack" id="ev-f">' +
