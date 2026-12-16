@@ -243,11 +243,10 @@ const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af
 const isSiteAdminEmail = (email) => SITE_ADMIN_SHA256.includes(sha256(String(email).toLowerCase()));
 const isSiteAdmin = (m) => !!m && (m.emails || []).some(isSiteAdminEmail);
 const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu
-// The blog editor is limited to Tudor, Robert, and the club account.
+// The blog editor is limited to Tudor and the club account.
 const BLOG_SHA256 = [
   'e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e',
-  '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408',
-  'ad0d01e824973f6ee870498107af6a19017570be466e44e824692e66a6c57592',
+  '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408',   // the club account
 ];
 const isBlogEmail = (email) => BLOG_SHA256.includes(sha256(String(email).toLowerCase()));
 const isBlogAdmin = (m) => !!m && (m.emails || []).some(isBlogEmail);

@@ -68,7 +68,7 @@
   // Badges are printed by the Sergeant at Arms; admins keep access
   // Site admins (Tudor, Robert) also manage the site: blog, statistics, member import
   var siteAdmin = function () { return !!(realMe && realMe.board) && !viewAs; };
-  var blogAdmin = function () { return !!(realMe && realMe.blog) && !viewAs; };   // editorul de articole: Tudor, Robert și contul clubului
+  var blogAdmin = function () { return !!(realMe && realMe.blog) && !viewAs; };   // editorul de articole: Tudor și contul clubului
   var canBadges = function () { return role() === 'admin' || posNow() === 'saa'; };
   // Diplomas belong to the President, VPE and VPM (and to admins signed in without a position, e.g. the board password)
   var DIPLOMA_POS = ['pres', 'vpe', 'vpm'];
@@ -1971,7 +1971,7 @@
 
   /* ═════════ Settings (officers) ═════════ */
   /* ── Articole blog (#blog): written and published from here, saved in the site's database ── */
-  // Blog admins only (Tudor, Robert, the club account). A repo article (content/blog/*.md) changed here is
+  // Blog admins only (Tudor and the club account). A repo article (content/blog/*.md) changed here is
   // saved over it; deleting one hides it, and it can be brought back.
   var BLOG_CLD = 'https://res.cloudinary.com/dnxcej0q5/image/upload/';
   var blogImg = function (src, w) { return !src ? '' : /^https?:/.test(src) || src.charAt(0) === '/' ? src : BLOG_CLD + 'w_' + w + ',q_auto,f_auto/' + src; };
