@@ -143,9 +143,13 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
   html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: #004165; }
   html[data-skin="glass"] .hero { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 2px; }
   html[data-skin="glass"] .hello { font-size: 34px !important; }
-  html[data-skin="glass"] .hero-big { justify-items: start; text-align: left; grid-auto-flow: column; align-items: baseline; gap: 10px; }
-  html[data-skin="glass"] .hero-big b { font-size: 40px; }
-  html[data-skin="glass"] .hero-cards { display: flex; }
+  /* Pe telefon: „39 roluri făcute” pe un singur rând, cifra în față */
+  html[data-skin="glass"] .hero-big { display: flex; justify-content: flex-start; align-items: baseline; gap: 10px; text-align: left; margin-top: -4px; }
+  html[data-skin="glass"] .hero-big b { order: -1; font-size: 44px; }
+  html[data-skin="glass"] .hero-big small { font-size: 16px; }
+  /* Cardurile glisante se aliniază cu marginea paginii (14px), nu ies din ecran */
+  html[data-skin="glass"] .hero-cards { display: flex; margin: 0 -14px; padding: 2px 14px 4px; scroll-padding-left: 14px; }
+  html[data-skin="glass"] .hero-card { flex: 0 0 86%; }
   html[data-skin="glass"] .card { padding: 18px; }
   html[data-skin="glass"] .modal-card { border-radius: 26px 26px 0 0; }
 }
