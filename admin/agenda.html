@@ -315,7 +315,7 @@
         <div class="row3">
           <label class="f">Numărătorul de Ă-uri<input class="input" data-k="roles.ah" list="names" /></label>
           <label class="f">Gramatician<input class="input" data-k="roles.gram" list="names" /></label>
-          <label class="f">Cronometru<input class="input" data-k="roles.timer" list="names" /></label>
+          <label class="f">Cronometror<input class="input" data-k="roles.timer" list="names" /></label>
         </div>
       </div>
     </details>
@@ -455,7 +455,7 @@
       roles: { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Fost Președinte' },
       open: 'Președintele deschide ședința', intro: 'Toastmaster-ul face remarci introductive', speakers: 'Toastmaster-ul prezintă vorbitorii',
       titleLbl: 'Titlu:', free: 'Discurs liber', level: 'Nivel', tt: 'Toastmaster-ul prezintă maestrul discursurilor improvizate', ge: 'Toastmaster-ul prezintă evaluatorul general',
-      evaluator: 'Evaluator discurs', ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometru', geEval: 'Oferă o evaluare generală a întâlnirii',
+      evaluator: 'Evaluator discurs', ah: 'Numărătorul de Ă-uri', gram: 'Gramatician', timer: 'Cronometror', geEval: 'Oferă o evaluare generală a întâlnirii',
       close1: 'Toastmaster-ul redă președintelui', close2: 'Președintele închide întâlnirea', vote: 'Votare membru nou',
       end1: 'Închiderea evenimentului', end2: 'Socializare', at: 'la', theme: 'Tema serii', word: 'Cuvântul zilei'
     },
@@ -1142,7 +1142,7 @@
       }
       msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
     }
-    bubble('bot', 'Salut! Sunt Toasty. Trimite-mi o captură de ecran cu tabelul din Excel, lipește direct celulele copiate sau scrie-mi ce să pun (de ex. „Tudor e cronometru, Andrei evaluează primul discurs”) și completez agenda.');
+    bubble('bot', 'Salut! Sunt Toasty. Trimite-mi o captură de ecran cu tabelul din Excel, lipește direct celulele copiate sau scrie-mi ce să pun (de ex. „Tudor e cronometror, Andrei evaluează primul discurs”) și completez agenda.');
 
     // Images: downsized in the browser (keeps the request small), sent as JPEG/PNG base64.
     function addFiles(files) {
