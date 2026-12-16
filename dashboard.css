@@ -736,3 +736,4 @@ p, .muted, .dcp-next, .hero-status { text-wrap: pretty; }
 .my-actions { gap: 8px; margin-top: 12px; }
 .my-actions { flex-wrap: nowrap; }
 @media (max-width: 900px) { .my-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .my-actions .btn { min-height: 40px; } }
+.basecamp-btn { width: 100%; min-height: 48px; margin-top: 4px; font-size: 15px; }
