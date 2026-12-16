@@ -297,7 +297,7 @@
     "Ștergi rândul?": "Delete this row?", "Apasă „+ Adaugă”.": "Tap “+ Add”.", "Adaugă:": "Add:",
     "Poți modifica": "You can edit", "Copiază linkul": "Copy link", "Descarcă": "Download",
     "Mai": "More", "și": "and", "din": "of", "la": "at", "în": "in", "pe": "on",
-    "Ședința": "Meeting", "ședință": "meeting", "ședințe": "meetings", "Ședință": "Meeting",
+    "Ședința": "Meeting", "Oameni": "People", "Scoruri": "Scores", "Total": "Total", "ședință": "meeting", "ședințe": "meetings", "Ședință": "Meeting",
     "rol": "role", "roluri": "roles", "discurs": "speech", "discursuri": "speeches",
     "membri": "members", "zile": "days", "minute": "minutes", "pași": "steps", "postări": "posts", "tranzacții": "transactions",
     "în engleză": "in English", "în română": "in Romanian",

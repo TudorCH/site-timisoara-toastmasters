@@ -236,8 +236,11 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .stats-history-list { display: grid; gap: 8px; padding: 0 10px 10px; }
 .stats-session { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); }
 .stats-session-head { margin-bottom: 10px; }
-.stats-session-metrics, .stats-session-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-.stats-session-details { margin-top: 7px; }
+.stats-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.stats-group { min-width: 0; }
+.stats-group h4 { margin: 0 0 5px 2px; color: var(--text-3); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.stats-group-cells { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+.stats-group .stats-session-metric { align-content: space-between; }
 .stats-session-note { display: flex; justify-content: flex-end; margin: 10px 0 0; }
 .stats-comment-content { min-height: 76px; padding: 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--well); white-space: pre-wrap; }
 .approval-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
@@ -245,15 +248,15 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 @media (max-width: 900px) {
   .stats-intro-head { flex-direction: column; }
   .stats-actions { width: 100%; justify-content: space-between; }
-  .stats-month-metrics, .stats-session-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .stats-session-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-month-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-groups { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (max-width: 480px) {
   .stats-actions { align-items: stretch; flex-direction: column; }
   .stats-actions .btn { width: 100%; }
   .stats-year-picker { justify-content: space-between; }
-  .stats-month-metrics, .stats-session-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stats-session-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-month-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-group .stats-session-metric { padding: 8px 7px; }
   .stats-month-head { flex-direction: column; }
   .stats-month-head .pill { text-align: left; }
 }

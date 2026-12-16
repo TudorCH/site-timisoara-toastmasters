@@ -1492,6 +1492,9 @@
   var statMetric = function (label, value, unit) {
     return '<div class="stats-session-metric"><small>' + label + '</small><b>' + statNumber(value) + (Number.isFinite(value) ? unit : '') + '</b></div>';
   };
+  var statGroup = function (title, cells, n) {
+    return '<section class="stats-group"><h4>' + title + '</h4><div class="stats-group-cells" style="--n:' + n + '">' + cells + '</div></section>';
+  };
   var statMonth = function (month) {
     var parts = month.split('-');
     return MONTHS[Number(parts[1]) - 1].charAt(0).toUpperCase() + MONTHS[Number(parts[1]) - 1].slice(1) + ' ' + parts[0];
@@ -1530,11 +1533,11 @@
       var sessions = group.map(function (e) {
         return '<article class="stats-session"><header class="stats-session-head"><h3>' + esc(fmtDate(e.date, true)) + '</h3>' +
           (officer() ? '<button class="btn btn-ghost btn-xs" data-stat-edit="' + esc(e.date) + '">Editează</button>' : '') + '</header>' +
-          '<div class="stats-session-metrics">' + statMetric('Pregătite', e.preparedSpeeches, '') + statMetric('Improvizate', e.improvisedSpeeches, '') +
-          statMetric('Discursuri total', e.speeches, '') + statMetric('Durata ședinței', e.duration, ' min') +
-          statMetric('Participanți', e.participants, '') + statMetric('Invitați', e.guests, '') + '</div>' +
-          '<div class="stats-session-details">' + statMetric('Pregătite · medie', e.readyAvg, ' min') + statMetric('Improvizate · medie', e.improvAvg, ' min') +
-          statMetric('Energie', e.energy, '/10') + statMetric('Implicare', e.engagement, '/10') + statMetric('Calitate', e.quality, '/10') + '</div>' +
+          '<div class="stats-groups">' +
+          statGroup('Discursuri', statMetric('Pregătite', e.preparedSpeeches, '') + statMetric('Improvizate', e.improvisedSpeeches, '') + statMetric('Total', e.speeches, ''), 3) +
+          statGroup('Timp', statMetric('Ședința', e.duration, ' min') + statMetric('Pregătite · medie', e.readyAvg, ' min') + statMetric('Improvizate · medie', e.improvAvg, ' min'), 3) +
+          statGroup('Oameni', statMetric('Participanți', e.participants, '') + statMetric('Invitați', e.guests, ''), 2) +
+          statGroup('Scoruri', statMetric('Energie', e.energy, '/10') + statMetric('Implicare', e.engagement, '/10') + statMetric('Calitate', e.quality, '/10'), 3) + '</div>' +
           '<div class="stats-session-note">' + (e.notes || officer()
             ? '<button class="stats-comment-btn" data-stat-comment="' + esc(e.date) + '" aria-label="' + (e.notes ? 'Vezi' : 'Adaugă') + ' observația din ' + esc(fmtDate(e.date, true)) + '">' + svg('comment') + '<span>' + (e.notes ? 'Vezi observația' : 'Adaugă observație') + '</span></button>'
             : '<span class="stats-comment-empty">' + svg('comment') + 'Fără observație</span>') + '</div></article>';
