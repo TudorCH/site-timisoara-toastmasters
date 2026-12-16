@@ -11,9 +11,9 @@
 html[data-skin="glass"],
 html[data-skin="glass"] .formwrap:not(.theme-light) {
   color-scheme: dark;
-  /* Fără pete: un gradient lin, cu o lumină largă de sus, ca o cameră luminată din tavan */
-  --g-bg: radial-gradient(120% 60% at 50% -10%, rgba(255, 255, 255, .1), transparent 70%),
-          linear-gradient(170deg, #003555 0%, #004165 45%, #0a5580 100%);
+  /* Gradient albastru continuu sub sticlă: navy sus, azur spre colțul de jos, fără pete */
+  --g-bg: linear-gradient(200deg, rgba(0, 18, 32, .45) 0%, transparent 45%),
+          linear-gradient(155deg, #002d47 0%, #004165 30%, #0b6198 62%, #2f86c8 100%);
   --g-panel: rgba(255, 255, 255, .08);
   --g-panel-solid: #0b4b70;
   --g-blur: blur(26px) saturate(170%);
@@ -168,9 +168,9 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 html[data-skin="glass"]:not([data-theme="dark"]),
 html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   color-scheme: light;
-  --g-bg: radial-gradient(120% 60% at 50% -10%, rgba(255, 255, 255, .9), transparent 70%),
-          linear-gradient(170deg, #f4f7fb 0%, #e6edf5 55%, #dde6f0 100%);
-  --g-panel: rgba(255, 255, 255, .55);
+  --g-bg: linear-gradient(200deg, rgba(255, 255, 255, .55) 0%, transparent 45%),
+          linear-gradient(155deg, #eaf3fc 0%, #cfe3f6 35%, #a8ccee 70%, #84b4e4 100%);
+  --g-panel: rgba(255, 255, 255, .42);
   --g-panel-solid: #ffffff;
   --g-row: rgba(0, 65, 101, .055);
   --g-row-hover: rgba(0, 65, 101, .09);
@@ -189,13 +189,13 @@ html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   --good: #16a34a; --warn: #b45309; --bad: #dc2626; --good-text: #166534; --bad-text: #b91c1c;
   --c-blue: #1d4ed8; --c-pink: #be185d; --c-orange: #c2410c;
   --next-bg: var(--g-panel);
-  --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .6); --modal-bg: rgba(255, 255, 255, .78); --overlay: rgba(12, 34, 51, .3);
+  --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .5); --modal-bg: rgba(255, 255, 255, .78); --overlay: rgba(12, 34, 51, .3);
   --toast-bg: #004165; --toast-ink: #ffffff; --grab: rgba(0, 65, 101, .2); --node-hover: rgba(0, 65, 101, .06);
   --card-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 45, 71, .06), 0 1px 3px rgba(0, 45, 71, .08), 0 18px 44px rgba(0, 45, 71, .12);
   --shadow-lg: 0 30px 80px rgba(0, 45, 71, .22);
   --dock-shadow: 0 16px 40px rgba(0, 45, 71, .16), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-html[data-skin="glass"]:not([data-theme="dark"]) { background: #eef3f8; }
+html[data-skin="glass"]:not([data-theme="dark"]) { background: #cfe3f6; }
 html[data-skin="glass"]:not([data-theme="dark"]) :is(.side-brand small, .brand small) { color: #004165; }
 html[data-skin="glass"]:not([data-theme="dark"]) .nav a { color: #34495a; }
 html[data-skin="glass"]:not([data-theme="dark"]) .nav a:hover { background: rgba(0, 65, 101, .06); color: #0c2233; }
@@ -228,7 +228,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .slot .wait-t { color: #00796b;
 html[data-skin="glass"]:not([data-theme="dark"]) .slot .avatar-free { background: rgba(0, 65, 101, .08); color: #004165; }
 html[data-skin="glass"]:not([data-theme="dark"]) .toast { font-weight: 600; }
 @media (max-width: 900px) {
-  html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(243, 247, 251, .45); }
+  html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(234, 243, 252, .5); }
   html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock a, html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock button { color: #566b7c; }
   html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock [aria-current="page"] { background: #004165; color: #fff; }
 }
