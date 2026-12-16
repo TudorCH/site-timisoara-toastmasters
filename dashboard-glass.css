@@ -268,3 +268,21 @@ html[data-skin="glass"] .sheet-grid a { background: rgba(255, 255, 255, .08); bo
 html[data-skin="glass"] .sheet-grid a svg { color: #fff; }
 html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a { background: rgba(255, 255, 255, .4); border-color: rgba(255, 255, 255, .8); color: #0a1f2f; }
 html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a svg { color: #004165; }
+
+/* Phones: the top bar floats as a rounded panel, like the dock at the bottom (same background, edge,
+   shadow and, in the glass style, the same gloss). In this file so it comes after both styles. */
+@media (max-width: 900px) {
+  .top, html[data-skin="glass"] .top, html[data-skin="glass"]:not([data-theme="dark"]) .top {
+    top: calc(8px + env(safe-area-inset-top)); margin: calc(8px + env(safe-area-inset-top)) 12px 0; padding: 7px 8px 7px 10px;
+    border-radius: 26px; background-color: var(--dock-bg); border: 1px solid var(--line); box-shadow: var(--dock-shadow);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateZ(0); }
+  html[data-skin="glass"] .top { border-color: var(--g-edge); border-radius: 28px;
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .05) 38%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .04) 100%);
+    border-top-color: rgba(255, 255, 255, .42); border-left-color: rgba(255, 255, 255, .3); }
+  html[data-skin="glass"]:not([data-theme="dark"]) .top {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .25) 38%, rgba(255, 255, 255, 0) 60%);
+    border-top-color: #fff; border-left-color: rgba(255, 255, 255, .95); }
+  /* the settings panel opens right under the floating bar: the bar's transform makes it the containing block of
+     "fixed", so the panel takes the bar's width (the button's own .set-wrap would make it narrow with "absolute") */
+  .setpop { position: fixed; top: calc(100% + 8px); left: 0; right: 0; width: auto; max-height: calc(100dvh - 150px); overflow-y: auto; }
+}
