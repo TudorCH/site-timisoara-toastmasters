@@ -572,10 +572,9 @@
     var queue = rv && waiting ? '<section class="card review-bar"><div class="grow"><b>' + waiting + (waiting === 1 ? ' cerere așteaptă' : ' cereri așteaptă') + ' aprobarea ta</b><p class="muted small">Aprobă sau respinge fiecare rol mai jos, sau pe toate odată.</p></div><button class="btn btn-gold" data-approve-all="">Aprobă tot</button></section>' : '';
     view.innerHTML = '<p class="muted" style="margin-bottom:14px">' + intro + '</p>' + queue +
       '<div class="stack meets" style="gap:16px">' + ms.map(function (m, mi) {
-        return '<section class="card meet' + (MEET_OPEN[m.date] === false || (MEET_OPEN[m.date] === undefined && mi > 0 && phone()) ? ' shut' : '') + '" data-meetd="' + m.date + '"><div class="meet-head" role="button" tabindex="0"><h2>' + esc(phone() ? fmtShort(m.date) : fmtDate(m.date, true)) + '</h2><div class="row">' +
-          '<span class="pill lang">' + (m.lang === 'en' ? 'în engleză' : 'în română') + '</span>' +
-          (m.waiting ? '<span class="pill wait">' + m.waiting + ' în așteptare</span>' : '') +
+        return '<section class="card meet' + (MEET_OPEN[m.date] === false || (MEET_OPEN[m.date] === undefined && mi > 0 && phone()) ? ' shut' : '') + '" data-meetd="' + m.date + '">' + meetFlag(m.lang) + '<div class="meet-head" role="button" tabindex="0"><h2>' + esc(phone() ? fmtShort(m.date) : fmtDate(m.date, true)) + '</h2><div class="row">' +
           (function () { var rc = roleCount(m); return '<span class="pill ' + (rc.free ? 'gold' : 'good') + '">' + (rc.free ? rc.free + '/' + rc.total + ' libere' : 'complet') + '</span>'; })() +
+          (m.waiting ? '<span class="pill wait">' + m.waiting + ' în așteptare</span>' : '') +
           (rv && m.waiting > 1 ? '<button class="btn btn-ghost btn-xs" data-approve-all="' + m.date + '">Aprobă tot</button>' : '') + '</div></div>' +
           '<div class="slots">' + m.slots.map(function (s) {
             var p = s.pending;
@@ -657,6 +656,13 @@
     var want = ['tme', 'ttm', 'ge', 'timer', 'ah', 'gram'].indexOf(role) >= 0 ? 'roles.' + role : role === 'evaluator' && n ? 'speeches.' + (n - 1) + '.evaluator' : null;
     var s = m.slots.filter(function (x) { return x.name && nk(x.name) === nk(name) && (want ? x.slot === want : role === 'speaker' ? /speaker$/.test(x.slot) : role === 'evaluator' && /evaluator$/.test(x.slot)); })[0];
     return s ? s.slot : null;
+  }
+  // The meeting's language as a small flag in the card's corner
+  function meetFlag(lang) {
+    var en = lang === 'en', t = en ? 'Ședință în engleză' : 'Ședință în română';
+    return '<span class="meet-flag" role="img" aria-label="' + t + '" title="' + t + '">' + (en
+      ? '<svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="#fff" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="8.5" width="5" height="22" fill="#fff"/><rect y="8.5" width="22" height="5" fill="#fff"/><rect x="9.5" width="3" height="22" fill="#C8102E"/><rect y="9.5" width="22" height="3" fill="#C8102E"/></svg>'
+      : '<i class="mf-ro"></i>') + '</span>';
   }
   // Buttons for one slot: a waiting request (approve / reject), a taken role (remove) or a free one (assign)
   function rvBtns(date, slot, label, name, pending) {
