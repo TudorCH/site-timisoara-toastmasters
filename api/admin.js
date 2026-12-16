@@ -230,6 +230,7 @@ async function wordDelete(req, res) {
 }
 
 module.exports = async function handler(req, res) {
+  require('./_lib/spelling').wrapJson(res);
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   const action = req.query.action;

@@ -12,6 +12,7 @@ const nameKey = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').
   .replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter((w) => w.length > 1).sort().join(' ');
 
 async function sendMail(msg) {
+  msg = Object.assign({}, msg, require('./spelling').fixDeep({ subject: msg.subject, text: msg.text, html: msg.html }));
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
   // RESEND_FROM, else the FROM_EMAIL the contact form already uses (a bare address gets the club's name)
