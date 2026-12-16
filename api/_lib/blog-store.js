@@ -43,7 +43,10 @@ async function stored() {
 // Every post's source. origin: 'repo' (a .md file) or 'mytoast'; edited: a repo article changed in MyToast.
 // With all: drafts and hidden repo articles too (the editor's list).
 async function sources(all) {
-  const base = seeds(), db = await stored(), out = [];
+  const base = seeds(), out = [];
+  let db = {};
+  // The editor (all) needs the database; the public site falls back to the repo's articles if it is down
+  try { db = await stored(); } catch (e) { if (all) throw e; console.error('blog: database unavailable, repo articles only:', e.message); }
   const slugs = new Set(Object.keys(base).concat(Object.keys(db)));
   for (const slug of slugs) {
     const d = db[slug], b = base[slug];

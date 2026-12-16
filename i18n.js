@@ -280,7 +280,7 @@
     'ck-1-p3':          'By continuing to browse <strong>timisoaratoastmasters.ro</strong>, you agree to the use of the storage described in this policy. If you don\'t agree, you can delete this data anytime from your browser settings or decline the consent banner.',
     'ck-2-h2':          '2. What we store in your browser',
     'ck-2-p1':          'The Timișoara Toastmasters site does not use tracking, advertising or behavioural analytics cookies. For visitors we only store functional preferences, directly in your browser, without sending them to our servers.',
-    'ck-2-p2':          'We do not set session, authentication, advertising or remarketing cookies for visitors. The site\'s only cookies are for club administrators, after they log in: <code>tm_admin</code> (access to the statistics page, 7 days) and <code>decap_oauth_state</code> (logging in to the article editor, 10 minutes). Both are strictly necessary and are never set for visitors.',
+    'ck-2-p2':          'We do not set session, authentication, advertising or remarketing cookies for visitors. The site\'s only cookies are for club members and administrators, after they sign in: <code>tm_dash</code> (the MyToast session, 90 days), <code>tm_admin</code> (access to the statistics page, 7 days) and <code>tm_blog</code> (the article editor, 7 days). All are strictly necessary and are never set for visitors.',
     'ck-table-key':       'Stored key',
     'ck-table-pref':      'Preference',
     'ck-table-session':   'Until the tab is closed (sessionStorage)',
