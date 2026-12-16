@@ -1193,7 +1193,7 @@
     });
   }
 
-  /* ═════════ Members (officers): import of the club's Excel list ═════════ */
+  /* ═════════ Members (officers): import of the club's Excel or CSV list ═════════ */
   var nameKey = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' '); };
   /* ═════════ Membri: VPM manages the club list (profiles, new members, removals); other officers read it ═════════ */
   var MB = null, MBF = { q: '', f: 'toti' };
@@ -1315,15 +1315,46 @@
     });
   }
   function importHtml() {
-    return '<div class="grid g2"><div class="card stack"><h2>Importă lista clubului (Excel)</h2>' +
-      '<p class="muted">Alege fișierul cu lista de membri (foaia cu coloanele Nume, Zile naștere, De când este în club, E-mail, Mentor, Cale educațională). Fișierul se citește aici, în browser. <b style="color:var(--text)">Coloana cu telefoane e ignorată și nu ajunge pe server.</b> Emailurile servesc doar la logarea cu cod.</p>' +
-      '<input type="file" class="in" id="mx-file" accept=".xlsx,.xls,.csv" /><div id="mx-out"></div></div>' +
+    return '<div class="grid g2"><div class="card stack"><h2>Importă lista clubului (Excel sau CSV)</h2>' +
+      '<p class="muted">Alege fișierul Excel sau CSV cu lista de membri (coloanele Nume, Zile naștere, De când este în club, E-mail, Mentor, Cale educațională). Fișierul se citește aici, în browser. <b style="color:var(--text)">Coloana cu telefoane e ignorată și nu ajunge pe server.</b> Emailurile servesc doar la logarea cu cod.</p>' +
+      '<input type="file" class="in" id="mx-file" accept=".xlsx,.xls,.csv,text/csv" /><div id="mx-out"></div></div>' +
       '<div class="card stack"><h2>Alte unelte pentru membri</h2><div class="list">' +
       (siteAdmin() ? [['/admin/membri', 'Import din exportul Toastmasters', 'funcții în club, credențiale, plăți']] : []).concat(canBadges() ? [['/admin/ecusoane', 'Ecusoane', 'pentru ședință']] : [], [['/admin/cuvant', 'Cuvântul serii', 'pentru gramatician']]).map(function (x) {
         return '<a class="li" href="' + x[0] + '" style="color:var(--text);text-decoration:none"><div class="grow"><b>' + x[1] + '</b><div class="muted small">' + x[2] + '</div></div>' + svg('ext').replace('<svg', '<svg width="16" height="16"') + '</a>';
       }).join('') + '</div></div></div>';
   }
-  function cellDate(v) { if (v instanceof Date && !isNaN(v)) return v; if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)); var m = /^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?$/.exec(String(v || '').trim()); if (m) return new Date(Date.UTC(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : 2000, +m[2] - 1, +m[1], 12)); var y = /^(19|20)\d{2}$/.exec(String(v || '').trim()); if (y) return new Date(Date.UTC(+y[0], 0, 1, 12)); return null; }
+  function cellDate(v) { if (v instanceof Date && !isNaN(v)) return v; if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)); var s = String(v || '').trim(), iso = /^((?:19|20)\d{2})-(\d{1,2})-(\d{1,2})$/.exec(s); if (iso) return new Date(Date.UTC(+iso[1], +iso[2] - 1, +iso[3], 12)); var m = /^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?$/.exec(s); if (m) return new Date(Date.UTC(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : 2000, +m[2] - 1, +m[1], 12)); var y = /^(19|20)\d{2}$/.exec(s); if (y) return new Date(Date.UTC(+y[0], 0, 1, 12)); return null; }
+  function csvDelimiter(text) {
+    var separators = [',', ';', '\t'], best = ',', max = 0;
+    String(text).split(/\r\n|\n|\r/).slice(0, 20).forEach(function (line) {
+      var counts = [0, 0, 0], quoted = false;
+      for (var i = 0; i < line.length; i++) {
+        if (line[i] === '"') { if (quoted && line[i + 1] === '"') i++; else quoted = !quoted; }
+        else if (!quoted) { var at = separators.indexOf(line[i]); if (at >= 0) counts[at]++; }
+      }
+      counts.forEach(function (count, i) { if (count > max) { max = count; best = separators[i]; } });
+    });
+    return best;
+  }
+  function parseCsv(text) {
+    var rows = [], row = [], field = '', quoted = false;
+    text = String(text).replace(/^\uFEFF/, '');
+    var delimiter = csvDelimiter(text);
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quoted) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
+        else field += c;
+      } else if (c === '"') quoted = true;
+      else if (c === delimiter) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
   /* Minimal .xlsx reader (zip + XML, no library): returns { sheetName: rows[][] } with raw cell values.
      Dates come out as Excel serial numbers, which cellDate() converts. */
   function readXlsx(buf) {
@@ -1378,7 +1409,10 @@
   }
   function readExcel(file) {
     var out = $('mx-out'); out.innerHTML = '<p class="muted">Citesc fișierul…</p>';
-    file.arrayBuffer().then(readXlsx).then(function (wb) {
+    var loaded = /\.csv$/i.test(file.name)
+      ? file.text().then(function (text) { return { _order: ['CSV'], CSV: parseCsv(text) }; })
+      : file.arrayBuffer().then(readXlsx);
+    loaded.then(function (wb) {
       {
         var rows = null, head = -1, cols = null;
         wb._order.some(function (sn) {
@@ -1396,7 +1430,7 @@
           }
           return false;
         });
-        if (!rows) throw new Error('Nu am găsit o foaie cu coloanele Nume și E-mail.');
+        if (!rows) throw new Error('Nu am găsit un tabel cu coloanele Nume și E-mail.');
         var list = [];
         for (var i = head + 1; i < rows.length; i++) {
           var r = rows[i] || [], name = String(r[cols.name] || '').trim().replace(/\s+/g, ' ');
