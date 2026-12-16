@@ -175,12 +175,20 @@
       .page > footer { display: none; }   /* the logo still leads to the site */
     }
     /* ── Light: white frosted glass over the club blue, like MyToast ── */
-    :root { --text: #0f1c26; --text-2: #3e4c59; --glass: rgba(255,255,255,.86); --glass-hover: rgba(255,255,255,.95); --line: rgba(0,65,101,.10); --hair: rgba(15,28,38,.08); --muted: #64748b; }
-    html, body { background: #f4f7fb; background-image: radial-gradient(60% 45% at 0% 0%, rgba(0,65,101,.30), transparent 70%), radial-gradient(55% 45% at 100% 55%, rgba(47,128,192,.26), transparent 70%), radial-gradient(60% 40% at 30% 100%, rgba(0,65,101,.18), transparent 70%), linear-gradient(180deg, #ffffff, #eaf1f8); background-attachment: fixed; }
+    :root { --text: #0f1c26; --text-2: #3e4c59; --glass: rgba(255,255,255,.62); --glass-hover: rgba(255,255,255,.78); --line: rgba(255,255,255,.75); --hair: rgba(15,28,38,.08); --muted: #64748b; }
+    html, body { background: #f4f7fb; background-attachment: fixed; background-image:
+      radial-gradient(38% 30% at 30% 22%, rgba(0,82,140,.75), transparent 72%),
+      radial-gradient(34% 28% at 72% 38%, rgba(47,128,214,.75), transparent 72%),
+      radial-gradient(36% 30% at 32% 70%, rgba(90,169,240,.75), transparent 72%),
+      radial-gradient(34% 28% at 70% 84%, rgba(0,72,130,.70), transparent 72%),
+      radial-gradient(26% 20% at 55% 55%, rgba(242,223,116,.45), transparent 72%),
+      radial-gradient(50% 40% at 0% 0%, rgba(0,82,140,.55), transparent 70%),
+      radial-gradient(50% 40% at 100% 100%, rgba(47,128,214,.55), transparent 70%),
+      linear-gradient(180deg, #ffffff, #e6eef7); }
     body { color: var(--text); }
     .glow { opacity: .9; }
-    .glass { color: var(--text); box-shadow: 0 10px 30px rgba(0,40,70,.10), inset 0 1px 0 rgba(255,255,255,.9);
-      -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+    .glass { color: var(--text); box-shadow: 0 10px 30px rgba(0,40,70,.14), inset 0 1px 0 rgba(255,255,255,.95);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
     a.glass { color: var(--text); }
     a.glass:hover { border-color: rgba(0,65,101,.28); }
     .tagline { color: #806400; }
@@ -192,7 +200,7 @@
     .ico { background: rgba(0,65,101,.07); }
     .icon-btn { color: #004165; background: rgba(0,65,101,.07); border-color: rgba(0,65,101,.16); }
     .icon-btn:hover { background: rgba(0,65,101,.13); }
-    .page > footer .icon-btn { color: #004165; background: rgba(255,255,255,.86); border-color: rgba(0,65,101,.12);
+    .page > footer .icon-btn { color: #004165; background: rgba(255,255,255,.62); border-color: rgba(255,255,255,.75);
       -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
     .page > footer .icon-btn:hover { background: #fff; }
     .tm-lang-btn::before { color: var(--text); }
