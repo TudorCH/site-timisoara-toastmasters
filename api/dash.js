@@ -45,6 +45,7 @@
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
 //   GET  ?action=members                        officer: the club list with profiles and role counts (emails only for VPM/admins)
+//   POST ?action=member-import { members }       officer: merges a club-sheet import into the member list
 //   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
 //                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
 //   POST ?action=member-delete { id }           VPM or admin
@@ -1238,6 +1239,12 @@ module.exports = async function handler(req, res) {
     if (action === 'members' && req.method === 'GET') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii văd lista membrilor.' });
       return res.status(200).json(await membersView(s));
+    }
+    if (action === 'member-import' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot importa lista.' });
+      const M = require('./members');
+      const [code, out] = await M.importClubListCore(parseBody(req));
+      return res.status(code).json(out);
     }
     if ((action === 'member-save' || action === 'member-delete') && req.method === 'POST') return await memberEdit(req, res, s, action === 'member-delete');
     if (action === 'feedback' && req.method === 'POST') {

@@ -197,14 +197,17 @@ async function clubOverview() {
 }
 
 async function importRoster(req, res) {
-  const body = parseBody(req);
+  const [code, out] = await importRosterCore(parseBody(req));
+  return res.status(code).json(out);
+}
+async function importRosterCore(body) {
   const list = (Array.isArray(body.members) ? body.members : []).slice(0, MAX_MEMBERS).map(cleanMember).filter(Boolean);
-  if (!list.length) return res.status(400).json({ error: 'Lista de membri e goală.' });
+  if (!list.length) return [400, { error: 'Lista de membri e goală.' }];
   // What the board typed on a profile survives a new import: hand-edited fields (the name included) keep
   // their value, the member keeps their id (links to the profile keep working), and the board-only
   // fields (Pathways entries, notes) are carried over. Members added by hand stay unless the export has them.
   const old = await readRoster();
-  const prev = {}, matched = new Set(), renamed = [];
+  const prev = Object.create(null), matched = new Set(), renamed = [];
   old.members.forEach((m) => { [m.srcKey, nameKey(m.name), m.fullName && nameKey(m.fullName)].filter(Boolean).forEach((x) => { if (!prev[x]) prev[x] = m; }); });
   list.forEach((m) => {
     m.srcKey = nameKey(m.fullName || m.name);
@@ -241,7 +244,26 @@ async function importRoster(req, res) {
   }
   await pipeline(cmds);
   if (renamed.length) await renameInHistory(renamed);
-  return res.status(200).json({ ok: true, count: list.length, officers });
+  return [200, { ok: true, count: list.length, officers }];
+}
+// Dashboard officers merge a club-sheet import without exposing existing member emails to the browser.
+async function importClubListCore(body) {
+  const incoming = (Array.isArray(body.members) ? body.members : []).slice(0, MAX_MEMBERS).map(cleanMember).filter(Boolean);
+  if (!incoming.length) return [400, { error: 'Lista de membri e goală.' }];
+  const old = await readRoster(), merged = old.members.map((m) => Object.assign({}, m, { emails: (m.emails || []).slice() }));
+  const byKey = Object.create(null);
+  merged.forEach((m) => [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = byKey[nameKey(n)] || m; }));
+  incoming.forEach((m) => {
+    const hit = byKey[nameKey(m.name)] || (m.fullName && byKey[nameKey(m.fullName)]);
+    if (!hit) {
+      merged.push(m);
+      [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = m; });
+      return;
+    }
+    hit.emails = [...new Set((hit.emails || []).concat(m.emails || []))];
+    ['birthday', 'mentor', 'memberSince', 'enrolled'].forEach((field) => { if (m[field]) hit[field] = m[field]; });
+  });
+  return importRosterCore({ members: merged, leftOut: old.leftOut || [], syncAgenda: true });
 }
 
 // The agenda builder's list of members follows the roster
@@ -403,6 +425,7 @@ module.exports = async function handler(req, res) {
 module.exports.clubOverview = clubOverview;
 module.exports.saveMemberCore = saveMemberCore;
 module.exports.deleteMemberCore = deleteMemberCore;
+module.exports.importClubListCore = importClubListCore;
 module.exports.readRoster = readRoster;
 module.exports.withPathways = withPathways;
 module.exports.PATHS = PATHS;

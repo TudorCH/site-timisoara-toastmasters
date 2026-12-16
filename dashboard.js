@@ -1235,9 +1235,9 @@
       return '<div class="li mb-row" role="button" tabindex="0" data-mb="' + esc(m.id) + '"><span class="avatar" style="width:38px;height:38px;font-size:13px;border-radius:50%;overflow:hidden;flex-shrink:0">' + face(m.name) + '</span>' +
         '<div class="grow" style="min-width:0"><b>' + esc(m.name) + '</b><div class="muted small clip1">' + esc(sub || 'profil incomplet') + '</div><div class="mb-under">' + duesPill(m) + '<span class="muted small">' + m.roles + ' roluri</span></div></div>' +
         '<span class="mb-side muted small" title="roluri făcute">' + m.roles + ' roluri</span><span class="mb-side">' + duesPill(m) + '</span></div>';
-    }).join('') : '<div class="empty">' + (L.length ? 'Nimeni nu se potrivește.' : 'Lista e goală. ' + (MB.can ? 'Adaugă primul membru sau importă lista din Excel, mai jos.' : '')) + '</div>';
+    }).join('') : '<div class="empty">' + (L.length ? 'Nimeni nu se potrivește.' : 'Lista e goală. ' + (MB.can ? 'Adaugă primul membru sau importă lista mai jos.' : 'Importă lista mai jos.')) + '</div>';
     view.innerHTML = head + bar + '<section class="card"><div class="list">' + rows + '</div></section>' +
-      (MB.can ? '<div style="margin-top:16px">' + importHtml() + '</div>' : '');
+      '<div style="margin-top:16px">' + importHtml() + '</div>';
     $('mb-q').oninput = function () { MBF.q = this.value; var pos = this.selectionStart; drawMembers(); var i = $('mb-q'); i.focus(); i.setSelectionRange(pos, pos); };
     view.querySelectorAll('[data-mbf]').forEach(function (b) { b.onclick = function () { MBF.f = b.dataset.mbf; drawMembers(); }; });
     view.querySelectorAll('[data-mb]').forEach(function (r) {
@@ -1316,7 +1316,7 @@
   }
   function importHtml() {
     return '<div class="grid g2"><div class="card stack"><h2>Importă lista clubului (Excel sau CSV)</h2>' +
-      '<p class="muted">Alege fișierul Excel sau CSV cu lista de membri (coloanele Nume, Zile naștere, De când este în club, E-mail, Mentor, Cale educațională). Fișierul se citește aici, în browser. <b style="color:var(--text)">Coloana cu telefoane e ignorată și nu ajunge pe server.</b> Emailurile servesc doar la logarea cu cod.</p>' +
+      '<p class="muted">Orice ofițer poate importa fișierul Excel sau CSV cu lista de membri (coloanele Nume, Zile naștere, De când este în club, E-mail, Mentor, Cale educațională). Fișierul se citește aici, în browser. <b style="color:var(--text)">Coloana cu telefoane e ignorată și nu ajunge pe server.</b> Emailurile servesc doar la logarea cu cod.</p>' +
       '<input type="file" class="in" id="mx-file" accept=".xlsx,.xls,.csv,text/csv" /><div id="mx-out"></div></div>' +
       '<div class="card stack"><h2>Alte unelte pentru membri</h2><div class="list">' +
       (siteAdmin() ? [['/admin/membri', 'Import din exportul Toastmasters', 'funcții în club, credențiale, plăți']] : []).concat(canBadges() ? [['/admin/ecusoane', 'Ecusoane', 'pentru ședință']] : [], [['/admin/cuvant', 'Cuvântul serii', 'pentru gramatician']]).map(function (x) {
@@ -1442,28 +1442,26 @@
             memberSince: since ? since.toISOString().slice(0, 10) : '',
             mentor: cols.mentor >= 0 ? String(r[cols.mentor] || '').trim() : '', enrolled: cols.path >= 0 ? String(r[cols.path] || '').trim() : '' });
         }
-        return fetch('/api/members?action=roster', { credentials: 'same-origin' }).then(function (x) { return x.ok ? x.json() : { members: [] }; }).then(function (ro) {
-          var cur = (ro.members || []).map(function (m) { var o = Object.assign({}, m); delete o.pathways; return o; });
-          var byKey = {}; cur.forEach(function (m) { byKey[nameKey(m.name)] = m; if (m.fullName) byKey[nameKey(m.fullName)] = m; });
-          var added = 0, updated = 0;
-          list.forEach(function (x) {
-            var m = byKey[nameKey(x.name)];
-            if (!m) { cur.push(x); byKey[nameKey(x.name)] = x; added++; return; }
-            m.emails = Array.from(new Set((m.emails || []).concat(x.emails))); ['birthday', 'mentor', 'memberSince', 'enrolled'].forEach(function (f) { if (x[f]) m[f] = x[f]; }); updated++;
-          });
-          var noEmail = list.filter(function (x) { return !x.emails.length; }).map(function (x) { return x.name; });
-          out.innerHTML = '<div class="stack" style="margin-top:6px"><p><b>' + list.length + '</b> membri în fișier: <b>' + updated + '</b> actualizați, <b>' + added + '</b> noi. Lista finală: ' + cur.length + ' membri.</p>' +
-            (noEmail.length ? '<p class="muted small">Fără email (nu se vor putea loga): ' + esc(noEmail.join(', ')) + '</p>' : '') +
-            '<table class="table"><thead><tr><th>Nume</th><th>Email</th><th>Ziua</th><th>Mentor</th></tr></thead><tbody>' + list.slice(0, 60).map(function (x) { return '<tr><td>' + who(x.name) + '</td><td>' + (x.emails.length ? '✓' : '<span class="muted">-</span>') + '</td><td>' + esc(x.birthday) + '</td><td>' + esc(x.mentor) + '</td></tr>'; }).join('') + '</tbody></table>' +
-            '<button class="btn btn-gold" id="mx-go">Salvează lista</button></div>';
-          $('mx-go').onclick = function () {
-            this.disabled = true;
-            fetch('/api/members?action=import', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members: cur, leftOut: ro.leftOut || [], syncAgenda: true }) })
-              .then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || 'Eroare ' + x.status); return j; }); })
-              .then(function (j) { toast('Lista e salvată: ' + j.count + ' membri.'); cache.home = null; out.innerHTML = '<p class="pill good">Salvat. Membrii cu email se pot loga acum cu cod.</p>'; })
-              .catch(function (e) { fail(e); $('mx-go').disabled = false; });
-          };
+        var existing = (MB && MB.members) || [], byKey = Object.create(null);
+        existing.forEach(function (m) { byKey[nameKey(m.name)] = m; if (m.fullName) byKey[nameKey(m.fullName)] = m; });
+        var added = 0, updated = 0;
+        list.forEach(function (x) {
+          var key = nameKey(x.name);
+          if (byKey[key]) { updated++; return; }
+          added++; byKey[key] = x;
         });
+        var noEmail = list.filter(function (x) { return !x.emails.length; }).map(function (x) { return x.name; });
+        out.innerHTML = '<div class="stack" style="margin-top:6px"><p><b>' + list.length + '</b> membri în fișier: <b>' + updated + '</b> actualizați, <b>' + added + '</b> noi. Lista finală: ' + (existing.length + added) + ' membri.</p>' +
+          (noEmail.length ? '<p class="muted small">Fără email (nu se vor putea loga): ' + esc(noEmail.join(', ')) + '</p>' : '') +
+          '<table class="table"><thead><tr><th>Nume</th><th>Email</th><th>Ziua</th><th>Mentor</th></tr></thead><tbody>' + list.slice(0, 60).map(function (x) { return '<tr><td>' + who(x.name) + '</td><td>' + (x.emails.length ? '✓' : '<span class="muted">-</span>') + '</td><td>' + esc(x.birthday) + '</td><td>' + esc(x.mentor) + '</td></tr>'; }).join('') + '</tbody></table>' +
+          '<button class="btn btn-gold" id="mx-go">Salvează lista</button></div>';
+        $('mx-go').onclick = function () {
+          this.disabled = true;
+          fetch('/api/dash?action=member-import', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members: list }) })
+            .then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || 'Eroare ' + x.status); return j; }); })
+            .then(function (j) { toast('Lista e salvată: ' + j.count + ' membri.'); cache.home = null; out.innerHTML = '<p class="pill good">Salvat. Membrii cu email se pot loga acum cu cod.</p>'; })
+            .catch(function (e) { fail(e); $('mx-go').disabled = false; });
+        };
       }
     }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
   }
