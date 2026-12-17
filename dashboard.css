@@ -595,6 +595,8 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 /* ═════════ Phone: an app, with a floating dock ═════════ */
 .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .top-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top h1 .pt-short { display: none; }
+@media (max-width: 900px) { .top h1 .pt-full { display: none; } .top h1 .pt-short { display: inline; } }
 /* Page change: the old page dims while the next one loads (most come from the cache at once),
    then the new page's blocks rise in one after another */
 .view { transition: opacity .18s ease; }

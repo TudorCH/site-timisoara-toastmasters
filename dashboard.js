@@ -315,10 +315,10 @@
     { id: 'club', t: 'Club', ic: 'users', tab: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
     { id: 'blog', t: 'Articole blog', short: 'Blog', ic: 'blog', blog: 1 },
-    { id: 'site', t: 'Administrare site', short: 'Site', ic: 'globe', site: 1 },
+    { id: 'site', t: 'Administrare site', short: 'Site', top: 'Admin', ic: 'globe', site: 1 },
     { sep: 'Ofițeri', off: 1 },
     { id: 'rol', t: 'MyToast de rol', ic: 'stats', off: 1 },
-    { id: 'board', t: 'Board idei', ic: 'board', off: 1 },
+    { id: 'board', t: 'Board idei', top: 'Board', ic: 'board', off: 1 },
     { id: 'setari', t: 'Setări', ic: 'cog', off: 1 },
   ];
   // In the menus the blog sits inside Administrare site for the site admins
@@ -409,7 +409,7 @@
     var r = ROUTES.filter(function (x) { return x.id === id && allowed(x, true); })[0] || ROUTES[0];
     renderNav(r.id);
     if (!$('sheet').hidden) closeSheet();
-    $('page-title').textContent = r.t;
+    setTitle(r.t, r.top || r.short);
     document.title = r.t === 'MyToast' ? 'MyToast | Timișoara Toastmasters' : r.t + ' | MyToast';
     var my = ++routeN;
     if (r.id !== 'home') ntLoad();   // Acasă loads them with its own data
@@ -430,6 +430,10 @@
     });
   }
   window.addEventListener('hashchange', route);
+  // The top bar's title: the full name, and on phones a short one (the bar has little room there)
+  function setTitle(full, short) {
+    $('page-title').innerHTML = short && short !== full ? '<span class="pt-full">' + esc(full) + '</span><span class="pt-short">' + esc(short) + '</span>' : esc(full);
+  }
 
   // ── Notificări: the bell in the top bar (every page) and the card at the top of Acasă. The server builds them
   // (?action=notif): todo = what waits for me, by my rights; news = what is new, unread after "seen".
@@ -3955,7 +3959,7 @@
   };
   function drawWs() {
     var pos = WPOS, d = RS.D[pos], can = canEditWs(pos), c = WS.ctx;
-    $('page-title').textContent = d.t;
+    setTitle(d.t, RS.POS_SHORT[pos]);
     var switcher = '<div class="rtabs" role="tablist" aria-label="MyToast de rol">' + RS.POS.map(function (p) {
       return '<button class="rtab" role="tab" aria-selected="' + (p === pos) + '" data-pos="' + p + '">' + RS.POS_SHORT[p] + (p === WS.pos ? ' · tu' : '') + '</button>';
     }).join('') + '</div>';
