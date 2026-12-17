@@ -88,7 +88,14 @@ module.exports = async function handler(req, res) {
       }
       if (folderStatus === 'unknown') folderStatus = folderIds.length ? 'loaded' : 'empty';
       const socializare = (g.socializare || []).slice(), seen = new Set(socializare.map((p) => p.src));
-      folderIds.forEach((src) => { if (!seen.has(src)) { socializare.push({ src, caption: '' }); seen.add(src); } });
+      // A photo from the folder that is already in a meeting or event album (e.g. the Miele special meeting, kept in
+      // Socializari/Miele) belongs to that album only, not to Socializare as well
+      const bare = (src) => String(src || '').replace(/\.(jpe?g|png|webp)$/i, '');
+      const inAlbums = new Set();
+      [].concat(g.sedinte || [], g.concursuri || []).forEach((album) => {
+        [album.cover, album.moment].concat(album.stack || [], (album.photos || []).map((p) => p && p.src)).forEach((src) => { if (src) inAlbums.add(bare(src)); });
+      });
+      folderIds.forEach((src) => { if (!seen.has(src) && !inAlbums.has(bare(src))) { socializare.push({ src, caption: '' }); seen.add(src); } });
       res.setHeader('X-Social-Folder-Status', folderStatus);
       res.setHeader('X-Social-Folder-Images', String(folderIds.length));
       res.setHeader('Cache-Control', CACHE);
