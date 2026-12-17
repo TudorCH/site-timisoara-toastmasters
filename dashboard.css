@@ -1139,6 +1139,9 @@ html.a11y-links :is(.view, .modal-card, .sheet-card) a:not(.btn):not(.tile):not(
 .pk-n small { font-size: 10.5px; font-weight: 500; color: var(--text-3); }
 .pk-plus { display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 400; background: var(--soft-2); color: var(--text-2); }
 .pk-other { border-style: dashed; }
+/* a guest who comes often: a small tag in the card's corner */
+.pk-guest { position: relative; }
+.pk-tag { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 999px; background: var(--soft-2); color: var(--text-2); font-size: 9.5px; font-weight: 700; line-height: 1.5; }
 .pk-in[hidden] { display: none; }
 html[data-skin="glass"] .pk { background: var(--g-row, var(--well)); border-color: var(--g-edge-soft, var(--line)); }
 html[data-skin="glass"]:not([data-theme="dark"]) .pk { background: rgba(255, 255, 255, .55); border-color: rgba(0, 65, 101, .12); }

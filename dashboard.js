@@ -1035,9 +1035,10 @@
     var selectedName = names.indexOf(value) >= 0;
     var selectedOther = allowOther && (value ? !selectedName : !names.length && !allowNone);
     var selectedNone = allowNone && !value;
+    var guests = options.guests || [];
     var card = function (n) {
-      var w = n.split(' '), first = w.shift();
-      return '<button type="button" class="pk" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + (multi ? values.indexOf(n) >= 0 : n === value) + '" data-pk="' + esc(n) + '"' + disabled + '><span class="avatar pk-av">' + face(n) + '</span><span class="pk-n">' + esc(first) + '<br>' + esc(w.join(' ')) + '</span></button>';
+      var w = n.split(' '), first = w.shift(), guest = guests.indexOf(n) >= 0;
+      return '<button type="button" class="pk' + (guest ? ' pk-guest' : '') + '" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + (multi ? values.indexOf(n) >= 0 : n === value) + '" data-pk="' + esc(n) + '"' + disabled + '><span class="avatar pk-av">' + face(n) + '</span><span class="pk-n">' + esc(first) + '<br>' + esc(w.join(' ')) + '</span>' + (guest ? '<span class="pk-tag">invitat</span>' : '') + '</button>';
     };
     var none = allowNone ? '<button type="button" class="pk pk-none" role="radio" aria-checked="' + selectedNone + '" data-pk-none' + disabled + '><span class="avatar pk-av pk-plus" aria-hidden="true">—</span><span class="pk-n">' + esc(options.noneLabel || 'Nimeni') + '</span></button>' : '';
     var other = allowOther ? '<button type="button" class="pk pk-other" role="radio" aria-checked="' + selectedOther + '" data-pk-other' + disabled + '><span class="avatar pk-av pk-plus" aria-hidden="true">+</span><span class="pk-n">' + esc(options.otherLabel || 'Alt nume') + '<br><small>' + esc(options.otherHint || 'invitat sau nou') + '</small></span></button>' : '';
@@ -1082,32 +1083,6 @@
     if (!b) return '';
     return b.hasAttribute('data-pk') ? b.dataset.pk : b.hasAttribute('data-pk-other') ? (box.querySelector('.pk-in').value || '').trim() : '';
   }
-  function improvisedSpeakerPicker(names, value) {
-    var member = names.indexOf(value), guest = !!value && member < 0;
-    return '<label class="lbl">Cine a vorbit?<select class="in" data-speaker-choice>' +
-      '<option value=""' + (!value ? ' selected' : '') + '>Selectează membru sau invitat</option>' +
-      '<option value="guest"' + (guest ? ' selected' : '') + '>Invitat</option>' +
-      '<optgroup label="Membri">' + names.map(function (n, i) {
-        return '<option value="member-' + i + '" data-name="' + esc(n) + '"' + (i === member ? ' selected' : '') + '>' + esc(n) + '</option>';
-      }).join('') + '</optgroup></select></label>' +
-      '<label class="lbl" data-speaker-guest-row' + (guest ? '' : ' hidden') + '>Numele invitatului' +
-      '<input class="in" data-speaker-guest maxlength="80" autocomplete="off" placeholder="Numele complet" value="' + esc(guest ? value : '') + '" /></label>';
-  }
-  function wireImprovisedSpeakerPicker(box) {
-    var choice = box.querySelector('[data-speaker-choice]'), guest = box.querySelector('[data-speaker-guest]'), row = box.querySelector('[data-speaker-guest-row]');
-    if (!choice || !guest || !row) return;
-    var changed = function () {
-      row.hidden = choice.value !== 'guest';
-      var option = choice.options[choice.selectedIndex], name = choice.value === 'guest' ? guest.value.trim() : option && option.dataset.name || '';
-      box.dispatchEvent(new CustomEvent('pk-change', { detail: { name: name } }));
-    };
-    choice.addEventListener('change', function () {
-      if (choice.value !== 'guest') guest.value = '';
-      changed();
-      if (choice.value === 'guest') guest.focus();
-    });
-    guest.addEventListener('input', changed);
-  }
   view.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rok],[data-rno],[data-rdel],[data-rasg],[data-rsp]');
     if (!b || !view.contains(b)) return;
@@ -1125,7 +1100,7 @@
   // names and speech titles come from the agenda, everything stays on the phone until it is sent.
   var FORM_TABS = [['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['tt', 'Table Topics'], ['eval', 'Evaluator'], ['ge', 'Evaluator general'], ['vote', 'Vot']];
   var TIMER_LABEL = { speech: 'Discurs (5-7 min)', tt: 'Table Topic', eval: 'Evaluare', ice: 'Ice Breaker', role: 'Raport de rol (Ah-counter, Cronometror, GE)', gram: 'Raportul gramaticianului' };
-  var F = { date: '', tab: '', picked: false, forms: null, names: [], memberNames: [], cast: null, mine: [], evalOf: -1 };
+  var F = { date: '', tab: '', picked: false, forms: null, names: [], memberNames: [], guests: [], cast: null, mine: [], evalOf: -1 };
   // The four step forms keep their drafts under the key of the first redesign, so nothing typed so far is lost
   var keyFor = function (date, tab) { return (/^(timer|ah|gram|ge)$/.test(tab) ? 'tm-form2:' : 'tm-form:') + date + ':' + tab; };
   var draftKey = function () { return keyFor(F.date, F.tab); };
@@ -1197,13 +1172,15 @@
   VIEWS.formulare = function () {
     var memberNames = F.memberNames.length ? Promise.resolve(F.memberNames) : clubNames();
     return Promise.all([api('forms'), cache.meetings ? Promise.resolve({ meetings: cache.meetings }) : api('meetings'), memberNames]).then(function (r) {
-      F.forms = r[0].forms; cache.meetings = r[1].meetings;
+      F.forms = r[0].forms; F.guests = r[0].guests || []; cache.meetings = r[1].meetings;
       F.memberNames = r[2];
       F.date = F.date || r[1].meetings[0].date;
       var tabs = FORM_TABS.filter(function (t) { return F.forms.roles[t[0]]; });
       if (officer()) tabs.push(['results', 'Rezultate']);
       var m = cache.meetings.filter(function (x) { return x.date === F.date; })[0];
-      F.names = m ? [m.president].concat((m.slots || []).map(function (s) { return s.name; })).filter(function (n, i, a) { return n && a.indexOf(n) === i; }) : [];
+      // Everyone a form can name: the meeting's agenda first, then the other members, then the guests who come often
+      var agendaNames = m ? [m.president].concat((m.slots || []).map(function (s) { return s.name; })) : [], known = {};
+      F.names = agendaNames.concat(F.memberNames, F.guests).filter(function (n) { var key = n && nk(n); if (!key || known[key]) return false; known[key] = 1; return true; });
       F.meeting = m; F.cast = castOf(m);
       F.mine = myForms(m).filter(function (k) { return tabs.some(function (t) { return t[0] === k; }); });
       // Until the member picks a tab, the form of their own role opens
@@ -1284,7 +1261,7 @@
     function personHead(r) {
       var n = r.noName ? '' : nameOf(r), fixed = r.noName || (r.name && !r.free) || !o.getName;
       return '<div class="sx-who"><small>' + r.label + '</small>' +
-        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + (r.free ? improvisedSpeakerPicker(F.memberNames, n || '') : namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherHint: 'invitat' })) + '</div>') +
+        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherLabel: 'Invitat', otherHint: 'alt nume', guests: F.guests }) + '</div>') +
         (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</div>';
     }
     function go(n) {
@@ -1298,7 +1275,7 @@
       if ($('sx-next')) $('sx-next').onclick = function () { go(st.step + 1); };
       var nin = el.querySelector('[data-sxname]');
       if (nin) {
-        if (nin.querySelector('[data-speaker-choice]')) wireImprovisedSpeakerPicker(nin); else wirePicker(nin);
+        wirePicker(nin);
         nin.addEventListener('pk-change', function (x) { o.setName(nin.dataset.sxname, x.detail.name); saveDraft(st); });
       }
       if (o.bindMore) o.bindMore(el, draw);
@@ -1570,7 +1547,7 @@
     el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div>' + resetBtn() + '</header>' +
       (intro ? '<p class="sx-hint">' + intro + '</p>' : '') + '<section class="sx-card"><div class="stack">' + fields.map(function (f) {
         var v = esc(st[f[0]] || '');
-        if (f[2] === 'name') return '<div data-fpk="' + f[0] + '">' + namePicker(F.names, { label: f[1], name: 'tf-' + f[0], value: st[f[0]] || '', otherHint: 'invitat' }) + '</div>';
+        if (f[2] === 'name') return '<div data-fpk="' + f[0] + '">' + namePicker(F.names, { label: f[1], name: 'tf-' + f[0], value: st[f[0]] || '', otherLabel: 'Invitat', otherHint: 'alt nume', guests: F.guests }) + '</div>';
         return '<label class="lbl">' + f[1] + (f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
       }).join('') + '</div></section><nav class="sx-nav"><span></span><button class="btn btn-gold sx-next" id="tf-send">' + CHECK_SVG + '<span>Trimite</span></button></nav>';
     el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { st[i.dataset.f] = i.value; saveDraft(st); }; });

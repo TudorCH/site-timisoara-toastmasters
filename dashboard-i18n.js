@@ -522,7 +522,7 @@
     "Azi": "Today", "azi": "today", "Mâine": "Tomorrow", "mâine": "tomorrow", "Data": "Date", "Când": "When",
     "Nume": "Name", "Email": "Email", "Funcție": "Position", "Mentor": "Mentor", "Mentee": "Mentee", "Mentees": "Mentees",
     "Path": "Path", "Nivel": "Level", "Proiect": "Project", "Status": "Status", "Note": "Notes", "Notă": "Note",
-    "alege": "choose", "Alege": "Choose", "Nimeni": "Nobody", "Alt nume": "Another name", "invitat sau nou": "guest or new",
+    "alege": "choose", "Alege": "Choose", "Nimeni": "Nobody", "Alt nume": "Another name", "invitat sau nou": "guest or new", "alt nume": "another name",
     "Numele complet": "Full name", "Gata": "Done", "Trimite": "Send", "Trimis. Mulțumim!": "Sent. Thank you!",
     "Se încarcă…": "Loading…", "Nimic încă.": "Nothing yet.", "Adăugat.": "Added.", "Șters.": "Deleted.", "Ștearsă.": "Deleted.",
     "Ștergi rândul?": "Delete this row?", "Apasă „+ Adaugă”.": "Tap “+ Add”.", "Adaugă:": "Add:",

@@ -40,7 +40,8 @@
 //   GET  ?action=event-reminders                Vercel Cron, daily: event emails two days and one day before
 //   GET  ?action=board                          officers' idea board
 //   POST ?action=board-save   { board, v }      officer; v must match the stored version
-//   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words)
+//   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words), plus
+//                                                guests: the names (only) of the guests who come often, for the pickers
 //   POST ?action=forms-save   { forms }         officer
 //   POST ?action=form-submit  { date, role, data }   a filled role form (timer, ah-counter, grammarian, ...)
 //   GET  ?action=dcp-sync           Vercel Cron, daily: DCP progress from dashboards.toastmasters.org into the President's MyToast
@@ -1011,6 +1012,25 @@ function withSeeds(pos, ws, officers) {
   });
   return ws;
 }
+// Guests who come often, from the VP Membership's "Bază de date invitați": two visits or more, or "a revenit" /
+// "interesat". Names only (the section is private: contacts, notes); members and lost contacts are left out.
+async function frequentGuests() {
+  try {
+    const [[raw], r] = await Promise.all([pipeline([['GET', k('dash:ws:vpm')]]), roster()]);
+    const ws = parseJson(raw), rows = ws && ws.sec && Array.isArray(ws.sec.invitati) ? ws.sec.invitati : [];
+    const members = new Set(r.members.map((m) => nameKey(m && m.name)).filter(Boolean)), seen = new Set(), out = [];
+    rows.forEach((x) => {
+      const f = (x && x.f) || {}, name = String(f.nume || '').trim().slice(0, 80), key = nameKey(name), etapa = String(f.etapa || '');
+      if (!key || seen.has(key) || members.has(key) || etapa === 'membru' || etapa === 'pierdut') return;
+      if (!(+f.vizite >= 2 || etapa === 'a revenit' || etapa === 'interesat')) return;
+      seen.add(key); out.push(name);
+    });
+    return out.sort((a, b) => a.localeCompare(b, 'ro'));
+  } catch (e) {
+    console.error('frequent guests:', e);
+    return [];
+  }
+}
 async function allWorkspaces(officers) {
   const [raws] = await pipeline([['MGET', ...ROLES.POS.map((p) => k('dash:ws:' + p))]]);
   const out = {};
@@ -1734,8 +1754,9 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'forms' && req.method === 'GET') {
-      const [raw] = await pipeline([['GET', k('dash:forms')]]);
-      return res.status(200).json({ forms: cleanForms(parseJson(raw) || DEFAULT_FORMS) });
+      const [[raw], guests] = await Promise.all([pipeline([['GET', k('dash:forms')]]), frequentGuests()]);
+      // guests next to forms, never inside: forms-save posts the forms back
+      return res.status(200).json({ forms: cleanForms(parseJson(raw) || DEFAULT_FORMS), guests });
     }
     if (action === 'forms-save' && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot schimba formularele.' });
