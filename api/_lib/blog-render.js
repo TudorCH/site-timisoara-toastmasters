@@ -6,8 +6,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SITE = 'https://timisoaratoastmasters.ro';
-const CLD = 'https://res.cloudinary.com/dnxcej0q5/image/upload/';
+const CLUB = require('../../club.config.js');
+const SITE = CLUB.site;
+const CLD = 'https://res.cloudinary.com/' + CLUB.cloudinary + '/image/upload/';
 // The author's photo: the same profile photo as in MyToast (Profile Pictures/membri/<name-without-diacritics>.webp).
 const PHOTOS = path.join(ROOT, 'Profile Pictures', 'membri');
 
@@ -151,14 +152,14 @@ ${p.html}
 
 function articlePage(tpl, p) {
   const url = `${SITE}/blog/${p.slug}`;
-  const title = `${p.title} | Timișoara Toastmasters`;
+  const title = `${p.title} | ${CLUB.name}`;
   const desc = p.excerpt || p.title;
   const image = absUrl(imgUrl(p.cover, 1200)) || `${SITE}/Images/background-hero.webp`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'BlogPosting',
     headline: p.title, description: desc, image, datePublished: isoDate(p.date),
-    author: { '@type': p.author ? 'Person' : 'Organization', name: p.author || 'Timișoara Toastmasters' },
-    publisher: { '@type': 'Organization', name: 'Timișoara Toastmasters', logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
+    author: { '@type': p.author ? 'Person' : 'Organization', name: p.author || CLUB.name },
+    publisher: { '@type': 'Organization', name: CLUB.name, logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
     mainEntityOfPage: url,
   };
 

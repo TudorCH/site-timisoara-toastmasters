@@ -454,7 +454,7 @@ const TOOLS = [
     type: 'web_search_20250305',
     name: 'web_search',
     max_uses: 2,
-    allowed_domains: ['toastmasters.org', 'timisoaratoastmasters.ro'],
+    allowed_domains: ['toastmasters.org', require('../club.config.js').domain],
   },
 ];
 
@@ -586,11 +586,7 @@ async function getTravelEstimate(rawOrigin) {
   return result;
 }
 
-const ALLOWED_ORIGINS = [
-  'https://timisoaratoastmasters.ro',
-  'https://www.timisoaratoastmasters.ro',
-  'https://site-timisoara-toastmasters1.vercel.app',
-];
+const ALLOWED_ORIGINS = require('../club.config.js').origins;
 function corsOrigin(req) {
   const origin = req.headers.origin || '';
   return ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];

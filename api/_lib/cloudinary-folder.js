@@ -1,4 +1,4 @@
-const CLOUDINARY_CLOUD = 'dnxcej0q5';
+const CLOUDINARY_CLOUD = require('../../club.config.js').cloudinary;
 
 function cloudinaryCredentials() {
   const key = process.env.CLOUDINARY_API_KEY, secret = process.env.CLOUDINARY_API_SECRET;

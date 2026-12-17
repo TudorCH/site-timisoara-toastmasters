@@ -6,6 +6,7 @@
 // links; the day before, those coming or maybe coming get a reminder. Each email at most once per event and day.
 // The one-click links carry a signed token (event, member, answer) valid until the event's last day; the link opens a
 // page with a confirm button, so mail scanners that open links do not answer for anyone.
+const CLUB = require('../../club.config.js');
 const { pipeline, k, hmac, secret } = require('./store');
 
 const ST = ['vin', 'poate', 'nu'];
@@ -86,7 +87,7 @@ const hEsc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&':
 // The small page the email links open: the answer to confirm, then the result
 function page(title, body) {
   return `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>${hEsc(title)} | Timișoara Toastmasters</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1b26;font:16px/1.5 Inter,Arial,sans-serif;color:#fff;padding:20px;box-sizing:border-box}
+<title>${hEsc(title)} | ${hEsc(CLUB.name)}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1b26;font:16px/1.5 Inter,Arial,sans-serif;color:#fff;padding:20px;box-sizing:border-box}
 .c{max-width:440px;width:100%;background:#0f2a3b;border:1px solid rgba(242,223,116,.3);border-radius:20px;padding:26px}h1{font-size:21px;margin:0 0 6px}p{color:#cbd5e1;margin:6px 0 16px}
 button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;padding:12px;border:0;border-radius:12px;background:#f2df74;color:#0b1b26;font:700 15px Inter,Arial,sans-serif;cursor:pointer;text-decoration:none;margin-top:8px}
 a.g{background:transparent;color:#f2df74;border:1px solid rgba(242,223,116,.4)}</style></head><body><div class="c">${body}</div></body></html>`;
@@ -98,7 +99,7 @@ const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
 const roDay = (ymd) => { const d = new Date(ymd + 'T12:00:00Z'); return `${RO_DAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${RO_MONTHS[d.getUTCMonth()]}`; };
 const plusDays = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const when = (e) => roDay(e.date) + (e.end ? ' – ' + roDay(e.end) : '') + (e.time && !e.allDay ? ', ora ' + e.time + (e.endTime ? '–' + e.endTime : '') : '');
-const SITE = 'https://timisoaratoastmasters.ro';
+const SITE = CLUB.site;
 
 // Who is invited, as roster members with an email: everyone for 'toti'/'membri', the board, or the named people
 function invited(e, members, officers) {
@@ -127,7 +128,7 @@ ${lines.map(([a, b]) => `<div><span style="color:#64748b">${a}:</span> ${hEsc(b)
 ${e.desc ? `<p style="white-space:pre-wrap;color:#334155">${hEsc(e.desc)}</p>` : ''}
 <p style="margin-top:18px">${ask ? 'Răspunsul tău:' : 'Dacă s-a schimbat ceva:'}</p><div>${buttons}</div>
 <p style="margin-top:16px"><a href="${SITE}/mytoast#calendar" style="color:#004165">Vezi evenimentul în MyToast</a> (acolo poți adăuga și invitați).</p>
-<p style="color:#64748b;font-size:12.5px;margin-top:22px">Mesaj automat de la Timișoara Toastmasters. Primești mailuri doar pentru evenimentele la care ești invitat(ă); „Nu ajung” le oprește pentru acest eveniment.</p></div>`;
+<p style="color:#64748b;font-size:12.5px;margin-top:22px">Mesaj automat de la ${hEsc(CLUB.name)}. Primești mailuri doar pentru evenimentele la care ești invitat(ă); „Nu ajung” le oprește pentru acest eveniment.</p></div>`;
   const text = [`Bună${first ? ', ' + first : ''}!`, '', intro, '', e.title, ...lines.map(([a, b]) => `${a}: ${b}`), '',
     ...(ask ? ['vin', 'poate', 'nu'] : (entry && entry.st === 'poate' ? ['vin', 'nu'] : ['nu'])).map((st) => `${ST_LABEL[st]}: ${link(st)}`), '', `MyToast: ${SITE}/mytoast#calendar`].join('\n');
   return { to: m.emails.slice(0, 2), subject, html, text };

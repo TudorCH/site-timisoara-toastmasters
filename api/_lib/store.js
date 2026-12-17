@@ -151,7 +151,7 @@ async function respPipeline(cmds, retried) {
 // YYYY-MM-DD in Romanian time, `offset` days back.
 function day(offset = 0) {
   const d = new Date(Date.now() - offset * 86400000);
-  return d.toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
+  return d.toLocaleDateString('en-CA', { timeZone: require('../../club.config.js').timeZone });
 }
 
 // Secret for hashing and signing; never leaves the server.

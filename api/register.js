@@ -1,11 +1,8 @@
 const crypto = require('crypto');
 const store = require('./_lib/store');
+const CLUB = require('../club.config.js');
 
-const ALLOWED_ORIGINS = [
-  'https://timisoaratoastmasters.ro',
-  'https://www.timisoaratoastmasters.ro',
-  'https://site-timisoara-toastmasters1.vercel.app',
-];
+const ALLOWED_ORIGINS = require('../club.config.js').origins;
 function corsOrigin(req) {
   const origin = req.headers.origin || '';
   return ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -66,7 +63,7 @@ module.exports = async function handler(req, res) {
 
   const apiKey    = process.env.RESEND_API_KEY;
   const clubEmail = process.env.CLUB_EMAIL;
-  const fromEmail = process.env.FROM_EMAIL || 'Timișoara Toastmasters <noreply@timisoaratoastmasters.ro>';
+  const fromEmail = process.env.FROM_EMAIL || `${CLUB.name} <${CLUB.noreply}>`;
 
   if (!apiKey || !clubEmail) {
     console.error('Missing RESEND_API_KEY or CLUB_EMAIL env vars');
@@ -74,7 +71,7 @@ module.exports = async function handler(req, res) {
   }
 
   const numeComplet  = [prenume.trim(), (nume || '').trim()].filter(Boolean).join(' ');
-  const dataTrimisat = new Date().toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest' });
+  const dataTrimisat = new Date().toLocaleString('ro-RO', { timeZone: CLUB.timeZone });
 
   const row = (label, value) => value
     ? `<tr>
@@ -92,7 +89,7 @@ module.exports = async function handler(req, res) {
 <body style="font-family:Inter,Arial,sans-serif;background:#f4f6f8;margin:0;padding:24px;">
   <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);">
     <div style="background:#004165;padding:20px 24px;">
-      <div style="color:#fff;font-size:17px;font-weight:700;">Timișoara Toastmasters</div>
+      <div style="color:#fff;font-size:17px;font-weight:700;">${escapeHtml(CLUB.name)}</div>
       <div style="color:#F2DF74;font-size:12px;margin-top:2px;">Cerere nouă de vizită</div>
     </div>
     <div style="padding:24px;">
@@ -111,7 +108,7 @@ module.exports = async function handler(req, res) {
       </div>
     </div>
     <div style="padding:12px 24px;background:#f8f9fa;font-size:11px;color:#9ca3af;text-align:center;">
-      timisoaratoastmasters.ro · ${dataTrimisat}
+      ${CLUB.domain} · ${dataTrimisat}
     </div>
   </div>
 </body>
@@ -146,7 +143,7 @@ module.exports = async function handler(req, res) {
 <body style="font-family:Inter,Arial,sans-serif;background:#f4f6f8;margin:0;padding:24px;">
   <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);">
     <div style="background:#004165;padding:20px 24px;">
-      <div style="color:#fff;font-size:17px;font-weight:700;">Timișoara Toastmasters</div>
+      <div style="color:#fff;font-size:17px;font-weight:700;">${escapeHtml(CLUB.name)}</div>
       <div style="color:#F2DF74;font-size:12px;margin-top:2px;">Confirmare înregistrare</div>
     </div>
     <div style="padding:28px 24px;">
@@ -155,16 +152,16 @@ module.exports = async function handler(req, res) {
       <div style="background:#f0f7ff;border-radius:10px;padding:16px 20px;margin-bottom:20px;">
         <div style="color:#004165;font-weight:700;font-size:13px;margin-bottom:10px;">DETALII ȘEDINȚĂ</div>
         <div style="color:#374151;font-size:14px;line-height:1.8;">
-          📅 <strong>Miercuri</strong>, 19:30–21:00<br/>
-          📍 <strong>Clădirea ASIROM</strong>, etaj 8, Piața Consiliul Europei nr. 1, Timișoara<br/>
+          📅 <strong>${escapeHtml(CLUB.meeting.when.split(',')[0])}</strong>, ${CLUB.meeting.time}–${CLUB.meeting.end}<br/>
+          📍 <strong>${escapeHtml(CLUB.venue.building)}</strong>, ${escapeHtml(CLUB.venue.floor)}, ${escapeHtml(CLUB.venue.address)}<br/>
           🎟️ Intrare <strong>liberă</strong> pentru vizitatori
           ${sedinta ? `<br/>📌 Data selectată: <strong>${escapeHtml(sedinta)}</strong>` : ''}
         </div>
       </div>
-      <p style="margin:0;color:#6b7280;font-size:13px;">Ai întrebări? Scrie-ne pe <a href="https://www.facebook.com/timisoara.toastmasters" style="color:#004165;">Facebook</a> sau răspunde direct la acest email.</p>
+      <p style="margin:0;color:#6b7280;font-size:13px;">Ai întrebări? Scrie-ne pe <a href="${CLUB.links.facebook}" style="color:#004165;">Facebook</a> sau răspunde direct la acest email.</p>
     </div>
     <div style="padding:12px 24px;background:#f8f9fa;font-size:11px;color:#9ca3af;text-align:center;">
-      timisoaratoastmasters.ro · ${dataTrimisat}
+      ${CLUB.domain} · ${dataTrimisat}
     </div>
   </div>
 </body>
@@ -179,7 +176,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         from:    fromEmail,
         to:      [email.trim()],
-        subject: 'Ne vedem miercuri! Confirmare vizită Timișoara Toastmasters',
+        subject: `Ne vedem ${CLUB.meeting.day}! Confirmare vizită ${CLUB.name}`,
         html:    confirmHtml,
       }),
     }).catch(err => console.error('Confirm email error:', err));

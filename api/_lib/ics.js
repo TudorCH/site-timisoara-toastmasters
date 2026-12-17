@@ -3,6 +3,7 @@
 // rules included, for Outlook); an event without a time is an all-day event.
 //   { uid, title, date 'YYYY-MM-DD', end 'YYYY-MM-DD' | '' (last day), time 'HH:MM' | '', endTime 'HH:MM' | '', minutes, place, desc, url }
 //   Without endTime a timed event lasts `minutes`.
+const CLUB = require('../../club.config.js');
 const TZ = [
   'BEGIN:VTIMEZONE', 'TZID:Europe/Bucharest',
   'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0300', 'TZNAME:EEST', 'DTSTART:19700329T030000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
@@ -43,9 +44,9 @@ function build(e) {
   const when = timed
     ? [`DTSTART;TZID=Europe/Bucharest:${addMinutes(e.date, e.time, 0)}`, `DTEND;TZID=Europe/Bucharest:${endAt}`]
     : [`DTSTART;VALUE=DATE:${ymd(e.date)}`, `DTEND;VALUE=DATE:${nextDay(last)}`];
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Timisoara Toastmasters//MyToast//RO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + CLUB.nameAscii + '//MyToast//RO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
     .concat(timed ? TZ : [])
-    .concat(['BEGIN:VEVENT', `UID:${e.uid}@timisoaratoastmasters.ro`, `DTSTAMP:${stamp}`], when, [`SUMMARY:${text(e.title)}`])
+    .concat(['BEGIN:VEVENT', `UID:${e.uid}@${CLUB.domain}`, `DTSTAMP:${stamp}`], when, [`SUMMARY:${text(e.title)}`])
     .concat(e.place ? [`LOCATION:${text(e.place)}`] : [])
     .concat(e.desc ? [`DESCRIPTION:${text(e.desc)}`] : [])
     .concat(e.url ? [`URL:${e.url}`] : [])

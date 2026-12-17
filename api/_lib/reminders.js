@@ -3,6 +3,7 @@
 //   1st of the month: who reaches N years in the club this month (from "membru din", else the join date).
 // Sent to REMINDER_TO (comma-separated), else to the VP Membership's emails from the roster.
 // The cron calls them with "Authorization: Bearer CRON_SECRET"; each period is sent at most once.
+const CLUB = require('../../club.config.js');
 const { configured, pipeline, k, day } = require('./store');
 const { safeEqual } = require('./auth');
 
@@ -17,7 +18,7 @@ async function sendMail(msg) {
   if (!apiKey) return false;
   // RESEND_FROM, else the FROM_EMAIL the contact form already uses (a bare address gets the club's name)
   const raw = process.env.RESEND_FROM || process.env.FROM_EMAIL || 'onboarding@resend.dev';
-  const from = /</.test(raw) ? raw : `Timișoara Toastmasters <${raw.trim()}>`;
+  const from = /</.test(raw) ? raw : `${CLUB.name} <${raw.trim()}>`;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -31,7 +32,7 @@ async function sendBatch(msgs) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey || !msgs.length) return false;
   const raw = process.env.RESEND_FROM || process.env.FROM_EMAIL || 'onboarding@resend.dev';
-  const from = /</.test(raw) ? raw : `Timișoara Toastmasters <${raw.trim()}>`;
+  const from = /</.test(raw) ? raw : `${CLUB.name} <${raw.trim()}>`;
   const fix = require('./spelling').fixDeep;
   for (let i = 0; i < msgs.length; i += 100) {
     const body = msgs.slice(i, i + 100).map((m) => Object.assign({ from }, m, fix({ subject: m.subject, text: m.text, html: m.html })));
@@ -97,7 +98,7 @@ function recipients(vpm) {
 
 const hEsc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function mailBody(hi, intro, groups) {
-  const foot = 'Mesaj automat de pe site-ul Timișoara Toastmasters.';
+  const foot = 'Mesaj automat de pe site-ul ' + CLUB.name + '.';
   const text = [hi, '', intro, '', ...groups.map((g) => `${g.t}\n${g.lines.map((l) => '  ' + l).join('\n')}`), '', foot].join('\n');
   const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26;max-width:560px">
 <p>${hEsc(hi)}</p><p>${hEsc(intro)}</p>

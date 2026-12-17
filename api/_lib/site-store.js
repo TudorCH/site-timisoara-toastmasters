@@ -21,7 +21,7 @@ function cleanConfig(c) {
   c = c && typeof c === 'object' ? c : {};
   const a = c.announcement && typeof c.announcement === 'object' ? c.announcement : {};
   const noMeeting = (Array.isArray(c.noMeeting) ? c.noMeeting : []).filter(isDate)
-    .filter((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 3).filter((d, i, all) => all.indexOf(d) === i).sort().slice(0, 60);
+    .filter((d) => new Date(d + 'T12:00:00Z').getUTCDay() === require('../../club.config.js').meeting.weekday).filter((d, i, all) => all.indexOf(d) === i).sort().slice(0, 60);
   return {
     announcement: { on: a.on === true, text: str(a.text, 220), link: cleanLink(a.link), linkText: str(a.linkText, 40), until: isDate(a.until) ? a.until : '' },
     noMeeting, updated: Number(c.updated) || 0,

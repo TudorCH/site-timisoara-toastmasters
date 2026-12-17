@@ -4,6 +4,7 @@
 //   ->   { reply, changes }   (changes: null = leave the field as it is)
 // The agenda page has no password, so requests are limited per IP and per day (needs the Redis store).
 const Anthropic = require('@anthropic-ai/sdk').default;
+const CLUB = require('../club.config.js');
 const store = require('./_lib/store');
 
 const MODEL = 'claude-opus-5-5';
@@ -25,7 +26,7 @@ const PATHS = {
 const LEVEL1 = ['Ice Breaker', 'Writing a Speech with Purpose', 'Introduction to Vocal Variety and Body Language', 'Evaluation and Feedback'];
 
 // Stable across requests, so it is cached; everything that varies goes in the user message.
-const SYSTEM = `Ești Toasty, asistentul clubului Timișoara Toastmasters. Aici ajuți comitetul să completeze agenda unei ședințe în editorul de agende. Utilizatorul îți scrie, lipește celule copiate din Excel sau trimite poze și capturi de ecran (de obicei tabelul Excel cu rolurile). Răspunzi în limba în care ți se scrie (de regulă română).
+const SYSTEM = `Ești Toasty, asistentul clubului ${CLUB.name}. Aici ajuți comitetul să completeze agenda unei ședințe în editorul de agende. Utilizatorul îți scrie, lipește celule copiate din Excel sau trimite poze și capturi de ecran (de obicei tabelul Excel cu rolurile). Răspunzi în limba în care ți se scrie (de regulă română).
 
 CE COMPLETEZI (câmpurile din "changes"):
 - date: data ședinței, YYYY-MM-DD. Ședințele sunt miercurea. Dacă tabelul are mai multe ședințe (coloane sau rânduri pe date), alege data cerută de utilizator; dacă nu spune, alege ședința cu data cea mai apropiată de "data de azi" care nu a trecut încă, și spune în reply ce dată ai ales.
@@ -123,7 +124,7 @@ async function limited(req) {
 
 // ── Word of the evening: three suggestions with a definition and an example sentence ──
 //   POST { mode: 'word', lang: 'ro'|'en', theme, hint, avoid: [recent words] } -> { suggestions: [{ word, definition, example }] }
-const WORD_SYSTEM = `Ești Toasty, asistentul clubului Timișoara Toastmasters. Propui „cuvântul serii” pentru o ședință: un cuvânt pe care vorbitorii încearcă să-l folosească în discursuri, iar gramaticianul numără de câte ori apare.
+const WORD_SYSTEM = `Ești Toasty, asistentul clubului ${CLUB.name}. Propui „cuvântul serii” pentru o ședință: un cuvânt pe care vorbitorii încearcă să-l folosească în discursuri, iar gramaticianul numără de câte ori apare.
 Un cuvânt bun: îmbogățește vocabularul, dar e ușor de folosit natural în vorbire (nu un termen tehnic sau arhaic); poate fi substantiv, adjectiv, verb sau adverb; se leagă de tema serii, dacă există una.
 Dai exact 3 propuneri diferite ca stil. Pentru fiecare: cuvântul (forma de dicționar), o definiție scurtă și clară (o propoziție) și un exemplu de folosire într-o propoziție naturală, de discurs.
 Scrii în limba cerută. Fără liniuțe lungi (— sau –). Nu repeta cuvintele din lista de evitat.`;

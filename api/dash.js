@@ -106,8 +106,10 @@ const SESSION_DAYS = 90;
 const BOARD_DAYS = 7;
 const CODE_TTL = 600;          // a code lasts 10 minutes
 const CODE_TRIES = 5;
+// Names, numbers, addresses and the meeting schedule of the club (club.config.js)
+const CLUB = require('../club.config.js');
 // The club's own address (public, on every page of the site) signs in as admin without being in the roster.
-const CLUB_EMAILS = ['toastmasterstimisoara1@gmail.com'];
+const CLUB_EMAILS = CLUB.clubEmails;
 const CLUB_ID = 'club';
 // Wednesdays without a meeting: set in MyToast > Administrare site (site:config), the same list the public pages use.
 // Read at most once a minute per instance.
@@ -130,8 +132,7 @@ const POSITIONS = [
   [/treasurer/i, 'treas'], [/secretary/i, 'sec'], [/sergeant/i, 'saa'],
 ];
 // The board as published on /despre-noi; used until the roster in the database says otherwise.
-const DEFAULT_OFFICERS = { pres: 'Robert Cernea', vpe: 'Olga Lancea', vpm: 'Ionuț Cornean', vppr: 'Lavinia Borza',
-  treas: 'Mihaela Cristina', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' };
+const DEFAULT_OFFICERS = Object.assign({}, CLUB.officers);
 
 const str = (v, max = 200) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
 const text = (v, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -347,7 +348,7 @@ async function limited(bucket, max, seconds) {
 function sendCode(email, code, name) {
   return sendMail({
     to: [email], subject: `Codul tău pentru MyToast: ${code}`,
-    text: `Bună${name ? ', ' + name.split(' ')[0] : ''}!\n\nCodul tău pentru MyToast, aplicația Timișoara Toastmasters, este ${code}. Expiră în 10 minute.\n\nDacă nu tu l-ai cerut, ignoră mesajul.`,
+    text: `Bună${name ? ', ' + name.split(' ')[0] : ''}!\n\nCodul tău pentru MyToast, aplicația ${CLUB.name}, este ${code}. Expiră în 10 minute.\n\nDacă nu tu l-ai cerut, ignoră mesajul.`,
   });
 }
 
@@ -359,7 +360,7 @@ async function requestCode(req, res) {
   if (await limited('em:' + hmac(secret(), email).slice(0, 16), 3, 900)) return res.status(429).json({ error: 'Ți-am trimis deja coduri. Verifică emailul sau încearcă peste 15 minute.' });
   if (!process.env.RESEND_API_KEY) return res.status(503).json({ error: 'Trimiterea emailurilor nu e configurată încă (lipsește RESEND_API_KEY în Vercel).' });
   const { members } = await roster();
-  const member = CLUB_EMAILS.includes(email) ? { id: CLUB_ID, name: 'Timișoara Toastmasters' }
+  const member = CLUB_EMAILS.includes(email) ? { id: CLUB_ID, name: CLUB.name }
     : members.find((m) => (m.emails || []).includes(email));
   // Same answer whether or not the email is in the roster, so the form doesn't reveal who is a member.
   if (member) {
@@ -390,8 +391,8 @@ async function verifyCode(req, res) {
     const board = isSiteAdminEmail(email);
     const blog = isBlogEmail(email);
     const exp = Date.now() + SESSION_DAYS * 86400000, sid = await addDevice(req, CLUB_ID, exp);
-    setSession(res, { id: CLUB_ID, name: 'Timișoara Toastmasters', role: 'admin', via: 'club', board, sid, exp }, board, blog);
-    return res.status(200).json({ ok: true, name: 'Timișoara Toastmasters', role: 'admin' });
+    setSession(res, { id: CLUB_ID, name: CLUB.name, role: 'admin', via: 'club', board, sid, exp }, board, blog);
+    return res.status(200).json({ ok: true, name: CLUB.name, role: 'admin' });
   }
   const { members, officers } = await roster();
   const m = members.find((x) => x.id === c.id);
@@ -513,7 +514,7 @@ async function statisticsDraft(date) {
 function nextMeetings(n) {
   const out = [];
   const d = new Date(day() + 'T12:00:00Z');
-  while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1);
+  while (d.getUTCDay() !== CLUB.meeting.weekday) d.setUTCDate(d.getUTCDate() + 1);
   while (out.length < n) {
     const ymd = d.toISOString().slice(0, 10);
     if (!NO_MEETING.includes(ymd)) out.push(ymd);
@@ -521,6 +522,7 @@ function nextMeetings(n) {
   }
   return out;
 }
+// The last meeting of the month (in English when the club does so)
 function isLastWednesday(ymd) {
   const d = new Date(ymd + 'T12:00:00Z');
   d.setUTCDate(d.getUTCDate() + 7);
@@ -528,7 +530,7 @@ function isLastWednesday(ymd) {
 }
 function blankAgenda(date, officers) {
   return {
-    v: 1, date, lang: isLastWednesday(date) ? 'en' : 'ro', title: '', theme: '', word: '', start: '19:30',
+    v: 1, date, lang: CLUB.meeting.englishLast && isLastWednesday(date) ? 'en' : 'ro', title: '', theme: '', word: '', start: CLUB.meeting.time,
     roles: { president: officers.pres || '', tme: '', ttm: '', ge: '', ah: '', gram: '', timer: '' },
     speeches: [{}, {}], dur: { open: 5, intro: 5, speeches: '', tt: 25, eval: '', close: 10 },
     vote: { on: false, name: officers.vpm || '' }, extras: [], social: '',
@@ -999,9 +1001,9 @@ async function guestRequestMail(e, who, guests) {
   if (!to.length) return;
   const names = guests.map((g) => g.name).join(', ');
   await sendMail({ to, subject: `Invitați de aprobat: ${e.title}`,
-    text: `${who} vrea să vină cu: ${names}\nEveniment: ${e.title} (${RSVP.when(e)})\n\nAprobi sau refuzi în MyToast > Calendar: https://timisoaratoastmasters.ro/mytoast#calendar`,
+    text: `${who} vrea să vină cu: ${names}\nEveniment: ${e.title} (${RSVP.when(e)})\n\nAprobi sau refuzi în MyToast > Calendar: ${CLUB.site}/mytoast#calendar`,
     html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26"><p><b>${RSVP.hEsc(who)}</b> vrea să vină cu: <b>${RSVP.hEsc(names)}</b></p>` +
-      `<p>Eveniment: ${RSVP.hEsc(e.title)} (${RSVP.hEsc(RSVP.when(e))})</p><p><a href="https://timisoaratoastmasters.ro/mytoast#calendar" style="color:#004165">Aprobi sau refuzi în MyToast → Calendar</a></p></div>` }).catch((x) => console.error('guest mail:', x));
+      `<p>Eveniment: ${RSVP.hEsc(e.title)} (${RSVP.hEsc(RSVP.when(e))})</p><p><a href="${CLUB.site}/mytoast#calendar" style="color:#004165">Aprobi sau refuzi în MyToast → Calendar</a></p></div>` }).catch((x) => console.error('guest mail:', x));
 }
 const lastDay = (e) => e.end || e.date;
 const BOARD_COLS = [['idei', 'Idei'], ['lucru', 'În lucru'], ['review', 'De discutat'], ['done', 'Gata']];
@@ -1301,9 +1303,9 @@ async function pwRequestMail(name, member, q) {
   if (!to.length) return;
   const lvl = `Level ${q.level}${q.path ? ', ' + q.path : ''}`;
   await sendMail({ to, subject: `Proiect Pathways de validat: ${name}`,
-    text: `${name} a marcat ca terminat: ${q.project} (${lvl})${q.date ? ', ' + q.date : ''}.${q.note ? '\n' + q.note : ''}\n\nAprobi sau refuzi în MyToast: https://timisoaratoastmasters.ro/mytoast#club/mentorat`,
+    text: `${name} a marcat ca terminat: ${q.project} (${lvl})${q.date ? ', ' + q.date : ''}.${q.note ? '\n' + q.note : ''}\n\nAprobi sau refuzi în MyToast: ${CLUB.site}/mytoast#club/mentorat`,
     html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26"><p><b>${RSVP.hEsc(name)}</b> a marcat ca terminat: <b>${RSVP.hEsc(q.project)}</b> (${RSVP.hEsc(lvl)})${q.date ? ', ' + RSVP.hEsc(q.date) : ''}.</p>` +
-      (q.note ? `<p style="color:#4a5866">${RSVP.hEsc(q.note)}</p>` : '') + `<p><a href="https://timisoaratoastmasters.ro/mytoast#parcurs" style="color:#004165">Aprobi sau refuzi în MyToast</a></p></div>` }).catch((x) => console.error('pw mail:', x));
+      (q.note ? `<p style="color:#4a5866">${RSVP.hEsc(q.note)}</p>` : '') + `<p><a href="${CLUB.site}/mytoast#parcurs" style="color:#004165">Aprobi sau refuzi în MyToast</a></p></div>` }).catch((x) => console.error('pw mail:', x));
 }
 // Corrections to the details of a speech from the saved agendas or the planner history, made by an admin, the VPE or
 // the speaker's mentor: dash:spedit = { "<date>|<nameKey of the speaker>": { title, path, level, project, by, at } }.
@@ -1461,7 +1463,7 @@ async function diplomaAi(req, res, s) {
   const client = new Anthropic();
   const msg = await client.messages.create({
     model: 'claude-opus-5-5', max_tokens: 800,
-    system: 'Scrii textul pentru diplome ale clubului Timișoara Toastmasters și alegi o paletă de culori. Ton cald și sobru, fără superlative goale, fără liniuțe lungi sau medii. Răspunzi DOAR cu JSON valid: {"title": "max 4 cuvinte", "subtitle": "max 8 cuvinte", "body": "1-2 propoziții, max 40 de cuvinte, la persoana a III-a despre destinatar", "palette": {"bg": "#hex", "ink": "#hex", "accent": "#hex", "accent2": "#hex"}, "ornament": "laurel|ribbon|stars|lines|none"}. Culorile trebuie să aibă contrast bun între ink și bg.',
+    system: 'Scrii textul pentru diplome ale clubului ' + CLUB.name + ' și alegi o paletă de culori. Ton cald și sobru, fără superlative goale, fără liniuțe lungi sau medii. Răspunzi DOAR cu JSON valid: {"title": "max 4 cuvinte", "subtitle": "max 8 cuvinte", "body": "1-2 propoziții, max 40 de cuvinte, la persoana a III-a despre destinatar", "palette": {"bg": "#hex", "ink": "#hex", "accent": "#hex", "accent2": "#hex"}, "ornament": "laurel|ribbon|stars|lines|none"}. Culorile trebuie să aibă contrast bun între ink și bg.',
     messages: [{ role: 'user', content: `Șablon: ${template}\nLimba: ${fields.lang === 'en' ? 'engleză' : 'română'}\nDestinatar: ${str(fields.recipient, 80)}\nMotiv: ${str(fields.reason, 160)}\nCerința: ${brief || 'o diplomă elegantă'}` }],
   });
   const raw = (msg.content.find((c) => c.type === 'text') || {}).text || '';
@@ -1506,12 +1508,12 @@ async function personCard(name, s) {
 // The "Club" page: the club's details (the daily DCP sync keeps the Toastmasters ones current), the
 // officers, and every member with what the profile card shows anyway. No emails, phones or payments.
 const CLUB_DETAILS = {
-  name: 'Timișoara Toastmasters', number: '01269633', region: '10', district: '231', division: 'F', area: '01', chartered: '2008-12-16',
-  meets: 'Miercuri, 19:30', place: 'ASIROM, etajul 8', address: 'Piața Consiliul Europei nr. 1, Timișoara', map: 'https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7',
-  links: [['Site', 'https://timisoaratoastmasters.ro'], ['Facebook', 'https://www.facebook.com/timisoara.toastmasters'], ['Instagram', 'https://www.instagram.com/timisoaratoastmasters'],
-    ['LinkedIn', 'https://www.linkedin.com/company/toastmasters-timisoara'], ['Raportul DCP', 'https://dashboards.toastmasters.org/ClubReport.aspx?id=1269633']],
+  name: CLUB.name, number: CLUB.number, region: CLUB.region, district: CLUB.district, division: CLUB.division, area: CLUB.area, chartered: CLUB.chartered,
+  meets: CLUB.meeting.when, place: CLUB.venue.short, address: CLUB.venue.address, map: CLUB.venue.map,
+  links: [['Site', CLUB.site], ['Facebook', CLUB.links.facebook], ['Instagram', CLUB.links.instagram],
+    ['LinkedIn', CLUB.links.linkedin], ['Raportul DCP', CLUB.dcpUrl]],
 };
-const CLOUDINARY_CLOUD = 'dnxcej0q5';   // the gallery's Cloudinary account (public)
+const CLOUDINARY_CLOUD = CLUB.cloudinary;   // the gallery's Cloudinary account (public)
 const sha1 = (x) => require('crypto').createHash('sha1').update(x).digest('hex');
 async function clubPage(s) {
   const [ov, { officers, members: ros }, dcp] = await Promise.all([require('./members').clubOverview(), roster(), DCP.read().catch(() => null)]);
@@ -1791,10 +1793,10 @@ module.exports = async function handler(req, res) {
       const ICS = require('./_lib/ics');
       let ev = null;
       const meet = String(req.query.meet || '');
-      if (/^\d{4}-\d{2}-\d{2}$/.test(meet) && new Date(meet + 'T12:00:00Z').getUTCDay() === 3) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(meet) && new Date(meet + 'T12:00:00Z').getUTCDay() === CLUB.meeting.weekday) {
         const d = new Date(meet + 'T12:00:00Z'), last = new Date(d.getTime() + 7 * 86400000).getUTCMonth() !== d.getUTCMonth();
-        ev = { uid: 'sedinta-' + meet, title: 'Ședință Timișoara Toastmasters' + (last ? ' (în engleză)' : ''), date: meet, time: '19:30', minutes: 90,
-          place: 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri', url: 'https://timisoaratoastmasters.ro/mytoast#roluri' };
+        ev = { uid: 'sedinta-' + meet, title: 'Ședință ' + CLUB.name + (last && CLUB.meeting.englishLast ? ' (în engleză)' : ''), date: meet, time: CLUB.meeting.time, minutes: CLUB.meeting.minutes,
+          place: CLUB.venue.full, desc: 'Ședința săptămânală a clubului. Rolurile: ' + CLUB.site + '/mytoast#roluri', url: CLUB.site + '/mytoast#roluri' };
       } else {
         const [raw] = configured() ? await pipeline([['GET', k('dash:events')]]) : [null];
         const e = eventsFor(parseJson(raw), s).find((x) => x.id === String(req.query.id || ''));

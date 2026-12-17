@@ -7,7 +7,7 @@
 // finding the goals and the sync fails loudly (the last good numbers stay).
 const { configured, pipeline, k } = require('./store');
 
-const CLUB_ID = '1269633';   // Timișoara Toastmasters, public on every page of the site
+const CLUB_ID = require('../../club.config.js').id;   // the club number (club.config.js), public on every page of the site
 const REPORT_URL = (id) => 'https://dashboards.toastmasters.org/ClubReport.aspx?id=' + id;
 const KEY = 'dash:dcp';
 

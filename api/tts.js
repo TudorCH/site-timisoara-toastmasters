@@ -1,8 +1,4 @@
-const ALLOWED_ORIGINS = [
-  'https://timisoaratoastmasters.ro',
-  'https://www.timisoaratoastmasters.ro',
-  'https://site-timisoara-toastmasters1.vercel.app',
-];
+const ALLOWED_ORIGINS = require('../club.config.js').origins;
 function corsOrigin(req) {
   const origin = req.headers.origin || '';
   return ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];

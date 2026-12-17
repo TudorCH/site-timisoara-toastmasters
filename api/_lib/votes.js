@@ -84,7 +84,7 @@ function voterId(req, res, fallback) {
 async function create(req, res) {
   if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată, votul nu se poate crea.' });
   const b = parseBody(req);
-  const date = DATE_RE.test(String(b.date || '')) ? b.date : new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
+  const date = DATE_RE.test(String(b.date || '')) ? b.date : new Date().toLocaleDateString('en-CA', { timeZone: require('../../club.config.js').timeZone });
   const key = crypto.randomBytes(18).toString('hex');
   const v = {
     title: text(b.title, 80) || 'Cel mai bun vorbitor Table Topics',

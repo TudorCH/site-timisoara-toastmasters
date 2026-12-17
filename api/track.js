@@ -6,7 +6,8 @@ const crypto = require('crypto');
 const { configured, pipeline, k, day, hmac, secret, clientIp, eventCmds, DAY_TTL } = require('./_lib/store');
 
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp|telegram|discord|curl|wget|python|axios|node-fetch/i;
-const OWN = /(^|\.)timisoaratoastmasters\.ro$|\.vercel\.app$|^localhost$/;
+// The site's own hosts (the club's domain, Vercel previews, a local copy): visits from them are not referrers
+const OWN = new RegExp('(^|\\.)' + require('../club.config.js').domain.replace(/\./g, '\\.') + '$|\\.vercel\\.app$|^localhost$');
 // Outbound clicks are grouped into these labels; anything else counts as "alt".
 const CLICKS = [
   ['whatsapp', /whatsapp\.com$/], ['facebook', /facebook\.com$/], ['instagram', /instagram\.com$/],

@@ -10,6 +10,7 @@
 // A request VPE rejects puts the agenda's value back into the sheet.
 //
 // Storage: sheet:cfg = { url, in: { at, changes, error }, out: { at, ok, error } }, sheet:snap = { date: { slot: text } }
+const CLUB = require('../../club.config.js');
 const { pipeline, k, hmac, secret } = require('./store');
 
 // Row labels in the sheet → agenda slots. The same list lives in the Apps Script below.
@@ -129,7 +130,7 @@ function pushLater(agendas, slotsOf) {
 
 // The Apps Script to paste in the sheet (Extensions → Apps Script)
 function scriptText(endpoint, sheetName) {
-  return `// Sincronizare roluri: Google Sheet <-> MyToast (Timișoara Toastmasters)
+  return `// Sincronizare roluri: Google Sheet <-> MyToast (${CLUB.name})
 // 1. Lipește tot codul în Extensii → Apps Script, salvează.
 // 2. Rulează o dată funcția setup (butonul Run) și acceptă permisiunile.
 // 3. Deploy → New deployment → Web app: Execute as „Me”, Who has access „Anyone”. Copiază URL-ul în MyToast, la Setări.
