@@ -1635,4 +1635,5 @@ a.club-mt:hover { border-color: var(--gold); }
 .nt-li.is-new .nt-dot { background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
 .nt-li.is-new .grow { font-weight: 600; }
 .nt-go { color: var(--text-3); font-size: 18px; line-height: 1; transition: transform .15s, color .15s; }
+.nt-card { margin-bottom: 16px; }   /* Acasă: the same gap as the other blocks before the shortcuts */
 .nt-card h2 > span { display: inline-flex; align-items: center; gap: 8px; }
