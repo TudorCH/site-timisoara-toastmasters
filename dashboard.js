@@ -412,6 +412,7 @@
     $('page-title').textContent = r.t;
     document.title = r.t === 'MyToast' ? 'MyToast | Timișoara Toastmasters' : r.t + ' | MyToast';
     var my = ++routeN;
+    if (r.id !== 'home') ntLoad();   // Acasă loads them with its own data
     MAIN.classList.add('view-wait');
     var skelT = setTimeout(function () { if (my === routeN) { view.innerHTML = '<div class="skel"><i></i><i></i><i></i></div>'; MAIN.classList.remove('view-wait'); } }, 140);
     stopTimer();
@@ -429,6 +430,50 @@
     });
   }
   window.addEventListener('hashchange', route);
+
+  // ── Notificări: the bell in the top bar (every page) and the card at the top of Acasă. The server builds them
+  // (?action=notif): todo = what waits for me, by my rights; news = what is new, unread after "seen".
+  var NT = null;
+  function ntUnread() { return NT ? NT.news.filter(function (x) { return x.at > NT.seen; }).length : 0; }
+  function ntBadge() {
+    var b = $('nt-badge'), n = NT ? NT.todo.length + ntUnread() : 0;
+    if (!b) return;
+    b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
+    $('b-notif').setAttribute('aria-label', 'Notificări' + (n ? ', ' + n : ''));
+  }
+  function ntLoad() { return api('notif').then(function (r) { NT = r; ntBadge(); return r; }, function () { return null; }); }
+  function ntSeen() {
+    if (!NT || !ntUnread()) return;
+    var t = Date.now();
+    api('notif-seen', {}).then(function () { NT.seen = t; ntBadge(); }).catch(function () { /* stays unread */ });
+  }
+  var ymdOf = function (ms) { var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  function ntTodoHtml(x) {
+    return '<a class="li nt-li" href="' + esc(x.link) + '">' + (x.n ? '<span class="nt-n">' + x.n + '</span>' : '<span class="nt-dot" aria-hidden="true"></span>') +
+      '<span class="grow">' + esc(x.t) + (x.date ? '<small class="nt-sub">' + esc(fmtDate(x.date, true)) + '</small>' : '') + '</span><span class="nt-go" aria-hidden="true">›</span></a>';
+  }
+  function ntNewsHtml(x) {
+    // an event shows when it takes place; the rest who and when it happened
+    var sub = /^\d{4}-\d{2}-\d{2}$/.test(x.sub || '') ? fmtDate(x.sub, true) : [x.sub, fmtDate(ymdOf(x.at))].filter(Boolean).join(' · ');
+    return '<a class="li nt-li' + (x.at > NT.seen ? ' is-new' : '') + '" href="' + esc(x.link) + '"' + (x.link.charAt(0) === '/' ? ' target="_blank" rel="noopener"' : '') + '>' +
+      '<span class="nt-dot" aria-hidden="true"></span><span class="grow">' + esc(x.t) + '<small class="nt-sub">' + esc(sub) + '</small></span><span class="nt-go" aria-hidden="true">›</span></a>';
+  }
+  function ntPanel() {
+    if (!NT) return;
+    modal('Notificări', '<div class="nt-panel" data-nofocus><h3 class="nt-h">De făcut</h3><div class="list">' + (NT.todo.length ? NT.todo.map(ntTodoHtml).join('') : '<div class="empty">Nimic nu te așteaptă.</div>') + '</div>' +
+      '<h3 class="nt-h">Noutăți</h3><div class="list">' + (NT.news.length ? NT.news.map(ntNewsHtml).join('') : '<div class="empty">Nimic nou în ultima lună.</div>') + '</div></div>', function (el) {
+      el.querySelectorAll('.nt-li').forEach(function (a) { a.addEventListener('click', function () { if (a.getAttribute('href').charAt(0) === '#') closeModal(); }); });
+    });
+    ntSeen();
+  }
+  // Acasă: what waits for me and the latest news, at the top
+  function ntCard() {
+    if (!NT || (!NT.todo.length && !NT.news.length)) return '';
+    var news = NT.news.slice(0, NT.todo.length ? 3 : 5), more = NT.todo.length > 5 || NT.news.length > news.length;
+    return '<section class="card nt-card"><h2><span>Notificări' + (NT.todo.length ? ' <span class="pill gold">' + NT.todo.length + ' de făcut</span>' : '') + '</span>' + (more ? '<button type="button" class="btn btn-ghost btn-xs" id="nt-all">Toate</button>' : '') + '</h2>' +
+      '<div class="list">' + NT.todo.slice(0, 5).map(ntTodoHtml).join('') + news.map(ntNewsHtml).join('') + '</div></section>';
+  }
+  $('b-notif').addEventListener('click', function () { (NT ? Promise.resolve(NT) : ntLoad()).then(ntPanel); });
 
   /* ── Sign-in ── */
   function showLogin() { $('app').hidden = true; $('login').hidden = false; $('in-email').focus(); }
@@ -720,7 +765,7 @@
   var VIEWS = {};
   VIEWS.home = function () {
     var extra = officer() ? api('ws').catch(function () { return null; }) : api('my').catch(function () { return null; });
-    return Promise.all([api('home'), extra]).then(function (rr) {
+    return Promise.all([api('home'), extra, ntLoad()]).then(function (rr) {
       var h = rr[0];
       if (officer() && rr[1]) WS = rr[1]; else if (rr[1]) PM = rr[1];
       cache.home = h;
@@ -773,7 +818,7 @@
       var waitN = reviewer() ? h.meetings.reduce(function (n, m) { return n + (m.waiting || 0); }, 0) : 0;
       var waitHtml = waitN ? '<section class="card review-bar"><div class="grow"><b>' + waitN + (waitN === 1 ? ' cerere de rol așteaptă' : ' cereri de roluri așteaptă') + ' aprobarea ta</b><p class="muted small">Ce aprobi intră automat în agendă.</p></div><a class="btn btn-gold" href="#roluri">Vezi cererile</a></section>' : '';
       view.innerHTML =
-        heroHtml(h, first, next, officer() && rr[1]) + waitHtml +
+        heroHtml(h, first, next, officer() && rr[1]) + (NT ? ntCard() : waitHtml) +
         homeCols(dcpHtml, tilesHtml, [
           '<div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>',
           '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>',
@@ -781,6 +826,8 @@
           '<div class="card"><h2><span>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</span>' + (rsList.length > 5 ? '<button type="button" class="btn btn-ghost btn-xs" data-top-all>Vezi tot</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
           '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
       // The whole ranking, in a sheet; each person opens their card
+      if ($('nt-all')) $('nt-all').onclick = ntPanel;
+      if (NT && NT.news.length) setTimeout(ntSeen, 1500);   // shown on Acasă: seen
       var topAll = view.querySelector('[data-top-all]');
       if (topAll) topAll.onclick = function () {
         modal('Clasament roluri' + (rs && rs.reset ? ' din 2027' : ''), '<div class="list top-all" data-nofocus>' + rsList.map(statRow).join('') + '</div>');

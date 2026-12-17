@@ -19,6 +19,8 @@
 //
 // Modules (every action needs a session; "officer" means ofiter or admin):
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
+//   GET  ?action=notif                         Notificări: { todo: what waits for me by my rights, news: what is new, seen }
+//   POST ?action=notif-seen                    I have looked at the news (not while viewing as someone else)
 //   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
 //   GET  ?action=club                          signed-in members: the club's details, officers and the member list (no contact data;
 //                                                member numbers only your own, or all for VPM / President / admins)
@@ -821,6 +823,74 @@ async function sheetConfig(req, res, s) {
 }
 
 // ── Home ───────────────────────────────────────────────────────────────────────────────────
+// ── Notificări ─────────────────────────────────────────────────────────────────────────────────
+// Built at each read from what the club already stores, nothing is logged:
+//   todo: what waits for me, by my rights (it goes away once handled); each { n, t, link }
+//   news: what is new for me or the club, from records that carry a time; each { at, t, sub, link }
+// dash:seen = { <member id>: ms } marks the news I have seen (todo items are never "seen").
+const NEWS_DAYS = 30;
+async function notifications(s) {
+  const { members, officers } = await roster();
+  const pos = posOf(s, officers), admin = s.role === 'admin', off = isOfficer(s), nk = nameKey(s.name), today = day();
+  const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nk) || null;
+  const since = Date.now() - NEWS_DAYS * 86400000, todo = [], news = [];
+  const [[rawEvents, rawSp, rawSeen, rawPw], ms, pq, ws, posts] = await Promise.all([
+    pipeline([['GET', k('dash:events')], ['HGETALL', k('dash:speeches')], ['HGET', k('dash:seen'), s.id || nk], ['HGETALL', pwKeyOf(member, s.name)]]),
+    meetings(s, 6).catch(() => []),
+    pwQueue(s).catch(() => null),
+    admin || pos === 'pres' ? allWorkspaces(officers).catch(() => null) : null,
+    require('./_lib/blog-store').sources(false).catch(() => []),
+  ]);
+  const events = await eventsWithRsvp(parseJson(rawEvents), s).catch(() => []);
+  const speeches = [];
+  for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) speeches.push(v); }
+
+  // De făcut
+  if (canReview(s, officers)) {
+    const n = ms.reduce((t, m) => t + (m.waiting || 0), 0);
+    if (n) todo.push({ n, t: n === 1 ? 'cerere de rol de aprobat' : 'cereri de roluri de aprobat', link: '#roluri' });
+    const d = speeches.filter((v) => v.status === 'declarat' && v.nk !== nk).length;
+    if (d) todo.push({ n: d, t: d === 1 ? 'discurs declarat de confirmat' : 'discursuri declarate de confirmat', link: '#rol/vpe' });
+  }
+  if (pq && pq.items.length) todo.push({ n: pq.items.length, t: pq.items.length === 1 ? 'proiect Pathways de validat' : 'proiecte Pathways de validat', link: '#parcurs' });
+  if (off) {
+    const g = events.reduce((t, e) => t + ((e.rsvp && e.rsvp.pending) || 0), 0);
+    if (g) todo.push({ n: g, t: g === 1 ? 'invitat de aprobat la un eveniment' : 'invitați de aprobat la evenimente', link: '#calendar' });
+  }
+  if (ws) {
+    // what waits for the President's yes (requests in the officers' dashboards: titles only, they may be private)
+    let a = 0;
+    ROLES.POS.forEach((p) => ROLES.D[p].s.forEach((sec) => { if (sec.f) a += ((ws[p].sec[sec.key]) || []).filter((x) => x && x.f && x.f.status === 'de aprobat').length; }));
+    if (a) todo.push({ n: a, t: a === 1 ? 'cerere de aprobat de la ofițeri' : 'cereri de aprobat de la ofițeri', link: '#rol/pres' });
+    const sg = ((ws.pres.sec.sugestii) || []).filter((x) => x && x.f && x.f.status === 'nouă').length;
+    if (sg) todo.push({ n: sg, t: sg === 1 ? 'sugestie nouă de la membri' : 'sugestii noi de la membri', link: '#rol/pres' });
+  }
+  // my roles in the next 7 days
+  const week = new Date(Date.parse(today + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10);
+  ms.filter((m) => m.date >= today && m.date <= week).forEach((m) => (m.slots || []).forEach((x) => {
+    if (x.name && nameKey(x.name) === nk) todo.push({ n: 0, t: 'Ești ' + x.label, date: m.date, link: m.date === today ? '#formulare' : '#roluri' });
+  }));
+  // events of the next 10 days I have not answered
+  const soon = new Date(Date.parse(today + 'T12:00:00Z') + 10 * 86400000).toISOString().slice(0, 10);
+  events.filter((e) => e.date >= today && e.date <= soon && e.rsvp && !e.rsvp.me).forEach((e) => {
+    todo.push({ n: 0, t: 'Vii la „' + e.title + '”?', date: e.date, link: '#calendar' });
+  });
+
+  // Noutăți
+  speeches.forEach((v) => { if (v.nk === nk && v.status === 'confirmat' && +v.ok > since) news.push({ at: +v.ok, t: 'Discursul tău „' + (v.title || 'fără titlu') + '” a fost confirmat', sub: v.by || '', link: '#parcurs' }); });
+  Object.entries(PWP.itemsOf(rawPw) || {}).forEach(([key, it]) => {
+    if (!it || !(+it.at > since) || !['aprobat', 'respins'].includes(it.st) || nameKey(it.by || '') === nk) return;
+    const project = key.split('|').slice(2).join('|') || 'proiect';
+    news.push({ at: +it.at, t: (it.st === 'aprobat' ? 'Proiect validat: ' : 'Proiect respins: ') + project, sub: it.by || '', link: '#parcurs' });
+  });
+  events.forEach((e) => { if (+e.at > since && lastDay(e) >= today) news.push({ at: +e.at, t: 'Eveniment nou: ' + e.title, sub: e.date, link: '#calendar' }); });
+  posts.forEach((p) => {
+    const at = Date.parse((p.date || '') + 'T09:00:00Z');
+    if (at > since && at <= Date.now() && !p.draft) news.push({ at, t: 'Articol nou pe blog: ' + p.title, sub: p.author || '', link: '/blog/' + p.slug });
+  });
+  news.sort((a, b) => b.at - a.at);
+  return { todo, news: news.slice(0, 20), seen: +rawSeen || 0 };
+}
 async function home(s) {
   const [ms, { members, officers }, [rawEvents, rawBoard, rawPres]] = await Promise.all([
     meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')], ['GET', k('dash:ws:pres')]]),
@@ -1653,6 +1723,12 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
+    if (action === 'notif' && req.method === 'GET') return res.status(200).json(await notifications(s));
+    if (action === 'notif-seen' && req.method === 'POST') {
+      // an admin viewing MyToast as someone else does not mark that person's news as seen
+      if (s.via !== 'test') await pipeline([['HSET', k('dash:seen'), s.id || nameKey(s.name), String(Date.now())]]);
+      return res.status(200).json({ ok: true });
+    }
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
     // Each speaker's path and level, to fill the speech form (asked when the form opens)
     if (action === 'speaker-paths' && req.method === 'GET') return res.status(200).json({ paths: await require('./members').speakerPaths() });
@@ -1773,6 +1849,8 @@ module.exports = async function handler(req, res) {
       if (action === 'event-save') {
         const e = cleanEvent(body.event);
         if (!e) return res.status(400).json({ error: 'Evenimentul are nevoie de o dată.' });
+        const before = list.find((x) => x.id === e.id);
+        e.at = (before && before.at) || Date.now();   // when it was added, for the Notificări
         list = list.filter((x) => x.id !== e.id).concat(e).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-300);
       } else {
         const gone = str(body.id, 20), planned = SEED.find((x) => x.id === gone);

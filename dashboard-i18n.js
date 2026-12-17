@@ -518,6 +518,8 @@
     /* ── Common ── */
     "Salvează": "Save", "Anulează": "Cancel", "Închide": "Close", "Șterge": "Delete", "Modifică": "Edit",
     "Editează": "Edit", "Adaugă": "Add", "Continuă": "Continue", "Pauză": "Pause", "Vezi": "View",
+    /* Notificări */
+    "Notificări": "Notifications", "Noutăți": "What's new", "Nimic nu te așteaptă.": "Nothing is waiting for you.", "Nimic nou în ultima lună.": "Nothing new in the last month.",
     "Vezi tot": "View all", "Caută": "Search", "Caută un nume": "Search for a name", "Caută după nume": "Search by name",
     "Azi": "Today", "azi": "today", "Mâine": "Tomorrow", "mâine": "tomorrow", "Data": "Date", "Când": "When",
     "Nume": "Name", "Email": "Email", "Funcție": "Position", "Mentor": "Mentor", "Mentee": "Mentee", "Mentees": "Mentees",

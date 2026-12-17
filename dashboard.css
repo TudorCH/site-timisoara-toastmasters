@@ -1608,3 +1608,22 @@ a.club-mt:hover { border-color: var(--gold); }
 .pw-sub { margin: 8px 0 2px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
 .pw-more > summary { cursor: pointer; padding: 8px 0; font-size: 13px; color: var(--text-2); font-weight: 600; }
 .pw-p .btn { flex: none; }
+
+/* Notificări: the bell in the top bar, its panel and the card at the top of Acasă */
+.nt-btn { position: relative; }
+.nt-btn svg { width: 17px; height: 17px; }
+.nt-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--bad); color: #fff;
+  font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--card-solid, #fff); }
+.nt-badge[hidden] { display: none; }
+.nt-h { margin: 4px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.nt-h:not(:first-child) { margin-top: 16px; }
+.nt-li { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.nt-li:hover .nt-go { transform: translateX(2px); color: var(--text); }
+.nt-sub { display: block; margin-top: 2px; color: var(--text-3); font-size: 12px; }
+.nt-n { flex-shrink: 0; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--gold-line); color: var(--gold-text);
+  font-size: 12.5px; font-weight: 800; line-height: 24px; text-align: center; }
+.nt-dot { flex-shrink: 0; width: 8px; height: 8px; margin: 0 9px; border-radius: 50%; background: var(--line); }
+.nt-li.is-new .nt-dot { background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.nt-li.is-new .grow { font-weight: 600; }
+.nt-go { color: var(--text-3); font-size: 18px; line-height: 1; transition: transform .15s, color .15s; }
+.nt-card h2 > span { display: inline-flex; align-items: center; gap: 8px; }
