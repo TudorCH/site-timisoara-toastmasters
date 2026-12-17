@@ -47,19 +47,28 @@ function build({ name, items, agendas, speeches, exp, today }) {
   });
   (speeches || []).forEach((v) => { if (v && v.nk === nk && v.status === 'confirmat' && v.date <= today) prove(v.path, v.level, v.project, 'discurs', v.date, v.title); });
 
-  const tiDone = {};
-  ((exp && exp.paths) || []).forEach((p) => { if (PW.PATHS[p.name]) { tiDone[p.name] = Math.max(0, Math.min(5, +p.completed || 0)); usedPaths.add(p.name); } });
+  // tiDone: levels the export says are done on a current path; retired: the same on a path Toastmasters retired
+  // (Effective Coaching, Innovative Planning, ...), whose projects past Level 1 are not listed here
+  const tiDone = {}, retired = {};
+  ((exp && exp.paths) || []).forEach((p) => {
+    const done = Math.max(0, Math.min(5, +p.completed || 0)), pn = String((p && p.name) || '').slice(0, 60);
+    if (PW.PATHS[pn]) { tiDone[pn] = done; usedPaths.add(pn); } else if (pn) retired[pn] = Math.max(done, retired[pn] || 0);
+  });
   Object.keys(items || {}).forEach((key) => { const pn = key.split('|')[0]; if (PW.PATHS[pn]) usedPaths.add(pn); });
-  // current paths first (the club export lists the one in progress first)
-  const order = Object.keys(tiDone).concat([...usedPaths].filter((n) => !(n in tiDone)).sort());
+  // the export's paths first, in its order (it lists the one in progress first), then the others
+  const fromExp = [...new Set(((exp && exp.paths) || []).map((p) => String((p && p.name) || '').slice(0, 60)).filter((n) => n in tiDone || n in retired))];
+  const order = fromExp.concat([...usedPaths].filter((n) => !fromExp.includes(n)).sort());
   const names = order.length ? order : [''];
-  const tiL1 = Math.max(0, ...Object.values(tiDone)) >= 1;
+  const tiL1 = Math.max(0, ...Object.values(tiDone), ...Object.values(retired)) >= 1;
 
   const paths = names.map((pathName) => {
     const def = PW.PATHS[pathName];
-    const lvls = def ? def.levels : [PW.L1];
+    const old = !def && pathName in retired;
+    const lvls = def ? def.levels : old ? [PW.L1, null, null, null, null] : [PW.L1];
     const levels = lvls.map((lv, i) => {
       const n = i + 1;
+      // a retired path past Level 1: only what the export says
+      if (!lv) return { n, title: '', choose: 0, projects: [], done: 0, need: 0, complete: retired[pathName] >= n, flat: true };
       const ti = n === 1 ? tiL1 : (tiDone[pathName] || 0) >= n;
       const one = (project, req) => {
         const key = PW.key(pathName, n, project), it = cleanItem(items && items[key]), pr = proof[key];
@@ -79,7 +88,7 @@ function build({ name, items, agendas, speeches, exp, today }) {
     });
     const completed = levels.filter((l) => l.complete).length;
     const cur = levels.find((l) => !l.complete);
-    return { name: pathName, code: def ? def.code : '', levels, completed, current: cur ? cur.n : 0 };
+    return { name: pathName, code: def ? def.code : '', levels, completed, current: cur ? cur.n : 0, retired: old || undefined };
   });
   const pending = Object.keys(items || {}).filter((key) => { const it = cleanItem(items[key]); return it && it.st === 'cerut'; }).length;
   return { paths, pending };

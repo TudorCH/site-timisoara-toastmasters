@@ -4248,9 +4248,11 @@
     var id = mode === 'me' ? 'me' : 'mt:' + ctx.name, pi = Math.min(PWI[id] || 0, pw.paths.length - 1), P = pw.paths[pi];
     PWI[id] = pi;
     var tabs = pw.paths.length > 1 ? '<div class="pw-tabs" role="tablist">' + pw.paths.map(function (x, i) { return '<button type="button" class="pw-tab" role="tab" aria-selected="' + (i === pi) + '" data-pwtab="' + i + '" data-pwid="' + esc(id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '';
-    var seg = P.levels.map(function (l) { return '<i class="' + (l.complete ? 'on' : l.done ? 'half' : '') + '" title="Level ' + l.n + ': ' + l.done + '/' + l.need + '"></i>'; }).join('');
-    var head = '<div class="pw-head"><b>' + esc(P.name || 'Level 1, comun tuturor path-urilor') + '</b><span class="muted small">' + (P.levels.length === 5 ? P.completed + ' din 5 niveluri' : '') + '</span></div><div class="lvl pw-lvl" style="grid-template-columns:repeat(' + P.levels.length + ',1fr)">' + seg + '</div>';
+    var seg = P.levels.map(function (l) { return '<i class="' + (l.complete ? 'on' : l.done ? 'half' : '') + '" title="Level ' + l.n + (l.flat ? '' : ': ' + l.done + '/' + l.need) + '"></i>'; }).join('');
+    var head = '<div class="pw-head"><b>' + esc(P.name || 'Level 1, comun tuturor path-urilor') + '</b><span class="muted small">' + (P.levels.length === 5 ? P.completed + ' din 5 niveluri' : '') + (P.retired ? ' · path retras' : '') + '</span></div><div class="lvl pw-lvl" style="grid-template-columns:repeat(' + P.levels.length + ',1fr)">' + seg + '</div>';
     var body = P.levels.map(function (l) {
+      // a retired path (Effective Coaching, ...): past Level 1 only the levels the club export says are done
+      if (l.flat) return '<div class="pw-l pw-flat' + (l.complete ? ' done' : '') + '"><span class="pw-n">' + (l.complete ? '✓' : l.n) + '</span><span class="grow"><b>Level ' + l.n + '</b> <span class="muted">' + (l.complete ? 'terminat, după exportul clubului' : 'path retras: proiectele nu sunt în MyToast') + '</span></span></div>';
       var row = function (x) {
         var i = PWROWS.push({ path: P.name, level: l.n, x: x, ctx: ctx }) - 1, btn = '';
         if (mode === 'me') {
