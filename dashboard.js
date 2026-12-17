@@ -310,7 +310,7 @@
     { id: 'roluri', t: 'Înscriere la roluri', short: 'Roluri', ic: 'roles', tab: 1 },
     { id: 'formulare', t: 'Formulare roluri', short: 'Formulare', ic: 'forms', tab: 1 },
     { id: 'calendar', t: 'Calendar', ic: 'cal', tab: 1 },
-    { id: 'statistici', t: 'Statistici ședințe', short: 'Statistici', ic: 'stats', tab: 1 },
+    { id: 'statistici', t: 'Statistici ședințe', short: 'Statistici', ic: 'stats', tab: 1, off: 1 },   // the board only
     { id: 'parcurs', t: 'Parcursul meu', short: 'Parcurs', ic: 'path2', tab: 1 },
     { id: 'club', t: 'Club', ic: 'users', tab: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },

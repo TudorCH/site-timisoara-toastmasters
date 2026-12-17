@@ -71,7 +71,7 @@
 //   POST ?action=member-delete { id }           VPM or admin
 //   GET  ?action=person&name=X                  signed-in members: a member's card (position, birthday, mentor, mentees,
 //                                               path, role counts); no emails, dues or notes
-//   GET  ?action=statistics                     signed-in members: meeting statistics and monthly summaries
+//   GET  ?action=statistics                     officer (the board): meeting statistics and monthly summaries
 //   GET  ?action=statistics-draft&date=          officer: that meeting's figures from the timer's report, the agenda
 //                                                and the secretary's attendance, to check before saving
 //   POST ?action=statistics-save { entry }       officer: add or update one meeting's statistics
@@ -1662,7 +1662,10 @@ module.exports = async function handler(req, res) {
       if (!name) return res.status(400).json({ error: 'Lipsește numele.' });
       return res.status(200).json(configured() ? await personCard(name, s) : { name, found: false });
     }
-    if (action === 'statistics' && req.method === 'GET') return res.status(200).json(await meetingStatistics());
+    if (action === 'statistics' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Statisticile ședințelor sunt doar pentru board.' });
+      return res.status(200).json(await meetingStatistics());
+    }
     if (action === 'statistics-draft' && req.method === 'GET') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar pentru ofițeri.' });
       const date = String(req.query.date || '');
