@@ -224,12 +224,24 @@
       ? '<a class="cp-btn cp-' + esc(info.network.toLowerCase()) + '" href="' + info.social + '" target="_blank" rel="noopener noreferrer">' + icon + esc(info.network) + '</a>' : '';
     // Officers can open that position's MyToast (read-only for the others' positions)
     var page = info && officer() ? '<button type="button" class="cp-btn cp-ghost" data-cp-page="' + esc(pos) + '">Pagina funcției</button>' : '';
+    // Admin and VPM: edit the member's details (name, Pathways, mentor, dates) right from the card
+    if (p && p.found && p.editId) page += '<button type="button" class="cp-btn cp-ghost" data-cp-edit="' + esc(p.editId) + '">Editează profilul</button>';
     return '<article class="committee-profile" data-nofocus>' + hero + '<div class="cp-body">' + body + duties +
       (social || page ? '<div class="cp-actions">' + social + page + '</div>' : '') + '</div></article>';
   }
   function personMount(el) {
     var b = el.querySelector('[data-cp-page]');
     if (b) b.onclick = function () { closeModal(); location.hash = '#rol/' + b.dataset.cpPage; };
+    var ed = el.querySelector('[data-cp-edit]');
+    if (ed) ed.onclick = function () {
+      ed.disabled = true;
+      api('members').then(function (r) {
+        MB = r;
+        var m = MB.members.filter(function (x) { return x.id === ed.dataset.cpEdit; })[0];
+        if (!m) { ed.disabled = false; return toast('Membrul nu mai e în listă.', true); }
+        memberModal(m, function () { route(); });   // after saving, the page under the card shows the new details
+      }).catch(function (er) { ed.disabled = false; fail(er); });
+    };
   }
   function showPerson(name, pos) {
     name = String(name || '').trim();
@@ -2705,7 +2717,8 @@
     };
     if ($('mx-file')) $('mx-file').onchange = function () { if (this.files[0]) readExcel(this.files[0]); };
   }
-  function memberModal(m) {
+  function memberModal(m, after) {
+    var redraw = after || drawMembers;
     var can = MB.can, isNew = !m, dis = can ? '' : ' disabled';
     m = m || { name: '', fullName: '', emails: [], position: '', memberSince: todayYmd(), joined: todayYmd(), paidUntil: '', mentor: '', birthday: '', edu: [], notes: '', roles: 0, speeches: 0 };
     var bd = /^(\d{2})\.(\d{2})$/.exec(m.birthday || '') || [];
@@ -2752,7 +2765,7 @@
       if (el.querySelector('#mb-edu-add')) el.querySelector('#mb-edu-add').onclick = function () { box.insertAdjacentHTML('beforeend', eduRow({ code: '', completed: 0 })); bindDel(); };
       if (el.querySelector('#mb-del')) el.querySelector('#mb-del').onclick = function () {
         if (!confirm('Îl scoți pe ' + m.name + ' din lista clubului? Nu se mai poate loga, iar menteii lui rămân fără mentor. Rolurile din agendele vechi rămân.')) return;
-        api('member-delete', { id: m.id }).then(function (r) { MB = r; closeModal(); drawMembers(); toast(r.saved + ' a fost scos din listă.'); }).catch(fail);
+        api('member-delete', { id: m.id }).then(function (r) { MB = r; closeModal(); redraw(); toast(r.saved + ' a fost scos din listă.'); }).catch(fail);
       };
       if (!can) return;
       el.querySelector('#mb-f').onsubmit = function (e) {
@@ -2765,7 +2778,7 @@
         if (bad.length) return toast('Email invalid: ' + bad.join(', '), true);
         btn.disabled = true;
         api('member-save', { id: isNew ? '' : m.id, member: member, onboard: isNew && !!f.get('onboard') }).then(function (r) {
-          MB = r; closeModal(); drawMembers();
+          MB = r; closeModal(); redraw();
           toast((isNew ? r.saved + ' a fost adăugat.' : 'Profilul lui ' + r.saved + ' e salvat.') + (r.effects && r.effects.length ? ' Am adăugat automat: ' + r.effects.join(', ') + '.' : ''));
         }).catch(function (er) { btn.disabled = false; fail(er); });
       };

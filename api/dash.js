@@ -1499,6 +1499,7 @@ async function personCard(name, s) {
     mentor: m.mentor || '', mentees: ov.members.filter((x) => x.mentor && nameKey(x.mentor) === key).map((x) => x.name),
     paths, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole || '', nextRole: m.nextRole || '',
     customerId: idFor(s, officers, ros.find((x) => x.id === m.id)),
+    editId: canManageMembers(s, officers) ? m.id : '',   // admin and VPM edit the profile from the card
   };
 }
 
