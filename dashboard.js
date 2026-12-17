@@ -892,14 +892,29 @@
   // unless already chosen by hand. Asked once per visit.
   var SPK = null;
   var pathKey = function (n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' '); };
+  function updateProjectSuggestions(form) {
+    var path = form.querySelector('[name="path"]'), level = form.querySelector('[name="level"]'), list = form.querySelector('#speech-projects');
+    if (!path || !level || !list) return;
+    var data = window.TM_PATHWAYS, n = +level.value, def = data && (n === 1 ? data.L1 : data.PATHS[path.value] && data.PATHS[path.value].levels[n - 1]);
+    var projects = def ? def.required.concat(def.electives) : [];
+    list.innerHTML = projects.map(function (p) { return '<option value="' + esc(p) + '"></option>'; }).join('');
+  }
+  function wireProjectSuggestions(form) {
+    var path = form.querySelector('[name="path"]'), level = form.querySelector('[name="level"]');
+    if (!path || !level) return;
+    path.addEventListener('change', function () { updateProjectSuggestions(form); });
+    level.addEventListener('change', function () { updateProjectSuggestions(form); });
+    updateProjectSuggestions(form);
+  }
   function fillPath(form, name) {
     (SPK ? Promise.resolve(SPK) : api('speaker-paths').then(function (r) { SPK = r.paths || {}; return SPK; }, function () { return {}; })).then(function (m) {
       var x = name && m[pathKey(name)], ps = form.querySelector('[name="path"]'), lv = form.querySelector('[name="level"]');
       if (!ps || (ps.value && ps.value !== ps.dataset.auto)) return;
-      if (!x) { if (ps.dataset.auto) { ps.value = ''; ps.dataset.auto = ''; if (lv && lv.value === lv.dataset.auto) lv.value = ''; } return; }
+      if (!x) { if (ps.dataset.auto) { ps.value = ''; ps.dataset.auto = ''; if (lv && lv.value === lv.dataset.auto) lv.value = ''; } updateProjectSuggestions(form); return; }
       if (![].some.call(ps.options, function (o) { return o.value === x.path; })) ps.insertAdjacentHTML('beforeend', '<option>' + esc(x.path) + '</option>');
       ps.value = ps.dataset.auto = x.path;
       if (lv && (!lv.value || lv.value === lv.dataset.auto)) lv.value = lv.dataset.auto = String(x.level);
+      updateProjectSuggestions(form);
     });
   }
   function take(v) {
@@ -915,9 +930,11 @@
       '<label class="lbl">Titlul discursului<input class="in" name="title" maxlength="120" placeholder="poți completa și mai târziu" /></label>' +
       '<label class="lbl">Parcursul Pathways<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
       '<div class="grid g2"><label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>' +
-      '<label class="lbl">Proiect<input class="in" name="project" maxlength="120" placeholder="ex. Ice Breaker" /></label></div>' +
+      '<label class="lbl">Proiect / lecție<input class="in" name="project" list="speech-projects" maxlength="120" placeholder="alege din sugestii sau scrie" /><datalist id="speech-projects"></datalist></label></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">' + (reviewer() ? 'Iau rolul' : 'Cer rolul') + '</button></div></form>', function (el) {
-      fillPath(el.querySelector('#sp-f'), me && me.name);
+      var form = el.querySelector('#sp-f');
+      wireProjectSuggestions(form);
+      fillPath(form, me && me.name);
       el.querySelector('#sp-f').onsubmit = function (e) { e.preventDefault(); var f = new FormData(this); go({ title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') }); };
     });
   }
@@ -974,7 +991,7 @@
       (sp ? '<label class="lbl">Titlul discursului<input class="in" name="title" maxlength="120" placeholder="se poate completa și mai târziu" /></label>' +
         '<div class="grid g2"><label class="lbl">Path<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
         '<label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>' +
-        '<label class="lbl">Proiect<input class="in" name="project" maxlength="120" placeholder="ex. Ice Breaker" /></label>' : '') +
+        '<label class="lbl">Proiect / lecție<input class="in" name="project" list="speech-projects" maxlength="120" placeholder="alege din sugestii sau scrie" /><datalist id="speech-projects"></datalist></label>' : '') +
       (sp ? '' : '<p class="muted small">Atinge un nume: intră direct în agendă.</p>') +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Atribuie</button></div></form>', function (el) {
       el.querySelector('#as-f').onsubmit = function (e) {
@@ -988,6 +1005,7 @@
       wirePicker(el);
       if (sp) {
         var asf = el.querySelector('#as-f'), later = function () { setTimeout(function () { fillPath(asf, pickedName(asf)); }, 0); };
+        wireProjectSuggestions(asf);
         asf.addEventListener('click', function (e) { if (e.target.closest('.pk')) later(); });
         asf.addEventListener('change', function (e) { if (e.target.classList.contains('pk-in')) later(); });
       }
@@ -1063,6 +1081,32 @@
     var b = box && box.querySelector('.pk[aria-checked="true"]');
     if (!b) return '';
     return b.hasAttribute('data-pk') ? b.dataset.pk : b.hasAttribute('data-pk-other') ? (box.querySelector('.pk-in').value || '').trim() : '';
+  }
+  function improvisedSpeakerPicker(names, value) {
+    var member = names.indexOf(value), guest = !!value && member < 0;
+    return '<label class="lbl">Cine a vorbit?<select class="in" data-speaker-choice>' +
+      '<option value=""' + (!value ? ' selected' : '') + '>Selectează membru sau invitat</option>' +
+      '<option value="guest"' + (guest ? ' selected' : '') + '>Invitat</option>' +
+      '<optgroup label="Membri">' + names.map(function (n, i) {
+        return '<option value="member-' + i + '" data-name="' + esc(n) + '"' + (i === member ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('') + '</optgroup></select></label>' +
+      '<label class="lbl" data-speaker-guest-row' + (guest ? '' : ' hidden') + '>Numele invitatului' +
+      '<input class="in" data-speaker-guest maxlength="80" autocomplete="off" placeholder="Numele complet" value="' + esc(guest ? value : '') + '" /></label>';
+  }
+  function wireImprovisedSpeakerPicker(box) {
+    var choice = box.querySelector('[data-speaker-choice]'), guest = box.querySelector('[data-speaker-guest]'), row = box.querySelector('[data-speaker-guest-row]');
+    if (!choice || !guest || !row) return;
+    var changed = function () {
+      row.hidden = choice.value !== 'guest';
+      var option = choice.options[choice.selectedIndex], name = choice.value === 'guest' ? guest.value.trim() : option && option.dataset.name || '';
+      box.dispatchEvent(new CustomEvent('pk-change', { detail: { name: name } }));
+    };
+    choice.addEventListener('change', function () {
+      if (choice.value !== 'guest') guest.value = '';
+      changed();
+      if (choice.value === 'guest') guest.focus();
+    });
+    guest.addEventListener('input', changed);
   }
   view.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rok],[data-rno],[data-rdel],[data-rasg],[data-rsp]');
@@ -1238,7 +1282,7 @@
     function personHead(r) {
       var n = r.noName ? '' : nameOf(r), fixed = r.noName || (r.name && !r.free) || !o.getName;
       return '<div class="sx-who"><small>' + r.label + '</small>' +
-        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherHint: 'invitat' }) + '</div>') +
+        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + (r.free ? improvisedSpeakerPicker(F.names, n || '') : namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherHint: 'invitat' })) + '</div>') +
         (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</div>';
     }
     function go(n) {
@@ -1251,7 +1295,10 @@
       if ($('sx-prev')) $('sx-prev').onclick = function () { go(st.step - 1); };
       if ($('sx-next')) $('sx-next').onclick = function () { go(st.step + 1); };
       var nin = el.querySelector('[data-sxname]');
-      if (nin) { wirePicker(nin); nin.addEventListener('pk-change', function (x) { o.setName(nin.dataset.sxname, x.detail.name); saveDraft(st); }); }
+      if (nin) {
+        if (nin.querySelector('[data-speaker-choice]')) wireImprovisedSpeakerPicker(nin); else wirePicker(nin);
+        nin.addEventListener('pk-change', function (x) { o.setName(nin.dataset.sxname, x.detail.name); saveDraft(st); });
+      }
       if (o.bindMore) o.bindMore(el, draw);
       if (end) { bindNotes(el, st); if (o.bindSummary) o.bindSummary($('sx-card')); $('sx-send').onclick = o.send; if ($('sx-rep')) $('sx-rep').onclick = o.report; }
       else o.bindCard($('sx-card'), r);
