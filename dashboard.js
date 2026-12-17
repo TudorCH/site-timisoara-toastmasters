@@ -447,29 +447,50 @@
     var t = Date.now();
     api('notif-seen', {}).then(function () { NT.seen = t; ntBadge(); }).catch(function () { /* stays unread */ });
   }
+  var ntX = function (x) { return '<button type="button" class="nt-x" data-nthide="' + esc(x.id) + '" aria-label="Închide notificarea" title="Închide">×</button>'; };
   function ntTodoHtml(x) {
-    return '<a class="li nt-li" href="' + esc(x.link) + '">' + (x.n ? '<span class="nt-n">' + x.n + '</span>' : '<span class="nt-dot" aria-hidden="true"></span>') +
-      '<span class="grow">' + esc(x.t) + (x.date ? '<small class="nt-sub">' + esc(fmtDate(x.date, true)) + '</small>' : '') + '</span><span class="nt-go" aria-hidden="true">›</span></a>';
+    return '<div class="li nt-li"><a class="nt-a" href="' + esc(x.link) + '">' + (x.n ? '<span class="nt-n">' + x.n + '</span>' : '<span class="nt-dot" aria-hidden="true"></span>') +
+      '<span class="grow">' + esc(x.t) + (x.date ? '<small class="nt-sub">' + esc(fmtDate(x.date, true)) + '</small>' : '') + '</span><span class="nt-go" aria-hidden="true">›</span></a>' + ntX(x) + '</div>';
   }
   function ntNewsHtml(x) {
     // an event shows when it takes place; the rest who and when it happened
     var sub = /^\d{4}-\d{2}-\d{2}$/.test(x.sub || '') ? fmtDate(x.sub, true) : [x.sub, fmtDate(ymdOf(new Date(x.at)))].filter(Boolean).join(' · ');
-    return '<a class="li nt-li' + (x.at > NT.seen ? ' is-new' : '') + '" href="' + esc(x.link) + '"' + (x.link.charAt(0) === '/' ? ' target="_blank" rel="noopener"' : '') + '>' +
-      '<span class="nt-dot" aria-hidden="true"></span><span class="grow">' + esc(x.t) + '<small class="nt-sub">' + esc(sub) + '</small></span><span class="nt-go" aria-hidden="true">›</span></a>';
+    return '<div class="li nt-li' + (x.at > NT.seen ? ' is-new' : '') + '"><a class="nt-a" href="' + esc(x.link) + '"' + (x.link.charAt(0) === '/' ? ' target="_blank" rel="noopener"' : '') + '>' +
+      '<span class="nt-dot" aria-hidden="true"></span><span class="grow">' + esc(x.t) + '<small class="nt-sub">' + esc(sub) + '</small></span><span class="nt-go" aria-hidden="true">›</span></a>' + ntX(x) + '</div>';
+  }
+  function ntPanelBody() {
+    return (NT.todo.length || NT.news.length ? '<div class="nt-tools"><button type="button" class="btn btn-ghost btn-xs" data-ntclear>Șterge tot</button></div>' : '') +
+      '<h3 class="nt-h">De făcut</h3><div class="list">' + (NT.todo.length ? NT.todo.map(ntTodoHtml).join('') : '<div class="empty">Nimic nu te așteaptă.</div>') + '</div>' +
+      '<h3 class="nt-h">Noutăți</h3><div class="list">' + (NT.news.length ? NT.news.map(ntNewsHtml).join('') : '<div class="empty">Nimic nou în ultima lună.</div>') + '</div>';
   }
   function ntPanel() {
     if (!NT) return;
-    modal('Notificări', '<div class="nt-panel" data-nofocus><h3 class="nt-h">De făcut</h3><div class="list">' + (NT.todo.length ? NT.todo.map(ntTodoHtml).join('') : '<div class="empty">Nimic nu te așteaptă.</div>') + '</div>' +
-      '<h3 class="nt-h">Noutăți</h3><div class="list">' + (NT.news.length ? NT.news.map(ntNewsHtml).join('') : '<div class="empty">Nimic nou în ultima lună.</div>') + '</div></div>', function (el) {
-      el.querySelectorAll('.nt-li').forEach(function (a) { a.addEventListener('click', function () { if (a.getAttribute('href').charAt(0) === '#') closeModal(); }); });
+    modal('Notificări', '<div class="nt-panel" id="nt-panel" data-nofocus>' + ntPanelBody() + '</div>', function (el) {
+      el.addEventListener('click', function (e) { var a = e.target.closest('.nt-a'); if (a && a.getAttribute('href').charAt(0) === '#') closeModal(); });
     });
     ntSeen();
   }
+  // ✕ on one, or "Șterge tot": gone from the panel, the card and the badge at once; saved for next time
+  function ntHide(ids) {
+    if (!NT || !ids.length) return;
+    NT.todo = NT.todo.filter(function (x) { return ids.indexOf(x.id) < 0; });
+    NT.news = NT.news.filter(function (x) { return ids.indexOf(x.id) < 0; });
+    ntBadge();
+    var p = $('nt-panel'); if (p) p.innerHTML = ntPanelBody();
+    var c = $('nt-card'); if (c) { var html = ntCard(); if (html) c.outerHTML = html; else c.remove(); }
+    api('notif-hide', { ids: ids }).catch(fail);
+  }
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('[data-nthide]');
+    if (x) { e.preventDefault(); ntHide([x.dataset.nthide]); return; }
+    if (e.target.closest('[data-ntclear]') && NT) { e.preventDefault(); ntHide(NT.todo.concat(NT.news).map(function (n) { return n.id; })); return; }
+    if (e.target.closest('#nt-all')) ntPanel();
+  });
   // Acasă: what waits for me and the latest news, at the top
   function ntCard() {
     if (!NT || (!NT.todo.length && !NT.news.length)) return '';
     var news = NT.news.slice(0, NT.todo.length ? 3 : 5), more = NT.todo.length > 5 || NT.news.length > news.length;
-    return '<section class="card nt-card"><h2><span>Notificări' + (NT.todo.length ? ' <span class="pill gold">' + NT.todo.length + ' de făcut</span>' : '') + '</span>' + (more ? '<button type="button" class="btn btn-ghost btn-xs" id="nt-all">Toate</button>' : '') + '</h2>' +
+    return '<section class="card nt-card" id="nt-card"><h2><span>Notificări' + (NT.todo.length ? ' <span class="pill gold">' + NT.todo.length + ' de făcut</span>' : '') + '</span><span class="nt-head-btns"><button type="button" class="btn btn-ghost btn-xs" data-ntclear>Șterge tot</button>' + (more ? '<button type="button" class="btn btn-ghost btn-xs" id="nt-all">Toate</button>' : '') + '</span></h2>' +
       '<div class="list">' + NT.todo.slice(0, 5).map(ntTodoHtml).join('') + news.map(ntNewsHtml).join('') + '</div></section>';
   }
   $('b-notif').addEventListener('click', function () { (NT ? Promise.resolve(NT) : ntLoad()).then(ntPanel); });
@@ -825,7 +846,6 @@
           '<div class="card"><h2><span>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</span>' + (rsList.length > 5 ? '<button type="button" class="btn btn-ghost btn-xs" data-top-all>Vezi tot</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
           '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
       // The whole ranking, in a sheet; each person opens their card
-      if ($('nt-all')) $('nt-all').onclick = ntPanel;
       if (NT && NT.news.length) setTimeout(ntSeen, 1500);   // shown on Acasă: seen
       var topAll = view.querySelector('[data-top-all]');
       if (topAll) topAll.onclick = function () {

@@ -1611,14 +1611,21 @@ a.club-mt:hover { border-color: var(--gold); }
 
 /* Notificări: the bell in the top bar, its panel and the card at the top of Acasă */
 .nt-btn { position: relative; }
-.nt-btn svg { width: 17px; height: 17px; }
+/* the bell and the settings: bigger than the other small buttons, easier to hit */
+.top-right .nt-btn, .top-right .set-btn { width: 38px; min-height: 38px; height: 38px; border-radius: 12px; }
+.top-right .nt-btn svg, .top-right .set-btn svg { width: 20px; height: 20px; }
 .nt-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--bad); color: #fff;
   font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--card-solid, #fff); }
 .nt-badge[hidden] { display: none; }
 .nt-h { margin: 4px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
 .nt-h:not(:first-child) { margin-top: 16px; }
-.nt-li { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
-.nt-li:hover .nt-go { transform: translateX(2px); color: var(--text); }
+.nt-li { display: flex; align-items: center; gap: 4px; }
+.nt-a { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
+.nt-a:hover .nt-go { transform: translateX(2px); color: var(--text); }
+.nt-x { flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); font-size: 19px; line-height: 1; cursor: pointer; }
+.nt-x:hover { background: var(--soft-2); color: var(--text); }
+.nt-tools { display: flex; justify-content: flex-end; margin: -4px 0 4px; }
+.nt-head-btns { display: inline-flex; gap: 6px; }
 .nt-sub { display: block; margin-top: 2px; color: var(--text-3); font-size: 12px; }
 .nt-n { flex-shrink: 0; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--gold-line); color: var(--gold-text);
   font-size: 12.5px; font-weight: 800; line-height: 24px; text-align: center; }

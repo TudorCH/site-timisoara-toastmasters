@@ -21,6 +21,8 @@
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
 //   GET  ?action=notif                         Notificări: { todo: what waits for me by my rights, news: what is new, seen }
 //   POST ?action=notif-seen                    I have looked at the news (not while viewing as someone else)
+//   POST ?action=notif-hide { ids }            hides notifications (✕ on one, or all of them); a hidden "De făcut" comes back
+//                                                when its count changes
 //   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
 //   GET  ?action=club                          signed-in members: the club's details, officers and the member list (no contact data;
 //                                                member numbers only your own, or all for VPM / President / admins)
@@ -828,14 +830,16 @@ async function sheetConfig(req, res, s) {
 //   todo: what waits for me, by my rights (it goes away once handled); each { n, t, link }
 //   news: what is new for me or the club, from records that carry a time; each { at, t, sub, link }
 // dash:seen = { <member id>: ms } marks the news I have seen (todo items are never "seen").
+// Every item has an id; dash:nthide = { <member id>: [ids] } holds the ones I closed. A count is part of a todo's id,
+// so "2 cereri" closed comes back as "3 cereri".
 const NEWS_DAYS = 30;
-async function notifications(s) {
+async function notifications(s, everything) {
   const { members, officers } = await roster();
   const pos = posOf(s, officers), admin = s.role === 'admin', off = isOfficer(s), nk = nameKey(s.name), today = day();
   const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nk) || null;
   const since = Date.now() - NEWS_DAYS * 86400000, todo = [], news = [];
-  const [[rawEvents, rawSp, rawSeen, rawPw], ms, pq, ws, posts] = await Promise.all([
-    pipeline([['GET', k('dash:events')], ['HGETALL', k('dash:speeches')], ['HGET', k('dash:seen'), s.id || nk], ['HGETALL', pwKeyOf(member, s.name)]]),
+  const [[rawEvents, rawSp, rawSeen, rawPw, rawHide], ms, pq, ws, posts] = await Promise.all([
+    pipeline([['GET', k('dash:events')], ['HGETALL', k('dash:speeches')], ['HGET', k('dash:seen'), s.id || nk], ['HGETALL', pwKeyOf(member, s.name)], ['HGET', k('dash:nthide'), s.id || nk]]),
     meetings(s, 6).catch(() => []),
     pwQueue(s).catch(() => null),
     admin || pos === 'pres' ? allWorkspaces(officers).catch(() => null) : null,
@@ -848,48 +852,49 @@ async function notifications(s) {
   // De făcut
   if (canReview(s, officers)) {
     const n = ms.reduce((t, m) => t + (m.waiting || 0), 0);
-    if (n) todo.push({ n, t: n === 1 ? 'cerere de rol de aprobat' : 'cereri de roluri de aprobat', link: '#roluri' });
+    if (n) todo.push({ id: 'signups:' + n, n, t: n === 1 ? 'cerere de rol de aprobat' : 'cereri de roluri de aprobat', link: '#roluri' });
     const d = speeches.filter((v) => v.status === 'declarat' && v.nk !== nk).length;
-    if (d) todo.push({ n: d, t: d === 1 ? 'discurs declarat de confirmat' : 'discursuri declarate de confirmat', link: '#rol/vpe' });
+    if (d) todo.push({ id: 'speeches:' + d, n: d, t: d === 1 ? 'discurs declarat de confirmat' : 'discursuri declarate de confirmat', link: '#rol/vpe' });
   }
-  if (pq && pq.items.length) todo.push({ n: pq.items.length, t: pq.items.length === 1 ? 'proiect Pathways de validat' : 'proiecte Pathways de validat', link: '#parcurs' });
+  if (pq && pq.items.length) todo.push({ id: 'pw:' + pq.items.length, n: pq.items.length, t: pq.items.length === 1 ? 'proiect Pathways de validat' : 'proiecte Pathways de validat', link: '#parcurs' });
   if (off) {
     const g = events.reduce((t, e) => t + ((e.rsvp && e.rsvp.pending) || 0), 0);
-    if (g) todo.push({ n: g, t: g === 1 ? 'invitat de aprobat la un eveniment' : 'invitați de aprobat la evenimente', link: '#calendar' });
+    if (g) todo.push({ id: 'guests:' + g, n: g, t: g === 1 ? 'invitat de aprobat la un eveniment' : 'invitați de aprobat la evenimente', link: '#calendar' });
   }
   if (ws) {
     // what waits for the President's yes (requests in the officers' dashboards: titles only, they may be private)
     let a = 0;
     ROLES.POS.forEach((p) => ROLES.D[p].s.forEach((sec) => { if (sec.f) a += ((ws[p].sec[sec.key]) || []).filter((x) => x && x.f && x.f.status === 'de aprobat').length; }));
-    if (a) todo.push({ n: a, t: a === 1 ? 'cerere de aprobat de la ofițeri' : 'cereri de aprobat de la ofițeri', link: '#rol/pres' });
+    if (a) todo.push({ id: 'approvals:' + a, n: a, t: a === 1 ? 'cerere de aprobat de la ofițeri' : 'cereri de aprobat de la ofițeri', link: '#rol/pres' });
     const sg = ((ws.pres.sec.sugestii) || []).filter((x) => x && x.f && x.f.status === 'nouă').length;
-    if (sg) todo.push({ n: sg, t: sg === 1 ? 'sugestie nouă de la membri' : 'sugestii noi de la membri', link: '#rol/pres' });
+    if (sg) todo.push({ id: 'ideas:' + sg, n: sg, t: sg === 1 ? 'sugestie nouă de la membri' : 'sugestii noi de la membri', link: '#rol/pres' });
   }
   // my roles in the next 7 days
   const week = new Date(Date.parse(today + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10);
   ms.filter((m) => m.date >= today && m.date <= week).forEach((m) => (m.slots || []).forEach((x) => {
-    if (x.name && nameKey(x.name) === nk) todo.push({ n: 0, t: 'Ești ' + x.label, date: m.date, link: m.date === today ? '#formulare' : '#roluri' });
+    if (x.name && nameKey(x.name) === nk) todo.push({ id: 'role:' + m.date + ':' + x.slot, n: 0, t: 'Ești ' + x.label, date: m.date, link: m.date === today ? '#formulare' : '#roluri' });
   }));
   // events of the next 10 days I have not answered
   const soon = new Date(Date.parse(today + 'T12:00:00Z') + 10 * 86400000).toISOString().slice(0, 10);
   events.filter((e) => e.date >= today && e.date <= soon && e.rsvp && !e.rsvp.me).forEach((e) => {
-    todo.push({ n: 0, t: 'Vii la „' + e.title + '”?', date: e.date, link: '#calendar' });
+    todo.push({ id: 'rsvp:' + e.id, n: 0, t: 'Vii la „' + e.title + '”?', date: e.date, link: '#calendar' });
   });
 
   // Noutăți
-  speeches.forEach((v) => { if (v.nk === nk && v.status === 'confirmat' && +v.ok > since) news.push({ at: +v.ok, t: 'Discursul tău „' + (v.title || 'fără titlu') + '” a fost confirmat', sub: v.by || '', link: '#parcurs' }); });
+  speeches.forEach((v) => { if (v.nk === nk && v.status === 'confirmat' && +v.ok > since) news.push({ id: 'sp:' + v.id, at: +v.ok, t: 'Discursul tău „' + (v.title || 'fără titlu') + '” a fost confirmat', sub: v.by || '', link: '#parcurs' }); });
   Object.entries(PWP.itemsOf(rawPw) || {}).forEach(([key, it]) => {
     if (!it || !(+it.at > since) || !['aprobat', 'respins'].includes(it.st) || nameKey(it.by || '') === nk) return;
     const project = key.split('|').slice(2).join('|') || 'proiect';
-    news.push({ at: +it.at, t: (it.st === 'aprobat' ? 'Proiect validat: ' : 'Proiect respins: ') + project, sub: it.by || '', link: '#parcurs' });
+    news.push({ id: 'pwr:' + it.at, at: +it.at, t: (it.st === 'aprobat' ? 'Proiect validat: ' : 'Proiect respins: ') + project, sub: it.by || '', link: '#parcurs' });
   });
-  events.forEach((e) => { if (+e.at > since && lastDay(e) >= today) news.push({ at: +e.at, t: 'Eveniment nou: ' + e.title, sub: e.date, link: '#calendar' }); });
+  events.forEach((e) => { if (+e.at > since && lastDay(e) >= today) news.push({ id: 'ev:' + e.id, at: +e.at, t: 'Eveniment nou: ' + e.title, sub: e.date, link: '#calendar' }); });
   posts.forEach((p) => {
     const at = Date.parse((p.date || '') + 'T09:00:00Z');
-    if (at > since && at <= Date.now() && !p.draft) news.push({ at, t: 'Articol nou pe blog: ' + p.title, sub: p.author || '', link: '/blog/' + p.slug });
+    if (at > since && at <= Date.now() && !p.draft) news.push({ id: 'blog:' + p.slug, at, t: 'Articol nou pe blog: ' + p.title, sub: p.author || '', link: '/blog/' + p.slug });
   });
   news.sort((a, b) => b.at - a.at);
-  return { todo, news: news.slice(0, 20), seen: +rawSeen || 0 };
+  const hidden = new Set(everything || !Array.isArray(parseJson(rawHide)) ? [] : parseJson(rawHide)), shown = (x) => !hidden.has(x.id);
+  return { todo: todo.filter(shown), news: news.filter(shown).slice(0, 20), seen: +rawSeen || 0 };
 }
 async function home(s) {
   const [ms, { members, officers }, [rawEvents, rawBoard, rawPres]] = await Promise.all([
@@ -1724,6 +1729,17 @@ module.exports = async function handler(req, res) {
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
     if (action === 'notif' && req.method === 'GET') return res.status(200).json(await notifications(s));
+    if (action === 'notif-hide' && req.method === 'POST') {
+      const ids = (Array.isArray(parseBody(req).ids) ? parseBody(req).ids : []).map((x) => str(x, 120)).filter(Boolean).slice(0, 100);
+      if (s.via === 'test' || !ids.length) return res.status(200).json({ ok: true });   // viewing as someone else: nothing is saved
+      // keep only what can still show (the current items), so the list stays short
+      const cur = await notifications(s, true), live = new Set(cur.todo.concat(cur.news).map((x) => x.id));
+      const [raw] = await pipeline([['HGET', k('dash:nthide'), s.id || nameKey(s.name)]]);
+      const keep = (Array.isArray(parseJson(raw)) ? parseJson(raw) : []).filter((x) => live.has(x));
+      const next = [...new Set(keep.concat(ids))].slice(-300);
+      await pipeline([['HSET', k('dash:nthide'), s.id || nameKey(s.name), JSON.stringify(next)]]);
+      return res.status(200).json({ ok: true });
+    }
     if (action === 'notif-seen' && req.method === 'POST') {
       // an admin viewing MyToast as someone else does not mark that person's news as seen
       if (s.via !== 'test') await pipeline([['HSET', k('dash:seen'), s.id || nameKey(s.name), String(Date.now())]]);
