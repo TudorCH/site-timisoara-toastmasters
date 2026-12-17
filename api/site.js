@@ -80,12 +80,17 @@ module.exports = async function handler(req, res) {
     if (action === 'gallery') {
       const g = await S.readGallery();
       let folderIds = socialCache.ids;
+      let folderStatus = 'unknown';
       try { folderIds = await socialFolderImages(); } catch (e) {
         console.error('site gallery social folder:', e);
+        folderStatus = e.code === 'CLOUDINARY_CONFIG_MISSING' ? 'unconfigured' : 'error';
         if (e.code !== 'CLOUDINARY_CONFIG_MISSING' && !socialCache.at) throw e;
       }
+      if (folderStatus === 'unknown') folderStatus = folderIds.length ? 'loaded' : 'empty';
       const socializare = (g.socializare || []).slice(), seen = new Set(socializare.map((p) => p.src));
       folderIds.forEach((src) => { if (!seen.has(src)) { socializare.push({ src, caption: '' }); seen.add(src); } });
+      res.setHeader('X-Social-Folder-Status', folderStatus);
+      res.setHeader('X-Social-Folder-Images', String(folderIds.length));
       res.setHeader('Cache-Control', CACHE);
       return res.status(200).json({ sedinte: g.sedinte, concursuri: g.concursuri, socializare });
     }
