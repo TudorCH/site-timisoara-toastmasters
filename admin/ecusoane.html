@@ -88,8 +88,8 @@
     /* Members: the same badge with silver-white instead of gold */
     .badge.white { --tag: #eef2f5; --pill: linear-gradient(90deg, #b9c3cb 0%, #ffffff 35%, #e3e8ec 65%, #ffffff 100%); }
     /* Wire globe watermark (Images/badge-globe.png) and the metallic inner frame (SVG, see frameSvg) */
-    /* The globe clip stays just inside the frame, leaving 5px more blue margin at each edge. */
-    .badge .wm-clip { position: absolute; inset: 2.15em; border-radius: 1.1em; overflow: hidden; pointer-events: none; z-index: 1; }
+    /* The globe clip stays just inside the frame (its inner edge is 27 px from the badge's edge). */
+    .badge .wm-clip { position: absolute; inset: 2.85em; border-radius: 1.1em; overflow: hidden; pointer-events: none; z-index: 1; }
     .badge .wm { position: absolute; left: 50%; top: 55%; width: 36em; height: 36em; max-width: none; transform: translate(-50%, -50%); opacity: .06; pointer-events: none; z-index: 1; }
     .badge .frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .badge > .club, .badge > .logo, .badge > .nm, .badge > .pill, .badge > .tag { position: relative; z-index: 3; }
@@ -274,7 +274,7 @@
   // Watermark: the globe from the reference image the club sent (the outer ring with text removed),
   // as white lines on transparent.
   var GLOBE = '/Images/badge-globe.png';
-  // Metallic inner frame (original: 12 px inset, 14 px radius, 3 px line, 135° gold gradient), drawn for
+  // Metallic inner frame (original: 12 px inset, 14 px radius, 3 px line, 135° gold gradient; here 22 px of blue outside it and a 5 px line), drawn for
   // the card's proportions in the original's 340 px-wide units. Members get the silver-white version.
   var frameCache = {};
   function frameSvg(sz, white) {
@@ -287,7 +287,7 @@
         '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
         stops.map(function (c, k) { return '<stop offset="' + at[k] + '%" stop-color="' + c + '"/>'; }).join('') +
         '</linearGradient></defs>' +
-        '<rect x="18.5" y="18.5" width="303" height="' + (h - 37) + '" rx="12.5" fill="none" stroke="url(#g)" stroke-width="3"/></svg>');
+        '<rect x="24.5" y="24.5" width="291" height="' + (h - 49) + '" rx="12.5" fill="none" stroke="url(#g)" stroke-width="5"/></svg>');
     }
     return frameCache[key];
   }
