@@ -1570,3 +1570,30 @@ a.club-mt:hover { border-color: var(--gold); }
 @media (max-width: 760px) { .cal .ev[data-pending]::after { content: none; } }
 .rs-test summary { cursor: pointer; color: var(--text-3); }
 .rs-test select { max-width: 100%; }
+/* Pathways, project by project (Parcursul meu, mentor) */
+.pw-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.pw-tab { border: 1px solid var(--hair); background: var(--soft); color: var(--text-2); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pw-tab[aria-selected="true"] { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+.pw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.pw-head b { font: 800 17px/1.25 'Plus Jakarta Sans', sans-serif; }
+.pw-lvl { margin-bottom: 12px; }
+.lvl i.half { background: linear-gradient(90deg, var(--gold) 0 50%, var(--soft-2) 50%); }
+.pw-ls { display: grid; gap: 8px; margin-bottom: 12px; }
+.pw-l { border: 1px solid var(--hair); border-radius: 12px; background: var(--well); }
+.pw-l > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; min-height: 44px; }
+.pw-l > summary::-webkit-details-marker { display: none; }
+.pw-l > summary .grow { min-width: 0; }
+.pw-n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--soft-2); font-weight: 700; font-size: 13px; }
+.pw-l.done .pw-n { background: var(--gold); color: var(--gold-ink); }
+.pw-c { flex: none; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+.pw-ps { padding: 0 12px 10px; display: grid; gap: 2px; }
+.pw-p { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--hair); }
+.pw-p .grow { min-width: 0; display: grid; gap: 1px; }
+.pw-p small { font-size: 12px; color: var(--text-3); }
+.pw-ic { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted-dot); font-size: 12px; font-weight: 800; }
+.pw-aprobat .pw-ic { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.pw-cerut .pw-ic { border-color: var(--gold); background: rgba(242, 223, 116, .25); }
+.pw-respins .pw-ic { border-color: #c0392b; color: #c0392b; }
+.pw-sub { margin: 8px 0 2px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+.pw-more > summary { cursor: pointer; padding: 8px 0; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.pw-p .btn { flex: none; }

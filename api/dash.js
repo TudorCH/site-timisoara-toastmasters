@@ -105,6 +105,7 @@ const CLUB_ID = 'club';
 // Wednesdays without a meeting: set in MyToast > Administrare site (site:config), the same list the public pages use.
 // Read at most once a minute per instance.
 const SITE = require('./_lib/site-store');
+const PWP = require('./_lib/pw-progress');
 let NO_MEETING = SITE.DEFAULT_NO_MEETING.slice(), noMeetingAt = 0;
 async function refreshNoMeeting() {
   if (Date.now() - noMeetingAt < 60000) return;
@@ -1141,10 +1142,11 @@ function cleanMy(d) {
 }
 async function myView(s) {
   const nk = nameKey(s.name);
-  const [[rawMy, rawSp], { members, officers }] = await Promise.all([pipeline([['GET', myKey(s)], ['HGETALL', k('dash:speeches')]]), roster()]);
+  const { members, officers } = await roster();
   const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nk) || null;
-  const speeches = [];
-  for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v && v.nk === nk) speeches.push(v); }
+  const [rawMy, rawSp, rawPw] = await pipeline([['GET', myKey(s)], ['HGETALL', k('dash:speeches')], ['HGETALL', pwKeyOf(member, s.name)]]);
+  const speeches = [], allSp = [];
+  for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) allSp.push(v); if (v && v.nk === nk) speeches.push(v); }
   speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
   // Dues: only this member's rows from the Treasurer's list, plus "paid until" from the club export
   const treas = withSeeds('treas', parseJson((await pipeline([['GET', k('dash:ws:treas')]]))[0]), officers);
@@ -1159,10 +1161,48 @@ async function myView(s) {
     const me = ov.members.find((x) => nameKey(x.name) === nk);
     pathways = me ? me.pathways : null;
   } catch (e) { console.error('dash my history:', e); }
+  let pw = null;
+  try { pw = PWP.build({ name: s.name, items: PWP.itemsOf(rawPw), agendas: await require('./members').allAgendas(), speeches: allSp, exp: pathways, today: day() }); } catch (e) { console.error('dash my pathways:', e); }
   return {
     me: { name: s.name, customerId: (member && member.customerId) || '', since: member ? member.memberSince || '' : '', paidUntil: member ? member.paidUntil || '' : '', mentor: member ? member.mentor || '' : '', officer: posOf(s, officers) },
-    my: cleanMy(parseJson(rawMy)), speeches, dues, mentoring, history, upcoming, pathways, paths: ROLES.PATHS,
+    my: cleanMy(parseJson(rawMy)), speeches, dues, mentoring, history, upcoming, pathways, paths: ROLES.PATHS, pw,
   };
+}
+// ── Pathways projects: the member asks, VPE / their mentor / an admin validates ───────────────────
+// dash:pw:<member id> = { "<path|*>|<level>|<project>": { st: cerut|aprobat|respins, at, by, date, note, why } }
+// dash:pw:queue = { "<ref>#<key>": { ref, name, nk, key, path, level, project, date, note, at } }  (waiting requests)
+const pwRef = (member, name) => (member && member.id ? member.id : nameKey(name).replace(/\s/g, '-'));
+const pwKeyOf = (member, name) => k('dash:pw:' + pwRef(member, name));
+const PW_QUEUE = 'dash:pw:queue';
+// Who may validate a member's projects: admin, VPE, or the member's mentor
+async function pwCanReview(s, menteeName) {
+  const { members, officers } = await roster();
+  if (s.role === 'admin' || posOf(s, officers) === 'vpe') return true;
+  return (await menteesOf(s, members, officers)).some((x) => nameKey(x.name) === nameKey(menteeName));
+}
+async function pwQueue(s) {
+  const { members, officers } = await roster();
+  const all = s.role === 'admin' || posOf(s, officers) === 'vpe';
+  const mine = all ? null : new Set((await menteesOf(s, members, officers)).map((x) => nameKey(x.name)));
+  const [raw] = await pipeline([['HGETALL', k(PW_QUEUE)]]);
+  const items = Object.values(PWP.itemsOf(raw)).filter((x) => x && x.nk && x.nk !== nameKey(s.name) && (all || mine.has(x.nk)));
+  return { items: items.sort((a, b) => a.at - b.at), all };
+}
+async function pwRequestMail(name, member, q) {
+  const { members, officers } = await roster();
+  const firstEmail = (n) => { const m = n && members.find((x) => nameKey(x.name) === nameKey(n)); return m && m.emails && m.emails[0]; };
+  // the mentor from the club list, and any active mentor from the VPE's mentoring rows
+  const mentors = member && member.mentor ? [member.mentor] : [];
+  (withSeeds('vpe', parseJson((await pipeline([['GET', k('dash:ws:vpe')]]))[0]), officers).sec.mentorat || []).forEach((x) => {
+    if (x.f.mentor && nameKey(x.f.mentee) === nameKey(name) && x.f.status !== 'încheiat') mentors.push(x.f.mentor);
+  });
+  const to = [...new Set([firstEmail(officers.vpe)].concat(mentors.map(firstEmail)).filter(Boolean))];
+  if (!to.length) return;
+  const lvl = `Level ${q.level}${q.path ? ', ' + q.path : ''}`;
+  await sendMail({ to, subject: `Proiect Pathways de validat: ${name}`,
+    text: `${name} a marcat ca terminat: ${q.project} (${lvl})${q.date ? ', ' + q.date : ''}.${q.note ? '\n' + q.note : ''}\n\nAprobi sau refuzi în MyToast: https://timisoaratoastmasters.ro/mytoast#club/mentorat`,
+    html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26"><p><b>${RSVP.hEsc(name)}</b> a marcat ca terminat: <b>${RSVP.hEsc(q.project)}</b> (${RSVP.hEsc(lvl)})${q.date ? ', ' + RSVP.hEsc(q.date) : ''}.</p>` +
+      (q.note ? `<p style="color:#4a5866">${RSVP.hEsc(q.note)}</p>` : '') + `<p><a href="https://timisoaratoastmasters.ro/mytoast#parcurs" style="color:#004165">Aprobi sau refuzi în MyToast</a></p></div>` }).catch((x) => console.error('pw mail:', x));
 }
 function cleanSpeech(b, s) {
   return { date: isDate(b.date) ? b.date : day(), title: str(b.title, 140), path: ROLES.PATHS.includes(b.path) ? b.path : '', level: Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project: str(b.project, 120), name: s.name, nk: nameKey(s.name) };
@@ -1204,10 +1244,11 @@ async function mentorView(s) {
   const links = await readLinks();
   if (!list.length) return { mentees: [], plan: MENTOR_PLAN, links };
   const M = require('./members');
-  const [all, ov, [rawLog, rawSp, ...rawMy]] = await Promise.all([
-    M.allMeetings().catch(() => []), M.clubOverview().catch(() => ({ members: [] })),
-    pipeline([['GET', mentorKey(s)], ['HGETALL', k('dash:speeches')]].concat(list.map((x) => ['GET', myKeyOf(x.member, x.name)]))),
+  const [all, ov, agendas, [rawLog, rawSp, ...rest]] = await Promise.all([
+    M.allMeetings().catch(() => []), M.clubOverview().catch(() => ({ members: [] })), M.allAgendas().catch(() => []),
+    pipeline([['GET', mentorKey(s)], ['HGETALL', k('dash:speeches')]].concat(list.map((x) => ['GET', myKeyOf(x.member, x.name)]), list.map((x) => ['HGETALL', pwKeyOf(x.member, x.name)]))),
   ]);
+  const rawMy = rest.slice(0, list.length), rawPw = rest.slice(list.length);
   const log = parseJson(rawLog) || {};
   const sp = [];
   for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) sp.push(v); }
@@ -1223,6 +1264,7 @@ async function mentorView(s) {
         name: x.name, status: x.status, vpeGoals: x.goals,
         since: x.member ? x.member.memberSince || '' : '',
         pathways: o ? o.pathways : null, path: my.path, level: my.level,
+        ref: pwRef(x.member, x.name), pw: PWP.build({ name: x.name, items: PWP.itemsOf(rawPw[i]), agendas, speeches: sp, exp: o ? o.pathways : null, today: day() }),
         history: r.history.slice(0, 30), upcoming: r.upcoming,
         speeches: sp.filter((v) => v.nk === key).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20),
         goals: my.goals,
@@ -1822,6 +1864,55 @@ module.exports = async function handler(req, res) {
       if (!sp) return res.status(404).json({ error: 'Discursul nu mai există.' });
       if (b.ok === false) await pipeline([['HDEL', k('dash:speeches'), sp.id]]);
       else await pipeline([['HSET', k('dash:speeches'), sp.id, JSON.stringify(Object.assign(sp, { status: 'confirmat', by: s.name, ok: Date.now() }))]]);
+      return res.status(200).json({ ok: true });
+    }
+    // Pathways projects: the member asks for validation; VPE, their mentor or an admin approves or refuses
+    if (action === 'pw-request' && req.method === 'POST') {
+      const b = parseBody(req);
+      const level = Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project = str(b.project, 120);
+      const path = PWP.PW.PATHS[b.path] ? b.path : '', pn = level === 1 ? '' : path;
+      if (!PWP.validProject(pn, level, project)) return res.status(400).json({ error: 'Proiectul nu face parte din acest nivel.' });
+      const { members } = await roster();
+      const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nameKey(s.name)) || null;
+      const key = PWP.PW.key(pn, level, project), ref = pwRef(member, s.name), hk = pwKeyOf(member, s.name);
+      const prev = PWP.cleanItem(parseJson((await pipeline([['HGET', hk, key]]))[0]));
+      if (prev && prev.st === 'aprobat') return res.status(409).json({ error: 'Proiectul e deja validat.' });
+      if (b.cancel) {
+        await pipeline([['HDEL', hk, key], ['HDEL', k(PW_QUEUE), ref + '#' + key]]);
+        return res.status(200).json(await myView(s));
+      }
+      const date = isDate(b.date) && b.date <= day() ? b.date : day(), note = text(b.note, 300), at = Date.now();
+      const q = { ref, name: s.name, nk: nameKey(s.name), key, path, level, project, date, note, at };
+      await pipeline([['HSET', hk, key, JSON.stringify({ st: 'cerut', at, date, note })], ['HSET', k(PW_QUEUE), ref + '#' + key, JSON.stringify(q)]]);
+      if (s.via !== 'test') await pwRequestMail(s.name, member, q);
+      return res.status(200).json(await myView(s));
+    }
+    if (action === 'pw-queue' && req.method === 'GET') return res.status(200).json(await pwQueue(s));
+    if (action === 'pw-review' && req.method === 'POST') {
+      const b = parseBody(req);
+      const qk = str(b.ref, 80) + '#' + str(b.key, 260);
+      const q = parseJson((await pipeline([['HGET', k(PW_QUEUE), qk]]))[0]);
+      if (!q) return res.status(404).json({ error: 'Cererea nu mai există.' });
+      if (q.nk === nameKey(s.name)) return res.status(403).json({ error: 'Nu îți poți valida singur proiectele.' });
+      if (!(await pwCanReview(s, q.name))) return res.status(403).json({ error: 'Doar VPE sau mentorul validează proiectele.' });
+      const item = { st: b.ok === false ? 'respins' : 'aprobat', at: Date.now(), by: s.name, date: q.date, note: q.note, why: b.ok === false ? text(b.why, 300) : '' };
+      await pipeline([['HSET', k('dash:pw:' + q.ref), q.key, JSON.stringify(item)], ['HDEL', k(PW_QUEUE), qk]]);
+      return res.status(200).json(await pwQueue(s));
+    }
+    // The VPE or the mentor validates a project directly (held before MyToast, told in person), or takes it back
+    if (action === 'pw-grant' && req.method === 'POST') {
+      const b = parseBody(req);
+      const { members } = await roster();
+      const member = members.find((m) => nameKey(m.name) === nameKey(b.name));
+      if (!member) return res.status(404).json({ error: 'Membrul nu e în listă.' });
+      if (nameKey(member.name) === nameKey(s.name)) return res.status(403).json({ error: 'Nu îți poți valida singur proiectele.' });
+      if (!(await pwCanReview(s, member.name))) return res.status(403).json({ error: 'Doar VPE sau mentorul validează proiectele.' });
+      const level = Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project = str(b.project, 120);
+      const pn = level === 1 ? '' : PWP.PW.PATHS[b.path] ? b.path : '';
+      if (!PWP.validProject(pn, level, project)) return res.status(400).json({ error: 'Proiectul nu face parte din acest nivel.' });
+      const key = PWP.PW.key(pn, level, project), ref = pwRef(member, member.name);
+      if (b.undo) await pipeline([['HDEL', k('dash:pw:' + ref), key], ['HDEL', k(PW_QUEUE), ref + '#' + key]]);
+      else await pipeline([['HSET', k('dash:pw:' + ref), key, JSON.stringify({ st: 'aprobat', at: Date.now(), by: s.name, date: isDate(b.date) && b.date <= day() ? b.date : day(), note: '' })], ['HDEL', k(PW_QUEUE), ref + '#' + key]]);
       return res.status(200).json({ ok: true });
     }
     if (action === 'sheet-setup' && req.method === 'GET') return await sheetSetup(req, res, s);

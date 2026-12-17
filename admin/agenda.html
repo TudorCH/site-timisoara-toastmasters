@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="/admin/club-data.js"></script>
+  <script src="/pathways-data.js"></script>
   <style>
     :root {
       --page: #00151f; --card: rgba(18, 58, 94, .35); --line: rgba(79, 123, 163, .22);
@@ -528,7 +529,7 @@
   // and saved with the club settings; the starting list is in /admin/club-data.js.
   var DEFAULT_MEMBERS = window.TM_CLUB.members;
   // Pathways (toastmasters.org, "Paths and Projects"): the six current paths. Level 1 is the same on all
-  // of them, Level 2 depends on the path; from Level 3 on the project is typed freely (electives).
+  // of them, Level 2 depends on the path; Levels 3-5 come from /pathways-data.js.
   var PATHS = ['Dynamic Leadership', 'Engaging Humor', 'Motivational Strategies', 'Persuasive Influence', 'Presentation Mastery', 'Visionary Communication'];
   var L1_PROJECTS = ['Ice Breaker', 'Writing a Speech with Purpose', 'Introduction to Vocal Variety and Body Language', 'Evaluation and Feedback'];
   var L2_PROJECTS = {
@@ -539,11 +540,17 @@
     'Presentation Mastery': ['Understanding Your Communication Style', 'Effective Body Language', 'Introduction to Toastmasters Mentoring'],
     'Visionary Communication': ['Understanding Your Leadership Style', 'Understanding Your Communication Style', 'Introduction to Toastmasters Mentoring']
   };
+  // Levels 3-5: the path's required projects and electives (/pathways-data.js), so the speech counts
+  // in the speaker's MyToast progress; "Alt proiect…" stays for anything else
+  var PROJ_CACHE = {};
   function projectOptions(s) {
     var lv = +s.level || 1;
     if (lv === 1) return L1_PROJECTS;
     if (lv === 2) return L2_PROJECTS[s.path] || null;
-    return null;
+    var TP = window.TM_PATHWAYS, p = TP && TP.PATHS[s.path], l = p && p.levels[lv - 1];
+    if (!l) return null;
+    var ck = s.path + '|' + lv;
+    return PROJ_CACHE[ck] || (PROJ_CACHE[ck] = l.required.concat(l.electives));
   }
   var MEMBERS_KEY = 'tm-agenda-members';
   var members = DEFAULT_MEMBERS.slice();
@@ -955,7 +962,7 @@
     }
     var lbl = inp.closest('.ev-f'); if (lbl) lbl.classList.toggle('off', off);
   }
-  // Levels 1–2: a list of the path's projects; Level 3+ (or a path not in the list): free text.
+  // A list of the path's projects (all levels); a path not in the list: free text.
   function projectField(s, i) {
     var opts = projectOptions(s), k = 'speeches.' + i + '.project';
     return '<label class="f">Proiect' +

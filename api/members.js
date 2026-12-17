@@ -492,3 +492,4 @@ module.exports.allMeetings = allMeetings;
 module.exports.rolesFor = rolesFor;
 module.exports.speakerPaths = speakerPaths;
 module.exports.nameKey = nameKey;
+module.exports.allAgendas = allAgendas;

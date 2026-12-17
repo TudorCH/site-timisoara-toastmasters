@@ -187,7 +187,7 @@
     <div class="card" id="people-card" hidden>
       <h2>Candidați</h2>
       <div class="people" id="people"></div>
-      <form class="copy" id="add-form" autocomplete="off"><input id="add" class="input" maxlength="60" list="names" placeholder="Nume sau opțiune" /><button class="btn" type="submit">Adaugă</button></form>
+      <form class="copy" id="add-form" autocomplete="off"><button class="btn" type="button" id="add-person">+ Membru</button><input id="add" class="input" maxlength="60" placeholder="sau o opțiune scrisă" /><button class="btn" type="submit">Adaugă</button></form>
       <datalist id="names"></datalist>
       <p class="hint">Numele apar pe telefoane imediat, în ordinea de aici (schimbă-o cu săgețile). Un candidat șters își pierde voturile.</p>
     </div>
@@ -237,6 +237,8 @@
 <div id="show" hidden></div>
 
 <script src="/vendor/qrcode.min.js"></script>
+<script src="/member-photos.js"></script>
+<script src="/admin/admin-people.js"></script>
 <script src="/admin/admin-export.js"></script>
 <script>
 (function () {
@@ -471,6 +473,13 @@
     if (!names.length) return;
     update({ candidates: cur.candidates.concat(names.map(function (n) { return { name: n }; })) }, function () { $('add').value = ''; $('add').focus(); });
   });
+  // A person: the members' cards (each pick adds one candidate)
+  var voteNames = [];
+  $('add-person').addEventListener('click', function () {
+    TMPeople.open({ title: 'Candidat', names: voteNames.filter(function (n) { return !cur.candidates.some(function (c) { return c.name === n; }); }), onPick: function (name) {
+      if (name) update({ candidates: cur.candidates.concat([{ name: name }]) });
+    } });
+  });
   $('e-save').addEventListener('click', function () { update({ title: $('e-title').value, lang: $('e-lang').value }); });
   // Reset: the votes go, the speakers stay. An open vote stays open (everyone votes again);
   // a closed or announced one goes back to "not opened yet", so it can be opened again.
@@ -571,7 +580,7 @@
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && !$('show').hidden) $('show').hidden = true; });
 
   // Names from earlier agendas, for autocomplete
-  api('agendas').then(function (j) { $('names').innerHTML = (j.names || []).map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); }, function () {});
+  api('agendas').then(function (j) { voteNames = j.names || []; $('names').innerHTML = voteNames.map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); }, function () {});
 
   // From MyToast (Formulare roluri → Vot): /admin/vot?title=..&date=..&people=name1|name2 opens a new vote, filled in
   var pre = new URLSearchParams(location.search);

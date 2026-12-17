@@ -104,7 +104,7 @@
      moving between pages doesn't wait for the server. When the fresh copy differs, the page redraws
      itself in place. After a write every entry is shown once more and refreshed right away.
      Kept in sessionStorage, so a reload is instant too; signing out or a 401 empties it. */
-  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1, rsvp: 1 };
+  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1, rsvp: 1, 'pw-queue': 1 };
   try { AC = JSON.parse(sessionStorage.getItem(ACK) || '{}') || {}; } catch (e) { AC = {}; }
   var acSaveT = null;
   function acSave() { clearTimeout(acSaveT); acSaveT = setTimeout(function () { try { sessionStorage.setItem(ACK, JSON.stringify(AC)); } catch (e) { /* full: memory only */ } }, 300); }
@@ -957,6 +957,13 @@
     if (name) return '<button class="btn btn-ghost btn-xs ico-btn" data-rdel="' + k + '|' + esc(name) + '" aria-label="Scoate-l pe ' + esc(name) + ' din rol" title="Scoate din rol">✕</button>';
     return '<button class="btn btn-ghost btn-xs" data-rasg="' + k + '|' + esc(label) + '">Atribuie</button>';
   }
+  // Everyone in the club, for the pickers: the officers' list when there is one, else the Club page's members
+  function clubNames() {
+    var l = (realMe && realMe.people) || (WS && WS.ctx && WS.ctx.people) || [];
+    if (l.length) return Promise.resolve(peopleNames());
+    return api('club').then(function (r) { return (r.members || []).map(function (m) { return m.name; }).sort(function (a, b) { return a.localeCompare(b, 'ro'); }); })
+      .catch(function () { return []; });
+  }
   function peopleNames() {
     var l = (realMe && realMe.people) || (WS && WS.ctx && WS.ctx.people) || [];
     return l.map(function (p) { return p.name; }).filter(Boolean).sort(function (a, b) { return a.localeCompare(b, 'ro'); });
@@ -996,37 +1003,55 @@
   // Who takes a role: the club as a scrollable grid of cards (3 per row, 3 rows visible), a search on top
   // and "Alt nume" last, for a guest or someone not yet in the list
   var PK_SEQUENCE = 0;
+  // options.multi: several names (options.values), each card toggles; options.hidden: a hidden field named
+  // options.name holds the chosen name, for forms read field by field. Every choice fires "pk-change" on the box
+  // ({ detail: { name } }, or { names } with multi).
   function namePicker(names, options) {
     options = options || {};
-    var label = options.label || 'Cine ia rolul', field = options.name || 'other';
-    var value = options.value || '', allowOther = options.allowOther !== false, allowNone = !!options.allowNone;
+    var label = options.label || 'Cine ia rolul', field = options.name || 'other', multi = !!options.multi, values = options.values || [];
+    var value = options.value || '', allowOther = !multi && options.allowOther !== false, allowNone = !multi && !!options.allowNone;
     var disabled = options.disabled ? ' disabled' : '', labelId = 'pk-l-' + (++PK_SEQUENCE);
+    // a chosen name that is not in the list (yet) still shows as a card when it cannot be typed in "Alt nume"
+    names = names.slice();
+    (multi ? values : value && !allowOther ? [value] : []).forEach(function (n) { if (n && names.indexOf(n) < 0) names.push(n); });
     var selectedName = names.indexOf(value) >= 0;
     var selectedOther = allowOther && (value ? !selectedName : !names.length && !allowNone);
     var selectedNone = allowNone && !value;
     var card = function (n) {
       var w = n.split(' '), first = w.shift();
-      return '<button type="button" class="pk" role="radio" aria-checked="' + (n === value) + '" data-pk="' + esc(n) + '"' + disabled + '><span class="avatar pk-av">' + face(n) + '</span><span class="pk-n">' + esc(first) + '<br>' + esc(w.join(' ')) + '</span></button>';
+      return '<button type="button" class="pk" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + (multi ? values.indexOf(n) >= 0 : n === value) + '" data-pk="' + esc(n) + '"' + disabled + '><span class="avatar pk-av">' + face(n) + '</span><span class="pk-n">' + esc(first) + '<br>' + esc(w.join(' ')) + '</span></button>';
     };
     var none = allowNone ? '<button type="button" class="pk pk-none" role="radio" aria-checked="' + selectedNone + '" data-pk-none' + disabled + '><span class="avatar pk-av pk-plus" aria-hidden="true">—</span><span class="pk-n">' + esc(options.noneLabel || 'Nimeni') + '</span></button>' : '';
     var other = allowOther ? '<button type="button" class="pk pk-other" role="radio" aria-checked="' + selectedOther + '" data-pk-other' + disabled + '><span class="avatar pk-av pk-plus" aria-hidden="true">+</span><span class="pk-n">' + esc(options.otherLabel || 'Alt nume') + '<br><small>' + esc(options.otherHint || 'invitat sau nou') + '</small></span></button>' : '';
-    return '<div class="pk-box" data-name="' + esc(field) + '"><div class="pk-top"><span class="lbl" id="' + labelId + '">' + esc(label) + '</span>' + (names.length > 9 ? '<input class="in in-sm pk-q" type="search" placeholder="Caută" aria-label="Caută un nume" autocomplete="off"' + disabled + ' />' : '') + '</div>' +
-      '<div class="pk-grid" role="radiogroup" aria-labelledby="' + labelId + '">' + none + names.map(card).join('') + other + '</div>' +
-      (allowOther ? '<input class="in pk-in" name="' + esc(field) + '" maxlength="80" autocomplete="off" placeholder="' + esc(options.otherPlaceholder || 'Numele complet') + '"' + disabled + (selectedOther ? '' : ' hidden') + ' value="' + esc(selectedOther ? value : '') + '" />' : '') + '</div>';
+    var hid = options.hidden ? '<input type="hidden" class="pk-val" name="' + esc(field) + '" value="' + esc(value) + '" />' : '';
+    return '<div class="pk-box" data-name="' + esc(field) + '"' + (multi ? ' data-multi' : '') + '>' + hid + '<div class="pk-top"><span class="lbl" id="' + labelId + '">' + esc(label) + '</span>' + (names.length > 9 ? '<input class="in in-sm pk-q" type="search" placeholder="Caută" aria-label="Caută un nume" autocomplete="off"' + disabled + ' />' : '') + '</div>' +
+      '<div class="pk-grid" role="' + (multi ? 'group' : 'radiogroup') + '" aria-labelledby="' + labelId + '">' + none + names.map(card).join('') + other + '</div>' +
+      (allowOther ? '<input class="in pk-in"' + (options.hidden ? '' : ' name="' + esc(field) + '"') + ' maxlength="80" autocomplete="off" placeholder="' + esc(options.otherPlaceholder || 'Numele complet') + '"' + disabled + (selectedOther ? '' : ' hidden') + ' value="' + esc(selectedOther ? value : '') + '" />' : '') + '</div>';
   }
   function wirePicker(el) {
     el.querySelectorAll('.pk-box').forEach(function (box) {
-      var grid = box.querySelector('.pk-grid'), other = box.querySelector('.pk-in'), q = box.querySelector('.pk-q');
-      if (!grid) return;
+      var grid = box.querySelector('.pk-grid'), other = box.querySelector('.pk-in'), q = box.querySelector('.pk-q'), val = box.querySelector('.pk-val');
+      if (!grid || box.dataset.wired) return;
+      box.dataset.wired = '1';
+      var changed = function () {
+        var detail = box.hasAttribute('data-multi')
+          ? { names: [].map.call(grid.querySelectorAll('.pk[aria-checked="true"]'), function (x) { return x.dataset.pk; }) }
+          : { name: pickedName(box) };
+        if (val) val.value = detail.name || '';
+        box.dispatchEvent(new CustomEvent('pk-change', { detail: detail, bubbles: true }));
+      };
       grid.addEventListener('click', function (e) {
-        var b = e.target.closest('.pk'); if (!b || !grid.contains(b)) return;
+        var b = e.target.closest('.pk'); if (!b || !grid.contains(b) || b.disabled) return;
+        if (box.hasAttribute('data-multi')) { b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); return changed(); }
         grid.querySelectorAll('.pk').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
         if (other) {
           other.hidden = !b.hasAttribute('data-pk-other');
           if (!other.hidden) other.focus();
           else other.value = '';
         }
+        changed();
       });
+      if (other) other.addEventListener('input', changed);
       if (q) q.addEventListener('input', function () {
         var t = nk(q.value);
         grid.querySelectorAll('[data-pk]').forEach(function (b) { b.hidden = !!t && nk(b.dataset.pk).indexOf(t) === -1 && b.dataset.pk.toLowerCase().indexOf(q.value.trim().toLowerCase()) === -1; });
@@ -1146,8 +1171,7 @@
           var mine = F.mine.indexOf(t[0]) >= 0;
           return '<button class="sx-tab' + (mine ? ' is-mine' : '') + '" role="tab" aria-selected="' + (t[0] === F.tab) + '" data-tab="' + t[0] + '">' + (mine ? '<i aria-hidden="true"></i>' : '') + '<span>' + t[1] + '</span></button>';
         }).join('') + '</div>' +
-        '<div id="fbody" class="sx-wrap"></div>' +
-        '<datalist id="dl-names">' + F.names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
+        '<div id="fbody" class="sx-wrap"></div>';
       $('f-date').onchange = function () { stopTimer(); endEdit(); F.date = this.value; F.picked = false; VIEWS.formulare(); };
       view.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { stopTimer(); endEdit(); F.tab = b.dataset.tab; F.picked = true; VIEWS.formulare(); }; });
       FORMS[F.tab]($('fbody'));
@@ -1214,7 +1238,7 @@
     function personHead(r) {
       var n = r.noName ? '' : nameOf(r), fixed = r.noName || (r.name && !r.free) || !o.getName;
       return '<div class="sx-who"><small>' + r.label + '</small>' +
-        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<input class="in sx-name-in" list="dl-names" data-sxname="' + r.id + '" value="' + esc(n || '') + '" placeholder="Cine a vorbit?" maxlength="60" />') +
+        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherHint: 'invitat' }) + '</div>') +
         (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</div>';
     }
     function go(n) {
@@ -1227,7 +1251,7 @@
       if ($('sx-prev')) $('sx-prev').onclick = function () { go(st.step - 1); };
       if ($('sx-next')) $('sx-next').onclick = function () { go(st.step + 1); };
       var nin = el.querySelector('[data-sxname]');
-      if (nin) nin.oninput = function () { o.setName(nin.dataset.sxname, nin.value); saveDraft(st); };
+      if (nin) { wirePicker(nin); nin.addEventListener('pk-change', function (x) { o.setName(nin.dataset.sxname, x.detail.name); saveDraft(st); }); }
       if (o.bindMore) o.bindMore(el, draw);
       if (end) { bindNotes(el, st); if (o.bindSummary) o.bindSummary($('sx-card')); $('sx-send').onclick = o.send; if ($('sx-rep')) $('sx-rep').onclick = o.report; }
       else o.bindCard($('sx-card'), r);
@@ -1497,9 +1521,11 @@
     el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div>' + resetBtn() + '</header>' +
       (intro ? '<p class="sx-hint">' + intro + '</p>' : '') + '<section class="sx-card"><div class="stack">' + fields.map(function (f) {
         var v = esc(st[f[0]] || '');
-        return '<label class="lbl">' + f[1] + (f[2] === 'name' ? '<input class="in" data-f="' + f[0] + '" list="dl-names" value="' + v + '" />' : f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
+        if (f[2] === 'name') return '<div data-fpk="' + f[0] + '">' + namePicker(F.names, { label: f[1], name: 'tf-' + f[0], value: st[f[0]] || '', otherHint: 'invitat' }) + '</div>';
+        return '<label class="lbl">' + f[1] + (f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
       }).join('') + '</div></section><nav class="sx-nav"><span></span><button class="btn btn-gold sx-next" id="tf-send">' + CHECK_SVG + '<span>Trimite</span></button></nav>';
     el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { st[i.dataset.f] = i.value; saveDraft(st); }; });
+    el.querySelectorAll('[data-fpk]').forEach(function (b) { wirePicker(b); b.addEventListener('pk-change', function (x) { st[b.dataset.fpk] = x.detail.name; saveDraft(st); }); });
     $('tf-send').onclick = function () { submitForm(key, st); };
     bindReset(el);
   }
@@ -1863,7 +1889,7 @@
       (groups ? '<div class="rs-list">' + groups + '</div>' : '<p class="muted small">Nimeni n-a răspuns încă.</p>') +
       (r.open ? '<p class="muted small rs-note">Primești un mail cu o zi înainte, dacă vii sau ești interesat(ă).</p>' : '') +
       (r.open && officer() ? '<details class="rs-test"><summary class="small">Trimite mail de test</summary><div class="row" style="gap:8px;margin-top:8px">' +
-        '<input class="in in-sm grow" id="rs-tm" list="dl-rst" placeholder="Numele membrului" /><datalist id="dl-rst"></datalist>' +
+        '<div id="rs-tpk" class="grow" style="flex-basis:100%"><p class="muted small">Se încarcă membrii…</p></div>' +
         '<select class="in in-sm" id="rs-tk"><option value="ask">Cererea de confirmare (cu 2 zile înainte)</option><option value="remind">Reminderul (cu o zi înainte)</option></select>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="rs-tsend">Trimite</button></div></details>' : '');
     var done = function (res) {
@@ -1879,14 +1905,12 @@
     };
     if ($('rs-gadd')) { $('rs-gadd').onclick = add; $('rs-gin').onkeydown = function (x) { if (x.key === 'Enter') { x.preventDefault(); add(); } }; }
     if ($('rs-tsend')) {
-      $('rs-tm').onfocus = function () {
-        if ($('dl-rst').children.length) return;
-        ((realMe && realMe.people && realMe.people.length) ? Promise.resolve(realMe.people) : api('ws').then(function (x) { return (x.ctx && x.ctx.people) || []; })).then(function (list) {
-          $('dl-rst').innerHTML = list.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('');
-        }).catch(function () {});
-      };
+      box.querySelector('.rs-test').addEventListener('toggle', function () {
+        if (!this.open || $('rs-tpk').querySelector('.pk-box')) return;
+        clubNames().then(function (list) { if (!$('rs-tpk')) return; $('rs-tpk').innerHTML = namePicker(list, { label: 'Cui trimiți', name: 'rstm', allowOther: false }); wirePicker($('rs-tpk')); });
+      });
       $('rs-tsend').onclick = function () {
-        var n = $('rs-tm').value.trim(); if (!n) return toast('Scrie numele membrului.', true);
+        var n = $('rs-tpk').querySelector('.pk-box') ? pickedName($('rs-tpk')) : ''; if (!n) return toast('Alege membrul.', true);
         api('rsvp-test', { id: e.id, member: n, kind: $('rs-tk').value }).then(function (x) { toast('Mail de test trimis lui ' + x.to + '.'); }).catch(fail);
       };
     }
@@ -1901,7 +1925,6 @@
   }
   function editEvent(e) {
     var aud = e.aud || 'toti', people = (e.people || []).slice();
-    var chips = function () { return people.map(function (n, i) { return '<span class="pill ev-person"><span data-no-tr>' + esc(n) + '</span><button type="button" data-pdel="' + i + '" aria-label="Scoate">×</button></span>'; }).join('') || '<span class="muted small">Nimeni încă.</span>'; };
     modal(e.id ? 'Modifică evenimentul' : 'Eveniment nou', '<form class="stack" id="ev-f">' +
       '<label class="lbl">Titlu<input class="in" name="title" required maxlength="100" value="' + esc(e.title || '') + '" /></label>' +
       '<div class="grid g2"><label class="lbl">Începe<input class="in" type="date" name="date" required value="' + esc(e.date || '') + '" /></label>' +
@@ -1911,9 +1934,8 @@
       '<label class="lbl">Ora de sfârșit<input class="in" type="time" name="endTime" value="' + esc(e.endTime || '') + '" /></label></div>' +
       '<div class="grid g2"><label class="lbl">Tip<select class="in" name="kind">' + Object.keys(KIND).map(function (k) { return '<option value="' + k + '"' + (e.kind === k ? ' selected' : '') + '>' + KIND[k] + '</option>'; }).join('') + '</select></label><label class="lbl">Loc<input class="in" name="place" value="' + esc(e.place || '') + '" /></label></div>' +
       '<label class="lbl">Cine e invitat<select class="in" name="aud">' + Object.keys(AUD).map(function (k) { return '<option value="' + k + '"' + (aud === k ? ' selected' : '') + '>' + AUD[k] + '</option>'; }).join('') + '</select></label>' +
-      '<div class="stack" id="ev-people"' + (aud === 'persoane' ? '' : ' hidden') + '><div class="row" style="gap:6px;flex-wrap:wrap" id="ev-chips">' + chips() + '</div>' +
-      '<div class="row" style="gap:8px"><input class="in grow" id="ev-pin" list="dl-evp" placeholder="Numele unui membru" /><button type="button" class="btn btn-ghost" id="ev-padd">Adaugă</button></div><datalist id="dl-evp"></datalist>' +
-      '<p class="muted small">Evenimentul îl văd doar ei și ofițerii.</p></div>' +
+      '<div class="stack" id="ev-people"' + (aud === 'persoane' ? '' : ' hidden') + '><div id="ev-ppk"><p class="muted small">Se încarcă membrii…</p></div>' +
+      '<p class="muted small">Atinge numele celor invitați. Evenimentul îl văd doar ei și ofițerii.</p></div>' +
       '<p class="muted small" id="ev-audnote"></p>' +
       '<label class="lbl">Descriere<textarea class="in" name="desc">' + esc(e.desc || '') + '</textarea></label><label class="lbl">Link (opțional)<input class="in" name="link" type="url" placeholder="https://" value="' + esc(e.link || '') + '" /></label>' +
       '<div class="row" style="justify-content:space-between">' + (e.id ? '<button type="button" class="btn btn-danger" id="ev-del">Șterge</button>' : '<span></span>') + '<span class="row"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></span></div></form>', function () {
@@ -1925,14 +1947,13 @@
         f.end.min = f.date.value || '';
       };
       f.allDay.onchange = sync; f.aud.onchange = sync; f.date.onchange = sync; sync();
-      var add = function () { var n = $('ev-pin').value.trim(); if (n && people.indexOf(n) < 0) people.push(n); $('ev-pin').value = ''; $('ev-chips').innerHTML = chips(); $('ev-pin').focus(); };
-      $('ev-padd').onclick = add;
-      $('ev-pin').onkeydown = function (x) { if (x.key === 'Enter') { x.preventDefault(); add(); } };
-      $('ev-chips').onclick = function (x) { var b = x.target.closest('[data-pdel]'); if (!b) return; people.splice(+b.dataset.pdel, 1); $('ev-chips').innerHTML = chips(); };
-      // Members for the invitation list (the officers' workspace has the club list)
-      ((realMe && realMe.people && realMe.people.length) ? Promise.resolve(realMe.people) : api('ws').then(function (r) { return (r.ctx && r.ctx.people) || []; })).then(function (list) {
-        if ($('dl-evp')) $('dl-evp').innerHTML = list.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('');
-      }).catch(function () { /* the names can still be typed */ });
+      // The invited people: the club as a grid, each name toggles
+      clubNames().then(function (list) {
+        var box = $('ev-ppk'); if (!box) return;
+        box.innerHTML = namePicker(list, { label: 'Invitați', name: 'evp', multi: true, values: people });
+        wirePicker(box);
+        box.addEventListener('pk-change', function (x) { people = x.detail.names; });
+      });
       f.onsubmit = function (x) {
         x.preventDefault(); var fd = new FormData(this), ev = { id: e.id };
         ['title', 'date', 'end', 'time', 'endTime', 'kind', 'place', 'desc', 'link', 'aud'].forEach(function (k) { ev[k] = fd.get(k) || ''; });
@@ -1973,7 +1994,7 @@
       view.innerHTML = '<div class="dip"><div class="card stack">' +
         '<div class="tpls" role="group" aria-label="Șablon">' + Object.keys(TEMPLATES).map(function (k) { return '<button class="tpl" data-tpl="' + k + '" aria-pressed="' + (D.tpl === k) + '">' + TEMPLATES[k].name + '</button>'; }).join('') + '</div>' +
         '<label class="lbl">Motiv<select class="in" id="dp-reason"><option value="">alege un motiv</option>' + REASONS.map(function (r, i) { return '<option value="' + i + '">' + r[0] + '</option>'; }).join('') + '</select></label>' +
-        '<label class="lbl">Destinatar<input class="in" data-d="recipient" list="dl-dip" placeholder="Numele" /></label>' +
+        '<div id="dp-rpk"><p class="muted small">Se încarcă membrii…</p></div>' +
         '<div class="grid g2"><label class="lbl">Titlu<input class="in" data-d="title" /></label><label class="lbl">Subtitlu<input class="in" data-d="subtitle" /></label></div>' +
         '<label class="lbl">Text<textarea class="in" data-d="body" rows="3"></textarea></label>' +
         '<label class="lbl">Data<input class="in" data-d="date" /></label>' +
@@ -1985,7 +2006,16 @@
         '<div class="row"><button class="btn btn-gold" id="dp-png">Descarcă PNG</button><button class="btn btn-ghost" id="dp-pdf">Printează / PDF</button></div>' +
         '<details><summary class="lbl" style="cursor:pointer">Mai multe diplome deodată</summary><div class="stack" style="margin-top:8px"><textarea class="in" data-d="names" rows="4" placeholder="Câte un nume pe rând"></textarea><button class="btn btn-ghost" id="dp-batch">Descarcă câte una pentru fiecare</button></div></details>' +
         '</div><div><canvas id="dp-canvas" width="2000" height="1414" aria-label="Previzualizare diplomă"></canvas></div></div>' +
-        '<datalist id="dl-dip">' + ((cache.meetings || [])[0] ? cache.meetings[0].slots.filter(function (s) { return s.name; }).map(function (s) { return '<option value="' + esc(s.name) + '">'; }).join('') : '') + '</datalist>';
+        '';
+      // The recipient: the club as a grid ("Alt nume" for a guest), the meeting's people included
+      var slotNames = (cache.meetings || [])[0] ? cache.meetings[0].slots.map(function (s) { return s.name; }).filter(Boolean) : [];
+      clubNames().then(function (list) {
+        var box = $('dp-rpk'); if (!box) return;
+        list = list.concat(slotNames.filter(function (n) { return list.indexOf(n) < 0; }));
+        box.innerHTML = namePicker(list, { label: 'Destinatar', name: 'recipient', value: D.recipient, otherHint: 'invitat', otherPlaceholder: 'Numele destinatarului' });
+        wirePicker(box);
+        box.addEventListener('pk-change', function (x) { D.recipient = x.detail.name; drawDiploma(); });
+      });
       view.querySelectorAll('[data-d]').forEach(function (i) { i.value = D[i.dataset.d] || ''; i.oninput = function () { D[i.dataset.d] = i.value; drawDiploma(); }; });
       view.querySelectorAll('[data-c]').forEach(function (i) { i.value = D.palette[i.dataset.c]; i.oninput = function () { D.palette[i.dataset.c] = i.value; drawDiploma(); }; });
       $('dp-orn').value = D.ornament; $('dp-orn').onchange = function () { D.ornament = this.value; drawDiploma(); };
@@ -3202,8 +3232,7 @@
         '<label class="lbl">Titlu<input class="in be-title" name="title" required maxlength="200" value="' + esc(p.title) + '" /></label>' +
         '<div class="grid g3"><label class="lbl">Data publicării<input class="in" type="date" name="date" required value="' + esc(p.date) + '" /></label>' +
         '<label class="lbl">Categorie<select class="in" name="category" required><option value="">Alege…</option>' + Object.keys(cats).map(function (c) { return '<option value="' + c + '"' + (p.category === c ? ' selected' : '') + '>' + esc(cats[c]) + '</option>'; }).join('') + '</select></label>' +
-        '<label class="lbl">Autor<input class="in" name="author" maxlength="120" list="be-authors" value="' + esc(p.author) + '" placeholder="Echipa clubului" /></label></div>' +
-        '<datalist id="be-authors">' + authors.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>' +
+        '</div><div class="be-author">' + namePicker(authors, { label: 'Autor', name: 'author', value: p.author, hidden: true, otherHint: 'echipa sau invitat', otherPlaceholder: 'ex. Echipa clubului' }) + '</div>' +
         '<label class="lbl">Rezumat<textarea class="in" name="excerpt" rows="2" maxlength="600">' + esc(p.excerpt) + '</textarea><small class="muted">1–2 fraze. Apare pe cardul din listă și când articolul e distribuit pe Facebook.</small></label>' +
         '<div class="lbl">Copertă<div class="be-cover"><div class="be-cover-img" id="be-cover-img"></div><div class="stack" style="gap:8px">' +
         '<div class="row"><label class="btn btn-ghost btn-sm">Încarcă imagine<input type="file" accept="image/*" id="be-cover-file" hidden /></label><button type="button" class="btn btn-ghost btn-sm" id="be-cover-x">Elimină</button></div>' +
@@ -3227,6 +3256,8 @@
         '<button class="btn btn-gold" id="be-save">' + (slug ? 'Salvează' : 'Salvează articolul') + '</button></span></div></form>';
 
       var form = $('be-f'), body = $('be-body');
+      wirePicker(form);
+      form.addEventListener('pk-change', function () { blogDirty = true; });
       form.addEventListener('input', function () { blogDirty = true; });
       $('be-back').onclick = function (e) { if (blogDirty && !confirm('Ai modificări nesalvate. Ieși fără să le salvezi?')) e.preventDefault(); else blogDirty = false; };
       // Cover preview follows the field
@@ -3984,6 +4015,7 @@
     var manual = man ? '<a class="btn btn-gold btn-sm" href="' + esc(man) + '" target="_blank" rel="noopener">Manualul mentorului ↗</a>' : officer() ? '<a class="btn btn-ghost btn-sm" href="#setari">+ Link la manualul mentorului</a>' : '';
     if (!MT.mentees.length) { view.innerHTML = '<div class="card empty">Nu ai niciun mentee în acest moment. VPE alocă mentorii, din MyToast-ul de VPE, secțiunea Mentorat.' + (manual ? '<div style="margin-top:12px">' + manual + '</div>' : '') + '</div>'; return; }
     if (MTI >= MT.mentees.length) MTI = 0;
+    PWROWS = [];
     var x = MT.mentees[MTI], today = todayYmd(), auto = autoPlan(x);
     var done = MT.plan.filter(function (p) { return x.plan[p[0]] || auto[p[0]]; }).length;
     var meets = MT.mentees.reduce(function (s, m) { return s + m.notes.filter(function (n) { return n.kind === 'întâlnire' && n.date.slice(0, 7) === today.slice(0, 7); }).length; }, 0);
@@ -4005,6 +4037,8 @@
           var a = auto[p[0]], d = x.plan[p[0]];
           return '<label class="check"><input type="checkbox" data-step="' + p[0] + '"' + (d || a ? ' checked' : '') + (a && !d ? ' disabled' : '') + ' /><span class="grow">' + esc(p[1]) + '</span>' + (a && !d ? '<span class="pill good" title="Reiese din agende și din exportul clubului">automat</span>' : d ? '<span class="muted small">' + esc(fmtShort(d)) + '</span>' : '') + '</label>';
         }).join('') + '</section>' +
+      // Pathways, project by project: approve what the mentee asked for, or validate directly
+      (x.pw ? '<section class="card ws-sec wide pw-card" id="mt-pw"><h2>Pathways ' + esc(x.name.split(' ')[0]) + (x.pw.pending ? ' <span class="pill gold">' + x.pw.pending + ' de validat</span>' : '') + '</h2>' + pwHtml(x.pw, 'mentor', { name: x.name, ref: x.ref }) + '</section>' : '') +
       // Next meeting + focus
       '<section class="card ws-sec"><h2>Următoarea întâlnire</h2><div class="stack"><div class="row"><input class="in" type="date" id="mt-next" value="' + esc(x.next) + '" style="flex:1" />' + (x.next ? '<button class="btn btn-ghost btn-sm" id="mt-ics">În calendar</button>' : '') + '</div>' +
         '<label class="lbl">La ce lucrați acum<textarea class="in" id="mt-focus" rows="3" maxlength="1000" placeholder="ex. structura discursului, contact vizual, primul rol de evaluator">' + esc(x.focus) + '</textarea></label><div class="row"><button class="btn btn-gold btn-sm" id="mt-save">Salvează</button></div></div></section>' +
@@ -4023,6 +4057,7 @@
         x.history.slice(0, WMORE.mthist ? 30 : 6).map(function (h) { return '<div class="li"><div class="d"><b>' + (+h.date.slice(8)) + '</b><small>' + MONTHS[+h.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[h.role] || h.role) + (h.title ? '<div class="muted small">„' + esc(h.title) + '”</div>' : '') + '</div></div>'; }).join('') || '<div class="empty">Niciun rol încă. Un rol de funcție e un început bun.</div>') +
         (x.history.length > 6 && !WMORE.mthist ? '<button class="btn btn-ghost btn-xs" id="mt-hist">Tot istoricul (' + x.history.length + ')</button>' : '') + '</div></section>' +
       '</div>';
+    if ($('mt-pw')) pwWire($('mt-pw'), 'mentor', function (reload) { if (!reload) return drawMentor(); delete AC['mentor|' + viewAs]; return api('mentor').then(function (r) { MT = r; drawMentor(); }); });
     view.querySelectorAll('[data-mt]').forEach(function (b) { b.onclick = function () { MTI = +b.dataset.mt; WMORE.mtlog = WMORE.mthist = 0; drawMentor(); }; });
     view.querySelectorAll('[data-step]').forEach(function (c) {
       c.onchange = function () { var plan = Object.assign({}, x.plan); if (c.checked) plan[c.dataset.step] = today; else delete plan[c.dataset.step]; mentorSave({ plan: plan }, c.checked ? 'Bifat.' : ''); };
@@ -4047,7 +4082,95 @@
     };
   }
 
-  VIEWS.parcurs = function () { return Promise.all([api('my'), reviewer() ? meetingsNow().catch(function () { return null; }) : null]).then(function (r) { PM = r[0]; drawMy(); }); };
+
+  /* ═════════ Pathways, project by project ═════════ */
+  // pw: { paths: [{ name, levels: [{ n, title, choose, done, need, complete, projects: [{ p, req, key, st, src, date, by, note, why }] }], completed, current }] }
+  // mode 'me': the member asks for validation; 'mentor': VPE / mentor validates (ctx: { name, ref })
+  var PWI = {}, PWROWS = [];
+  function pwSrc(x) {
+    var d = x.date ? ' · ' + fmtDate(x.date) : '';
+    if (x.st === 'aprobat') return x.src === 'agenda' ? 'ținut la club' + d : x.src === 'discurs' ? 'discurs confirmat de VPE' + d : x.src === 'ti' ? 'din Basecamp (exportul clubului)' : 'validat de ' + (x.by || 'VPE').split(' ')[0] + d;
+    if (x.st === 'cerut') return 'așteaptă validarea' + d;
+    if (x.st === 'respins') return 'refuzat de ' + (x.by || 'VPE').split(' ')[0] + (x.why ? ': ' + x.why : '');
+    return '';
+  }
+  function pwHtml(pw, mode, ctx) {
+    if (!pw || !pw.paths || !pw.paths.length) return '<div class="empty">Progresul pe proiecte apare după primul discurs.</div>';
+    var id = mode === 'me' ? 'me' : 'mt:' + ctx.name, pi = Math.min(PWI[id] || 0, pw.paths.length - 1), P = pw.paths[pi];
+    PWI[id] = pi;
+    var tabs = pw.paths.length > 1 ? '<div class="pw-tabs" role="tablist">' + pw.paths.map(function (x, i) { return '<button type="button" class="pw-tab" role="tab" aria-selected="' + (i === pi) + '" data-pwtab="' + i + '" data-pwid="' + esc(id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '';
+    var seg = P.levels.map(function (l) { return '<i class="' + (l.complete ? 'on' : l.done ? 'half' : '') + '" title="Level ' + l.n + ': ' + l.done + '/' + l.need + '"></i>'; }).join('');
+    var head = '<div class="pw-head"><b>' + esc(P.name || 'Level 1, comun tuturor path-urilor') + '</b><span class="muted small">' + (P.levels.length === 5 ? P.completed + ' din 5 niveluri' : '') + '</span></div><div class="lvl pw-lvl" style="grid-template-columns:repeat(' + P.levels.length + ',1fr)">' + seg + '</div>';
+    var body = P.levels.map(function (l) {
+      var row = function (x) {
+        var i = PWROWS.push({ path: P.name, level: l.n, x: x, ctx: ctx }) - 1, btn = '';
+        if (mode === 'me') {
+          if (!x.st || x.st === 'respins') btn = '<button type="button" class="btn btn-ghost btn-xs" data-pwreq="' + i + '">' + (x.st ? 'Cere din nou' : 'Am terminat') + '</button>';
+          else if (x.st === 'cerut') btn = '<button type="button" class="btn btn-ghost btn-xs" data-pwcancel="' + i + '">Retrage</button>';
+        } else {
+          if (x.st === 'cerut') btn = '<button type="button" class="btn btn-gold btn-xs" data-pwok="' + i + '">Aprobă</button><button type="button" class="btn btn-ghost btn-xs" data-pwno="' + i + '">Refuză</button>';
+          else if (!x.st || x.st === 'respins') btn = '<button type="button" class="btn btn-ghost btn-xs" data-pwgrant="' + i + '">Validează</button>';
+          else if (x.src === 'aprobat') btn = '<button type="button" class="btn btn-ghost btn-xs ico-btn" data-pwundo="' + i + '" aria-label="Anulează validarea" title="Anulează validarea">↺</button>';
+        }
+        return '<div class="pw-p pw-' + (x.st || 'none') + '"><span class="pw-ic" aria-hidden="true">' + (x.st === 'aprobat' ? '✓' : x.st === 'cerut' ? '…' : x.st === 'respins' ? '!' : '') + '</span><div class="grow"><span>' + esc(x.p) + '</span>' + (x.st ? '<small>' + esc(pwSrc(x)) + '</small>' : '') + '</div>' + btn + '</div>';
+      };
+      var req = l.projects.filter(function (x) { return x.req; }), el = l.projects.filter(function (x) { return !x.req; });
+      // electives: the chosen ones first; once enough are done, the rest fold away
+      var elDone = el.filter(function (x) { return x.st; });
+      var open = !l.complete && (P.levels.filter(function (z) { return !z.complete; })[0] || {}).n === l.n;
+      return '<details class="pw-l' + (l.complete ? ' done' : '') + '"' + (open ? ' open' : '') + '><summary><span class="pw-n">' + (l.complete ? '✓' : l.n) + '</span><span class="grow"><b>Level ' + l.n + '</b> <span class="muted">' + esc(l.title) + '</span></span><span class="pw-c">' + l.done + '/' + l.need + '</span></summary>' +
+        '<div class="pw-ps">' + req.map(row).join('') +
+        (el.length ? '<p class="pw-sub">La alegere: ' + l.choose + (l.choose === 1 ? ' proiect' : ' proiecte') + ' din ' + el.length + '</p>' + elDone.map(row).join('') +
+          (l.complete && elDone.length >= l.choose ? '' : '<details class="pw-more"><summary>' + (elDone.length ? 'Alte proiecte la alegere' : 'Vezi proiectele la alegere') + '</summary>' + el.filter(function (x) { return !x.st; }).map(row).join('') + '</details>') : '') +
+        '</div></details>';
+    }).join('');
+    return tabs + head + '<div class="pw-ls">' + body + '</div>';
+  }
+  // Wires the buttons pwHtml drew inside box; redraw() after a change
+  function pwWire(box, mode, redraw) {
+    box.querySelectorAll('[data-pwtab]').forEach(function (b) { b.onclick = function () { PWI[b.dataset.pwid] = +b.dataset.pwtab; redraw(); }; });
+    var get = function (b, k) { return PWROWS[+b.dataset[k]]; };
+    box.querySelectorAll('[data-pwreq]').forEach(function (b) {
+      b.onclick = function () {
+        var r = get(b, 'pwreq');
+        modal('Am terminat proiectul', '<form class="stack" id="pw-f"><p style="margin:0"><b>' + esc(r.x.p) + '</b><br><span class="muted small">Level ' + r.level + (r.level > 1 ? ', ' + esc(r.path) : '') + '</span></p><label class="lbl">Când<input class="in" type="date" name="date" value="' + todayYmd() + '" max="' + todayYmd() + '" /></label><label class="lbl">Detalii pentru VPE și mentor (opțional)<textarea class="in" name="note" rows="3" maxlength="300" placeholder="ex. ținut la clubul X / online, evaluat de Y"></textarea></label><p class="muted small" style="margin:0">VPE sau mentorul tău îl validează. Proiectele ținute la ședințele clubului se bifează singure.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Trimite la validare</button></div></form>', function () {
+          $('pw-f').onsubmit = function (e) {
+            e.preventDefault(); var f = new FormData(this), btn = this.querySelector('.btn-gold'); btn.disabled = true;
+            api('pw-request', { path: r.path, level: r.level, project: r.x.p, date: f.get('date'), note: f.get('note') }).then(function (res) { PM = res; closeModal(); drawMy(); toast('Trimis la validare.'); }).catch(function (er) { btn.disabled = false; fail(er); });
+          };
+        });
+      };
+    });
+    box.querySelectorAll('[data-pwcancel]').forEach(function (b) { b.onclick = function () { var r = get(b, 'pwcancel'); b.disabled = true; api('pw-request', { path: r.path, level: r.level, project: r.x.p, cancel: true }).then(function (res) { PM = res; drawMy(); toast('Cerere retrasă.'); }).catch(function (er) { b.disabled = false; fail(er); }); }; });
+    var review = function (b, k, body, msg) { var r = get(b, k); b.disabled = true; return (body.ref ? api('pw-review', body) : api('pw-grant', Object.assign({ name: r.ctx.name, path: r.path, level: r.level, project: r.x.p }, body))).then(function () { toast(msg); return redraw(true); }).catch(function (er) { b.disabled = false; fail(er); }); };
+    box.querySelectorAll('[data-pwok]').forEach(function (b) { b.onclick = function () { var r = get(b, 'pwok'); review(b, 'pwok', { ref: r.ctx.ref, key: r.x.key, ok: true }, 'Proiect validat.'); }; });
+    box.querySelectorAll('[data-pwno]').forEach(function (b) { b.onclick = function () { var r = get(b, 'pwno'), why = prompt('De ce îl refuzi? (îl vede ' + r.ctx.name.split(' ')[0] + ')', ''); if (why === null) return; review(b, 'pwno', { ref: r.ctx.ref, key: r.x.key, ok: false, why: why }, 'Cerere refuzată.'); }; });
+    box.querySelectorAll('[data-pwgrant]').forEach(function (b) { b.onclick = function () { review(b, 'pwgrant', {}, 'Proiect validat.'); }; });
+    box.querySelectorAll('[data-pwundo]').forEach(function (b) { b.onclick = function () { if (confirm('Anulezi validarea proiectului?')) review(b, 'pwundo', { undo: true }, 'Validare anulată.'); }; });
+  }
+  // Requests waiting for this VPE / mentor / admin, shown on top of "Parcursul meu"
+  function pwQueueHtml(q) {
+    if (!q || !q.items.length) return '';
+    PWQ = q.items;
+    return '<section class="card ws-sec wide pw-queue"><h2>Proiecte de validat <span class="muted">' + q.items.length + '</span></h2><p class="muted small" style="margin:-4px 0 8px">' + (q.all ? 'Ca VPE vezi cererile tuturor membrilor.' : 'Cererile menteilor tăi.') + '</p><div class="list">' + q.items.map(function (x, i) {
+      return '<div class="li">' + who(x.name, 30) + '<div class="grow"><b>' + esc(x.project) + '</b><div class="muted small">' + esc('Level ' + x.level + (x.path && x.level > 1 ? ', ' + x.path : '') + (x.date ? ' · ' + fmtDate(x.date) : '')) + '</div>' + (x.note ? '<div class="small">' + esc(x.note) + '</div>' : '') + '</div><button type="button" class="btn btn-gold btn-xs" data-pqok="' + i + '">Aprobă</button><button type="button" class="btn btn-ghost btn-xs" data-pqno="' + i + '">Refuză</button></div>';
+    }).join('') + '</div></section>';
+  }
+  var PWQ = [];
+  function pwQueueWire(box, redraw) {
+    var go = function (b, ok) {
+      var x = PWQ[+(b.dataset.pqok || b.dataset.pqno)], why = '';
+      if (!ok) { why = prompt('De ce îl refuzi? (îl vede ' + x.name.split(' ')[0] + ')', ''); if (why === null) return; }
+      b.disabled = true;
+      api('pw-review', { ref: x.ref, key: x.key, ok: ok, why: why }).then(function (q) { toast(ok ? 'Proiect validat.' : 'Cerere refuzată.'); redraw(q); }).catch(function (er) { b.disabled = false; fail(er); });
+    };
+    box.querySelectorAll('[data-pqok]').forEach(function (b) { b.onclick = function () { go(b, true); }; });
+    box.querySelectorAll('[data-pqno]').forEach(function (b) { b.onclick = function () { go(b, false); }; });
+  }
+  var PQ = null;
+  VIEWS.parcurs = function () {
+    return Promise.all([api('my'), reviewer() ? meetingsNow().catch(function () { return null; }) : null, reviewer() || me.mentees > 0 ? api('pw-queue').catch(function () { return null; }) : null]).then(function (r) { PM = r[0]; PQ = r[2]; drawMy(); });
+  };
   // Speeches: everything in the club history (saved agendas and the 2025-2026 planner) is already confirmed;
   // only speeches a member declares later wait for VPE. Same speech on the same date counts once.
   function mySpeeches() {
@@ -4060,6 +4183,7 @@
   }
   function saveMy(msg) { return api('my-save', { my: PM.my }).then(function (r) { PM.my = r.my; drawMy(); if (msg) toast(msg); }).catch(fail); }
   function drawMy() {
+    PWROWS = [];
     var m = PM.my, me_ = PM.me, today = todayYmd();
     var club = PM.pathways && PM.pathways.paths && PM.pathways.paths[0];
     // Path-ul și nivelul vin doar din exportul clubului, pe care îl importă VPE; membrul nu le schimbă
@@ -4088,9 +4212,11 @@
       (me_.officer ? '<a class="btn btn-ghost btn-sm head-btn" href="#rol/' + me_.officer + '">MyToast ' + esc(RS.POS_SHORT[me_.officer]) + '</a>' : '') + '</div>' +
       '<div class="kpis" style="margin-top:14px">' + kpi('Roluri făcute', PM.history.length, PM.history.length ? 'toate confirmate' : '') + kpi('Discursuri', SP.total, SP.total ? (confirmed === SP.total ? 'toate confirmate' : confirmed + ' confirmate, ' + (SP.total - confirmed) + ' la VPE') : '') + kpi('Următoarele roluri', PM.upcoming.length) + kpi('Obiective atinse', m.goals.filter(function (g) { return g.done; }).length + '/' + m.goals.length) + '</div></div>' +
       '<div class="ws-grid">' +
-      '<section class="card ws-sec"><h2>Parcursul meu educațional</h2><div class="stack"><div class="lvl">' + seg + '</div><p class="small" style="margin:0"><b>' + esc(path || 'Încă fără path') + '</b>' + (level ? ' · nivelul ' + level + ' din 5' : '') + '</p>' +
-        // Fără explicații: path-ul, nivelul și un buton mare spre Basecamp (path-ul îl actualizează VPE)
-        '<a class="btn btn-gold basecamp-btn" href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">Deschide Pathways Basecamp ↗</a></div></section>' +
+      pwQueueHtml(PQ) +
+      // Pathways, project by project: speeches held at the club tick themselves; the rest go to VPE / the mentor
+      '<section class="card ws-sec wide pw-card" id="my-pw"><h2>Parcursul meu educațional' + (PM.pw && PM.pw.pending ? ' <span class="pill gold">' + PM.pw.pending + ' la validare</span>' : '') + '</h2>' +
+        (PM.pw ? pwHtml(PM.pw, 'me') : '<div class="stack"><div class="lvl">' + seg + '</div><p class="small" style="margin:0"><b>' + esc(path || 'Încă fără path') + '</b>' + (level ? ' · nivelul ' + level + ' din 5' : '') + '</p></div>') +
+        '<a class="btn btn-gold basecamp-btn" href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">Deschide Pathways Basecamp ↗</a></section>' +
       '<section class="card ws-sec"><h2>Următoarele mele roluri <a class="btn btn-ghost btn-xs" href="#roluri">Înscrie-te</a></h2><div class="list">' + (PM.upcoming.length ? PM.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + new Date(u.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(u.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill good">confirmat</span>' + rvBtns(u.date, slotOf(u.date, me.name, u.role, u.n), ROLE_LABEL[u.role] || u.role, me.name) + '</div>'; }).join('') : '<div class="empty">Niciun rol programat.<br><a href="#roluri">Alege unul</a></div>') + '</div></section>' +
       '<section class="card ws-sec"><h2>Obiectivele mele <button class="btn btn-ghost btn-xs" id="my-goal">+ Obiectiv</button></h2><div class="list">' + (m.goals.length ? m.goals.map(function (g) {
         return '<label class="check"><input type="checkbox" data-goal="' + g.id + '"' + (g.done ? ' checked' : '') + ' /><span class="grow"' + (g.done ? ' style="text-decoration:line-through;color:var(--text-3)"' : '') + '>' + esc(g.t) + (g.due ? ' <span class="muted small">până la ' + esc(fmtDate(g.due)) + '</span>' : '') + (g.from ? ' <span class="muted small">· propus de mentorul tău, ' + esc(g.from.split(' ')[0]) + '</span>' : '') + '</span><span class="pill">' + esc(g.kind) + '</span><button type="button" class="btn btn-ghost btn-xs" data-gdel="' + g.id + '" aria-label="Șterge">×</button></label>';
@@ -4106,6 +4232,8 @@
       '<section class="card ws-sec wide"><h2>My Toastmasters Journey <span class="muted">' + j.length + ' momente</span></h2>' + (j.length ? '<ol class="journey">' + j.slice(0, WMORE.journey ? 400 : 14).map(function (x) { return '<li class="j-' + x.k + '"><small>' + esc(x.k === 'start' ? fmtMonth(x.d) : fmtDate(x.d)) + '</small><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ol>' + (j.length > 14 && !WMORE.journey ? '<button class="btn btn-ghost btn-xs" id="my-jall">Tot parcursul (' + j.length + ')</button>' : '') : '<div class="empty">Parcursul tău începe cu primul rol.</div>') + '</section>' +
       '<section class="card ws-sec"><h2>Biblioteca clubului</h2><div class="list">' + [['https://basecamp.toastmasters.org/', 'Pathways Basecamp'], ['https://www.toastmasters.org/education/pathways', 'Despre Pathways'], ['https://www.toastmasters.org/resources', 'Resurse Toastmasters International'], ['/blog', 'Blogul clubului'], ['#formulare', 'Formulare pentru roluri']].map(function (l) { return '<div class="li"><a href="' + l[0] + '"' + (l[0][0] === 'h' ? ' target="_blank" rel="noopener"' : '') + '>' + l[1] + (l[0][0] === 'h' ? ' ↗' : '') + '</a></div>'; }).join('') + '</div></section>' +
       '</div>';
+    if ($('my-pw')) pwWire($('my-pw'), 'me', drawMy);
+    pwQueueWire(view, function (q) { PQ = q; delete AC['my|' + viewAs]; api('my').then(function (r) { PM = r; drawMy(); }).catch(function () { drawMy(); }); });
     view.querySelectorAll('[data-goal]').forEach(function (c) { c.onchange = function () { m.goals.forEach(function (g) { if (g.id === c.dataset.goal) g.done = c.checked ? today : ''; }); saveMy(c.checked ? 'Bravo!' : ''); }; });
     view.querySelectorAll('[data-gdel]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); m.goals = m.goals.filter(function (g) { return g.id !== b.dataset.gdel; }); saveMy(); }; });
     view.querySelectorAll('[data-wdel]').forEach(function (b) { b.onclick = function () { m.wins = m.wins.filter(function (w) { return w.id !== b.dataset.wdel; }); saveMy(); }; });
