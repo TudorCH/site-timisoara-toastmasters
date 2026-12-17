@@ -26,6 +26,22 @@ async function sendMail(msg) {
   if (!r.ok) console.error('resend:', r.status, await r.text().catch(() => ''));
   return r.ok;
 }
+// Several personal emails in one call (Resend batch, at most 100 each); true when Resend took them
+async function sendBatch(msgs) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey || !msgs.length) return false;
+  const raw = process.env.RESEND_FROM || process.env.FROM_EMAIL || 'onboarding@resend.dev';
+  const from = /</.test(raw) ? raw : `Timișoara Toastmasters <${raw.trim()}>`;
+  const fix = require('./spelling').fixDeep;
+  for (let i = 0; i < msgs.length; i += 100) {
+    const body = msgs.slice(i, i + 100).map((m) => Object.assign({ from }, m, fix({ subject: m.subject, text: m.text, html: m.html })));
+    const r = await fetch('https://api.resend.com/emails/batch', {
+      method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!r.ok) { console.error('resend batch:', r.status, await r.text().catch(() => '')); return false; }
+  }
+  return true;
+}
 
 const RO_DAYS = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
 const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
@@ -161,4 +177,4 @@ async function sendTest(kind) {
     : { ok: false, error: process.env.RESEND_API_KEY ? 'Resend a refuzat mailul (vezi logurile).' : 'RESEND_API_KEY lipsește.' };
 }
 
-module.exports = { sendMail, reminderPlan, sendReminder, sendTest, weekAhead, birthdaysIn, anniversariesIn };
+module.exports = { sendMail, sendBatch, reminderPlan, sendReminder, sendTest, weekAhead, birthdaysIn, anniversariesIn };

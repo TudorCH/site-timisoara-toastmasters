@@ -32,6 +32,11 @@
 //   GET  ?action=events                        club calendar
 //   POST ?action=event-save   { event }         officer
 //   POST ?action=event-delete { id }            officer
+//   GET  ?action=rsvp&id=                       who answered an event (see _lib/rsvp.js)
+//   POST ?action=rsvp-save  { id, st, guests }  my answer: vin / poate / nu, and the guests I bring (they wait for an officer)
+//   POST ?action=rsvp-guest { id, member, guest, st }   officer: approves ('aprobat') or refuses ('respins') a guest
+//   GET|POST ?action=rsvp-mail&t=               the one-click answer from the emails (signed link; POST confirms)
+//   GET  ?action=event-reminders                Vercel Cron, daily: event emails two days and one day before
 //   GET  ?action=board                          officers' idea board
 //   POST ?action=board-save   { board, v }      officer; v must match the stored version
 //   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words)
@@ -78,7 +83,8 @@
 const crypto = require('crypto');
 const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('./_lib/store');
 const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
-const { sendMail, reminderPlan } = require('./_lib/reminders');
+const { sendMail, sendBatch, reminderPlan } = require('./_lib/reminders');
+const RSVP = require('./_lib/rsvp');
 const SH = require('./_lib/sheet');
 const { withPlan, SEED } = require('./_lib/club-events');
 const DCP = require('./_lib/dcp');
@@ -893,6 +899,29 @@ function canSeeEvent(e, s) {
   return true;
 }
 const eventsFor = (stored, s) => withPlan(stored).filter((e) => canSeeEvent(e, s));
+// The calendar with each coming event's answers: mine and the counts
+async function eventsWithRsvp(stored, s) {
+  const list = eventsFor(stored, s), today = day();
+  const open = list.filter((e) => lastDay(e) >= today);
+  const answers = configured() ? await RSVP.readMany(open.map((e) => e.id)) : {};
+  return list.map((e) => (answers[e.id] ? Object.assign({}, e, { rsvp: RSVP.summary(answers[e.id], s, isOfficer(s)) }) : e));
+}
+async function findEvent(evId, s) {
+  const [raw] = await pipeline([['GET', k('dash:events')]]);
+  return (s ? eventsFor(parseJson(raw), s) : withPlan(parseJson(raw))).find((e) => e.id === evId) || null;
+}
+// A guest request reaches the President and the VP Membership by email
+async function guestRequestMail(e, who, guests) {
+  const { members, officers } = await roster();
+  const to = [...new Set(['pres', 'vpm'].map((p) => members.find((m) => officers[p] && nameKey(m.name) === nameKey(officers[p])))
+    .filter(Boolean).flatMap((m) => (m.emails || []).slice(0, 1)))];
+  if (!to.length) return;
+  const names = guests.map((g) => g.name).join(', ');
+  await sendMail({ to, subject: `Invitați de aprobat: ${e.title}`,
+    text: `${who} vrea să vină cu: ${names}\nEveniment: ${e.title} (${RSVP.when(e)})\n\nAprobi sau refuzi în MyToast > Calendar: https://timisoaratoastmasters.ro/mytoast#calendar`,
+    html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26"><p><b>${RSVP.hEsc(who)}</b> vrea să vină cu: <b>${RSVP.hEsc(names)}</b></p>` +
+      `<p>Eveniment: ${RSVP.hEsc(e.title)} (${RSVP.hEsc(RSVP.when(e))})</p><p><a href="https://timisoaratoastmasters.ro/mytoast#calendar" style="color:#004165">Aprobi sau refuzi în MyToast → Calendar</a></p></div>` }).catch((x) => console.error('guest mail:', x));
+}
 const lastDay = (e) => e.end || e.date;
 const BOARD_COLS = [['idei', 'Idei'], ['lucru', 'În lucru'], ['review', 'De discutat'], ['done', 'Gata']];
 function cleanBoard(b) {
@@ -1358,6 +1387,40 @@ module.exports = async function handler(req, res) {
       const r = await DCP.sync(withSeeds, (await roster()).officers);
       return res.status(200).json({ ok: true, met: r.met, toDate: r.toDate });
     }
+    // Event emails (vercel.json crons): two days before, the invited who have not answered; the day before, those coming
+    if (action === 'event-reminders' && req.method === 'GET') {
+      const cs = process.env.CRON_SECRET;
+      if (!cs || !safeEqual(String(req.headers.authorization || ''), 'Bearer ' + cs)) return res.status(401).json({ error: 'Neautorizat.' });
+      if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+      const [[raw], { members, officers }] = await Promise.all([pipeline([['GET', k('dash:events')]]), roster()]);
+      const all = await RSVP.due(withPlan(parseJson(raw)), members, officers, day());
+      // each email once, even if the cron runs twice
+      const firsts = all.length ? await pipeline(all.map((x) => ['SET', k(x.key), Date.now(), 'NX', 'EX', 10 * 86400])) : [];
+      const send = all.filter((x, i) => firsts[i] === 'OK');
+      const ok = send.length ? await sendBatch(send.map((x) => x.msg)) : true;
+      if (!ok) await pipeline(send.map((x) => ['DEL', k(x.key)]));
+      return res.status(ok ? 200 : 502).json({ ok, sent: ok ? send.length : 0, ask: send.filter((x) => x.kind === 'ask').length });
+    }
+    // The answer links in those emails: the page asks to confirm (mail scanners open links), the POST saves it
+    if (action === 'rsvp-mail') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      const t = RSVP.readToken(req.query.t, day());
+      const e = t && configured() ? await findEvent(t.e) : null;
+      if (!e) return res.status(410).send(RSVP.page('Link expirat', '<h1>Linkul nu mai e valabil</h1><p>Evenimentul a trecut sau nu mai există. Răspunsurile se dau și din MyToast.</p><a class="b" href="/mytoast#calendar">Deschide MyToast</a>'));
+      const label = RSVP.ST_LABEL[t.s];
+      if (req.method === 'GET') {
+        return res.status(200).send(RSVP.page(e.title, `<h1>${RSVP.hEsc(e.title)}</h1><p>${RSVP.hEsc(RSVP.when(e))}${e.place ? '<br>' + RSVP.hEsc(e.place) : ''}</p>` +
+          `<form method="post"><button type="submit">Confirm: ${RSVP.hEsc(label)}</button></form><a class="b g" href="/mytoast#calendar">Alt răspuns în MyToast</a>`));
+      }
+      if (req.method !== 'POST') return res.status(405).send('');
+      const { members } = await roster();
+      const m = members.find((x) => x.id === t.m);
+      if (!m) return res.status(410).send(RSVP.page('Link expirat', '<h1>Nu te mai găsim în lista clubului</h1><a class="b" href="/mytoast">Deschide MyToast</a>'));
+      const old = (await RSVP.readOne(e.id))[m.id];
+      await RSVP.write(e.id, m.id, { name: m.name, st: t.s, guests: old ? old.guests || [] : [], at: Date.now() });
+      return res.status(200).send(RSVP.page('Mulțumim', `<h1>Mulțumim, ${RSVP.hEsc(String(m.name).split(' ')[0])}!</h1><p>Răspunsul tău la „${RSVP.hEsc(e.title)}”: <b>${RSVP.hEsc(label)}</b>.</p>` +
+        `<a class="b" href="/mytoast#calendar">Vezi evenimentul în MyToast</a>`));
+    }
     if (action === 'seed' && req.method === 'GET') return await seedRoster(req, res);
     if (action === 'sheet-push' && req.method === 'POST') return configured() ? await sheetPush(req, res) : res.status(503).json({ error: 'fără bază de date' });
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
@@ -1537,7 +1600,38 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'events' && req.method === 'GET') {
       const [raw] = await pipeline([['GET', k('dash:events')]]);
-      return res.status(200).json({ events: eventsFor(parseJson(raw), s) });
+      return res.status(200).json({ events: await eventsWithRsvp(parseJson(raw), s) });
+    }
+    if (/^rsvp(-save|-guest)?$/.test(action)) {
+      const body = req.method === 'POST' ? parseBody(req) : {};
+      const e = await findEvent(str(req.method === 'POST' ? body.id : req.query.id, 20), s);
+      if (!e) return res.status(404).json({ error: 'Evenimentul nu mai există.' });
+      const off = isOfficer(s);
+      const reply = async () => { const entries = await RSVP.readOne(e.id); return { id: e.id, list: RSVP.detail(entries, s, off), rsvp: RSVP.summary(entries, s, off), open: lastDay(e) >= day() }; };
+      if (action === 'rsvp' && req.method === 'GET') return res.status(200).json(await reply());
+      if (req.method !== 'POST') return res.status(405).json({ error: 'Metodă greșită.' });
+      if (lastDay(e) < day()) return res.status(400).json({ error: 'Evenimentul a trecut.' });
+      if (action === 'rsvp-save') {
+        if (!RSVP.ST.includes(body.st)) return res.status(400).json({ error: 'Alege Vin, Sunt interesat(ă) sau Nu ajung.' });
+        if (!s.id || !s.name) return res.status(400).json({ error: 'Sesiune fără nume.' });
+        const old = (await RSVP.readOne(e.id))[s.id];
+        const guests = body.st === 'nu' ? [] : RSVP.cleanGuests(body.guests !== undefined ? body.guests : (old && old.guests) || [], old && old.guests, off, s.name);
+        await RSVP.write(e.id, s.id, { name: s.name, st: body.st, guests, at: Date.now() });
+        const before = new Set(((old && old.guests) || []).map((g) => RSVP.nameKey(g.name)));
+        const fresh = guests.filter((g) => g.st === 'cerut' && !before.has(RSVP.nameKey(g.name)));
+        if (fresh.length) await guestRequestMail(e, s.name, fresh);
+        return res.status(200).json(await reply());
+      }
+      if (action === 'rsvp-guest') {
+        if (!off) return res.status(403).json({ error: 'Invitații îi aprobă ofițerii.' });
+        if (!['aprobat', 'respins'].includes(body.st)) return res.status(400).json({ error: 'Răspuns greșit.' });
+        const entries = await RSVP.readOne(e.id), mid = str(body.member, 80), entry = entries[mid];
+        const g = entry && (entry.guests || []).find((x) => RSVP.nameKey(x.name) === RSVP.nameKey(body.guest));
+        if (!g) return res.status(404).json({ error: 'Invitatul nu mai e pe listă.' });
+        g.st = body.st; g.by = s.name;
+        await RSVP.write(e.id, mid, entry);
+        return res.status(200).json(await reply());
+      }
     }
     if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
@@ -1554,7 +1648,7 @@ module.exports = async function handler(req, res) {
         list = list.filter((x) => x.id !== gone).concat(planned ? [{ id: gone, date: planned.date, hidden: true }] : []);
       }
       await pipeline([['SET', k('dash:events'), JSON.stringify(list)]]);
-      return res.status(200).json({ events: eventsFor(list, s) });
+      return res.status(200).json({ events: await eventsWithRsvp(list, s) });
     }
 
     if (action === 'board' || action === 'board-save') {

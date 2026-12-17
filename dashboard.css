@@ -1545,3 +1545,26 @@ a.club-mt:hover { border-color: var(--gold); }
   .sa-album .sa-acts { width: 100%; justify-content: flex-end; }
   .sa-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── Answers to calendar events (Vin / Interesat / Nu ajung, guests) ── */
+.cal .ev.rs-vin { background: rgba(52, 211, 153, .2); color: var(--good-text); font-weight: 600; }
+.cal .ev.rs-poate { box-shadow: inset 2px 0 0 var(--gold-line); }
+.cal .ev.rs-nu { opacity: .55; text-decoration: line-through; }
+.cal .ev[data-pending]::after { content: ' • ' attr(data-pending) ' de aprobat'; color: var(--bad-text); font-weight: 700; }
+.rsvp { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--well); }
+.rs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rs-head b { font-size: 15px; }
+.rs-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rs-btns .btn { justify-content: center; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.rs-guests, .rs-pend, .rs-list { display: grid; gap: 8px; }
+.rs-g small { font-size: 11px; opacity: .8; }
+.rs-g.cerut { border-color: var(--gold-line); }
+.rs-g.aprobat { border-color: rgba(52, 211, 153, .45); color: var(--good-text); }
+.rs-g.respins { border-color: rgba(248, 113, 113, .45); color: var(--bad-text); }
+.rs-pend { padding: 10px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-line); }
+.rs-prow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rs-grp { display: grid; gap: 4px; font-size: 13.5px; }
+.rs-grp > b { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+.rs-names { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.rs-note { margin: 0; }
+@media (max-width: 760px) { .cal .ev[data-pending]::after { content: none; } }

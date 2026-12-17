@@ -104,7 +104,7 @@
      moving between pages doesn't wait for the server. When the fresh copy differs, the page redraws
      itself in place. After a write every entry is shown once more and refreshed right away.
      Kept in sessionStorage, so a reload is instant too; signing out or a 401 empties it. */
-  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1 };
+  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1, rsvp: 1 };
   try { AC = JSON.parse(sessionStorage.getItem(ACK) || '{}') || {}; } catch (e) { AC = {}; }
   var acSaveT = null;
   function acSave() { clearTimeout(acSaveT); acSaveT = setTimeout(function () { try { sessionStorage.setItem(ACK, JSON.stringify(AC)); } catch (e) { /* full: memory only */ } }, 300); }
@@ -1753,7 +1753,11 @@
       var d = new Date(CAL.y, CAL.m, 1 - startDow + i), ymd = ymdOf(d), items = '';
       // A special meeting on a break Wednesday (the anniversary) replaces the "break" mark
       if (d.getDay() === 3 && !(NO_MEETING.indexOf(ymd) >= 0 && specialOn(ymd))) items += NO_MEETING.indexOf(ymd) >= 0 ? '<span class="ev off">pauză</span>' : '<button class="ev meet" data-meet="' + ymd + '">Ședință 19:30</button>';
-      cache.events.filter(function (e) { return evOn(e, ymd); }).forEach(function (e) { items += '<button class="ev' + (e.end ? ' multi' : '') + (e.aud && e.aud !== 'toti' && e.aud !== 'membri' ? ' priv' : '') + '" data-ev="' + e.id + '">' + esc((e.date === ymd && e.time && !e.allDay ? e.time + ' ' : e.date !== ymd ? '↳ ' : '') + e.title) + '</button>'; });
+      cache.events.filter(function (e) { return evOn(e, ymd); }).forEach(function (e) {
+        var rs = e.rsvp || {};
+        items += '<button class="ev' + (e.end ? ' multi' : '') + (e.aud && e.aud !== 'toti' && e.aud !== 'membri' ? ' priv' : '') + (rs.me ? ' rs-' + rs.me : '') + '" data-ev="' + e.id + '"' + (rs.pending ? ' data-pending="' + rs.pending + '"' : '') + '>' +
+          (rs.me === 'vin' ? '✓ ' : '') + esc((e.date === ymd && e.time && !e.allDay ? e.time + ' ' : e.date !== ymd ? '↳ ' : '') + e.title) + '</button>';
+      });
       (bdays[ymd] || []).forEach(function (n) { items += '<span class="ev bday">🎂 ' + esc(n.split(' ')[0]) + '</span>'; });
       cells += '<div class="day' + (d.getMonth() !== CAL.m ? ' other' : '') + (ymd === today ? ' today' : '') + '"><span class="n">' + d.getDate() + '</span>' + items + '</div>';
       if (i >= 34 && d.getMonth() !== CAL.m && (i + 1) % 7 === 0) break;
@@ -1764,7 +1768,7 @@
     for (; dd.getMonth() === CAL.m; dd.setDate(dd.getDate() + 1)) {
       var y2 = ymdOf(dd);
       if (dd.getDay() === 3 && !(NO_MEETING.indexOf(y2) >= 0 && specialOn(y2))) agenda.push(NO_MEETING.indexOf(y2) >= 0 ? [y2, 'off', 'Fără ședință', 'pauză', ''] : [y2, 'meet', meetTitle(y2), '19:30 · ASIROM, etajul 8', 'data-meet="' + y2 + '"']);
-      cache.events.filter(function (e) { return e.date === y2 || (evOn(e, y2) && dd.getDate() === 1); }).forEach(function (e) { agenda.push([y2, 'ev', e.title, [e.end ? evWhen(e) : evHours(e), KIND[e.kind], e.place].filter(Boolean).join(' · '), 'data-ev="' + e.id + '"']); });
+      cache.events.filter(function (e) { return e.date === y2 || (evOn(e, y2) && dd.getDate() === 1); }).forEach(function (e) { agenda.push([y2, 'ev', e.title, [e.end ? evWhen(e) : evHours(e), KIND[e.kind], e.place, e.rsvp && e.rsvp.me ? '✓ ' + RS_LABEL[e.rsvp.me] : '', e.rsvp && e.rsvp.pending ? e.rsvp.pending + ' invitați de aprobat' : ''].filter(Boolean).join(' · '), 'data-ev="' + e.id + '"']); });
       (bdays[y2] || []).forEach(function (n) { agenda.push([y2, 'bday', '🎂 ' + n, 'Zi de naștere', '']); });
     }
     var shown = agenda.filter(function (a) { return a[0] >= today || CAL.m !== new Date().getMonth() || CAL.y !== new Date().getFullYear(); });
@@ -1818,9 +1822,59 @@
       '<p class="small"><span class="muted">Invitați:</span> <span data-no-tr>' + esc(evWho(e)) + '</span></p>' +
       (e.place ? '<p data-no-tr>' + esc(e.place) + '</p>' : '') + (e.desc ? '<p class="muted" style="white-space:pre-wrap" data-no-tr>' + esc(e.desc) + '</p>' : '') + (e.link ? '<p><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Link eveniment ↗</a></p>' : '') +
       calAddHtml({ title: e.title, date: e.date, end: e.end, time: e.allDay ? '' : e.time, endTime: e.allDay ? '' : e.endTime, minutes: 120, place: e.place, desc: [e.desc, e.link].filter(Boolean).join('\n\n') }, 'id=' + encodeURIComponent(e.id)) +
+      '<div id="ev-rsvp" class="rsvp"><p class="muted small">Se încarcă răspunsurile…</p></div>' +
       (officer() ? '<div class="row" style="justify-content:flex-end"><button class="btn btn-gold" id="ev-edit">Modifică</button></div>' : '') + '</div>', function () {
       if ($('ev-edit')) $('ev-edit').onclick = function () { editEvent(e); };
+      api('rsvp', undefined, '&id=' + encodeURIComponent(e.id)).then(function (r) { drawRsvp(e, r); }).catch(function (x) { if ($('ev-rsvp')) $('ev-rsvp').innerHTML = '<p class="err small">' + esc(x.message) + '</p>'; });
     });
+  }
+  /* Answers to an event: Vin / Sunt interesat(ă) / Nu ajung, the guests a member brings (an officer approves them)
+     and who else is coming. Reminder emails go out two days and one day before (api/_lib/rsvp.js). */
+  var RS_LABEL = { vin: 'Vin', poate: 'Sunt interesat(ă)', nu: 'Nu ajung' };
+  var RS_GROUP = { vin: 'Vin', poate: 'Interesați', nu: 'Nu ajung' };
+  var G_LABEL = { cerut: 'așteaptă aprobarea', aprobat: 'aprobat', respins: 'refuzat' };
+  function drawRsvp(e, r) {
+    var box = $('ev-rsvp'); if (!box) return;
+    var mine = r.list.filter(function (x) { return x.mine; })[0] || null, st = mine ? mine.st : '', guests = mine ? mine.guests.slice() : [];
+    var c = r.rsvp, own = function (g) { return '<span class="pill ev-person rs-g ' + g.st + '"><span data-no-tr>' + esc(g.name) + '</span><small>' + G_LABEL[g.st] + '</small>' + (r.open ? '<button type="button" data-gdel="' + esc(g.name) + '" aria-label="Scoate invitatul">×</button>' : '') + '</span>'; };
+    var groups = ['vin', 'poate', 'nu'].map(function (k) {
+      var people = r.list.filter(function (x) { return x.st === k; });
+      if (!people.length) return '';
+      return '<div class="rs-grp"><b>' + RS_GROUP[k] + ' · ' + people.length + '</b><div class="rs-names">' + people.map(function (x) {
+        var gs = (x.guests || []).filter(function (g) { return g.st === 'aprobat'; });
+        return '<span data-no-tr>' + esc(x.name) + (gs.length ? ' <small class="muted">+ ' + esc(gs.map(function (g) { return g.name; }).join(', ')) + '</small>' : '') + '</span>';
+      }).join('') + '</div></div>';
+    }).join('');
+    // officers: the guests waiting for an answer
+    var pend = officer() ? [].concat.apply([], r.list.filter(function (x) { return x.member && x.st !== 'nu'; }).map(function (x) {
+      return x.guests.filter(function (g) { return g.st === 'cerut'; }).map(function (g) { return { member: x.member, by: x.name, name: g.name }; });
+    })) : [];
+    box.innerHTML = '<div class="rs-head"><b>Vii?</b><span class="muted small">' + [c.vin + ' vin', c.poate + ' interesați', c.nu + ' nu ajung'].concat(c.guests ? [c.guests + (c.guests === 1 ? ' invitat' : ' invitați')] : []).join(' · ') + '</span></div>' +
+      (r.open ? '<div class="rs-btns" role="group" aria-label="Răspunsul tău">' + ['vin', 'poate', 'nu'].map(function (k) {
+        return '<button type="button" class="btn btn-sm ' + (st === k ? 'btn-gold' : 'btn-ghost') + '" data-rs="' + k + '" aria-pressed="' + (st === k) + '">' + RS_LABEL[k] + '</button>';
+      }).join('') + '</div>' : '<p class="muted small">Evenimentul a trecut.</p>') +
+      (r.open && (st === 'vin' || st === 'poate') ? '<div class="rs-guests"><span class="small">Vii cu cineva? <span class="muted">Un ofițer aprobă invitații.</span></span>' +
+        (guests.length ? '<div class="row" style="gap:6px;flex-wrap:wrap">' + guests.map(own).join('') + '</div>' : '') +
+        (guests.length < 5 ? '<div class="row" style="gap:8px"><input class="in in-sm grow" id="rs-gin" maxlength="60" placeholder="Numele invitatului" /><button type="button" class="btn btn-ghost btn-sm" id="rs-gadd">Adaugă</button></div>' : '') + '</div>' : '') +
+      (pend.length ? '<div class="rs-pend"><b class="small">Invitați de aprobat</b>' + pend.map(function (g) {
+        return '<div class="rs-prow"><span class="grow"><b data-no-tr>' + esc(g.name) + '</b> <small class="muted">cu ' + esc(g.by) + '</small></span>' +
+          '<button type="button" class="btn btn-gold btn-sm" data-ok="aprobat" data-m="' + esc(g.member) + '" data-g="' + esc(g.name) + '">Aprobă</button><button type="button" class="btn btn-ghost btn-sm" data-ok="respins" data-m="' + esc(g.member) + '" data-g="' + esc(g.name) + '">Refuză</button></div>';
+      }).join('') + '</div>' : '') +
+      (groups ? '<div class="rs-list">' + groups + '</div>' : '<p class="muted small">Nimeni n-a răspuns încă.</p>') +
+      (r.open ? '<p class="muted small rs-note">Primești un mail cu o zi înainte, dacă vii sau ești interesat(ă).</p>' : '');
+    var done = function (res) {
+      cache.events.forEach(function (x) { if (x.id === e.id) x.rsvp = res.rsvp; });
+      drawRsvp(e, res); if ($('cal-grid') || view.querySelector('.cal')) drawCal();
+    };
+    var save = function (nst, gl) { return api('rsvp-save', { id: e.id, st: nst, guests: gl.map(function (g) { return g.name; }) }).then(done); };
+    box.querySelectorAll('[data-rs]').forEach(function (b) { b.onclick = function () { save(b.dataset.rs, b.dataset.rs === 'nu' ? [] : guests).then(function () { toast(b.dataset.rs === 'nu' ? 'Am notat că nu ajungi.' : 'Răspuns salvat.'); }).catch(fail); }; });
+    box.querySelectorAll('[data-gdel]').forEach(function (b) { b.onclick = function () { save(st, guests.filter(function (g) { return g.name !== b.dataset.gdel; })).catch(fail); }; });
+    var add = function () {
+      var n = ($('rs-gin').value || '').trim(); if (!n) return;
+      save(st, guests.concat([{ name: n }])).then(function () { toast(officer() ? 'Invitat adăugat.' : 'Invitat adăugat. Așteaptă aprobarea unui ofițer.'); }).catch(fail);
+    };
+    if ($('rs-gadd')) { $('rs-gadd').onclick = add; $('rs-gin').onkeydown = function (x) { if (x.key === 'Enter') { x.preventDefault(); add(); } }; }
+    box.querySelectorAll('[data-ok]').forEach(function (b) { b.onclick = function () { api('rsvp-guest', { id: e.id, member: b.dataset.m, guest: b.dataset.g, st: b.dataset.ok }).then(function (res) { done(res); toast(b.dataset.ok === 'aprobat' ? 'Invitat aprobat.' : 'Invitat refuzat.'); }).catch(fail); }; });
   }
   function showMeeting(ymd) {
     var t = meetTitle(ymd);
