@@ -7,6 +7,7 @@
   'use strict';
   var NAVY = '#17466b', MAROON = '#7a1f2b', GOLD = '#d4a72c';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var CLUB = window.CLUB_CONFIG;   // the club's name, number and tagline (club.config.js, loaded by MyToast)
   var fmtSec = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   var fmtLim = function (x) { return Math.floor(x) + (x % 1 ? ':' + String(Math.round(x % 1 * 60)).padStart(2, '0') : ''); };
 
@@ -184,7 +185,7 @@
     var lim = ctx.minutes ? ctx.minutes + ' min' : '';
     var chip = function (ic, k, v) { return v ? '<span class="rp-chip">' + svg(ICON[ic], 14) + '<em>' + k + '</em><b>' + esc(v) + '</b></span>' : ''; };
     return '<header class="rp-hero"><i class="rp-orb" style="width:300px;height:300px;right:-90px;top:-150px"></i><i class="rp-orb" style="width:180px;height:180px;right:120px;bottom:-120px"></i>' +
-      '<div class="rp-brand"><span class="rp-logo"><img src="/logo.png" alt="" /></span><span><b>Timișoara Toastmasters</b><small>Club #01269633 · Where Leaders Are Made</small></span></div>' +
+      '<div class="rp-brand"><span class="rp-logo"><img src="/logo.png" alt="" /></span><span><b>' + esc(CLUB.name) + '</b><small>Club #' + esc(CLUB.number) + ' · ' + esc(CLUB.tagline) + '</small></span></div>' +
       '<div class="rp-title"><div><small>' + L.kicker + '</small><h1>' + L[role] + '</h1></div><span class="rp-ricon">' + svg(ICON[role], 38, '#fff', 1.7) + '</span></div>' +
       '<div class="rp-chips"><span class="rp-chip">' + svg(ICON.cal, 14) + '<b>' + esc(dateText(ctx.date, ctx.lang)) + '</b></span>' +
       chip('theme', L.theme, ctx.theme) + chip('user', L.by, ctx.who) + chip('clock', L.time, lim) + '</div></header>';
@@ -345,7 +346,7 @@
     var page = function (first) {
       var p = document.createElement('div'); p.className = 'rp-page' + fit; p.setAttribute('data-no-tr', ''); p.setAttribute('lang', ctx.lang);
       p.innerHTML = (first ? hero(role, ctx, L) : '<div class="rp-strip"><b>' + L[role] + '</b><span>' + esc(dateText(ctx.date, ctx.lang)) + (ctx.who ? ' · ' + esc(ctx.who) : '') + '</span></div>') +
-        '<div class="rp-body"></div><div class="rp-foot"><span><b>Timișoara Toastmasters</b> · MyToast</span><span class="rp-pn"></span></div>';
+        '<div class="rp-body"></div><div class="rp-foot"><span><b>' + esc(CLUB.name) + '</b> · MyToast</span><span class="rp-pn"></span></div>';
       host.appendChild(p); pages.push(p);
       return p.querySelector('.rp-body');
     };

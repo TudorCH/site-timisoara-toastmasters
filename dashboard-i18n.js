@@ -175,8 +175,6 @@
     "Apple, Outlook și altele": "Apple, Outlook and others",
     "Google Calendar": "Google Calendar",
     "Fără ședință": "No meeting",
-    "19:30 · ASIROM, etajul 8": "19:30 · ASIROM, 8th floor",
-    "Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara": "ASIROM Building, 8th floor, Piața Consiliul Europei nr. 1, Timișoara",
     "Evenimentul nu mai există.": "The event no longer exists.",
     // MyToast blog editor (#blog)
     "Blog": "Blog",
@@ -1000,6 +998,9 @@
     "MyToast, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.": "MyToast, role sign-up, forms, calendar and “My journey”, where they see only their own data. Only the President, VPE and VPM make certificates.",
     "Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică MyToast-ul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.": "Committee members: idea board, members, settings, agenda maker, form results. Each edits their own position's MyToast and sees the others' without editing rights. Money, guest contacts and media consents are seen only by the owner, the President and admins.",
   };
+  // The club's venue, in English (club.config.js)
+  var CC = window.CLUB_CONFIG;
+  if (CC && CC.venue.en) { D[CC.meeting.time + ' · ' + CC.venue.short] = CC.meeting.time + ' · ' + CC.venue.en.short; D[CC.venue.full] = CC.venue.en.full; }
 
   // Texts with a value inside: [pattern on the whole text, replacement]
   var P = [

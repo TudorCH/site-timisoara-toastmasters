@@ -484,7 +484,7 @@ function nextWed19Timestamp() {
   const offset = bucharestOffsetMinutes(now);
   const bucNow = new Date(now.getTime() + offset * 60000);
   const day = bucNow.getUTCDay();
-  let daysUntilWed = (3 - day + 7) % 7;
+  let daysUntilWed = (require('../club.config.js').meeting.weekday - day + 7) % 7;
   const hourNow = bucNow.getUTCHours() + bucNow.getUTCMinutes() / 60;
   if (daysUntilWed === 0 && hourNow >= 19) daysUntilWed = 7;
   const targetBucLocal = new Date(Date.UTC(

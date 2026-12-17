@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  // The club: name, venue, meeting day and time, accounts (club.config.js, loaded before this file)
+  var CLUB = window.CLUB_CONFIG, MEET = CLUB.meeting, MEET_DAY = MEET.day, MEET_DAY_UP = MEET_DAY.charAt(0).toUpperCase() + MEET_DAY.slice(1);
+  document.querySelectorAll('[data-club-name]').forEach(function (el) { el.textContent = CLUB.name; });
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var view = $('view'), MAIN = view;   // view: where a page draws (a tab's body on the Club page); MAIN: the page area
   var me = null, viewAs = '', cache = {}, realMe = null;
@@ -43,7 +46,7 @@
   var DOW3 = EN_UI ? ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] : ['dum', 'lun', 'mar', 'mie', 'joi', 'vin', 'sâm'];
   var fmtShort = function (ymd) { var d = new Date(ymd + 'T12:00:00'); return DOW3[d.getDay()].charAt(0).toUpperCase() + DOW3[d.getDay()].slice(1) + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + '.'; };
   var phone = function () { return window.matchMedia('(max-width: 900px)').matches; };
-  var todayYmd = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }); };
+  var todayYmd = function () { return new Date().toLocaleDateString('en-CA', { timeZone: CLUB.timeZone }); };
   // "Vezi ca" (admin only): a position (pres, vpe, ...) or "membru"; the server applies the same rights
   // or "m:<id>", one specific member with that person's own role
   var person = function () {
@@ -422,7 +425,7 @@
     renderNav(r.id);
     if (!$('sheet').hidden) closeSheet();
     setTitle(r.t, r.top || r.short);
-    document.title = r.t === 'MyToast' ? 'MyToast | Timișoara Toastmasters' : r.t + ' | MyToast';
+    document.title = r.t === 'MyToast' ? 'MyToast | ' + CLUB.name : r.t + ' | MyToast';
     var my = ++routeN;
     if (r.id !== 'home') ntLoad();   // Acasă loads them with its own data
     MAIN.classList.add('view-wait');
@@ -829,7 +832,7 @@
       var dcpMini = !isPres && officer() && h.dcp ? '<a class="card dcp-mini" href="#rol/pres"><span class="muted small">Progres DCP</span><b>' + h.dcp.done + '/10</b><span class="dcp-mini-bar"><i style="width:' + (h.dcp.done * 10) + '%"></i></span></a>' : '';
       var nextHtml = next ? '<div class="card next stack">' +
         '<div class="row"><span class="pill gold">Următoarea ședință</span><span class="pill">' + (next.lang === 'en' ? 'în engleză' : 'în română') + '</span>' + (next.theme ? '<span class="pill">Tema: ' + esc(next.theme) + '</span>' : '') + '</div>' +
-        '<div class="date">' + esc(fmtDate(next.date, true)) + ', 19:30</div>' +
+        '<div class="date">' + esc(fmtDate(next.date, true)) + ', ' + MEET.time + '</div>' +
         '<p class="muted">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + (next.mine.length ? ' · tu ești <b style="color:var(--text)">' + esc(next.mine.join(', ')) + '</b>' : '') + '</p>' +
         '<div class="row"><a class="btn btn-gold" href="#roluri">' + (next.open ? 'Ia un rol' : 'Vezi rolurile') + '</a>' + (officer() ? '<a class="btn btn-ghost" href="/admin/agenda">Deschide agenda</a>' : '') + '<a class="btn btn-ghost" href="#formulare">Formulare</a></div></div>' : '';
       var mineHtml = mine.length ? mine.map(function (x) { return '<div class="li"><div class="d"><b>' + new Date(x.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(x.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(x.role) + '</div>' + rvBtns(x.date, x.slot, x.role, me.name) + '</div>'; }).join('')
@@ -1905,7 +1908,7 @@
     for (var i = 0; i < 42; i++) {
       var d = new Date(CAL.y, CAL.m, 1 - startDow + i), ymd = ymdOf(d), items = '';
       // A special meeting on a break Wednesday (the anniversary) replaces the "break" mark
-      if (d.getDay() === 3 && !(NO_MEETING.indexOf(ymd) >= 0 && specialOn(ymd))) items += NO_MEETING.indexOf(ymd) >= 0 ? '<span class="ev off">pauză</span>' : '<button class="ev meet" data-meet="' + ymd + '">Ședință 19:30</button>';
+      if (d.getDay() === MEET.weekday && !(NO_MEETING.indexOf(ymd) >= 0 && specialOn(ymd))) items += NO_MEETING.indexOf(ymd) >= 0 ? '<span class="ev off">pauză</span>' : '<button class="ev meet" data-meet="' + ymd + '">Ședință ' + MEET.time + '</button>';
       cache.events.filter(function (e) { return evOn(e, ymd); }).forEach(function (e) {
         var rs = e.rsvp || {};
         items += '<button class="ev' + (e.end ? ' multi' : '') + (e.aud && e.aud !== 'toti' && e.aud !== 'membri' ? ' priv' : '') + (rs.me ? ' rs-' + rs.me : '') + '" data-ev="' + e.id + '"' + (rs.pending ? ' data-pending="' + rs.pending + '"' : '') + '>' +
@@ -1920,7 +1923,7 @@
     // [date, kind, title, details, attributes that open it]
     for (; dd.getMonth() === CAL.m; dd.setDate(dd.getDate() + 1)) {
       var y2 = ymdOf(dd);
-      if (dd.getDay() === 3 && !(NO_MEETING.indexOf(y2) >= 0 && specialOn(y2))) agenda.push(NO_MEETING.indexOf(y2) >= 0 ? [y2, 'off', 'Fără ședință', 'pauză', ''] : [y2, 'meet', meetTitle(y2), '19:30 · ASIROM, etajul 8', 'data-meet="' + y2 + '"']);
+      if (dd.getDay() === MEET.weekday && !(NO_MEETING.indexOf(y2) >= 0 && specialOn(y2))) agenda.push(NO_MEETING.indexOf(y2) >= 0 ? [y2, 'off', 'Fără ședință', 'pauză', ''] : [y2, 'meet', meetTitle(y2), MEET.time + ' · ' + CLUB.venue.short, 'data-meet="' + y2 + '"']);
       cache.events.filter(function (e) { return e.date === y2 || (evOn(e, y2) && dd.getDate() === 1); }).forEach(function (e) { agenda.push([y2, 'ev', e.title, [e.end ? evWhen(e) : evHours(e), KIND[e.kind], e.place, e.rsvp && e.rsvp.me ? '✓ ' + RS_LABEL[e.rsvp.me] : '', e.rsvp && e.rsvp.pending ? e.rsvp.pending + ' invitați de aprobat' : ''].filter(Boolean).join(' · '), 'data-ev="' + e.id + '"']); });
       (bdays[y2] || []).forEach(function (n) { agenda.push([y2, 'bday', '🎂 ' + n, 'Zi de naștere', '']); });
     }
@@ -1933,7 +1936,7 @@
     view.innerHTML = '<div class="row cal-head" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" id="c-prev" aria-label="Luna anterioară">‹</button><h2 class="grow" style="font-size:20px;text-transform:capitalize">' + MONTHS[CAL.m] + ' ' + CAL.y + '</h2><button class="btn btn-ghost btn-sm" id="c-today">Azi</button><button class="btn btn-ghost btn-sm" id="c-next" aria-label="Luna următoare">›</button>' +
       (officer() ? '<button class="btn btn-gold btn-sm" id="c-add"><span class="desk-only">Eveniment nou</span><span class="mob-only">+ Nou</span></button>' : '') + '</div>' +
       '<div class="cal">' + ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('') + cells + '</div>' +
-      agendaHtml + '<p class="muted small" style="margin-top:10px">Ședințele sunt în fiecare miercuri; ultima miercuri din lună e în engleză. Zilele de naștere apar pentru următoarele 30 de zile.</p>';
+      agendaHtml + '<p class="muted small" style="margin-top:10px">Ședințele sunt în fiecare ' + MEET_DAY + (MEET.englishLast ? '; ultima ' + MEET_DAY + ' din lună e în engleză' : '') + '. Zilele de naștere apar pentru următoarele 30 de zile.</p>';
     $('c-prev').onclick = function () { CAL.m--; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } drawCal(); };
     $('c-next').onclick = function () { CAL.m++; if (CAL.m > 11) { CAL.m = 0; CAL.y++; } drawCal(); };
     $('c-today').onclick = function () { CAL.y = new Date().getFullYear(); CAL.m = new Date().getMonth(); drawCal(); };
@@ -1942,9 +1945,9 @@
     view.querySelectorAll('[data-meet]').forEach(function (b) { b.onclick = function () { showMeeting(b.dataset.meet); }; });
   }
   var specialOn = function (ymd) { return cache.events.some(function (e) { return evOn(e, ymd) && e.kind === 'sedinta'; }); };
-  // The last Wednesday of the month is in English
-  function meetTitle(ymd) { var d = new Date(ymd + 'T12:00'); d.setDate(d.getDate() + 7); return d.getMonth() !== +ymd.slice(5, 7) - 1 ? 'Ședință în engleză' : 'Ședință'; }
-  var MEET_PLACE = 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara';
+  // The last meeting of the month is in English (when the club does so)
+  function meetTitle(ymd) { var d = new Date(ymd + 'T12:00'); d.setDate(d.getDate() + 7); return MEET.englishLast && d.getMonth() !== +ymd.slice(5, 7) - 1 ? 'Ședință în engleză' : 'Ședință'; }
+  var MEET_PLACE = CLUB.venue.full;
   /* "Adaugă în calendar": Google Calendar opens with the event filled in; the .ics file (from /api/dash, so an
      iPhone opens it straight in Calendar) goes to Apple Calendar, Outlook, Samsung and any other calendar app.
      An event without a time is an all-day event. */
@@ -2045,9 +2048,9 @@
   }
   function showMeeting(ymd) {
     var t = meetTitle(ymd);
-    modal(t + ', ' + fmtDate(ymd, true), '<div class="stack"><div class="row"><span class="pill gold">19:30 – 21:00</span><span class="pill">' + (t === 'Ședință' ? 'în română' : 'în engleză') + '</span></div>' +
+    modal(t + ', ' + fmtDate(ymd, true), '<div class="stack"><div class="row"><span class="pill gold">' + MEET.time + ' – ' + MEET.end + '</span><span class="pill">' + (t === 'Ședință' ? 'în română' : 'în engleză') + '</span></div>' +
       '<p>' + MEET_PLACE + '</p>' +
-      calAddHtml({ title: t === 'Ședință' ? 'Ședință Timișoara Toastmasters' : 'Ședință Timișoara Toastmasters (în engleză)', date: ymd, time: '19:30', minutes: 90, place: MEET_PLACE, desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri' }, 'meet=' + ymd) +
+      calAddHtml({ title: t === 'Ședință' ? 'Ședință ' + CLUB.name : 'Ședință ' + CLUB.name + ' (în engleză)', date: ymd, time: MEET.time, minutes: MEET.minutes, place: MEET_PLACE, desc: 'Ședința săptămânală a clubului. Rolurile: ' + CLUB.site + '/mytoast#roluri' }, 'meet=' + ymd) +
       '<div class="row" style="justify-content:flex-end"><a class="btn btn-gold" href="#roluri" data-close>Vezi rolurile</a></div></div>');
   }
   function editEvent(e) {
@@ -2224,7 +2227,7 @@
       ctx.fillStyle = p.accent2; ctx.fillRect(x0, 700, 220, 10);
       ctx.fillStyle = p.ink; ctx.font = '400 40px ' + sans; wrap(ctx, D.body, x0, 800, mw, 58, 'left');
       sigs(ctx, x0 + mw * 0.25, x0 + mw * 0.78, H - 210, sans, 'left');
-      ctx.fillStyle = p.ink; ctx.globalAlpha = .65; ctx.font = '500 30px ' + sans; ctx.textAlign = 'left'; ctx.fillText(D.date + '  ·  Timișoara Toastmasters', x0, H - 330); ctx.globalAlpha = 1;
+      ctx.fillStyle = p.ink; ctx.globalAlpha = .65; ctx.font = '500 30px ' + sans; ctx.textAlign = 'left'; ctx.fillText(D.date + '  ·  ' + CLUB.name, x0, H - 330); ctx.globalAlpha = 1;
       if (D.ornament !== 'none' && D.ornament !== 'lines') ornament(ctx, D.ornament, W - 230, 250, .8, p.accent2, p.accent);
       return;
     }
@@ -2237,7 +2240,7 @@
       ctx.fillStyle = p.accent; ctx.fillRect(cx - 40, 690, 80, 4);
       ctx.fillStyle = p.ink; ctx.globalAlpha = .75; ctx.font = '400 38px ' + sans; wrap(ctx, D.body, cx, 790, 1200, 56); ctx.globalAlpha = 1;
       sigs(ctx, cx - 460, cx + 460, H - 250, sans);
-      ctx.fillStyle = p.ink; ctx.globalAlpha = .5; ctx.font = '400 28px ' + sans; ctx.textAlign = 'center'; ctx.fillText(D.date + '  ·  Timișoara Toastmasters', cx, H - 140); ctx.globalAlpha = 1;
+      ctx.fillStyle = p.ink; ctx.globalAlpha = .5; ctx.font = '400 28px ' + sans; ctx.textAlign = 'center'; ctx.fillText(D.date + '  ·  ' + CLUB.name, cx, H - 140); ctx.globalAlpha = 1;
       if (D.ornament !== 'none') ornament(ctx, D.ornament, cx, 1040, .55, p.accent2, p.accent);
       return;
     }
@@ -2259,7 +2262,7 @@
     ctx.fillStyle = p.ink; ctx.globalAlpha = .85; ctx.font = '400 40px ' + (festive ? sans : serif); wrap(ctx, D.body, cx, 840, 1300, 58); ctx.globalAlpha = 1;
     if (D.ornament !== 'none') ornament(ctx, D.ornament, cx, H - 290, .9, p.accent2, p.accent);
     sigs(ctx, 520, W - 520, H - 250, festive ? sans : serif);
-    ctx.fillStyle = p.ink; ctx.globalAlpha = .6; ctx.font = '400 28px ' + sans; ctx.textAlign = 'center'; ctx.fillText(D.date + '  ·  Timișoara Toastmasters', cx, H - 140); ctx.globalAlpha = 1;
+    ctx.fillStyle = p.ink; ctx.globalAlpha = .6; ctx.font = '400 28px ' + sans; ctx.textAlign = 'center'; ctx.fillText(D.date + '  ·  ' + CLUB.name, cx, H - 140); ctx.globalAlpha = 1;
   }
   function sigs(ctx, x1, x2, y, font, align) {
     var p = D.palette;
@@ -2435,8 +2438,8 @@
       (history || '<div class="empty">Nu există încă statistici pentru ședințe.</div>') + '</section></div>';
     if ($('stat-year')) $('stat-year').onchange = function () { STAT_YEAR = this.value; drawStatistics(); };
     if ($('stat-add')) $('stat-add').onclick = function () {
-      // the latest Wednesday (meeting day), today included
-      var dd = new Date(todayYmd() + 'T12:00'); dd.setDate(dd.getDate() - ((dd.getDay() + 4) % 7));
+      // the latest meeting day, today included
+      var dd = new Date(todayYmd() + 'T12:00'); dd.setDate(dd.getDate() - ((dd.getDay() - MEET.weekday + 7) % 7));
       var date = dd.toLocaleDateString('en-CA'), existing = entries.filter(function (e) { return e.date === date; })[0];
       editStatistics(existing || { date: date });
     };
@@ -2946,7 +2949,7 @@
   /* ── Articole blog (#blog): written and published from here, saved in the site's database ── */
   // Blog admins only (Tudor and the club account). A repo article (content/blog/*.md) changed here is
   // saved over it; deleting one hides it, and it can be brought back.
-  var BLOG_CLD = 'https://res.cloudinary.com/dnxcej0q5/image/upload/';
+  var BLOG_CLD = 'https://res.cloudinary.com/' + CLUB.cloudinary + '/image/upload/';
   var blogImg = function (src, w) { return !src ? '' : /^https?:/.test(src) || src.charAt(0) === '/' ? src : BLOG_CLD + 'w_' + w + ',q_auto,f_auto/' + src; };
   var blogDirty = false;
   window.addEventListener('beforeunload', function (e) { if (blogDirty && /^#blog\//.test(location.hash)) { e.preventDefault(); e.returnValue = ''; } });
@@ -3094,7 +3097,7 @@
     if (/^https?:/.test(src) && src.indexOf('res.cloudinary.com') < 0) return src;
     var t = 'w_' + w + (h ? ',h_' + h + ',c_fill' : '') + ',q_auto,f_auto';
     if (src.indexOf('res.cloudinary.com') >= 0) return src.replace('/upload/', '/upload/' + t + '/');
-    return 'https://res.cloudinary.com/' + ((SA && SA.cloud) || 'dnxcej0q5') + '/image/upload/' + t + '/' + src;
+    return 'https://res.cloudinary.com/' + ((SA && SA.cloud) || CLUB.cloudinary) + '/image/upload/' + t + '/' + src;
   }
   // "25 Noiembrie 2026" <-> 2026-11-25 (the page shows the text as written)
   function galDateIso(txt) {
@@ -3108,7 +3111,7 @@
     return String(text || '').split(/[\n,]+/).map(function (s) {
       s = s.trim(); if (!s) return '';
       var m = /^https:\/\/res\.cloudinary\.com\/([^/]+)\/image\/upload\/(?:[^/]*[_,][^/]*\/)*(?:v\d+\/)?(.+?)(?:\.(?:jpe?g|png|webp|heic|avif|gif))?$/i.exec(s);
-      if (m && m[1] === ((SA && SA.cloud) || 'dnxcej0q5')) return m[2];
+      if (m && m[1] === ((SA && SA.cloud) || CLUB.cloudinary)) return m[2];
       return s;
     }).filter(Boolean);
   }
@@ -3256,7 +3259,7 @@
     var c = JSON.parse(JSON.stringify(SA.config)), a = c.announcement;
     // the next 26 Wednesdays; each can be marked as a break
     var weds = [], d = new Date(todayYmd() + 'T12:00:00');
-    while (d.getDay() !== 3) d.setDate(d.getDate() + 1);
+    while (d.getDay() !== MEET.weekday) d.setDate(d.getDate() + 1);
     for (var i = 0; i < 26; i++) { weds.push(ymdOf(d)); d.setDate(d.getDate() + 7); }
     var drawWeds = function () {
       var extra = c.noMeeting.filter(function (x) { return weds.indexOf(x) < 0 && x >= todayYmd(); });
@@ -3279,8 +3282,8 @@
         '<label class="lbl">Afișat până la (inclusiv, opțional)<input class="in" type="date" id="sc-until" value="' + esc(a.until) + '" /></label>' +
         '<div class="sa-prev" id="sc-prev" aria-live="polite"></div>' +
         '<div class="row"><button type="button" class="btn btn-gold" id="sc-save">Salvează anunțul</button>' + (SA.config.updated ? '<span class="muted small">Ultima salvare: ' + esc(new Date(SA.config.updated).toLocaleString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span>' : '') + '</div></div></section>' +
-      '<section class="card"><h2>Miercuri fără ședință</h2><p class="muted small sa-hint">Apasă pe o miercuri ca s-o marchezi ca pauză (vacanțe, sărbători). Se schimbă peste tot: următoarea ședință și calendarul de pe site, formularul de înscriere și MyToast.</p>' +
-        '<div class="sa-weds" id="sc-weds"></div><div class="row sa-more"><label class="lbl">Altă miercuri<input class="in in-sm" type="date" id="sc-more" /></label><button type="button" class="btn btn-gold" id="sc-save2">Salvează programul</button></div></section></div>';
+      '<section class="card"><h2>' + MEET_DAY_UP + ' fără ședință</h2><p class="muted small sa-hint">Apasă pe o ' + MEET_DAY + ' ca s-o marchezi ca pauză (vacanțe, sărbători). Se schimbă peste tot: următoarea ședință și calendarul de pe site, formularul de înscriere și MyToast.</p>' +
+        '<div class="sa-weds" id="sc-weds"></div><div class="row sa-more"><label class="lbl">Altă ' + MEET_DAY + '<input class="in in-sm" type="date" id="sc-more" /></label><button type="button" class="btn btn-gold" id="sc-save2">Salvează programul</button></div></section></div>';
     drawWeds(); preview();
     ['sc-text', 'sc-link', 'sc-ltext'].forEach(function (id) { $(id).oninput = preview; });
     $('sc-weds').onclick = function (e) {
@@ -3291,7 +3294,7 @@
     };
     $('sc-more').onchange = function () {
       var v = this.value; if (!v) return;
-      if (new Date(v + 'T12:00:00').getDay() !== 3) { toast('Alege o miercuri.', true); return; }
+      if (new Date(v + 'T12:00:00').getDay() !== MEET.weekday) { toast('Alege o ' + MEET_DAY + '.', true); return; }
       if (c.noMeeting.indexOf(v) < 0) { c.noMeeting.push(v); c.noMeeting.sort(); }
       this.value = ''; drawWeds();
     };
@@ -3682,7 +3685,7 @@
           '<td data-l="Path">' + (cur ? esc(cur.name) + (ps.length > 1 ? ' <span class="muted small">+' + (ps.length - 1) + '</span>' : '') : '<span class="muted">fără path</span>') + '</td>' +
           '<td data-l="Nivel">' + (cur ? '<span class="lvl lvl-sm">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</span> <span class="small">' + lvl + '/5</span>' : '<span class="muted">-</span>') + '</td></tr>';
       }).join('');
-      var at = WS.ctx.rosterAt ? 'Actualizat ' + esc(fmtDate(new Date(WS.ctx.rosterAt).toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }))) + '. ' : '';
+      var at = WS.ctx.rosterAt ? 'Actualizat ' + esc(fmtDate(new Date(WS.ctx.rosterAt).toLocaleDateString('en-CA', { timeZone: CLUB.timeZone }))) + '. ' : '';
       // Filters: name, path, level (done in the browser, see bindPathRoster)
       var codes = {};
       ppl.forEach(function (p) { ((p.pathways && p.pathways.paths) || []).slice(0, 1).forEach(function (x) { codes[x.code] = x.name; }); });
@@ -3909,8 +3912,8 @@
     var pos = ws ? (ws.pos || 'pres') : '';
     var mp = ws ? mandateProgress() : null;
     var prep = PREP[pos] || ['#formulare', 'Formulare roluri'];
-    var nextCard = next ? '<div class="hero-card next-card"><div class="nc-top"><div class="nc-when"><small>Ședința de miercuri</small><b>' + (function () { var d = new Date(next.date + 'T12:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; })() + '</b></div>' +
-      '<div class="nc-time" aria-label="de la 19:30 la 21:00"><b>19:30-21:00</b></div></div>' +
+    var nextCard = next ? '<div class="hero-card next-card"><div class="nc-top"><div class="nc-when"><small>Ședința de ' + MEET_DAY + '</small><b>' + (function () { var d = new Date(next.date + 'T12:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; })() + '</b></div>' +
+      '<div class="nc-time" aria-label="de la ' + MEET.time + ' la ' + MEET.end + '"><b>' + MEET.time + '-' + MEET.end + '</b></div></div>' +
       (function () {
         var rc = roleCount(next);
         var roles = rc.free ? rc.free + '/' + rc.total + ' roluri libere' : 'toate rolurile ocupate';
@@ -4216,7 +4219,7 @@
     if ($('mt-more')) $('mt-more').onclick = function () { WMORE.mtlog = 1; drawMentor(); };
     if ($('mt-hist')) $('mt-hist').onclick = function () { WMORE.mthist = 1; drawMentor(); };
     if ($('mt-ics')) $('mt-ics').onclick = function () {
-      var d = x.next.replace(/-/g, ''), ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Timisoara Toastmasters//Mentorat//RO', 'BEGIN:VEVENT', 'UID:mentor-' + d + '-' + Date.now() + '@timisoaratoastmasters', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + d, 'SUMMARY:Întâlnire de mentorat cu ' + x.name, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var d = x.next.replace(/-/g, ''), ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + CLUB.nameAscii + '//Mentorat//RO', 'BEGIN:VEVENT', 'UID:mentor-' + d + '-' + Date.now() + '@' + CLUB.domain, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + d, 'SUMMARY:Întâlnire de mentorat cu ' + x.name, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'mentorat-' + x.next + '.ics'; document.body.appendChild(a); a.click(); a.remove();
     };
     $('mt-note').onclick = function () {
