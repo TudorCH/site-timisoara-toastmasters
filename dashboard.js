@@ -906,6 +906,25 @@
     level.addEventListener('change', function () { updateProjectSuggestions(form); });
     updateProjectSuggestions(form);
   }
+  // An admin, the VPE or the speaker's mentor corrects a speech's details. sp: { date, title, path, level, project, id? }
+  function canEditSpeeches() { return reviewer() || !!(viewAs && realMe && realMe.role === 'admin'); }
+  function editSpeech(sp, speaker, done) {
+    modal('Editează discursul, ' + fmtDate(sp.date), '<form class="stack" id="se-f"><label class="lbl">Titlul<input class="in" name="title" maxlength="140" value="' + esc(sp.title || '') + '" /></label>' +
+      '<div class="grid g2"><label class="lbl">Path<select class="in" name="path"><option value="">alege</option>' + PATHS.map(function (p) { return '<option' + (p === sp.path ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label>' +
+      '<label class="lbl">Nivel<select class="in" name="level">' + [1, 2, 3, 4, 5].map(function (i) { return '<option' + (i === (+sp.level || 1) ? ' selected' : '') + '>' + i + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="lbl">Proiect / lecție<input class="in" name="project" list="speech-projects" maxlength="120" value="' + esc(sp.project || '') + '" placeholder="alege din sugestii sau scrie" /><datalist id="speech-projects"></datalist></label>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
+      var form = el.querySelector('#se-f');
+      wireProjectSuggestions(form);
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var f = new FormData(form), btn = form.querySelector('.btn-gold'), b = { date: sp.date, speaker: speaker, id: sp.id || '' };
+        ['title', 'path', 'level', 'project'].forEach(function (key) { b[key] = f.get(key); });
+        btn.disabled = true;
+        api('speech-edit', b).then(function (r) { closeModal(); toast('Discursul a fost actualizat.'); done(r); }).catch(function (er) { btn.disabled = false; fail(er); });
+      };
+    });
+  }
   function fillPath(form, name) {
     (SPK ? Promise.resolve(SPK) : api('speaker-paths').then(function (r) { SPK = r.paths || {}; return SPK; }, function () { return {}; })).then(function (m) {
       var x = name && m[pathKey(name)], ps = form.querySelector('[name="path"]'), lv = form.querySelector('[name="level"]');
@@ -4088,7 +4107,7 @@
       '<section class="card ws-sec"><h2>Discursuri și roluri</h2><div class="list">' + (x.upcoming.map(function (u) { return '<div class="li"><div class="d"><b>' + (+u.date.slice(8)) + '</b><small>' + MONTHS[+u.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[u.role] || u.role) + (u.title ? '<div class="muted small">„' + esc(u.title) + '”</div>' : '') + '</div><span class="pill gold">urmează</span>' + rvBtns(u.date, slotOf(u.date, x.name, u.role, u.n), ROLE_LABEL[u.role] || u.role, x.name) + '</div>'; }).join('') +
         (reviewer() ? (cache.meetings || []).reduce(function (out, m) { m.slots.forEach(function (sl) { if (sl.pending && sl.pending.name && nk(sl.pending.name) === nk(x.name)) out.push('<div class="li"><div class="d"><b>' + (+m.date.slice(8)) + '</b><small>' + MONTHS[+m.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(sl.label) + (sl.pending.title ? '<div class="muted small">„' + esc(sl.pending.title) + '”</div>' : '') + '</div>' + '<span class="pill wait">în așteptare</span>' + rvBtns(m.date, sl.slot, sl.label, '', sl.pending.name) + '</div>'); }); return out; }, []).join('') : '') +
         x.speeches.filter(function (v) { return v.status === 'declarat'; }).map(function (v) { return '<div class="li"><div class="d"><b>' + (+v.date.slice(8)) + '</b><small>' + MONTHS[+v.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">„' + esc(v.title || 'fără titlu') + '”<div class="muted small">' + esc([v.path, v.project].filter(Boolean).join(' · ')) + '</div></div>' + pillOf('declarat') + (reviewer() ? '<button class="btn btn-gold btn-xs" data-rsp="' + esc(v.id) + '|1">Confirmă</button><button class="btn btn-ghost btn-xs ico-btn" data-rsp="' + esc(v.id) + '|0" aria-label="Șterge discursul" title="Șterge">✕</button>' : '') + '</div>'; }).join('') +
-        x.history.slice(0, WMORE.mthist ? 30 : 6).map(function (h) { return '<div class="li"><div class="d"><b>' + (+h.date.slice(8)) + '</b><small>' + MONTHS[+h.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[h.role] || h.role) + (h.title ? '<div class="muted small">„' + esc(h.title) + '”</div>' : '') + '</div></div>'; }).join('') || '<div class="empty">Niciun rol încă. Un rol de funcție e un început bun.</div>') +
+        x.history.slice(0, WMORE.mthist ? 30 : 6).map(function (h, i) { return '<div class="li"><div class="d"><b>' + (+h.date.slice(8)) + '</b><small>' + MONTHS[+h.date.slice(5, 7) - 1].slice(0, 3) + '</small></div><div class="grow">' + esc(ROLE_LABEL[h.role] || h.role) + (h.title ? '<div class="muted small">„' + esc(h.title) + '”</div>' : '') + (h.role === 'speaker' && (h.path || h.project) ? '<div class="muted small">' + esc([h.path ? h.path + (h.level ? ' L' + h.level : '') : '', h.project].filter(Boolean).join(' · ')) + '</div>' : '') + '</div>' + (h.role === 'speaker' ? '<button class="btn btn-ghost btn-xs ico-btn" data-mtsp="' + i + '" aria-label="Editează discursul" title="Editează">✎</button>' : '') + '</div>'; }).join('') || '<div class="empty">Niciun rol încă. Un rol de funcție e un început bun.</div>') +
         (x.history.length > 6 && !WMORE.mthist ? '<button class="btn btn-ghost btn-xs" id="mt-hist">Tot istoricul (' + x.history.length + ')</button>' : '') + '</div></section>' +
       '</div>';
     if ($('mt-pw')) pwWire($('mt-pw'), 'mentor', function (reload) { if (!reload) return drawMentor(); delete AC['mentor|' + viewAs]; return api('mentor').then(function (r) { MT = r; drawMentor(); }); });
@@ -4096,6 +4115,7 @@
     view.querySelectorAll('[data-step]').forEach(function (c) {
       c.onchange = function () { var plan = Object.assign({}, x.plan); if (c.checked) plan[c.dataset.step] = today; else delete plan[c.dataset.step]; mentorSave({ plan: plan }, c.checked ? 'Bifat.' : ''); };
     });
+    view.querySelectorAll('[data-mtsp]').forEach(function (b) { b.onclick = function () { editSpeech(x.history[+b.dataset.mtsp], x.name, function () { delete AC['mentor|' + viewAs]; return api('mentor').then(function (r) { MT = r; drawMentor(); }); }); }; });
     view.querySelectorAll('[data-ndel]').forEach(function (b) { b.onclick = function () { if (confirm('Ștergi notița?')) mentorSave({ delNote: b.dataset.ndel }, 'Ștearsă.'); }; });
     $('mt-save').onclick = function () { mentorSave({ next: $('mt-next').value, focus: $('mt-focus').value }, 'Salvat.'); };
     if ($('mt-more')) $('mt-more').onclick = function () { WMORE.mtlog = 1; drawMentor(); };
@@ -4249,7 +4269,7 @@
       }).join('') : '<div class="empty">Ce vrei să reușești în club? De exemplu: „Ice Breaker până în martie”.</div>') + '</div></section>';
     var sec_speeches =
       '<section class="card ws-sec my-o3"><h2>Discursurile mele <button class="btn btn-ghost btn-xs" id="my-sp">+ Discurs</button></h2><p class="muted small" style="margin:-4px 0 8px">Cele din agendele clubului sunt deja confirmate. Un discurs care lipsește îl declari aici, iar VPE îl confirmă.</p><div class="list">' + (SP.all.length ? SP.all.map(function (s) {
-        return '<div class="li"><div class="grow">„' + esc(s.title || (s.fromHistory ? 'Discurs' : 'fără titlu')) + '”<div class="muted small">' + esc(fmtDate(s.date)) + (s.path ? ' · ' + esc(s.path) + (s.level ? ' L' + s.level : '') : '') + (s.project ? ' · ' + esc(s.project) : '') + '</div></div>' + pillOf(s.status) + (s.status === 'declarat' ? '<button class="btn btn-ghost btn-xs" data-spdel="' + s.id + '" aria-label="Șterge">×</button>' : '') + '</div>';
+        return '<div class="li"><div class="grow">„' + esc(s.title || (s.fromHistory ? 'Discurs' : 'fără titlu')) + '”<div class="muted small">' + esc(fmtDate(s.date)) + (s.path ? ' · ' + esc(s.path) + (s.level ? ' L' + s.level : '') : '') + (s.project ? ' · ' + esc(s.project) : '') + '</div></div>' + pillOf(s.status) + (canEditSpeeches() ? '<button class="btn btn-ghost btn-xs ico-btn" data-spedit="' + SP.all.indexOf(s) + '" aria-label="Editează discursul" title="Editează">✎</button>' : '') + (s.status === 'declarat' ? '<button class="btn btn-ghost btn-xs" data-spdel="' + s.id + '" aria-label="Șterge">×</button>' : '') + '</div>';
       }).join('') : '<div class="empty">Niciun discurs încă.</div>') + '</div></section>';
     var sec_dues =
       '<section class="card ws-sec my-o4"><h2>Cotizația mea</h2>' + duesHtml + '</section>';
@@ -4284,6 +4304,7 @@
     view.querySelectorAll('[data-goal]').forEach(function (c) { c.onchange = function () { m.goals.forEach(function (g) { if (g.id === c.dataset.goal) g.done = c.checked ? today : ''; }); saveMy(c.checked ? 'Bravo!' : ''); }; });
     view.querySelectorAll('[data-gdel]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); m.goals = m.goals.filter(function (g) { return g.id !== b.dataset.gdel; }); saveMy(); }; });
     view.querySelectorAll('[data-wdel]').forEach(function (b) { b.onclick = function () { m.wins = m.wins.filter(function (w) { return w.id !== b.dataset.wdel; }); saveMy(); }; });
+    view.querySelectorAll('[data-spedit]').forEach(function (b) { b.onclick = function () { editSpeech(SP.all[+b.dataset.spedit], me.name, function (r) { delete AC['my|' + viewAs]; if (r && r.me) PM = r; drawMy(); }); }; });
     view.querySelectorAll('[data-spdel]').forEach(function (b) { b.onclick = function () { if (!confirm('Ștergi discursul?')) return; api('speech-delete', { id: b.dataset.spdel }).then(function (r) { PM = r; drawMy(); }).catch(fail); }; });
     if ($('my-jall')) $('my-jall').onclick = function () { WMORE.journey = 1; drawMy(); };
     $('my-goal').onclick = function () {

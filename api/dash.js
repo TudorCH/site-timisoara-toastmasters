@@ -62,6 +62,8 @@
 //   GET  ?action=photo&n=SLUG[&v=VERSION]       a member's own photo (signed-in members only; cached, the version busts it)
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
+//   POST ?action=speech-edit { date, speaker?, id?, title, path, level, project }   an admin, the VPE or the speaker's
+//                                                mentor corrects a speech's details (any speech, confirmed or from the history)
 //   GET  ?action=members                        officer: the club list with profiles and role counts (emails only for VPM/admins)
 //   POST ?action=member-import { members }       officer: merges a club-sheet import into the member list
 //   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
@@ -1165,7 +1167,7 @@ async function myView(s) {
   const nk = nameKey(s.name);
   const { members, officers } = await roster();
   const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nk) || null;
-  const [rawMy, rawSp, rawPw] = await pipeline([['GET', myKey(s)], ['HGETALL', k('dash:speeches')], ['HGETALL', pwKeyOf(member, s.name)]]);
+  const [[rawMy, rawSp, rawPw], edits] = await Promise.all([pipeline([['GET', myKey(s)], ['HGETALL', k('dash:speeches')], ['HGETALL', pwKeyOf(member, s.name)]]), speechEdits()]);
   const speeches = [], allSp = [];
   for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) allSp.push(v); if (v && v.nk === nk) speeches.push(v); }
   speeches.sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -1177,13 +1179,16 @@ async function myView(s) {
   let history = [], upcoming = [], pathways = null;
   try {
     const M = require('./members');
-    if (member) { const r = M.rolesFor(member, await M.allMeetings()); history = r.history.slice(0, 60); upcoming = r.upcoming; }
+    if (member) { const r = M.rolesFor(member, await M.allMeetings()); history = editedHistory(r.history.slice(0, 60), nk, edits); upcoming = r.upcoming; }
     const ov = await M.clubOverview();
     const me = ov.members.find((x) => nameKey(x.name) === nk);
     pathways = me ? me.pathways : null;
   } catch (e) { console.error('dash my history:', e); }
   let pw = null;
-  try { pw = PWP.build({ name: s.name, items: PWP.itemsOf(rawPw), agendas: await require('./members').allAgendas(), speeches: allSp, exp: pathways, today: day() }); } catch (e) { console.error('dash my pathways:', e); }
+  try {
+    const agendas = await require('./members').allAgendas();
+    pw = PWP.build({ name: s.name, items: PWP.itemsOf(rawPw), agendas: editedAgendas(agendas, edits), speeches: allSp.concat(plannerSpeeches(agendas, edits)), exp: pathways, today: day() });
+  } catch (e) { console.error('dash my pathways:', e); }
   return {
     me: { name: s.name, customerId: (member && member.customerId) || '', since: member ? member.memberSince || '' : '', paidUntil: member ? member.paidUntil || '' : '', mentor: member ? member.mentor || '' : '', officer: posOf(s, officers) },
     my: cleanMy(parseJson(rawMy)), speeches, dues, mentoring, history, upcoming, pathways, paths: ROLES.PATHS, pw,
@@ -1225,6 +1230,38 @@ async function pwRequestMail(name, member, q) {
     html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26"><p><b>${RSVP.hEsc(name)}</b> a marcat ca terminat: <b>${RSVP.hEsc(q.project)}</b> (${RSVP.hEsc(lvl)})${q.date ? ', ' + RSVP.hEsc(q.date) : ''}.</p>` +
       (q.note ? `<p style="color:#4a5866">${RSVP.hEsc(q.note)}</p>` : '') + `<p><a href="https://timisoaratoastmasters.ro/mytoast#parcurs" style="color:#004165">Aprobi sau refuzi în MyToast</a></p></div>` }).catch((x) => console.error('pw mail:', x));
 }
+// Corrections to the details of a speech from the saved agendas or the planner history, made by an admin, the VPE or
+// the speaker's mentor: dash:spedit = { "<date>|<nameKey of the speaker>": { title, path, level, project, by, at } }.
+// The agendas stay as they were saved (the agenda maker, printed agendas and statistics read them); the corrections
+// are laid over the member's history and over what Pathways counts.
+async function speechEdits() {
+  const [h] = await pipeline([['HGETALL', k('dash:spedit')]]);
+  const out = {};
+  for (let i = 0; Array.isArray(h) && i < h.length; i += 2) { const v = parseJson(h[i + 1]); if (v) out[h[i]] = v; }
+  return out;
+}
+const speechFields = (b) => ({ title: str(b.title, 140), path: ROLES.PATHS.includes(b.path) ? b.path : '', level: Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project: str(b.project, 120) });
+function editedHistory(history, nk, edits) {
+  return history.map((h) => {
+    const e = h.role === 'speaker' && edits[h.date + '|' + nk];
+    return e ? Object.assign({}, h, { title: e.title, path: e.path, level: e.level, project: e.project, free: h.free && !e.path, edited: true }) : h;
+  });
+}
+// For Pathways: the agendas with the corrections in, plus the corrected planner speeches (no agenda that day) as
+// confirmed speeches
+function editedAgendas(agendas, edits) {
+  return agendas.map((a) => (a && Array.isArray(a.speeches) ? Object.assign({}, a, { speeches: a.speeches.map((sp) => {
+    const e = sp && sp.speaker && edits[a.date + '|' + nameKey(sp.speaker)];
+    return e ? Object.assign({}, sp, { title: e.title, path: e.path, level: e.level, project: e.project, free: sp.free && !e.path }) : sp;
+  }) }) : a));
+}
+function plannerSpeeches(agendas, edits) {
+  const dates = new Set(agendas.map((a) => a && a.date));
+  return Object.keys(edits).filter((key) => !dates.has(key.split('|')[0])).map((key) => {
+    const e = edits[key], [date, nk] = key.split('|');
+    return { nk, date, title: e.title, path: e.path, level: e.level, project: e.project, status: 'confirmat' };
+  });
+}
 function cleanSpeech(b, s) {
   return { date: isDate(b.date) ? b.date : day(), title: str(b.title, 140), path: ROLES.PATHS.includes(b.path) ? b.path : '', level: Math.min(5, Math.max(1, parseInt(b.level, 10) || 1)), project: str(b.project, 120), name: s.name, nk: nameKey(s.name) };
 }
@@ -1265,11 +1302,13 @@ async function mentorView(s) {
   const links = await readLinks();
   if (!list.length) return { mentees: [], plan: MENTOR_PLAN, links };
   const M = require('./members');
-  const [all, ov, agendas, [rawLog, rawSp, ...rest]] = await Promise.all([
+  const [all, ov, rawAgendas, [rawLog, rawSp, ...rest], edits] = await Promise.all([
     M.allMeetings().catch(() => []), M.clubOverview().catch(() => ({ members: [] })), M.allAgendas().catch(() => []),
     pipeline([['GET', mentorKey(s)], ['HGETALL', k('dash:speeches')]].concat(list.map((x) => ['GET', myKeyOf(x.member, x.name)]), list.map((x) => ['HGETALL', pwKeyOf(x.member, x.name)]))),
+    speechEdits(),
   ]);
   const rawMy = rest.slice(0, list.length), rawPw = rest.slice(list.length);
+  const agendas = editedAgendas(rawAgendas, edits);
   const log = parseJson(rawLog) || {};
   const sp = [];
   for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) sp.push(v); }
@@ -1285,8 +1324,8 @@ async function mentorView(s) {
         name: x.name, status: x.status, vpeGoals: x.goals,
         since: x.member ? x.member.memberSince || '' : '',
         pathways: o ? o.pathways : null, path: my.path, level: my.level,
-        ref: pwRef(x.member, x.name), pw: PWP.build({ name: x.name, items: PWP.itemsOf(rawPw[i]), agendas, speeches: sp, exp: o ? o.pathways : null, today: day() }),
-        history: r.history.slice(0, 30), upcoming: r.upcoming,
+        ref: pwRef(x.member, x.name), pw: PWP.build({ name: x.name, items: PWP.itemsOf(rawPw[i]), agendas, speeches: sp.concat(plannerSpeeches(rawAgendas, edits)), exp: o ? o.pathways : null, today: day() }),
+        history: editedHistory(r.history.slice(0, 30), key, edits), upcoming: r.upcoming,
         speeches: sp.filter((v) => v.nk === key).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20),
         goals: my.goals,
         notes: Array.isArray(mine.notes) ? mine.notes : [], next: mine.next || '', focus: mine.focus || '', plan: mine.plan || {},
@@ -1888,6 +1927,27 @@ module.exports = async function handler(req, res) {
       if (action === 'speech-delete') await pipeline([['HDEL', k('dash:speeches'), sid]]);
       else await pipeline([['HSET', k('dash:speeches'), sid, JSON.stringify(Object.assign(cleanSpeech(b, s), { id: sid, status: 'declarat', at: Date.now() }))]]);
       return res.status(200).json(await myView(s));
+    }
+    // Any speech's details (title, path, level, project): an admin (also while viewing MyToast as a member, on that
+    // member's page), the VPE, or the speaker's mentor. A declared or confirmed speech is changed in place, keeping its
+    // speaker and status; a speech from the agendas or the planner gets a correction in dash:spedit.
+    if (action === 'speech-edit' && req.method === 'POST') {
+      const b = parseBody(req);
+      const { members, officers } = await roster();
+      const speaker = str(b.speaker, 80) || s.name, sk = nameKey(speaker);
+      if (!isDate(b.date) || !sk) return res.status(400).json({ error: 'Lipsesc data sau vorbitorul.' });
+      const can = s.role === 'admin' || !!s.real || posOf(s, officers) === 'vpe' || (await menteesOf(s, members, officers)).some((x) => nameKey(x.name) === sk);
+      if (!can) return res.status(403).json({ error: 'Doar un admin, VPE sau mentorul vorbitorului modifică discursul.' });
+      const by = s.real || s.name;
+      if (/^[a-f0-9]{12}$/.test(b.id || '')) {
+        const [raw] = await pipeline([['HGET', k('dash:speeches'), b.id]]);
+        const prev = parseJson(raw);
+        if (!prev || prev.nk !== sk) return res.status(404).json({ error: 'Discursul nu mai există.' });
+        await pipeline([['HSET', k('dash:speeches'), b.id, JSON.stringify(Object.assign(prev, speechFields(b), { editedBy: by, editedAt: Date.now() }))]]);
+      } else {
+        await pipeline([['HSET', k('dash:spedit'), b.date + '|' + sk, JSON.stringify(Object.assign(speechFields(b), { by, at: Date.now() }))]]);
+      }
+      return res.status(200).json(sk === nameKey(s.name) ? await myView(s) : { ok: true });
     }
     if (action === 'speech-confirm' && req.method === 'POST') {
       const { officers } = await roster();
