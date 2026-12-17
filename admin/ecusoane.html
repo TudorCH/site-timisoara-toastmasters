@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Ecusoane | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/club.config.js"></script>
   <script src="/admin/admin-ui.js"></script>
   <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -119,7 +120,7 @@
 
 <header>
   <div class="wrap">
-    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Ecusoane</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b data-club-name>Timișoara Toastmasters</b><span>Ecusoane</span></span></a>
     <span class="spacer"></span>
     <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
@@ -296,7 +297,7 @@
     var first = parts.shift() || '', rest = parts.join(' '), white = it.style === 'white';
     return '<div class="badge ' + (white ? 'white' : 'gold') + '" data-b="' + i + '">' +
       '<div class="wm-clip"><img class="wm" src="' + GLOBE + '" alt="" /></div><img class="frame" src="' + frameSvg(sz, white) + '" alt="" />' +
-      '<div class="club">Timișoara Toastmasters</div>' +
+      '<div class="club">' + esc(CLUB_CONFIG.name) + '</div>' +
       '<img class="logo" src="/logo.webp" alt="Toastmasters International" />' +
       '<div class="nm"><span>' + esc(first || ' ') + '</span>' + (rest ? '<span>' + esc(rest) + '</span>' : '') + '</div>' +
       '<div class="pill"><span>' + esc(roleText(it) || ' ') + '</span></div>' +
@@ -337,7 +338,7 @@
   // ── Output ──
   $('print').addEventListener('click', function () {
     if (!state.items.length) { status('Lista e goală.'); return; }
-    var t = document.title; document.title = 'Ecusoane Timișoara Toastmasters'; window.print(); document.title = t;
+    var t = document.title; document.title = 'Ecusoane ' + CLUB_CONFIG.name; window.print(); document.title = t;
   });
   // Descarcă: toate foile A4 (PDF cu o pagină pe foaie, sau câte o imagine pe foaie)
   var pagePngs = {};

@@ -10,8 +10,9 @@ window.TM_CLUB = {
     'Robert Cernea', 'Șerban Blidariu', 'Sergiu Foca', 'Sergiu Spătar', 'Sorin Săliștean', 'Tudor Chiu', 'Valentin Deleanu'
   ],
   club: {
-    officers: { pres: 'Robert Cernea', vpe: 'Olga Lancea', vpm: 'Ionuț Cornean', vppr: 'Lavinia Borza', treas: 'Mihaela Cristina', saa: 'Sergiu Spătar', sec: 'Tudor Chiu', ipp: 'Adriana Stamatin' },
-    venue: 'Clădirea ASIROM, etajul 8', address: 'Piața Consiliul Europei nr. 1, Timișoara', qr: 'https://timisoaratoastmasters.ro/links'
+    // the board, the venue and the QR link of club.config.js (loaded before this file)
+    officers: Object.assign({}, window.CLUB_CONFIG.officers),
+    venue: window.CLUB_CONFIG.venue.place, address: window.CLUB_CONFIG.venue.address, qr: window.CLUB_CONFIG.site + '/links'
   },
   // Board order (used for the agenda's officers list and the board badges)
   officerKeys: ['pres', 'vpe', 'vpm', 'vppr', 'treas', 'saa', 'sec', 'ipp'],

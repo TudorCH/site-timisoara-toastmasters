@@ -13,3 +13,12 @@
     if (e.key === 'tm-skin') d.setAttribute('data-skin', e.newValue === 'classic' ? 'classic' : 'glass');
   });
 })();
+// The club's name (club.config.js, loaded just before this file) on the page's brand and in its title
+(function () {
+  var C = window.CLUB_CONFIG;
+  if (!C) return;
+  if (/ \| /.test(document.title)) document.title = document.title.replace(/ \| .*$/, ' | ' + C.name);
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-club-name]').forEach(function (el) { el.textContent = C.name; });
+  });
+})();

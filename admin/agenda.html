@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Agende | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/club.config.js"></script>
   <script src="/admin/admin-ui.js"></script>
   <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -280,7 +281,7 @@
 
 <header>
   <div class="wrap">
-    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Agende ședințe</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b data-club-name>Timișoara Toastmasters</b><span>Agende ședințe</span></span></a>
     <span class="spacer"></span>
     <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
@@ -501,7 +502,7 @@
   var L = {
     ro: {
       title: 'Întâlnire de vorbit în public', months: ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'],
-      officers: 'Ofițeri', weekly: 'Întâlnire săptămânală', wed: 'Miercuri', location: 'Locație', missionH: 'Misiunea clubului', social: 'Rețele Social Media',
+      officers: 'Ofițeri', weekly: 'Întâlnire săptămânală', wed: ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'][CLUB_CONFIG.meeting.weekday], location: 'Locație', missionH: 'Misiunea clubului', social: 'Rețele Social Media',
       mission: 'este de a oferi un mediu de învățare pozitiv și de suport reciproc prin intermediul căruia fiecare membru are oportunitatea să-și dezvolte abilitățile de comunicare și de conducere, toate acestea ducând la creșterea încrederii în sine și la dezvoltarea sa personală.',
       roles: { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Fost Președinte' },
       open: 'Președintele deschide ședința', altOpen: 'Deschiderea ședinței', intro: 'Toastmaster-ul face remarci introductive', speakers: 'Toastmaster-ul prezintă vorbitorii',
@@ -513,7 +514,7 @@
     },
     en: {
       title: 'Public Speaking Meeting', months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-      officers: 'Officers', weekly: 'Weekly meeting', wed: 'Wednesday', location: 'Location', missionH: 'Club mission', social: 'Social media',
+      officers: 'Officers', weekly: 'Weekly meeting', wed: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][CLUB_CONFIG.meeting.weekday], location: 'Location', missionH: 'Club mission', social: 'Social media',
       mission: 'provides a supportive and positive learning experience in which members are empowered to develop communication and leadership skills, resulting in greater self-confidence and personal growth.',
       roles: { pres: 'President', vpe: 'VP Education', vpm: 'VP Membership', vppr: 'VP Public Relations', treas: 'Treasurer', saa: 'Sergeant at Arms', sec: 'Secretary', ipp: 'Immediate Past President' },
       open: 'The President opens the meeting', altOpen: 'Meeting opening', intro: 'The Toastmaster makes opening remarks', speakers: 'The Toastmaster introduces the speakers',
@@ -568,16 +569,18 @@
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var iso = function (d) { return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
   var parseIso = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; };
-  function todayIso() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' }); }
+  function todayIso() { return new Date().toLocaleDateString('en-CA', { timeZone: CLUB_CONFIG.timeZone }); }
+  // The club's meeting day (club.config.js); the last one of the month is in English when the club does so
+  var MEET = CLUB_CONFIG.meeting;
   function nextWednesday(fromIso, strictlyAfter) {
     var d = parseIso(fromIso) || parseIso(todayIso());
-    var add = (3 - d.getUTCDay() + 7) % 7;
+    var add = (MEET.weekday - d.getUTCDay() + 7) % 7;
     if (strictlyAfter && add === 0) add = 7;
     d.setUTCDate(d.getUTCDate() + add);
     return iso(d);
   }
   function isLastWednesday(s) {
-    var d = parseIso(s); if (!d || d.getUTCDay() !== 3) return false;
+    var d = parseIso(s); if (!MEET.englishLast || !d || d.getUTCDay() !== MEET.weekday) return false;
     var n = new Date(d.getTime() + 7 * 864e5); return n.getUTCMonth() !== d.getUTCMonth();
   }
   function dateLabel(s, lang) {
@@ -607,7 +610,7 @@
   function newAgenda(date) {
     var club = clubDefaults();
     return {
-      v: 1, date: date, lang: isLastWednesday(date) ? 'en' : 'ro', title: '', theme: '', word: wordFor(date), start: '19:30',
+      v: 1, date: date, lang: isLastWednesday(date) ? 'en' : 'ro', title: '', theme: '', word: wordFor(date), start: MEET.time,
       roles: { president: presidentFor(date, club), altOpener: false, opener: '', tme: '', ttm: '', ge: '', ah: '', gram: '', timer: '' },
       book: { on: false, title: '', presenter: '' },
       speeches: [blankSpeech(), blankSpeech()],
@@ -720,7 +723,7 @@
     }).join('') + '</div>';
     side += '<div>' + icon('cal') + '<h4>' + l.weekly + '</h4><div>' + l.wed + ', ' + fmt(toMin(a.start)) + ' - ' + fmt(T.end) + '</div></div>';
     side += '<div>' + icon('pin') + '<h4>' + l.location + '</h4><div>' + esc(c.venue) + '</div><div>' + esc(c.address) + '</div></div>';
-    side += '<div>' + icon('target') + '<h4>' + l.missionH + '</h4><div class="mission"><b>Timișoara Toastmasters</b> ' + l.mission + '</div></div>';
+    side += '<div>' + icon('target') + '<h4>' + l.missionH + '</h4><div class="mission"><b>' + esc(CLUB_CONFIG.name) + '</b> ' + l.mission + '</div></div>';
     if (c.qr) side += '<div class="qr"><h4>' + l.social + '</h4>' + qrImg(c.qr) + '</div>';
 
     var rows = '';
@@ -764,7 +767,7 @@
 
     $('sheet').innerHTML =
       '<div class="sh-head">' + HEAD_DECO + '<div class="hc"><img src="/logo.webp" alt="Toastmasters International" /></div>' +
-      '<div class="hl"><span>Timișoara Toastmasters</span><small><span>Club #01269633</span><i>•</i><span>Where Leaders Are Made</span></small></div></div>' +
+      '<div class="hl"><span>' + esc(CLUB_CONFIG.name) + '</span><small><span>Club #' + esc(CLUB_CONFIG.number) + '</span><i>•</i><span>' + esc(CLUB_CONFIG.tagline) + '</span></small></div></div>' +
       '<div class="sh-date"></div>' +
       '<div class="sh-body"><div class="sh-side">' + side + '</div><div class="sh-main">' +
       '<div class="sh-title"><div class="ti">' + esc(a.title || l.title) + '</div><div class="dt">' + esc(dateLabel(a.date, a.lang)) + '</div>' +
@@ -925,7 +928,7 @@
     }, function (e) { setStatus(e.message, 'err'); });
   }
   function langHint() {
-    $('lang-hint').textContent = isLastWednesday(state.date) ? 'Ultima miercuri din lună: ședința e în engleză.' : '';
+    $('lang-hint').textContent = isLastWednesday(state.date) ? 'Ultima ' + MEET.day + ' din lună: ședința e în engleză.' : '';
   }
   function renderSpeeches() {
     var box = $('speeches'), n = state.speeches.length;

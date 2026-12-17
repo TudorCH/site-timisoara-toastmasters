@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Membri | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/club.config.js"></script>
   <script src="/admin/admin-ui.js"></script>
   <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,7 +73,7 @@
 <body>
 <header>
   <div class="wrap">
-    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Membri</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b data-club-name>Timișoara Toastmasters</b><span>Membri</span></span></a>
     <span class="spacer"></span>
     <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
@@ -90,7 +91,7 @@
       </form>
       <script>
         // Public site: no board password; the page opens after signing in to the dashboard with the email code
-        if (/(^|\.)timisoaratoastmasters\.ro$/.test(location.hostname)) (function () {
+        if (location.hostname === CLUB_CONFIG.domain || location.hostname.slice(-CLUB_CONFIG.domain.length - 1) === '.' + CLUB_CONFIG.domain) (function () {
           var f = document.getElementById('login-form'); f.hidden = true;
           f.insertAdjacentHTML('afterend', '<p style="margin:14px 0">Intră în MyToast cu codul primit pe email. Administrarea e deschisă doar pentru administratorii site-ului.</p><a href="/mytoast" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#f2df74;color:#0b1b26;font-weight:700;text-decoration:none">Intră cu codul pe email</a>');
         })();
@@ -164,7 +165,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
+  var today = new Date().toLocaleDateString('en-CA', { timeZone: CLUB_CONFIG.timeZone });
   var known = window.TM_CLUB.members.slice();   // names already used in agendas (replaced by the saved list below)
   var lastName = {};                             // export name key -> the display name given at the last import
   var savedFull = [];                            // the saved list as stored, base for a club-sheet-only import

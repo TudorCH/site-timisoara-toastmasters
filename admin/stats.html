@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Statistici site | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/club.config.js"></script>
   <script src="/admin/admin-ui.js"></script>
   <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -116,7 +117,7 @@
 
 <header>
   <div class="wrap">
-    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Statistici site</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b data-club-name>Timișoara Toastmasters</b><span>Statistici site</span></span></a>
     <span id="env" class="env" hidden></span>
     <span class="spacer"></span>
     <div id="range" class="seg" role="group" aria-label="Perioadă" hidden>
@@ -144,7 +145,7 @@
       </form>
       <script>
         // Public site: no board password; the page opens after signing in to the dashboard with the email code
-        if (/(^|\.)timisoaratoastmasters\.ro$/.test(location.hostname)) (function () {
+        if (location.hostname === CLUB_CONFIG.domain || location.hostname.slice(-CLUB_CONFIG.domain.length - 1) === '.' + CLUB_CONFIG.domain) (function () {
           var f = document.getElementById('login-form'); f.hidden = true;
           f.insertAdjacentHTML('afterend', '<p style="margin:14px 0">Intră în MyToast cu codul primit pe email. Administrarea e deschisă doar pentru administratorii site-ului.</p><a href="/mytoast" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#f2df74;color:#0b1b26;font-weight:700;text-decoration:none">Intră cu codul pe email</a>');
         })();

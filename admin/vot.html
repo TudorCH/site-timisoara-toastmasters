@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Votare | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
+  <script src="/club.config.js"></script>
   <script src="/admin/admin-ui.js"></script>
   <link rel="stylesheet" href="/admin/admin-ui.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -148,7 +149,7 @@
 <body>
 <header>
   <div class="wrap">
-    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Votare</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b data-club-name>Timișoara Toastmasters</b><span>Votare</span></span></a>
     <span class="spacer"></span>
     <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
@@ -245,7 +246,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
+  var TODAY = new Date().toLocaleDateString('en-CA', { timeZone: CLUB_CONFIG.timeZone });
   var RO = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
   var EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS_RO = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
@@ -253,9 +254,9 @@
   var parse = function (s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); };
   var addDays = function (s, n) { var d = parse(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   var fmt = function (s, en) { var p = parse(s); return en ? DAYS_EN[p.getUTCDay()] + ', ' + EN[p.getUTCMonth()] + ' ' + p.getUTCDate() + ', ' + p.getUTCFullYear() : DAYS_RO[p.getUTCDay()] + ', ' + p.getUTCDate() + ' ' + RO[p.getUTCMonth()] + ' ' + p.getUTCFullYear(); };
-  // Ședințele sunt miercurea; ultima din lună e în engleză
-  var nextWed = function () { var d = parse(TODAY); return addDays(TODAY, (3 - d.getUTCDay() + 7) % 7); };
-  var autoLang = function (s) { return parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth() ? 'en' : 'ro'; };
+  // The club's meeting day; the last one of the month is in English when the club does so (club.config.js)
+  var nextWed = function () { var d = parse(TODAY); return addDays(TODAY, (CLUB_CONFIG.meeting.weekday - d.getUTCDay() + 7) % 7); };
+  var autoLang = function (s) { return CLUB_CONFIG.meeting.englishLast && parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth() ? 'en' : 'ro'; };
   // Ready-made titles, Romanian -> English: the title follows the language of the voting page
   var PRESETS = [['Cel mai bun vorbitor Table Topics', 'Best Table Topics Speaker'], ['Cel mai bun vorbitor', 'Best Speaker'],
     ['Cel mai bun evaluator', 'Best Evaluator'], ['Cel mai bun Table Topic', 'Best Table Topic']];
@@ -507,7 +508,7 @@
   function renderSheet() {
     var v = cur, en = v.lang === 'en';
     $('sheet').innerHTML =
-      '<div class="top"><div class="id"><img src="/logo.webp" alt="" /><div><b>Timișoara Toastmasters</b><span>Where Leaders Are Made</span></div></div><div class="dt">' + esc(fmt(v.date, en)) + '</div></div>' +
+      '<div class="top"><div class="id"><img src="/logo.webp" alt="" /><div><b>' + esc(CLUB_CONFIG.name) + '</b><span>' + esc(CLUB_CONFIG.tagline) + '</span></div></div><div class="dt">' + esc(fmt(v.date, en)) + '</div></div>' +
       '<div class="mid"><div class="kicker">' + (en ? 'Vote now' : 'Votează acum') + '</div><h2>' + esc(v.title) + '</h2>' +
       '<div class="qr">' + qrSvg(voteUrl(v.id)) + '</div>' +
       '<div class="how">' + (en ? 'Scan with your phone camera and tap a name. No account needed.' : 'Scanează cu camera telefonului și apasă pe un nume. Nu ai nevoie de cont.') + '</div>' +
