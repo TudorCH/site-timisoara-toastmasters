@@ -35,7 +35,8 @@
     { "source": "/admin/cuvant", "destination": "/admin/cuvant.html" },
     { "source": "/admin/vot", "destination": "/admin/vot.html" },
     { "source": "/v/:id", "destination": "/vot.html" },
-    { "source": "/mytoast", "destination": "/dashboard.html" }
+    { "source": "/mytoast", "destination": "/dashboard.html" },
+    { "source": "/site.js", "destination": "/api/site?action=js" }
   ],
   "crons": [
     { "path": "/api/members?action=weekly-reminder", "schedule": "0 7 * * 0" },
@@ -47,7 +48,7 @@
     "api/*.js": {
       "memory": 256,
       "maxDuration": 60,
-      "includeFiles": "{content/blog/**,blog.html,404.html,Profile Pictures/membri/**}"
+      "includeFiles": "{content/blog/**,content/gallery.json,blog.html,404.html,Profile Pictures/membri/**}"
     }
   },
   "headers": [

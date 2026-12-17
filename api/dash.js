@@ -95,7 +95,15 @@ const CODE_TRIES = 5;
 // The club's own address (public, on every page of the site) signs in as admin without being in the roster.
 const CLUB_EMAILS = ['toastmasterstimisoara1@gmail.com'];
 const CLUB_ID = 'club';
-const NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
+// Wednesdays without a meeting: set in MyToast > Administrare site (site:config), the same list the public pages use.
+// Read at most once a minute per instance.
+const SITE = require('./_lib/site-store');
+let NO_MEETING = SITE.DEFAULT_NO_MEETING.slice(), noMeetingAt = 0;
+async function refreshNoMeeting() {
+  if (Date.now() - noMeetingAt < 60000) return;
+  noMeetingAt = Date.now();
+  try { NO_MEETING = (await SITE.readConfig()).noMeeting; } catch (e) { console.error('dash no-meeting:', e); }
+}
 const ROLE_SLOTS = [
   // Short, so each fits on one line next to the buttons on a phone
   ['tme', 'Toastmaster'], ['ttm', 'Table Topics'], ['ge', 'GE'],
@@ -1287,6 +1295,8 @@ const CLUB_DETAILS = {
   links: [['Site', 'https://timisoaratoastmasters.ro'], ['Facebook', 'https://www.facebook.com/timisoara.toastmasters'], ['Instagram', 'https://www.instagram.com/timisoaratoastmasters'],
     ['LinkedIn', 'https://www.linkedin.com/company/toastmasters-timisoara'], ['Raportul DCP', 'https://dashboards.toastmasters.org/ClubReport.aspx?id=1269633']],
 };
+const CLOUDINARY_CLOUD = 'dnxcej0q5';   // the gallery's Cloudinary account (public)
+const sha1 = (x) => require('crypto').createHash('sha1').update(x).digest('hex');
 async function clubPage(s) {
   const [ov, { officers, members: ros }, dcp] = await Promise.all([require('./members').clubOverview(), roster(), DCP.read().catch(() => null)]);
   const posOf = {};
@@ -1409,6 +1419,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ url: `https://${host}/api/dash?action=dev&t=${devToken()}`, fixed: !!process.env.DEV_ACCESS_TOKEN });
     }
     if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+    await refreshNoMeeting();
 
     // Admin testing: "Vezi ca" sends X-View-As (a position like "treas", "membru", or "m:<member id>" for one
     // specific person). Every action below then runs with exactly that person's rights, name and own data
@@ -1425,6 +1436,34 @@ module.exports = async function handler(req, res) {
         const { officers } = await roster();
         if (officers[as]) s = { id: 'test-' + as, name: officers[as], role: 'ofiter', via: 'test', real: s.name, pos: as };
       }
+    }
+
+    // Administrare site (the site admins, never while viewing as someone else): announcement, Wednesdays without a
+    // meeting, gallery; the public site reads them through /site.js and /api/site
+    if (/^site-/.test(action)) {
+      if (s.board !== true) return res.status(403).json({ error: 'Doar administratorii site-ului.' });
+      if (action === 'site-admin' && req.method === 'GET') {
+        const [config, gallery] = await Promise.all([SITE.readConfig(), SITE.readGallery()]);
+        return res.status(200).json({ config, gallery, upload: !!(process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET), cloud: CLOUDINARY_CLOUD });
+      }
+      if (action === 'site-config-save' && req.method === 'POST') {
+        const config = await SITE.saveConfig(parseBody(req).config);
+        NO_MEETING = config.noMeeting; noMeetingAt = Date.now();
+        return res.status(200).json({ ok: true, config });
+      }
+      if (action === 'site-gallery-save' && req.method === 'POST') {
+        const gallery = await SITE.saveGallery(parseBody(req).gallery);
+        return res.status(200).json({ ok: true, gallery });
+      }
+      // A signed Cloudinary upload (the browser sends the photo straight to Cloudinary); needs the account's API key
+      if (action === 'site-upload-sign' && req.method === 'POST') {
+        const key = process.env.CLOUDINARY_API_KEY, secret = process.env.CLOUDINARY_API_SECRET;
+        if (!key || !secret) return res.status(503).json({ error: 'Încărcarea nu e configurată (lipsesc CLOUDINARY_API_KEY și CLOUDINARY_API_SECRET în Vercel).' });
+        const timestamp = Math.floor(Date.now() / 1000), folder = 'site';
+        const signature = sha1('folder=' + folder + '&timestamp=' + timestamp + secret);
+        return res.status(200).json({ url: 'https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', api_key: key, timestamp, folder, signature });
+      }
+      return res.status(400).json({ error: 'Acțiune necunoscută.' });
     }
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));

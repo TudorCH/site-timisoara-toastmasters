@@ -73,7 +73,7 @@
   // Diplomas belong to the President, VPE and VPM (and to admins signed in without a position, e.g. the board password)
   var DIPLOMA_POS = ['pres', 'vpe', 'vpm'];
   var canDiplomas = function () { return me && (DIPLOMA_POS.indexOf(me.pos) >= 0 || (!me.pos && role() === 'admin')); };
-  var allowed = function (r, routing) { return (!r.blog || blogAdmin()) && (!r.off || officer()) && (!r.dip || canDiplomas()) && (!r.ment || (me && (me.mentees > 0 || (routing && me.mentees == null)))); };
+  var allowed = function (r, routing) { return (!r.blog || blogAdmin()) && (!r.site || siteAdmin()) && (!r.off || officer()) && (!r.dip || canDiplomas()) && (!r.ment || (me && (me.mentees > 0 || (routing && me.mentees == null)))); };
   var initials = function (n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
   // Avatar content: the member's photo when there is one (member-photos.js), else the initials
   // Phones (touch): a text field opens the keyboard. Used by the keyboard handling below and by modal().
@@ -294,6 +294,7 @@
     vote: 'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',
     word: 'M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM8 7h8M8 11h6',
     stats: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+    globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18',
     blog: 'M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z',
     ext: 'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3',
     path2: 'M12 20l-7-7 3-3 4 4 8-8 3 3z',
@@ -314,13 +315,17 @@
     { id: 'club', t: 'Club', ic: 'users', tab: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
     { id: 'blog', t: 'Articole blog', short: 'Blog', ic: 'blog', blog: 1 },
+    { id: 'site', t: 'Administrare site', short: 'Site', ic: 'globe', site: 1 },
     { sep: 'Ofițeri', off: 1 },
     { id: 'rol', t: 'MyToast de rol', ic: 'stats', off: 1 },
     { id: 'board', t: 'Board idei', ic: 'board', off: 1 },
     { id: 'setari', t: 'Setări', ic: 'cog', off: 1 },
   ];
+  // In the menus the blog sits inside Administrare site for the site admins
+  var inNav = function (r) { return allowed(r) && !(r.id === 'blog' && siteAdmin()); };
   function renderNav(cur) {
-    var nav = ROUTES.filter(allowed).map(function (r) {
+    if (cur === 'blog' && siteAdmin()) cur = 'site';
+    var nav = ROUTES.filter(inNav).map(function (r) {
       if (r.sep) return '<div class="sep">' + r.sep + '</div>';
       return '<a href="#' + r.id + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + r.t + '</a>';
     }).join('');
@@ -328,7 +333,6 @@
       '<a href="/admin/agenda">' + svg('agenda') + 'Agenda maker</a>' +
       '<a href="/admin/cuvant">' + svg('word') + 'Cuvântul serii</a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + 'Ecusoane</a>' : '') +
-      (siteAdmin() ? '<a href="/admin/stats">' + svg('stats') + 'Administrare site</a>' : '') +
       '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + 'Pathways Basecamp</a>';
     $('nav').innerHTML = nav;
     // Floating dock (phones): 4 places + Meniu. Officers get their role dashboard, members "Parcursul meu".
@@ -342,13 +346,13 @@
   /* ── Phone menu: a sheet that rises from the dock ── */
   function openSheet() {
     var cur = (location.hash || '#home').slice(1).split('/')[0];
-    var items = ROUTES.filter(allowed).map(function (r) {
+    if (cur === 'blog' && siteAdmin()) cur = 'site';
+    var items = ROUTES.filter(inNav).map(function (r) {
       if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid sg">';
       return '<a href="#' + r.id + (r.id === 'rol' && me.pos ? '/' + me.pos : '') + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
     }).join('');
     var tools = '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + '<span>Ecusoane</span></a>' : '') +
-      (siteAdmin() ? '<a href="/admin/stats">' + svg('stats') + '<span>Administrare site</span></a>' : '') +
       '<a href="https://basecamp.toastmasters.org/" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
     $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
       (realMe && realMe.role === 'admin' ? '<label class="lbl sheet-va">Vezi ca<select class="in" id="sh-va">' + $('sel-viewas').innerHTML + '</select></label>' : '') +
@@ -734,8 +738,8 @@
       }).join('') + '</div>';
       var tools = [['/admin/agenda', 'agenda', 'Agenda maker'], ['/admin/cuvant', 'word', 'Cuvântul serii']];
       if (canBadges()) tools.push(['/admin/ecusoane', 'badge', 'Ecusoane']);
-      if (siteAdmin()) tools.push(['/admin/stats', 'stats', 'Administrare site']);
-      if (blogAdmin()) tools.push(['#blog', 'blog', 'Articole blog']);
+      if (siteAdmin()) tools.push(['#site', 'globe', 'Administrare site']);
+      else if (blogAdmin()) tools.push(['#blog', 'blog', 'Articole blog']);
       if (canDiplomas()) tools.push(['#diplome', 'dip', 'Diplome']);
       tools.push(['https://basecamp.toastmasters.org/', 'path', 'Pathways Basecamp', 1]);
       // DCP e treaba Președintelui: lui îi apare cardul întreg; ceilalți ofițeri văd doar un rând discret, membrii nimic
@@ -1721,7 +1725,8 @@
 
   /* ═════════ Calendar ═════════ */
   var CAL = { y: 0, m: 0 };
-  var NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];
+  // Wednesdays without a meeting: Administrare site > Anunț și program (/site.js)
+  var NO_MEETING = (window.TM_SITE && TM_SITE.noMeeting) || ['2026-12-23', '2026-12-30', '2027-01-06'];
   // Events: one day or several (end), all day or time–endTime, and who is invited (aud, people)
   var AUD = { toti: 'Toată lumea, și invitați', membri: 'Membrii clubului', ofiteri: 'Doar ofițerii', persoane: 'Anumite persoane' };
   var evOn = function (e, ymd) { return ymd >= e.date && ymd <= (e.end || e.date); };
@@ -2715,10 +2720,362 @@
   var blogImg = function (src, w) { return !src ? '' : /^https?:/.test(src) || src.charAt(0) === '/' ? src : BLOG_CLD + 'w_' + w + ',q_auto,f_auto/' + src; };
   var blogDirty = false;
   window.addEventListener('beforeunload', function (e) { if (blogDirty && /^#blog\//.test(location.hash)) { e.preventDefault(); e.returnValue = ''; } });
+  /* ═════════ Administrare site (site admins): blog, site statistics, gallery, announcement and breaks ═════════
+     Everything saved here shows on the public site within a minute, without a deploy (/api/site, /site.js). */
+  function siteTabs() {
+    return (blogAdmin() ? [['blog', 'Articole blog']] : []).concat([['statistici', 'Statistici'], ['galerie', 'Galerie'], ['anunt', 'Anunț și program']]);
+  }
+  function siteShell(sub) {
+    MAIN.innerHTML = '<div class="rtabs club-tabs" role="tablist" aria-label="Administrare site">' + siteTabs().map(function (t) {
+      return '<a class="rtab" role="tab" href="' + (t[0] === 'blog' ? '#blog' : '#site/' + t[0]) + '" aria-selected="' + (t[0] === sub) + '">' + t[1] + '</a>';
+    }).join('') + '</div><div class="club-body sa-body"></div>';
+    view = MAIN.querySelector('.club-body');
+  }
+  var SA = null;   // { config, gallery, upload, cloud } from ?action=site-admin
+  VIEWS.site = function () {
+    var sub = location.hash.split('/')[1] || 'statistici';
+    if (sub === 'blog') { location.replace('#blog'); return Promise.resolve(); }
+    if (!siteTabs().some(function (t) { return t[0] === sub; })) sub = 'statistici';
+    siteShell(sub);
+    if (sub === 'statistici') return siteStats();
+    return api('site-admin').then(function (r) { SA = r; if (sub === 'galerie') drawGallery(); else drawSiteConfig(); });
+  };
+  var nf = function (n) { return Number(n || 0).toLocaleString('ro-RO'); };
+
+  // ── Statistici: the site's visits, sources and the sign-up form (/api/admin?action=stats) ──
+  var ST = { days: 30, data: null };
+  try { ST.days = Number(localStorage.getItem('tm-stats-days')) || 30; } catch (e) {}
+  var ST_PAGES = { '/': 'Acasă', '/despre-noi': 'Despre noi', '/galerie': 'Galerie', '/blog': 'Blog', '/contact': 'Contact', '/cookies': 'Cookies', '/links': 'Linkuri (bio)' };
+  var ST_CLICKS = { whatsapp: 'WhatsApp', facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', tiktok: 'TikTok', youtube: 'YouTube', maps: 'Google Maps', uber: 'Uber', bolt: 'Bolt', 'toastmasters.org': 'toastmasters.org', alt: 'Alte site-uri' };
+  var ST_LINKS = { invitat: 'Vino ca invitat', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', harta: 'Card „Unde ne găsești”', 'harta-mini': 'Harta mică', galerie: 'Galerie', site: 'Site-ul clubului', logo: 'Logo' };
+  var stDay = function (iso, o) { return new Date(iso + 'T12:00:00').toLocaleDateString('ro-RO', o || { day: 'numeric', month: 'short' }); };
+  var stCountry = (function () { var dn = null; try { dn = new Intl.DisplayNames(['ro'], { type: 'region' }); } catch (e) {} return function (c) { if (c === '??') return 'Necunoscută'; try { return dn ? dn.of(c) : c; } catch (e) { return c; } }; })();
+  function siteStats() {
+    return fetch('/api/admin?action=stats&days=' + ST.days, { credentials: 'same-origin' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401) throw new Error('Sesiunea de administrare a expirat. Ieși și intră din nou în MyToast.');
+        if (!r.ok) throw new Error(j.error || 'Nu s-au putut încărca statisticile.');
+        ST.data = j; drawSiteStats();
+      });
+    });
+  }
+  function stDelta(now, before) {
+    if (before == null) return '';
+    if (!before) return '<em class="sa-delta">' + (now ? 'nou față de perioada anterioară' : 'la fel ca înainte') + '</em>';
+    var p = Math.round((now - before) / before * 100);
+    return '<em class="sa-delta ' + (p > 0 ? 'up' : p < 0 ? 'down' : '') + '">' + (p > 0 ? '▲ +' : p < 0 ? '▼ ' : '') + p + '% față de cele ' + ST.days + ' zile anterioare</em>';
+  }
+  function stList(title, hint, rows, nameOf) {
+    rows = rows || [];
+    var max = rows.length ? rows[0][1] : 0;
+    return '<section class="card"><h2>' + title + '</h2><p class="muted small sa-hint">' + hint + '</p>' +
+      (rows.length ? rows.map(function (r) { return bar(esc(nameOf ? nameOf(r[0]) : r[0]), nf(r[1]), max); }).join('') : '<div class="empty">Încă nu sunt date.</div>') + '</section>';
+  }
+  function stChart(rows) {
+    var W = 720, H = 220, padL = 34, padB = 22, padT = 10, iw = W - padL - 6, ih = H - padT - padB;
+    var maxV = Math.max.apply(null, rows.map(function (d) { return d.uv; }).concat([1]));
+    var raw = Math.max(1, maxV / 4), mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    var step = Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag), top = Math.ceil(maxV / step) * step;
+    var y = function (v) { return padT + ih - v / top * ih; }, slot = iw / rows.length, bw = Math.max(2, Math.min(22, slot - 2)), out = '';
+    for (var t = 0; t <= top; t += step) out += '<line class="sa-grid" x1="' + padL + '" x2="' + W + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="sa-tick" x="' + (padL - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + nf(t) + '</text>';
+    var every = Math.ceil(rows.length / 7);
+    rows.forEach(function (d, i) {
+      var cx = padL + slot * i + slot / 2, h = d.uv / top * ih;
+      out += '<g><title>' + esc(stDay(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + d.uv + ' vizitatori, ' + d.pv + ' afișări, ' + d.reg + ' înscrieri') + '</title>' +
+        '<rect class="sa-hit" x="' + (padL + slot * i) + '" y="' + padT + '" width="' + slot + '" height="' + ih + '"/>' +
+        (h > 0 ? '<rect class="sa-bar" x="' + (cx - bw / 2) + '" y="' + (padT + ih - h) + '" width="' + bw + '" height="' + h + '" rx="' + Math.min(3, bw / 2) + '"/>' : '') + '</g>';
+      if ((rows.length - 1 - i) % every === 0) out += '<text class="sa-tick" x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(stDay(d.date)) + '</text>';
+    });
+    return '<svg class="sa-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vizitatori unici pe zi">' + out + '</svg>';
+  }
+  function drawSiteStats() {
+    var d = ST.data;
+    var range = '<div class="row sa-range">' + [7, 30, 90, 180].map(function (n) { return '<button type="button" class="btn btn-sm ' + (n === ST.days ? 'btn-gold' : 'btn-ghost') + '" data-days="' + n + '">' + n + ' zile</button>'; }).join('') + '</div>';
+    if (!d.configured) { view.innerHTML = range + '<div class="card"><div class="empty">Baza de date a statisticilor nu e conectată în acest mediu (' + esc(d.env) + ').</div></div>'; return bindStats(); }
+    var t = d.totals, p = d.previous, from = new Date(Date.now() - (ST.days - 1) * 864e5);
+    var bySes = {};
+    (d.registrations || []).forEach(function (r) { var k = r.sedinta || 'Fără dată aleasă'; bySes[k] = (bySes[k] || 0) + 1; });
+    view.innerHTML = '<div class="sa-head"><p class="muted small">Ultimele ' + ST.days + ' zile: ' + from.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long' }) + ' – azi' + (d.env !== 'production' ? ' · <span class="pill">date de test</span>' : '') + '</p>' + range + '</div>' +
+      '<div class="sa-kpis">' +
+        '<div class="kpi"><small>Vizitatori unici</small><b>' + nf(t.uv) + '</b>' + stDelta(t.uv, p.uv) + '</div>' +
+        '<div class="kpi"><small>Pagini vizualizate</small><b>' + nf(t.pv) + '</b>' + stDelta(t.pv, p.pv) + '</div>' +
+        '<div class="kpi"><small>Înscrieri prin formular</small><b>' + nf(t.reg) + '</b>' + stDelta(t.reg, p.reg) + '</div>' +
+        '<div class="kpi"><small>Conversații cu Toasty</small><b>' + nf(t.conv) + '</b><em class="sa-delta">' + nf(t.chat) + ' mesaje trimise</em></div></div>' +
+      '<section class="card"><h2>Vizitatori unici pe zi</h2><p class="muted small sa-hint">Ține cursorul pe o zi pentru detalii.</p>' + stChart(d.daily) + '</section>' +
+      '<div class="sa-lists">' +
+        stList('Pagini populare', 'Afișări pe pagină', d.pages, function (x) { return ST_PAGES[x] || (x.indexOf('/blog/') === 0 ? 'Blog: ' + x.slice(6) : x); }) +
+        stList('De unde vin vizitatorii', '„Direct” = link tastat, salvat sau din aplicații', d.refs, function (x) { return x === 'direct' ? 'Direct' : x; }) +
+        stList('Clicuri spre exterior', 'WhatsApp, rețele sociale, hartă, Uber/Bolt', d.clicks, function (x) { return ST_CLICKS[x] || x; }) +
+        stList('Dispozitive', 'Afișări pe tip de dispozitiv', d.devices, function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }) +
+        stList('Țări', 'Afișări pe țară (aproximativ)', d.countries, stCountry) +
+        stList('Ședințe alese în formular', 'Câte înscrieri are fiecare dată', Object.keys(bySes).map(function (k) { return [k, bySes[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8)) +
+        stList('Pagina de linkuri', 'Butoane apăsate pe /links', d.links, function (x) { return ST_LINKS[x] || x; }) +
+      '</div>' +
+      '<section class="card"><div class="sa-reghead"><div><h2>Răspunsuri din formular</h2><p class="muted small" id="sa-reghint"></p></div>' +
+        '<div class="row"><input class="in in-sm" id="sa-regq" type="search" placeholder="Caută nume, email, ședință…" aria-label="Caută în răspunsuri" /><button class="btn btn-ghost btn-sm" type="button" id="sa-csv">Export CSV</button></div></div>' +
+        '<div id="sa-regs"></div></section>' +
+      '<section class="card"><details><summary class="sa-sum">Date pe zile (tabel)</summary><div class="sa-scroll"><table class="table"><thead><tr><th>Zi</th><th>Vizitatori</th><th>Afișări</th><th>Înscrieri</th><th>Conversații</th><th>Mesaje</th></tr></thead><tbody>' +
+        d.daily.slice().reverse().map(function (x) { return '<tr><td>' + esc(stDay(x.date, { weekday: 'short', day: 'numeric', month: 'short' })) + '</td><td class="num">' + nf(x.uv) + '</td><td class="num">' + nf(x.pv) + '</td><td class="num">' + nf(x.reg) + '</td><td class="num">' + nf(x.conv) + '</td><td class="num">' + nf(x.chat) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></details></section>' +
+      '<p class="muted small">Fără cookie-uri și fără adrese IP: un vizitator e numărat o dată pe zi. Vizitele administratorilor nu se numără. Răspunsurile din formular se șterg automat după 12 luni.</p>';
+    drawRegs(); bindStats();
+  }
+  function drawRegs() {
+    var all = ST.data.registrations || [], q = ($('sa-regq').value || '').trim().toLowerCase();
+    var list = all.filter(function (r) { return !q || [r.prenume, r.nume, r.email, r.telefon, r.sedinta, r.mesaj].join(' ').toLowerCase().indexOf(q) >= 0; });
+    $('sa-reghint').textContent = all.length + ' răspunsuri (ultimele 12 luni)' + (q ? ' · ' + list.length + ' găsite' : '');
+    $('sa-regs').innerHTML = list.length ? '<div class="sa-regs">' + list.map(function (r) {
+      var when = new Date(r.ts).toLocaleString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return '<div class="sa-reg"><div class="grow"><b>' + esc([r.prenume, r.nume].filter(Boolean).join(' ')) + '</b><small>' + esc(when) + ' · ședința: ' + esc(r.sedinta || '–') + '</small>' +
+        '<span class="sa-contact"><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' + (r.telefon ? ' · <a href="tel:' + esc(String(r.telefon).replace(/\s+/g, '')) + '">' + esc(r.telefon) + '</a>' : '') + '</span>' +
+        (r.mesaj ? '<p>' + esc(r.mesaj) + '</p>' : '') + '</div><button type="button" class="btn btn-ghost btn-sm" data-regdel="' + esc(r.id) + '" aria-label="Șterge răspunsul">✕</button></div>';
+    }).join('') + '</div>' : '<div class="empty">' + (q ? 'Niciun răspuns găsit.' : 'Niciun răspuns încă.') + '</div>';
+  }
+  function bindStats() {
+    view.querySelectorAll('[data-days]').forEach(function (b) {
+      b.onclick = function () { ST.days = Number(b.dataset.days); try { localStorage.setItem('tm-stats-days', ST.days); } catch (e) {} siteStats().catch(fail); };
+    });
+    if (!$('sa-regq')) return;
+    $('sa-regq').oninput = drawRegs;
+    $('sa-regs').onclick = function (e) {
+      var b = e.target.closest('[data-regdel]'); if (!b || !confirm('Ștergi definitiv acest răspuns? Nu poate fi recuperat.')) return;
+      fetch('/api/admin?action=delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: b.dataset.regdel }) })
+        .then(function (r) { if (!r.ok) throw new Error('Nu s-a putut șterge.'); ST.data.registrations = ST.data.registrations.filter(function (x) { return x.id !== b.dataset.regdel; }); drawRegs(); toast('Răspuns șters.'); })
+        .catch(fail);
+    };
+    $('sa-csv').onclick = function () {
+      var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+      var lines = [['Trimis', 'Prenume', 'Nume', 'Email', 'Telefon', 'Ședința dorită', 'Mesaj'].map(q).join(',')].concat((ST.data.registrations || []).map(function (r) {
+        return [new Date(r.ts).toLocaleString('ro-RO'), r.prenume, r.nume, r.email, r.telefon, r.sedinta, r.mesaj].map(q).join(',');
+      }));
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'raspunsuri-formular-' + todayYmd() + '.csv'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    };
+  }
+
+  // ── Galerie: the albums of /galerie (photos are Cloudinary ids, like on the page) ──
+  var GAL_CAT = 'sedinte';
+  var GAL_CATS = [['sedinte', 'Ședințe'], ['concursuri', 'Concursuri'], ['socializare', 'Socializare']];
+  var RO_MONTHS_CAP = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
+  function cldImg(src, w, h) {
+    if (!src) return '';
+    if (/^https?:/.test(src) && src.indexOf('res.cloudinary.com') < 0) return src;
+    var t = 'w_' + w + (h ? ',h_' + h + ',c_fill' : '') + ',q_auto,f_auto';
+    if (src.indexOf('res.cloudinary.com') >= 0) return src.replace('/upload/', '/upload/' + t + '/');
+    return 'https://res.cloudinary.com/' + ((SA && SA.cloud) || 'dnxcej0q5') + '/image/upload/' + t + '/' + src;
+  }
+  // "25 Noiembrie 2026" <-> 2026-11-25 (the page shows the text as written)
+  function galDateIso(txt) {
+    var m = /^(\d{1,2})\s+(\S+)\s+(\d{4})$/.exec(String(txt || '').trim());
+    var i = m ? RO_MONTHS_CAP.map(function (x) { return x.toLowerCase(); }).indexOf(m[2].toLowerCase()) : -1;
+    return i < 0 ? '' : m[3] + '-' + String(i + 1).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+  }
+  function galDateText(iso) { var p = String(iso).split('-'); return p.length === 3 ? (+p[2]) + ' ' + RO_MONTHS_CAP[+p[1] - 1] + ' ' + p[0] : ''; }
+  // Pasted ids or links, one per line; a Cloudinary link of this account becomes its id
+  function galParse(text) {
+    return String(text || '').split(/[\n,]+/).map(function (s) {
+      s = s.trim(); if (!s) return '';
+      var m = /^https:\/\/res\.cloudinary\.com\/([^/]+)\/image\/upload\/(?:[^/]*[_,][^/]*\/)*(?:v\d+\/)?(.+?)(?:\.(?:jpe?g|png|webp|heic|avif|gif))?$/i.exec(s);
+      if (m && m[1] === ((SA && SA.cloud) || 'dnxcej0q5')) return m[2];
+      return s;
+    }).filter(Boolean);
+  }
+  function gallerySave(note) {
+    return api('site-gallery-save', { gallery: SA.gallery }).then(function (r) { SA.gallery = r.gallery; toast(note || 'Salvat. Apare pe site în cel mult un minut.'); drawGallery(); });
+  }
+  function drawGallery() {
+    var g = SA.gallery, list = g[GAL_CAT] || [];
+    var tabs = '<div class="row sa-range">' + GAL_CATS.map(function (c) {
+      var n = (g[c[0]] || []).length;
+      return '<button type="button" class="btn btn-sm ' + (c[0] === GAL_CAT ? 'btn-gold' : 'btn-ghost') + '" data-gcat="' + c[0] + '">' + c[1] + ' · ' + n + (c[0] === 'socializare' ? ' poze' : '') + '</button>';
+    }).join('') + '</div>';
+    var head = '<div class="blog-head"><div><h2>Galerie</h2><p class="muted small">Albumele de pe <a href="/galerie" target="_blank" rel="noopener">pagina Galerie</a>. Ce salvezi aici apare pe site în cel mult un minut.</p></div>' +
+      (GAL_CAT === 'socializare' ? '<button type="button" class="btn btn-gold" data-gsoc>Editează pozele</button>' : '<button type="button" class="btn btn-gold" data-gnew>+ Album nou</button>') + '</div>';
+    var body;
+    if (GAL_CAT === 'socializare') {
+      var soc = g.socializare || [];
+      body = soc.length ? '<div class="sa-thumbs">' + soc.slice(0, 24).map(function (p) { return '<img src="' + esc(cldImg(p.src, 160, 120)) + '" alt="" loading="lazy" />'; }).join('') + '</div>' + (soc.length > 24 ? '<p class="muted small">și încă ' + (soc.length - 24) + '</p>' : '')
+        : '<div class="empty">Nicio poză la Socializare.</div>';
+    } else {
+      body = list.length ? '<div class="blog-list">' + list.map(function (a, i) {
+        return '<div class="blog-row sa-album"><span class="blog-thumb"><img src="' + esc(cldImg(a.cover, 160, 120)) + '" alt="" loading="lazy" /></span>' +
+          '<span class="blog-main"><b data-no-tr>' + esc(a.title) + '</b><small>' + esc([a.date, a.location, a.photos.length + ' poze'].filter(Boolean).join(' · ')) + '</small>' + (a.pill ? '<span class="blog-tags"><span class="pill gold">' + esc(a.pill) + '</span></span>' : '') + '</span>' +
+          '<span class="sa-acts"><button type="button" class="btn btn-ghost btn-sm" data-gup="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Mută mai sus">↑</button><button type="button" class="btn btn-ghost btn-sm" data-gdown="' + i + '"' + (i < list.length - 1 ? '' : ' disabled') + ' aria-label="Mută mai jos">↓</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-gedit="' + i + '">Editează</button></span></div>';
+      }).join('') + '</div>' : '<div class="empty">Niciun album.</div>';
+    }
+    view.innerHTML = '<div class="card">' + head + tabs + body + '</div>';
+    view.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.gcat) { GAL_CAT = b.dataset.gcat; return drawGallery(); }
+      var L = SA.gallery[GAL_CAT];
+      if (b.dataset.gnew != null) return albumEditor(-1);
+      if (b.dataset.gsoc != null) return albumEditor(-1, true);
+      if (b.dataset.gedit != null) return albumEditor(+b.dataset.gedit);
+      var i = b.dataset.gup != null ? +b.dataset.gup : b.dataset.gdown != null ? +b.dataset.gdown : -1;
+      if (i < 0) return;
+      var j = b.dataset.gup != null ? i - 1 : i + 1, x = L[i]; L[i] = L[j]; L[j] = x;
+      gallerySave('Ordinea a fost salvată.').catch(fail);
+    };
+  }
+  // One album (or the Socializare photos): details, then the photos with cover / background / moment choices
+  function albumEditor(idx, social) {
+    var cat = GAL_CAT, src = social ? { photos: SA.gallery.socializare } : idx >= 0 ? SA.gallery[cat][idx] : null;
+    var a = JSON.parse(JSON.stringify(src || { title: '', date: '', location: 'Timișoara', photos: [] }));
+    a.stack = a.stack || [];
+    var sed = cat === 'sedinte' && !social;
+    var fields = social ? '' :
+      '<label class="lbl">Titlu<input class="in" id="ae-title" maxlength="160" value="' + esc(a.title) + '" placeholder="Ședința din 25 Noiembrie 2026" /></label>' +
+      '<div class="sa-2"><label class="lbl">Data<input class="in" type="date" id="ae-date" value="' + esc(galDateIso(a.date)) + '" /></label>' +
+      '<label class="lbl">Locația<input class="in" id="ae-loc" maxlength="60" value="' + esc(a.location || '') + '" /></label></div>' +
+      (cat === 'concursuri' ? '<label class="lbl">Eticheta concursului (opțional)<input class="in" id="ae-pill" maxlength="40" value="' + esc(a.pill || '') + '" placeholder="Concurs Arie" /></label>' : '');
+    var up = SA.upload ? '<label class="btn btn-ghost btn-sm sa-up">Încarcă poze<input type="file" id="ae-file" accept="image/*" multiple hidden /></label>' : '';
+    modal(social ? 'Socializare' : idx >= 0 ? 'Editează albumul' : 'Album nou',
+      '<div class="sa-form">' + fields +
+      '<div class="lbl">Adaugă poze <span class="muted">(ID-uri Cloudinary sau linkuri, câte unul pe rând)</span><textarea class="in" id="ae-add" rows="3" placeholder="IMG_9474_v3hg0y"></textarea>' +
+        '<div class="row"><button type="button" class="btn btn-ghost btn-sm" id="ae-addbtn">Adaugă</button>' + up + '<span class="muted small" id="ae-upst"></span></div>' +
+        (SA.upload ? '' : '<span class="muted small">Încărcarea direct de aici pornește după ce se adaugă cheile Cloudinary în Vercel. Până atunci: încarcă pozele în Cloudinary și lipește aici ID-urile.</span>') + '</div>' +
+      '<div class="lbl">Poze <span class="muted" id="ae-count"></span>' + (sed ? '<span class="muted small">★ copertă · ◧ în spatele copertei (max. 2) · ◎ în „Momente recente”</span>' : social ? '' : '<span class="muted small">★ copertă</span>') + '</div>' +
+      '<div class="sa-photos" id="ae-photos"></div>' +
+      '<div class="row sa-foot">' + (idx >= 0 && !social ? '<button type="button" class="btn btn-ghost btn-sm sa-del" id="ae-del">Șterge albumul</button>' : '<span></span>') +
+        '<div class="row"><button type="button" class="btn btn-ghost" data-close>Renunță</button><button type="button" class="btn btn-gold" id="ae-save">Salvează pe site</button></div></div></div>',
+      function () {
+        var draw = function () {
+          $('ae-count').textContent = a.photos.length ? '(' + a.photos.length + ')' : '';
+          if (!a.cover && a.photos[0]) a.cover = a.photos[0].src;
+          $('ae-photos').innerHTML = a.photos.length ? a.photos.map(function (p, i) {
+            var on = function (k) { return k === 'cover' ? a.cover === p.src : k === 'stack' ? a.stack.indexOf(p.src) >= 0 : a.moment === p.src; };
+            var btn = function (k, ic, t, dis) { return '<button type="button" data-k="' + k + '" data-i="' + i + '"' + (on(k) ? ' class="on"' : '') + ' title="' + t + '" aria-label="' + t + '"' + (dis ? ' disabled' : '') + '>' + ic + '</button>'; };
+            return '<div class="sa-ph"><img src="' + esc(cldImg(p.src, 200, 150)) + '" alt="" loading="lazy" /><div class="sa-phb">' +
+              (social ? '' : btn('cover', '★', 'Copertă')) + (sed ? btn('stack', '◧', 'În spatele copertei') + btn('moment', '◎', 'Momente recente') : '') +
+              btn('left', '←', 'Mută înainte', !i) + btn('del', '✕', 'Scoate poza') + '</div>' +
+              '<input class="in in-sm" data-cap="' + i + '" maxlength="160" placeholder="Descriere (opțional)" value="' + esc(p.caption || '') + '" /></div>';
+          }).join('') : '<div class="empty">Nicio poză încă.</div>';
+        };
+        var add = function (ids) {
+          var have = a.photos.map(function (p) { return p.src; });
+          ids.forEach(function (s) { if (have.indexOf(s) < 0) { a.photos.push({ src: s, caption: '' }); have.push(s); } });
+          draw();
+        };
+        draw();
+        $('ae-addbtn').onclick = function () { add(galParse($('ae-add').value)); $('ae-add').value = ''; };
+        if (sed) $('ae-date').onchange = function () {
+          var t = $('ae-title').value.trim(), nd = this.value ? galDateText(this.value) : '';
+          if (nd && (!t || t === 'Ședința din ' + a.date || t === 'Ședința din ' + (this.dataset.last || ''))) $('ae-title').value = 'Ședința din ' + nd;
+          this.dataset.last = nd;
+        };
+        $('ae-photos').onclick = function (e) {
+          var b = e.target.closest('button[data-k]'); if (!b) return;
+          var i = +b.dataset.i, p = a.photos[i], k = b.dataset.k;
+          if (k === 'cover') a.cover = p.src;
+          if (k === 'moment') a.moment = a.moment === p.src ? '' : p.src;
+          if (k === 'stack') { var j = a.stack.indexOf(p.src); if (j >= 0) a.stack.splice(j, 1); else { a.stack.push(p.src); if (a.stack.length > 2) a.stack.shift(); } }
+          if (k === 'left' && i) a.photos.splice(i - 1, 0, a.photos.splice(i, 1)[0]);
+          if (k === 'del') { a.photos.splice(i, 1); if (a.cover === p.src) a.cover = ''; if (a.moment === p.src) a.moment = ''; a.stack = a.stack.filter(function (s) { return s !== p.src; }); }
+          draw();
+        };
+        $('ae-photos').oninput = function (e) { var i = e.target.dataset.cap; if (i != null) a.photos[+i].caption = e.target.value; };
+        // Signed upload: the photo goes from the browser straight to Cloudinary, the server only signs the request
+        if ($('ae-file')) $('ae-file').onchange = function () {
+          var files = Array.prototype.slice.call(this.files || []), ids = [], done = 0;
+          this.value = '';
+          if (!files.length) return;
+          $('ae-upst').textContent = 'Se încarcă 0/' + files.length + '…';
+          files.reduce(function (pr, f) {
+            return pr.then(function () { return api('site-upload-sign', {}); }).then(function (sg) {
+              var fd = new FormData();
+              fd.append('file', f); fd.append('api_key', sg.api_key); fd.append('timestamp', sg.timestamp); fd.append('folder', sg.folder); fd.append('signature', sg.signature);
+              return fetch(sg.url, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+                if (!j.public_id) throw new Error((j.error && j.error.message) || 'Încărcarea a eșuat.');
+                ids.push(j.public_id); $('ae-upst').textContent = 'Se încarcă ' + (++done) + '/' + files.length + '…';
+              });
+            });
+          }, Promise.resolve()).then(function () { $('ae-upst').textContent = ''; add(ids); }, function (e) { $('ae-upst').textContent = ''; add(ids); fail(e); });
+        };
+        if ($('ae-del')) $('ae-del').onclick = function () {
+          if (!confirm('Ștergi albumul „' + a.title + '” de pe site? Pozele rămân în Cloudinary.')) return;
+          SA.gallery[cat].splice(idx, 1);
+          gallerySave('Albumul a fost șters.').then(closeModal).catch(fail);
+        };
+        $('ae-save').onclick = function () {
+          if (social) { SA.gallery.socializare = a.photos; return gallerySave().then(closeModal).catch(fail); }
+          a.title = $('ae-title').value.trim(); a.location = $('ae-loc').value.trim();
+          if ($('ae-date').value) a.date = galDateText($('ae-date').value);
+          if ($('ae-pill')) a.pill = $('ae-pill').value.trim();
+          if (!a.title) return toast('Scrie un titlu.', true);
+          if (!a.photos.length) return toast('Adaugă cel puțin o poză.', true);
+          if (!sed) { delete a.stack; delete a.moment; }
+          if (idx >= 0) SA.gallery[cat][idx] = a; else SA.gallery[cat].unshift(a);
+          gallerySave().then(closeModal).catch(fail);
+        };
+      });
+  }
+
+  // ── Anunț și program: the announcement card on the public pages and the Wednesdays without a meeting ──
+  function drawSiteConfig() {
+    var c = JSON.parse(JSON.stringify(SA.config)), a = c.announcement;
+    // the next 26 Wednesdays; each can be marked as a break
+    var weds = [], d = new Date(todayYmd() + 'T12:00:00');
+    while (d.getDay() !== 3) d.setDate(d.getDate() + 1);
+    for (var i = 0; i < 26; i++) { weds.push(ymdOf(d)); d.setDate(d.getDate() + 7); }
+    var drawWeds = function () {
+      var extra = c.noMeeting.filter(function (x) { return weds.indexOf(x) < 0 && x >= todayYmd(); });
+      $('sc-weds').innerHTML = weds.concat(extra).map(function (w) {
+        var off = c.noMeeting.indexOf(w) >= 0;
+        return '<button type="button" class="sa-wed' + (off ? ' off' : '') + '" data-wed="' + w + '" aria-pressed="' + off + '"><b>' + (+w.slice(8)) + ' ' + MONTHS[+w.slice(5, 7) - 1].slice(0, 3) + '</b><small>' + (off ? 'pauză' : w.slice(0, 4)) + '</small></button>';
+      }).join('');
+    };
+    var preview = function () {
+      var t = $('sc-text').value.trim(), lk = $('sc-link').value.trim();
+      $('sc-count').textContent = t.length + '/220';
+      $('sc-prev').innerHTML = t ? '<span>' + esc(t) + (lk ? ' <u>' + esc($('sc-ltext').value.trim() || 'Detalii') + ' →</u>' : '') + '</span>' : '<span class="sa-ph-t">Previzualizare: scrie textul anunțului.</span>';
+    };
+    view.innerHTML = '<div class="grid g2 sa-cfg">' +
+      '<section class="card"><h2>Anunț pe site</h2><p class="muted small sa-hint">Un card mic jos pe toate paginile site-ului, după alegerea cookie-urilor. Vizitatorul îl poate închide.</p>' +
+        '<div class="sa-form"><label class="check"><input type="checkbox" id="sc-on"' + (a.on ? ' checked' : '') + ' /> Afișează anunțul pe site</label>' +
+        '<label class="lbl">Text <span class="muted" id="sc-count"></span><textarea class="in" id="sc-text" rows="3" maxlength="220" placeholder="Ex.: Ședința festivă de Crăciun e pe 16 decembrie. Invitații sunt bineveniți!">' + esc(a.text) + '</textarea></label>' +
+        '<div class="sa-2"><label class="lbl">Link (opțional)<input class="in" id="sc-link" value="' + esc(a.link) + '" placeholder="/contact sau https://…" /></label>' +
+        '<label class="lbl">Textul linkului<input class="in" id="sc-ltext" maxlength="40" value="' + esc(a.linkText) + '" placeholder="Detalii" /></label></div>' +
+        '<label class="lbl">Afișat până la (inclusiv, opțional)<input class="in" type="date" id="sc-until" value="' + esc(a.until) + '" /></label>' +
+        '<div class="sa-prev" id="sc-prev" aria-live="polite"></div>' +
+        '<div class="row"><button type="button" class="btn btn-gold" id="sc-save">Salvează anunțul</button>' + (SA.config.updated ? '<span class="muted small">Ultima salvare: ' + esc(new Date(SA.config.updated).toLocaleString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span>' : '') + '</div></div></section>' +
+      '<section class="card"><h2>Miercuri fără ședință</h2><p class="muted small sa-hint">Apasă pe o miercuri ca s-o marchezi ca pauză (vacanțe, sărbători). Se schimbă peste tot: următoarea ședință și calendarul de pe site, formularul de înscriere și MyToast.</p>' +
+        '<div class="sa-weds" id="sc-weds"></div><div class="row sa-more"><label class="lbl">Altă miercuri<input class="in in-sm" type="date" id="sc-more" /></label><button type="button" class="btn btn-gold" id="sc-save2">Salvează programul</button></div></section></div>';
+    drawWeds(); preview();
+    ['sc-text', 'sc-link', 'sc-ltext'].forEach(function (id) { $(id).oninput = preview; });
+    $('sc-weds').onclick = function (e) {
+      var b = e.target.closest('[data-wed]'); if (!b) return;
+      var w = b.dataset.wed, j = c.noMeeting.indexOf(w);
+      if (j >= 0) c.noMeeting.splice(j, 1); else c.noMeeting.push(w);
+      c.noMeeting.sort(); drawWeds();
+    };
+    $('sc-more').onchange = function () {
+      var v = this.value; if (!v) return;
+      if (new Date(v + 'T12:00:00').getDay() !== 3) { toast('Alege o miercuri.', true); return; }
+      if (c.noMeeting.indexOf(v) < 0) { c.noMeeting.push(v); c.noMeeting.sort(); }
+      this.value = ''; drawWeds();
+    };
+    var save = function () {
+      c.announcement = { on: $('sc-on').checked, text: $('sc-text').value.trim(), link: $('sc-link').value.trim(), linkText: $('sc-ltext').value.trim(), until: $('sc-until').value };
+      if (c.announcement.on && !c.announcement.text) return toast('Scrie textul anunțului.', true);
+      if (c.announcement.link && !/^(\/|https:\/\/)/.test(c.announcement.link)) return toast('Linkul începe cu / (o pagină a site-ului) sau cu https://', true);
+      api('site-config-save', { config: c }).then(function (r) {
+        SA.config = r.config; NO_MEETING = r.config.noMeeting.slice();
+        if (window.TM_SITE) window.TM_SITE.noMeeting = NO_MEETING;
+        toast('Salvat. Apare pe site în cel mult un minut.'); drawSiteConfig();
+      }).catch(fail);
+    };
+    $('sc-save').onclick = save; $('sc-save2').onclick = save;
+  }
+
   VIEWS.blog = function () {
     blogDirty = false;
     var slug = decodeURIComponent(location.hash.split('/')[1] || '');
     if (slug) return blogEditor(slug === 'nou' ? '' : slug);
+    // For the site admins the list is the first tab of Administrare site
+    if (siteAdmin()) siteShell('blog');
     return api('blog').then(drawBlogList);
   };
   function blogPills(p) {

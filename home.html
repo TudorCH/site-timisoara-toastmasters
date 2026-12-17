@@ -1210,6 +1210,7 @@
           </div>
         </div><!-- /harta -->
 
+      <script src="/site.js"></script><!-- dates without a meeting, set in MyToast -->
       <script>
       (function () {
         const MONTHS_AHEAD = 6;
@@ -1219,7 +1220,7 @@
         const today = new Date(); today.setHours(0,0,0,0);
 
         // miercuri fără ședință (vacanța de iarnă; reîncepem pe 13 ianuarie 2027)
-        const NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];
+        const NO_MEETING = (window.TM_SITE && TM_SITE.noMeeting) || ['2026-12-23', '2026-12-30', '2027-01-06'];
         const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         // toate miercurile cu ședință dintr-o lună (offset = luni față de luna curentă)
         function wednesdays(offset) {
@@ -2116,7 +2117,7 @@
     // days offset to next Wednesday (0 = today is Wed and meeting not done)
     var offset = (wd === 3 && h < 20) ? 0 : (3 - wd + 7) % 7 || 7;
     // skip the Wednesdays with no meeting (winter break, back on 13 January 2027)
-    var NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];
+    var NO_MEETING = (window.TM_SITE && TM_SITE.noMeeting) || ['2026-12-23', '2026-12-30', '2027-01-06'];
     var ymdAt = function (o) { var t = new Date(Date.UTC(get('year'), get('month') - 1, get('day') + o)); return t.toISOString().slice(0, 10); };
     while (NO_MEETING.indexOf(ymdAt(offset)) !== -1) offset += 7;
 
@@ -2188,7 +2189,7 @@
     ];
     var h = get('hour');
     var offset = (wd === 3 && h < 21) ? 0 : (3 - wd + 7) % 7 || 7;
-    var NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06']; // winter break, back on 13 January 2027
+    var NO_MEETING = (window.TM_SITE && TM_SITE.noMeeting) || ['2026-12-23', '2026-12-30', '2027-01-06']; // winter break, back on 13 January 2027
     var ymdAt = function (o) { return new Date(Date.UTC(get('year'), get('month') - 1, get('day') + o)).toISOString().slice(0, 10); };
     while (NO_MEETING.indexOf(ymdAt(offset)) !== -1) offset += 7;
     var target = new Date(Date.UTC(get('year'), get('month') - 1, get('day') + offset));
