@@ -3,6 +3,7 @@ title: "„Ai fost ca o profesoară”: despre momentele educaționale din club"
 date: 2026-12-15
 category: povesti
 author: "Andrada Roman"
+author_photo: Andrada1_cb5cul
 excerpt: "Cum au apărut momentele educaționale de la Timișoara Toastmasters: rolurile tehnice explicate ca o lecție, rolurile de moderare ca o artă și un club care crește prin feedback."
 featured: false
 draft: false

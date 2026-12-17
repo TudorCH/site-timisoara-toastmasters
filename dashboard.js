@@ -1125,7 +1125,7 @@
   // names and speech titles come from the agenda, everything stays on the phone until it is sent.
   var FORM_TABS = [['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['tt', 'Table Topics'], ['eval', 'Evaluator'], ['ge', 'Evaluator general'], ['vote', 'Vot']];
   var TIMER_LABEL = { speech: 'Discurs (5-7 min)', tt: 'Table Topic', eval: 'Evaluare', ice: 'Ice Breaker', role: 'Raport de rol (Ah-counter, Cronometror, GE)', gram: 'Raportul gramaticianului' };
-  var F = { date: '', tab: '', picked: false, forms: null, names: [], cast: null, mine: [], evalOf: -1 };
+  var F = { date: '', tab: '', picked: false, forms: null, names: [], memberNames: [], cast: null, mine: [], evalOf: -1 };
   // The four step forms keep their drafts under the key of the first redesign, so nothing typed so far is lost
   var keyFor = function (date, tab) { return (/^(timer|ah|gram|ge)$/.test(tab) ? 'tm-form2:' : 'tm-form:') + date + ':' + tab; };
   var draftKey = function () { return keyFor(F.date, F.tab); };
@@ -1195,8 +1195,10 @@
     return FORM_TABS.map(function (t) { return t[0]; }).filter(function (k) { return mine.indexOf(k) >= 0; });
   }
   VIEWS.formulare = function () {
-    return Promise.all([api('forms'), cache.meetings ? Promise.resolve({ meetings: cache.meetings }) : api('meetings')]).then(function (r) {
+    var memberNames = F.memberNames.length ? Promise.resolve(F.memberNames) : clubNames();
+    return Promise.all([api('forms'), cache.meetings ? Promise.resolve({ meetings: cache.meetings }) : api('meetings'), memberNames]).then(function (r) {
       F.forms = r[0].forms; cache.meetings = r[1].meetings;
+      F.memberNames = r[2];
       F.date = F.date || r[1].meetings[0].date;
       var tabs = FORM_TABS.filter(function (t) { return F.forms.roles[t[0]]; });
       if (officer()) tabs.push(['results', 'Rezultate']);
@@ -1282,7 +1284,7 @@
     function personHead(r) {
       var n = r.noName ? '' : nameOf(r), fixed = r.noName || (r.name && !r.free) || !o.getName;
       return '<div class="sx-who"><small>' + r.label + '</small>' +
-        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + (r.free ? improvisedSpeakerPicker(F.names, n || '') : namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherHint: 'invitat' })) + '</div>') +
+        (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + (r.free ? improvisedSpeakerPicker(F.memberNames, n || '') : namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherHint: 'invitat' })) + '</div>') +
         (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</div>';
     }
     function go(n) {
@@ -3039,7 +3041,7 @@
       return '<button type="button" class="btn btn-sm ' + (c[0] === GAL_CAT ? 'btn-gold' : 'btn-ghost') + '" data-gcat="' + c[0] + '">' + c[1] + ' · ' + n + (c[0] === 'socializare' ? ' poze' : '') + '</button>';
     }).join('') + '</div>';
     var head = '<div class="blog-head"><div><h2>Galerie</h2><p class="muted small">Albumele de pe <a href="/galerie" target="_blank" rel="noopener">pagina Galerie</a>. Ce salvezi aici apare pe site în cel mult un minut.</p></div>' +
-      (GAL_CAT === 'socializare' ? '<button type="button" class="btn btn-gold" data-gsoc>Editează pozele</button>' : '<button type="button" class="btn btn-gold" data-gnew>+ Album nou</button>') + '</div>';
+      (GAL_CAT === 'socializare' ? '<div class="row"><button type="button" class="btn btn-ghost" data-gsync>Sincronizează folderul socializari</button><button type="button" class="btn btn-gold" data-gsoc>Editează pozele</button></div>' : '<button type="button" class="btn btn-gold" data-gnew>+ Album nou</button>') + '</div>';
     var body;
     if (GAL_CAT === 'socializare') {
       var soc = g.socializare || [];
@@ -3057,6 +3059,14 @@
     view.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.dataset.gcat) { GAL_CAT = b.dataset.gcat; return drawGallery(); }
+      if (b.dataset.gsync != null) {
+        b.disabled = true;
+        return api('site-gallery-sync', {}).then(function (r) {
+          SA.gallery = r.gallery;
+          toast(!r.found ? 'Folderul socializari nu conține imagini.' : r.added ? 'Au fost sincronizate ' + r.added + ' poze.' : 'Pozele sunt deja sincronizate.');
+          drawGallery();
+        }).catch(function (er) { b.disabled = false; fail(er); });
+      }
       var L = SA.gallery[GAL_CAT];
       if (b.dataset.gnew != null) return albumEditor(-1);
       if (b.dataset.gsoc != null) return albumEditor(-1, true);
