@@ -507,7 +507,7 @@
     "Formulare roluri": "Role forms", "Formulare": "Forms",
     "Calendar": "Calendar", "Statistici ședințe": "Meeting statistics", "Statistici": "Statistics",
     "Parcursul meu": "My journey", "Parcurs": "Journey",
-    "Mentorat": "Mentoring", "Diplome": "Certificates",
+    "Mentorat": "Mentoring", "Diplome": "Certificates", "În club din": "In the club since",
     "MyToast de rol": "Officer MyToast", "Rolul meu": "My role",
     "Board idei": "Idea board", "Membri": "Members",
     "Agenda maker": "Agenda maker", "Cuvântul serii": "Word of the evening", "Votare Table Topics": "Table Topics vote", "Votare TT": "TT vote", "Ecusoane": "Name badges",

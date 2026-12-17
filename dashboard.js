@@ -4133,13 +4133,23 @@
     if (x.notes.some(function (n) { return n.kind === 'întâlnire'; })) a.meet = 1;
     return a;
   }
+  // The development plan is for new members only: in the club for under 3 months (by the member's date,
+  // or else by their first role on record)
+  var NEW_MONTHS = 3;
+  function isNewMember(x) {
+    var cut = new Date(); cut.setMonth(cut.getMonth() - NEW_MONTHS);
+    var cutYmd = cut.getFullYear() + '-' + String(cut.getMonth() + 1).padStart(2, '0') + '-' + String(cut.getDate()).padStart(2, '0');
+    if (x.since) return String(x.since) >= cutYmd;
+    if (!x.history.length) return true;
+    return x.history.length < 30 && x.history[x.history.length - 1].date >= cutYmd;
+  }
   function drawMentor() {
     var man = MT.links && MT.links.manualMentor;
     var manual = man ? '<a class="btn btn-gold btn-sm" href="' + esc(man) + '" target="_blank" rel="noopener">Manualul mentorului ↗</a>' : officer() ? '<a class="btn btn-ghost btn-sm" href="#setari">+ Link la manualul mentorului</a>' : '';
     if (!MT.mentees.length) { view.innerHTML = '<div class="card empty">Nu ai niciun mentee în acest moment. VPE alocă mentorii, din MyToast-ul de VPE, secțiunea Mentorat.' + (manual ? '<div style="margin-top:12px">' + manual + '</div>' : '') + '</div>'; return; }
     if (MTI >= MT.mentees.length) MTI = 0;
     PWROWS = [];
-    var x = MT.mentees[MTI], today = todayYmd(), auto = autoPlan(x);
+    var x = MT.mentees[MTI], today = todayYmd(), auto = autoPlan(x), showPlan = isNewMember(x);
     var done = MT.plan.filter(function (p) { return x.plan[p[0]] || auto[p[0]]; }).length;
     var meets = MT.mentees.reduce(function (s, m) { return s + m.notes.filter(function (n) { return n.kind === 'întâlnire' && n.date.slice(0, 7) === today.slice(0, 7); }).length; }, 0);
     var nexts = MT.mentees.map(function (m) { return m.next; }).filter(function (d) { return d && d >= today; }).sort();
@@ -4147,7 +4157,7 @@
     var last = x.history[0], nextRole = x.upcoming[0];
     var tabs = MT.mentees.length > 1 ? '<div class="rtabs" role="tablist" aria-label="Menteii mei">' + MT.mentees.map(function (m, i) { return '<button class="rtab" role="tab" aria-selected="' + (i === MTI) + '" data-mt="' + i + '">' + esc(m.name.split(' ')[0]) + '</button>'; }).join('') + '</div>' : '';
     view.innerHTML = '<div class="card ws-head"><div class="row" style="gap:14px"><div class="grow"><h2 style="margin:0;font-size:19px;display:block">MyToast Mentor</h2><p class="muted head-sub">' + MT.mentees.length + (MT.mentees.length === 1 ? ' mentee' : ' mentees') + ' · mandat 2026-2027</p></div>' + manual + '</div>' +
-      '<div class="kpis kpis4" style="margin-top:14px">' + kpi('Mentees', MT.mentees.length) + kpi('Întâlniri luna asta', meets, 'notate în jurnal') + kpi('Plan ' + esc(x.name.split(' ')[0]), done + '/' + MT.plan.length, 'pași făcuți') + kpi('Următoarea întâlnire', nexts[0] ? esc(fmtShort(nexts[0])) : '-', nexts[0] ? '' : 'nicio dată pusă') + '</div></div>' +
+      '<div class="kpis kpis4" style="margin-top:14px">' + kpi('Mentees', MT.mentees.length) + kpi('Întâlniri luna asta', meets, 'notate în jurnal') + (showPlan ? kpi('Plan ' + esc(x.name.split(' ')[0]), done + '/' + MT.plan.length, 'pași făcuți') : kpi('În club din', x.since ? esc(fmtMonth(x.since)) : '-')) + kpi('Următoarea întâlnire', nexts[0] ? esc(fmtShort(nexts[0])) : '-', nexts[0] ? '' : 'nicio dată pusă') + '</div></div>' +
       tabs +
       '<div class="ws-grid">' +
       // Profile
@@ -4155,11 +4165,11 @@
         '<div class="kpis" style="margin-top:12px">' + kpi('Roluri', x.history.length) + kpi('Discursuri', x.history.filter(function (h) { return h.role === 'speaker'; }).length) + kpi('Ultimul rol', last ? esc(fmtDM(last.date)) : '-', last ? esc(ROLE_LABEL[last.role] || last.role) : 'niciunul încă') + kpi('Următorul rol', nextRole ? esc(fmtDM(nextRole.date)) : '-', nextRole ? esc(ROLE_LABEL[nextRole.role] || nextRole.role) : '<a href="#roluri">vezi rolurile libere</a>') + '</div>' +
         (x.vpeGoals ? '<p class="small" style="margin:10px 0 0"><span class="muted">Obiective puse de VPE:</span> ' + esc(x.vpeGoals) + '</p>' : '') + '</section>' +
       // Plan
-      '<section class="card ws-sec"><h2>Planul de dezvoltare <span class="muted">' + done + '/' + MT.plan.length + '</span></h2><div class="lvl" style="grid-template-columns:repeat(' + MT.plan.length + ',1fr);margin-bottom:8px">' + MT.plan.map(function (p) { return '<i class="' + (x.plan[p[0]] || auto[p[0]] ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      (showPlan ? '<section class="card ws-sec"><h2>Planul de dezvoltare <span class="muted">' + done + '/' + MT.plan.length + '</span></h2><div class="lvl" style="grid-template-columns:repeat(' + MT.plan.length + ',1fr);margin-bottom:8px">' + MT.plan.map(function (p) { return '<i class="' + (x.plan[p[0]] || auto[p[0]] ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
         MT.plan.map(function (p) {
           var a = auto[p[0]], d = x.plan[p[0]];
           return '<label class="check"><input type="checkbox" data-step="' + p[0] + '"' + (d || a ? ' checked' : '') + (a && !d ? ' disabled' : '') + ' /><span class="grow">' + esc(p[1]) + '</span>' + (a && !d ? '<span class="pill good" title="Reiese din agende și din exportul clubului">automat</span>' : d ? '<span class="muted small">' + esc(fmtShort(d)) + '</span>' : '') + '</label>';
-        }).join('') + '</section>' +
+        }).join('') + '</section>' : '') +
       // Pathways, project by project: approve what the mentee asked for, or validate directly
       (x.pw ? '<section class="card ws-sec wide pw-card" id="mt-pw"><h2>Pathways ' + esc(x.name.split(' ')[0]) + (x.pw.pending ? ' <span class="pill gold">' + x.pw.pending + ' de validat</span>' : '') + '</h2>' + pwHtml(x.pw, 'mentor', { name: x.name, ref: x.ref }) + '</section>' : '') +
       // Next meeting + focus
