@@ -34,6 +34,8 @@
 //   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words)
 //   POST ?action=forms-save   { forms }         officer
 //   POST ?action=form-submit  { date, role, data }   a filled role form (timer, ah-counter, grammarian, ...)
+//   GET  ?action=dcp-sync           Vercel Cron, daily: DCP progress from dashboards.toastmasters.org into the President's MyToast
+//   POST ?action=dcp-sync           officer: the same, now
 //   GET  ?action=form-results&date=YYYY-MM-DD   officer: everything submitted for that meeting (each with its field)
 //   POST ?action=form-result-save   { date, field, data }   officer: corrects a submitted form (author kept, edit noted)
 //   POST ?action=form-result-delete { date, field }         officer: deletes one submission; field 'vote:*' = all in-app votes
@@ -74,6 +76,7 @@ const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, par
 const { sendMail, reminderPlan } = require('./_lib/reminders');
 const SH = require('./_lib/sheet');
 const { withPlan, SEED } = require('./_lib/club-events');
+const DCP = require('./_lib/dcp');
 const {
   SEED: MEETING_STATS_SEED, validDate: validStatsDate, cleanEntry: cleanStatsEntry,
   restoreSeededSpeechCounts, monthlySummaries,
@@ -744,7 +747,10 @@ async function home(s) {
   ]);
   // DCP progress for Acasă: goals whose "realizat" reached the target, from the President's dashboard
   const dcpRows = withSeeds('pres', parseJson(rawPres), officers).sec.dcp || [];
-  const dcp = { done: dcpRows.filter((x) => +x.f.tinta && +x.f.realizat >= +x.f.tinta).length, total: 10 };
+  const synced = await DCP.read().catch(() => null);
+  // the official count from toastmasters.org when the daily sync has run, else the rows as typed
+  const dcp = synced ? { done: synced.met, total: 10, at: synced.at, members: synced.toDate, base: synced.base }
+    : { done: dcpRows.filter((x) => +x.f.tinta && +x.f.realizat >= +x.f.tinta).length, total: 10 };
   const today = day();
   const events = eventsFor(parseJson(rawEvents), s).filter((e) => lastDay(e) >= today).slice(0, 5);
   // Birthdays in the next 30 days: name and day.month only
@@ -1250,6 +1256,13 @@ module.exports = async function handler(req, res) {
   const action = String(req.query.action || '');
   try {
     if (action === 'dev' && req.method === 'GET') return devLogin(req, res);
+    // Daily DCP sync (vercel.json crons); the cron sends "Authorization: Bearer CRON_SECRET"
+    if (action === 'dcp-sync' && req.method === 'GET') {
+      const cs = process.env.CRON_SECRET;
+      if (!cs || !safeEqual(String(req.headers.authorization || ''), 'Bearer ' + cs)) return res.status(401).json({ error: 'Neautorizat.' });
+      const r = await DCP.sync(withSeeds, (await roster()).officers);
+      return res.status(200).json({ ok: true, met: r.met, toDate: r.toDate });
+    }
     if (action === 'seed' && req.method === 'GET') return await seedRoster(req, res);
     if (action === 'sheet-push' && req.method === 'POST') return configured() ? await sheetPush(req, res) : res.status(503).json({ error: 'fără bază de date' });
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
@@ -1488,8 +1501,18 @@ module.exports = async function handler(req, res) {
     if (action === 'ws' && req.method === 'GET') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'MyToast-urile de rol sunt pentru ofițeri.' });
       const { officers } = await roster();
-      const [view, ctx, links] = await Promise.all([workspaceView(s, officers), workspaceContext(s), readLinks()]);
-      return res.status(200).json(Object.assign(view, { ctx, links }));
+      const [view, ctx, links, dcpSync] = await Promise.all([workspaceView(s, officers), workspaceContext(s), readLinks(), DCP.read().catch(() => null)]);
+      return res.status(200).json(Object.assign(view, { ctx, links, dcpSync: dcpSync && { at: dcpSync.at, url: dcpSync.url, met: dcpSync.met, base: dcpSync.base, toDate: dcpSync.toDate, net: dcpSync.net } }));
+    }
+    if (action === 'dcp-sync' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii actualizează DCP-ul.' });
+      try {
+        const r = await DCP.sync(withSeeds, (await roster()).officers);
+        return res.status(200).json({ ok: true, met: r.met, at: r.at });
+      } catch (e) {
+        console.error('dcp-sync:', e);
+        return res.status(502).json({ error: 'Nu am putut citi raportul de pe toastmasters.org. Mai încearcă mai târziu.' });
+      }
     }
     if (action === 'links' && req.method === 'GET') return res.status(200).json({ links: await readLinks() });
     if (action === 'links-save' && req.method === 'POST') {

@@ -2992,7 +2992,18 @@
     if (!ob.length) return null;
     return Math.round(ob.reduce(function (s, x) { return s + (x.f.status === 'atins' ? 100 : Math.min(100, +x.f.progres || 0)); }, 0) / ob.length);
   }
-  function dcpDone() { return (wsItems('pres', 'dcp') || []).filter(function (x) { return +x.f.tinta && +x.f.realizat >= +x.f.tinta; }).length; }
+  // The DCP section: where the numbers come from, and "Actualizează acum"
+  function dcpSyncLine() {
+    var d = WS && WS.dcpSync;
+    return '<div class="dcp-sync small"><span>' + (d ? '<b>' + d.met + '/10</b> obiective atinse, ' + d.toDate + ' membri (bază ' + d.base + ', ' + (d.net >= 0 ? '+' : '') + d.net + '). ' + syncedAt(d.at).replace('preluat', 'Preluat') + '; se actualizează zilnic la 7:00. <a href="' + esc(d.url) + '" target="_blank" rel="noopener">Raportul oficial ↗</a>'
+      : 'Obiectivele se preiau zilnic la 7:00 de pe dashboards.toastmasters.org.') + '</span><button class="btn btn-ghost btn-xs" type="button" id="dcp-sync">Actualizează acum</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#dcp-sync'); if (!b) return;
+    b.disabled = true; b.textContent = 'Se preiau…';
+    api('dcp-sync', {}).then(function (r) { toast('DCP actualizat: ' + r.met + '/10 obiective.'); route(); }).catch(function (err) { b.disabled = false; b.textContent = 'Actualizează acum'; fail(err); });
+  });
+  function dcpDone() { return WS && WS.dcpSync ? WS.dcpSync.met : (wsItems('pres', 'dcp') || []).filter(function (x) { return +x.f.tinta && +x.f.realizat >= +x.f.tinta; }).length; }
   function money() {
     var reg = wsItems('treas', 'registru');
     if (!reg) return null;
@@ -3092,7 +3103,9 @@
   // and, under it, the person's own dashboard: the role's 4 indicators and its picture, or the member's journey.
   var PREP = { saa: ['#rol/saa', 'Checklist logistică'], vpe: ['#rol/vpe', 'Rolurile libere'], vppr: ['#rol/vppr', 'Promovarea ședinței'], sec: ['#formulare', 'Prezență și formulare'], treas: ['#rol/treas', 'Cotizații'], vpm: ['#rol/vpm', 'Invitați și follow-up'], pres: ['#rol/pres', 'Aprobări'], ipp: ['#rol/ipp', 'Handover'] };
   // DCP on Acasă: goals met out of 10 and how many are missing for the next level
-  var DCP_LEVELS = [[5, 'Distinguished'], [7, 'Select Distinguished'], [9, 'President’s Distinguished']];
+  var DCP_LEVELS = [[5, 'Distinguished'], [7, 'Select Distinguished'], [9, 'President’s Distinguished'], [10, 'Smedley Distinguished']];
+  // When the daily sync with toastmasters.org ran: "preluat azi la 07:00"
+  var syncedAt = function (t) { var d = new Date(t), today = new Date().toDateString() === d.toDateString(); return 'preluat de pe toastmasters.org ' + (today ? 'azi' : fmtDM(d.toLocaleDateString('en-CA'))) + ' la ' + d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' }); };
   function dcpCard(dcp, members) {
     if (!dcp) return '';
     var n = dcp.done, nxt = DCP_LEVELS.filter(function (l) { return n < l[0]; })[0], got = DCP_LEVELS.filter(function (l) { return n >= l[0]; }).pop();
@@ -3102,8 +3115,9 @@
       '<div class="dcp-big"><b>' + n + '</b><span class="muted">/10 obiective atinse' + (got ? ' · nivel <b style="color:var(--text)">' + got[1] + '</b>' : '') + '</span></div>' +
       '<div class="dcp-cells" aria-hidden="true">' + cells + '</div>' +
       '<div class="dcp-legend muted small">' + DCP_LEVELS.map(function (l) { return '<span' + (n >= l[0] ? ' class="ok"' : '') + '>' + l[0] + ': ' + l[1].replace(' Distinguished', '') + '</span>'; }).join('') + '</div>' +
-      '<p class="dcp-next">' + (nxt ? 'Mai ' + (nxt[0] - n === 1 ? 'lipsește <b>1 obiectiv</b>' : 'lipsesc <b>' + (nxt[0] - n) + ' obiective</b>') + ' până la <b>' + nxt[1] + '</b>.' : 'Toate cele trei niveluri sunt atinse.') + '</p>' +
-      '<p class="muted small" style="margin:0">Pe lângă obiective: minimum 20 de membri sau +5 membri noi net la final de an. Acum: ' + members + ' membri.</p></section>';
+      '<p class="dcp-next">' + (nxt ? 'Mai ' + (nxt[0] - n === 1 ? 'lipsește <b>1 obiectiv</b>' : 'lipsesc <b>' + (nxt[0] - n) + ' obiective</b>') + ' până la <b>' + nxt[1] + '</b>.' : 'Toate nivelurile sunt atinse.') + '</p>' +
+      '<p class="muted small" style="margin:0">Pe lângă obiective contează și numărul de membri. Acum: ' + (dcp.at ? dcp.members + ' membri (bază ' + dcp.base + ', ' + (dcp.members - dcp.base >= 0 ? '+' : '') + (dcp.members - dcp.base) + ')' : members + ' membri') + '.' +
+      (dcp.at ? ' <span>' + syncedAt(dcp.at) + '.</span>' : '') + '</p></section>';
   }
   // Propoziția de sub salut: ce contează acum pentru tine la următoarea ședință
   // Acasă: cu DCP (Președintele), DCP + scurtături în stânga și restul în dreapta;
@@ -3246,7 +3260,7 @@
     }
     var wide = sec.w === 'pathRoster' || sec.w === 'tasksByRole' || sec.w === 'clubStats' || sec.w === 'memberStats' || (sec.f && colsOf(sec).length >= 4);
     return '<section class="card ws-sec' + (wide ? ' wide' : '') + '" id="sec-' + sec.key + '"><h2><span>' + esc(sec.t) + (items && items.length ? ' <span class="muted">' + items.length + '</span>' : '') + '</span><span class="row" style="gap:6px">' + btns + '</span></h2>' +
-      '<p class="muted small" style="margin:-4px 0 10px">' + esc(sec.d) + '</p>' + body + '</section>';
+      '<p class="muted small" style="margin:-4px 0 10px">' + esc(sec.d) + '</p>' + (sec.key === 'dcp' ? dcpSyncLine() : '') + body + '</section>';
   }
   // A Drive folder or file from Setări; without a link yet, the way to add one
   function driveBtn(key, cls) {

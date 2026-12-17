@@ -39,7 +39,8 @@
   ],
   "crons": [
     { "path": "/api/members?action=weekly-reminder", "schedule": "0 7 * * 0" },
-    { "path": "/api/members?action=monthly-reminder", "schedule": "0 7 1 * *" }
+    { "path": "/api/members?action=monthly-reminder", "schedule": "0 7 1 * *" },
+    { "path": "/api/dash?action=dcp-sync", "schedule": "0 5 * * *" }
   ],
   "regions": ["fra1"],
   "functions": {
