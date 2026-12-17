@@ -106,7 +106,7 @@ const CLUB_ID = 'club';
 // Read at most once a minute per instance.
 const SITE = require('./_lib/site-store');
 const PWP = require('./_lib/pw-progress');
-const { imagesInFolder } = require('./_lib/cloudinary-folder');
+const { imagesInFolder, cloudinaryCredentials } = require('./_lib/cloudinary-folder');
 let NO_MEETING = SITE.DEFAULT_NO_MEETING.slice(), noMeetingAt = 0;
 async function refreshNoMeeting() {
   if (Date.now() - noMeetingAt < 60000) return;
@@ -1559,7 +1559,7 @@ module.exports = async function handler(req, res) {
       if (!(await isSiteAdminSession(s))) return res.status(403).json({ error: 'Doar administratorii site-ului.' });
       if (action === 'site-admin' && req.method === 'GET') {
         const [config, gallery] = await Promise.all([SITE.readConfig(), SITE.readGallery()]);
-        return res.status(200).json({ config, gallery, upload: !!(process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET), cloud: CLOUDINARY_CLOUD });
+        return res.status(200).json({ config, gallery, upload: !!cloudinaryCredentials(), cloud: CLOUDINARY_CLOUD });
       }
       if (action === 'site-config-save' && req.method === 'POST') {
         const config = await SITE.saveConfig(parseBody(req).config);
@@ -1584,11 +1584,11 @@ module.exports = async function handler(req, res) {
       }
       // A signed Cloudinary upload (the browser sends the photo straight to Cloudinary); needs the account's API key
       if (action === 'site-upload-sign' && req.method === 'POST') {
-        const key = process.env.CLOUDINARY_API_KEY, secret = process.env.CLOUDINARY_API_SECRET;
-        if (!key || !secret) return res.status(503).json({ error: 'Încărcarea nu e configurată (lipsesc CLOUDINARY_API_KEY și CLOUDINARY_API_SECRET în Vercel).' });
+        const credentials = cloudinaryCredentials();
+        if (!credentials) return res.status(503).json({ error: 'Încărcarea nu e configurată (lipsesc CLOUDINARY_API_KEY și CLOUDINARY_API_SECRET sau CLOUDINARY_URL în Vercel).' });
         const timestamp = Math.floor(Date.now() / 1000), folder = 'site';
-        const signature = sha1('folder=' + folder + '&timestamp=' + timestamp + secret);
-        return res.status(200).json({ url: 'https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', api_key: key, timestamp, folder, signature });
+        const signature = sha1('folder=' + folder + '&timestamp=' + timestamp + credentials.secret);
+        return res.status(200).json({ url: 'https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', api_key: credentials.key, timestamp, folder, signature });
       }
       return res.status(400).json({ error: 'Acțiune necunoscută.' });
     }
