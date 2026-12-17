@@ -6,8 +6,22 @@
 // The CDN keeps each answer 30 s and serves the previous one while it refreshes, so a change shows within a minute.
 const { day } = require('./_lib/store');
 const S = require('./_lib/site-store');
+const { imagesInFolder } = require('./_lib/cloudinary-folder');
 
 const CACHE = 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400';
+const SOCIAL_CACHE_MS = 5 * 60 * 1000;
+let socialCache = { ids: [], at: 0 }, socialRequest = null;
+
+function socialFolderImages() {
+  if (socialCache.at && Date.now() - socialCache.at < SOCIAL_CACHE_MS) return Promise.resolve(socialCache.ids);
+  if (!socialRequest) {
+    socialRequest = imagesInFolder('socializari').then((ids) => {
+      socialCache = { ids, at: Date.now() };
+      return ids;
+    }).finally(() => { socialRequest = null; });
+  }
+  return socialRequest;
+}
 
 // The announcement: a small card at the bottom of the page, shown after the cookie choice, closed for good with ✕
 function banner(a) {
@@ -65,8 +79,15 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'gallery') {
       const g = await S.readGallery();
+      let folderIds = socialCache.ids;
+      try { folderIds = await socialFolderImages(); } catch (e) {
+        console.error('site gallery social folder:', e);
+        if (e.code !== 'CLOUDINARY_CONFIG_MISSING' && !socialCache.at) throw e;
+      }
+      const socializare = (g.socializare || []).slice(), seen = new Set(socializare.map((p) => p.src));
+      folderIds.forEach((src) => { if (!seen.has(src)) { socializare.push({ src, caption: '' }); seen.add(src); } });
       res.setHeader('Cache-Control', CACHE);
-      return res.status(200).json({ sedinte: g.sedinte, concursuri: g.concursuri, socializare: g.socializare });
+      return res.status(200).json({ sedinte: g.sedinte, concursuri: g.concursuri, socializare });
     }
     return res.status(400).json({ error: 'Acțiune necunoscută.' });
   } catch (e) {
