@@ -260,6 +260,14 @@ async function roster() {
 const SITE_ADMIN_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e', '54bf626e71185815c7c5c63fa3d73edf2824d5459052871c3f8a1f2e3ba4b408'];
 const isSiteAdminEmail = (email) => SITE_ADMIN_SHA256.includes(sha256(String(email).toLowerCase()));
 const isSiteAdmin = (m) => !!m && (m.emails || []).some(isSiteAdminEmail);
+// From the member's emails, as for the menu (older session cookies have no board flag); never while viewing as someone else
+async function isSiteAdminSession(s) {
+  if (s.via === 'test') return false;
+  if (s.board === true) return true;
+  if (s.id === CLUB_ID) return CLUB_EMAILS.some(isSiteAdminEmail);
+  const { members } = await roster();
+  return isSiteAdmin(members.find((x) => x.id === s.id));
+}
 const ADMIN_EMAIL_SHA256 = ['e627dcd436b65e5065957306d9515b2c55d91ca1b925100df6af0c6eee71385e'];   // Tudor Chiu
 // The blog editor is limited to Tudor and the club account.
 const BLOG_SHA256 = [
@@ -1441,7 +1449,7 @@ module.exports = async function handler(req, res) {
     // Administrare site (the site admins, never while viewing as someone else): announcement, Wednesdays without a
     // meeting, gallery; the public site reads them through /site.js and /api/site
     if (/^site-/.test(action)) {
-      if (s.board !== true) return res.status(403).json({ error: 'Doar administratorii site-ului.' });
+      if (!(await isSiteAdminSession(s))) return res.status(403).json({ error: 'Doar administratorii site-ului.' });
       if (action === 'site-admin' && req.method === 'GET') {
         const [config, gallery] = await Promise.all([SITE.readConfig(), SITE.readGallery()]);
         return res.status(200).json({ config, gallery, upload: !!(process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET), cloud: CLOUDINARY_CLOUD });
