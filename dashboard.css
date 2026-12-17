@@ -20,7 +20,7 @@
   --c-blue: #1d4ed8; --c-pink: #be185d; --c-orange: #c2410c;
   --next-bg: linear-gradient(135deg, #e8f1f8, #ffffff 70%); --next-line: rgba(0, 65, 101, .18);
   --avatar-bg: linear-gradient(145deg, #e6eef5, #d3e1ec); --avatar-ink: #004165;
-  --top-bg: rgba(244, 246, 249, .85); --dock-bg: rgba(255, 255, 255, .85); --modal-bg: #ffffff; --overlay: rgba(15, 28, 38, .45);
+  --top-bg: rgba(244, 246, 249, .85); --dock-bg: rgba(255, 255, 255, .95); --modal-bg: #ffffff; --overlay: rgba(15, 28, 38, .45);
   --toast-bg: #0f1c26; --toast-ink: #ffffff; --grab: rgba(15, 28, 38, .18); --node-hover: #eef4f9;
   --card-shadow: 0 1px 2px rgba(15, 28, 38, .04), 0 4px 14px rgba(15, 28, 38, .04);
   --shadow-lg: 0 24px 60px rgba(15, 28, 38, .18);
@@ -39,7 +39,7 @@
   --c-blue: #bfdbfe; --c-pink: #fbcfe8; --c-orange: #fed7aa;
   --next-bg: linear-gradient(135deg, #152434, #14171c 70%); --next-line: rgba(90, 169, 240, .25);
   --avatar-bg: linear-gradient(145deg, #1d2a38, #141c25); --avatar-ink: #F2DF74;
-  --top-bg: rgba(11, 13, 16, .82); --dock-bg: rgba(20, 23, 28, .82); --modal-bg: #14171c; --overlay: rgba(0, 0, 0, .6);
+  --top-bg: rgba(11, 13, 16, .82); --dock-bg: rgba(20, 23, 28, .94); --modal-bg: #14171c; --overlay: rgba(0, 0, 0, .6);
   --toast-bg: #1b1f25; --toast-ink: #f3f5f7; --grab: rgba(255, 255, 255, .22); --node-hover: #1b1f25;
   --card-shadow: none;
   --shadow-lg: 0 30px 80px rgba(0, 0, 0, .55);
