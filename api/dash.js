@@ -35,6 +35,7 @@
 //   GET  ?action=rsvp&id=                       who answered an event (see _lib/rsvp.js)
 //   POST ?action=rsvp-save  { id, st, guests }  my answer: vin / poate / nu, and the guests I bring (they wait for an officer)
 //   POST ?action=rsvp-guest { id, member, guest, st }   officer: approves ('aprobat') or refuses ('respins') a guest
+//   POST ?action=rsvp-test  { id, member, kind } officer: sends that member the event email now ('ask' or 'remind'), marked [TEST]
 //   GET|POST ?action=rsvp-mail&t=               the one-click answer from the emails (signed link; POST confirms)
 //   GET  ?action=event-reminders                Vercel Cron, daily: event emails two days and one day before
 //   GET  ?action=board                          officers' idea board
@@ -1602,7 +1603,7 @@ module.exports = async function handler(req, res) {
       const [raw] = await pipeline([['GET', k('dash:events')]]);
       return res.status(200).json({ events: await eventsWithRsvp(parseJson(raw), s) });
     }
-    if (/^rsvp(-save|-guest)?$/.test(action)) {
+    if (/^rsvp(-save|-guest|-test)?$/.test(action)) {
       const body = req.method === 'POST' ? parseBody(req) : {};
       const e = await findEvent(str(req.method === 'POST' ? body.id : req.query.id, 20), s);
       if (!e) return res.status(404).json({ error: 'Evenimentul nu mai există.' });
@@ -1621,6 +1622,20 @@ module.exports = async function handler(req, res) {
         const fresh = guests.filter((g) => g.st === 'cerut' && !before.has(RSVP.nameKey(g.name)));
         if (fresh.length) await guestRequestMail(e, s.name, fresh);
         return res.status(200).json(await reply());
+      }
+      // The email exactly as the daily job sends it, with working answer links, to one member, now
+      if (action === 'rsvp-test') {
+        if (!off) return res.status(403).json({ error: 'Doar ofițerii.' });
+        const { members } = await roster();
+        const want = str(body.member, 80);
+        const m = members.find((x) => x.id === want) || members.find((x) => nameKey(x.name) === nameKey(want));
+        if (!m) return res.status(404).json({ error: 'Nu găsim membrul în lista clubului.' });
+        if (!(m.emails || []).length) return res.status(400).json({ error: m.name + ' nu are email în lista clubului.' });
+        const kind = body.kind === 'remind' ? 'remind' : 'ask';
+        const msg = RSVP.mail(e, m, kind, (await RSVP.readOne(e.id))[m.id]);
+        const sentOk = await sendMail(Object.assign({}, msg, { subject: '[TEST] ' + msg.subject }));
+        return sentOk ? res.status(200).json({ ok: true, to: m.name })
+          : res.status(502).json({ error: process.env.RESEND_API_KEY ? 'Resend a refuzat mailul (vezi logurile).' : 'RESEND_API_KEY lipsește.' });
       }
       if (action === 'rsvp-guest') {
         if (!off) return res.status(403).json({ error: 'Invitații îi aprobă ofițerii.' });

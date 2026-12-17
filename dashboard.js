@@ -1861,7 +1861,11 @@
           '<button type="button" class="btn btn-gold btn-sm" data-ok="aprobat" data-m="' + esc(g.member) + '" data-g="' + esc(g.name) + '">Aprobă</button><button type="button" class="btn btn-ghost btn-sm" data-ok="respins" data-m="' + esc(g.member) + '" data-g="' + esc(g.name) + '">Refuză</button></div>';
       }).join('') + '</div>' : '') +
       (groups ? '<div class="rs-list">' + groups + '</div>' : '<p class="muted small">Nimeni n-a răspuns încă.</p>') +
-      (r.open ? '<p class="muted small rs-note">Primești un mail cu o zi înainte, dacă vii sau ești interesat(ă).</p>' : '');
+      (r.open ? '<p class="muted small rs-note">Primești un mail cu o zi înainte, dacă vii sau ești interesat(ă).</p>' : '') +
+      (r.open && officer() ? '<details class="rs-test"><summary class="small">Trimite mail de test</summary><div class="row" style="gap:8px;margin-top:8px">' +
+        '<input class="in in-sm grow" id="rs-tm" list="dl-rst" placeholder="Numele membrului" /><datalist id="dl-rst"></datalist>' +
+        '<select class="in in-sm" id="rs-tk"><option value="ask">Cererea de confirmare (cu 2 zile înainte)</option><option value="remind">Reminderul (cu o zi înainte)</option></select>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="rs-tsend">Trimite</button></div></details>' : '');
     var done = function (res) {
       cache.events.forEach(function (x) { if (x.id === e.id) x.rsvp = res.rsvp; });
       drawRsvp(e, res); if ($('cal-grid') || view.querySelector('.cal')) drawCal();
@@ -1874,6 +1878,18 @@
       save(st, guests.concat([{ name: n }])).then(function () { toast(officer() ? 'Invitat adăugat.' : 'Invitat adăugat. Așteaptă aprobarea unui ofițer.'); }).catch(fail);
     };
     if ($('rs-gadd')) { $('rs-gadd').onclick = add; $('rs-gin').onkeydown = function (x) { if (x.key === 'Enter') { x.preventDefault(); add(); } }; }
+    if ($('rs-tsend')) {
+      $('rs-tm').onfocus = function () {
+        if ($('dl-rst').children.length) return;
+        ((realMe && realMe.people && realMe.people.length) ? Promise.resolve(realMe.people) : api('ws').then(function (x) { return (x.ctx && x.ctx.people) || []; })).then(function (list) {
+          $('dl-rst').innerHTML = list.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('');
+        }).catch(function () {});
+      };
+      $('rs-tsend').onclick = function () {
+        var n = $('rs-tm').value.trim(); if (!n) return toast('Scrie numele membrului.', true);
+        api('rsvp-test', { id: e.id, member: n, kind: $('rs-tk').value }).then(function (x) { toast('Mail de test trimis lui ' + x.to + '.'); }).catch(fail);
+      };
+    }
     box.querySelectorAll('[data-ok]').forEach(function (b) { b.onclick = function () { api('rsvp-guest', { id: e.id, member: b.dataset.m, guest: b.dataset.g, st: b.dataset.ok }).then(function (res) { done(res); toast(b.dataset.ok === 'aprobat' ? 'Invitat aprobat.' : 'Invitat refuzat.'); }).catch(fail); }; });
   }
   function showMeeting(ymd) {

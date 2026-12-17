@@ -1568,3 +1568,5 @@ a.club-mt:hover { border-color: var(--gold); }
 .rs-names { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .rs-note { margin: 0; }
 @media (max-width: 760px) { .cal .ev[data-pending]::after { content: none; } }
+.rs-test summary { cursor: pointer; color: var(--text-3); }
+.rs-test select { max-width: 100%; }
