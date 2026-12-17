@@ -49,7 +49,7 @@
     "api/*.js": {
       "memory": 256,
       "maxDuration": 60,
-      "includeFiles": "{content/blog/**,content/gallery.json,blog.html,404.html,Profile Pictures/membri/**}"
+      "includeFiles": "{club.config.js,content/blog/**,content/gallery.json,blog.html,404.html,Profile Pictures/membri/**}"
     }
   },
   "headers": [

@@ -8,6 +8,8 @@
 (function (root) {
   var C = {
     name: 'Timișoara Toastmasters',
+    short: 'Timișoara',                       // the name without „Toastmasters”, over the side menu's „Toastmasters”
+    city: 'Timișoara',
     nameAscii: 'Timisoara Toastmasters',      // where only plain letters are safe (calendar files)
     tagline: 'Where Leaders Are Made',
     number: '01269633',                       // the club number as Toastmasters writes it

@@ -5,6 +5,7 @@
   // The club: name, venue, meeting day and time, accounts (club.config.js, loaded before this file)
   var CLUB = window.CLUB_CONFIG, MEET = CLUB.meeting, MEET_DAY = MEET.day, MEET_DAY_UP = MEET_DAY.charAt(0).toUpperCase() + MEET_DAY.slice(1);
   document.querySelectorAll('[data-club-name]').forEach(function (el) { el.textContent = CLUB.name; });
+  document.querySelectorAll('[data-club-short]').forEach(function (el) { el.textContent = CLUB.short; });
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var view = $('view'), MAIN = view;   // view: where a page draws (a tab's body on the Club page); MAIN: the page area
   var me = null, viewAs = '', cache = {}, realMe = null;
@@ -3164,7 +3165,7 @@
   // One album (or the Socializare photos): details, then the photos with cover / background / moment choices
   function albumEditor(idx, social) {
     var cat = GAL_CAT, src = social ? { photos: SA.gallery.socializare } : idx >= 0 ? SA.gallery[cat][idx] : null;
-    var a = JSON.parse(JSON.stringify(src || { title: '', date: '', location: 'Timișoara', photos: [] }));
+    var a = JSON.parse(JSON.stringify(src || { title: '', date: '', location: CLUB.city, photos: [] }));
     a.stack = a.stack || [];
     var sed = cat === 'sedinte' && !social;
     var fields = social ? '' :

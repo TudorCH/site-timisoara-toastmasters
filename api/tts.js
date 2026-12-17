@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
           'Ocp-Apim-Subscription-Key': key,
           'Content-Type': 'application/ssml+xml',
           'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3',
-          'User-Agent': 'TimisoaraToastmasters/1.0',
+          'User-Agent': require('../club.config.js').nameAscii.replace(/\s+/g, '') + '/1.0',
         },
         body: ssml,
       }
