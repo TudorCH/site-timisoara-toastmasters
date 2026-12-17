@@ -161,6 +161,17 @@
     '.rp-notes h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 12px/1 Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:' + NAVY + '}',
     '.rp-notes p{margin:0;font-size:13px;line-height:1.6;color:#2c3643;white-space:pre-wrap}',
     '.rp-emp{padding:28px;border:1.5px dashed #d6dde6;border-radius:16px;text-align:center;color:#8a94a3;font-size:13px;margin-bottom:20px}',
+    /* Tighter steps for a sheet that must stay on one page (the timer's): fit1 rows, fit2 the band and the numbers, fit3 name and role on one line */
+    '.rp-page.fit1 .rp-li{padding:5px 14px;gap:12px}.rp-page.fit1 .rp-li.tm{grid-template-columns:24px minmax(0,1fr) 96px 58px 80px 90px}',
+    '.rp-page.fit1 .rp-nb{width:24px;height:24px;border-radius:8px;font-size:11.5px}.rp-page.fit1 .rp-sec{margin:8px 0 7px}.rp-page.fit1 .rp-t{font-size:16px}',
+    '.rp-page.fit1 .rp-pill{height:22px}.rp-page.fit1 .rp-who{gap:2px}.rp-page.fit1 .rp-who b{font-size:13px}.rp-page.fit1 .rp-who small{font-size:11px}',
+    '.rp-page.fit1 .rp-notes{margin:12px 0 10px;padding:10px 14px 12px}.rp-page.fit1 .rp-notes p{font-size:12px;line-height:1.5}',
+    '.rp-page.fit2 .rp-hero{padding:20px 40px 18px}.rp-page.fit2 .rp-title{margin-top:12px}.rp-page.fit2 .rp-title h1{font-size:28px}.rp-page.fit2 .rp-ricon{width:54px;height:54px;border-radius:16px}',
+    '.rp-page.fit2 .rp-chips{margin-top:12px}.rp-page.fit2 .rp-chip{padding:5px 10px 5px 8px}.rp-page.fit2 .rp-body{padding-top:14px}',
+    '.rp-page.fit2 .rp-stats{margin-bottom:8px}.rp-page.fit2 .rp-stat{padding:8px 12px}.rp-page.fit2 .rp-stat b{font-size:20px;margin-top:4px}.rp-page.fit2 .rp-bar{margin-top:5px}',
+    '.rp-page.fit2 .rp-li{padding:3px 14px}.rp-page.fit2 .rp-sec{margin:6px 0 5px}',
+    '.rp-page.fit3 .rp-who{display:flex;align-items:baseline;gap:8px}.rp-page.fit3 .rp-who b{flex:none;max-width:62%}.rp-page.fit3 .rp-who small{min-width:0}',
+    '.rp-page.fit3 .rp-li{padding:2px 14px}.rp-page.fit3 .rp-nb{width:22px;height:22px}.rp-page.fit3 .rp-pill{height:20px;font-size:10.5px}',
   ].join('\n');
   function style() {
     var s = document.getElementById('rp-css');
@@ -307,6 +318,8 @@
   var SHEETS = { timer: timer, ah: ah, ge: ge, gram: gram };
   var NAMES = { timer: 'cronometror', ah: 'ah-counter', gram: 'gramatician', ge: 'evaluator-general' };
   var MINS = { timer: 3, ah: 3, gram: 6, ge: 5 };
+  // Sheets kept on one page: laid out again, tighter each time, until they fit (or the tightest step is reached)
+  var ONE_PAGE = { timer: 3 };
 
   // Lays the blocks out on as many A4 pages as they need (the host must be on the page, so that they can be measured)
   function mount(host, role, data, ctx) {
@@ -321,10 +334,16 @@
     var blocks = [{ html: s.stats }].concat(s.rows);
     if (!s.rows.length) blocks.push({ html: '<div class="rp-emp">' + L.empty + '</div>' });
     if (s.notes) blocks.push({ html: notesBlock(L, s.notes) });
-    host.innerHTML = '';
     var pages = [];
+    for (var lvl = 0; lvl <= (ONE_PAGE[role] || 0); lvl++) { pages = layout(host, role, ctx, L, blocks, lvl); if (pages.length === 1) break; }
+    return pages;
+  }
+  function layout(host, role, ctx, L, blocks, lvl) {
+    host.innerHTML = '';
+    var pages = [], fit = '';
+    for (var f = 1; f <= lvl; f++) fit += ' fit' + f;
     var page = function (first) {
-      var p = document.createElement('div'); p.className = 'rp-page'; p.setAttribute('data-no-tr', ''); p.setAttribute('lang', ctx.lang);
+      var p = document.createElement('div'); p.className = 'rp-page' + fit; p.setAttribute('data-no-tr', ''); p.setAttribute('lang', ctx.lang);
       p.innerHTML = (first ? hero(role, ctx, L) : '<div class="rp-strip"><b>' + L[role] + '</b><span>' + esc(dateText(ctx.date, ctx.lang)) + (ctx.who ? ' · ' + esc(ctx.who) : '') + '</span></div>') +
         '<div class="rp-body"></div><div class="rp-foot"><span><b>Timișoara Toastmasters</b> · MyToast</span><span class="rp-pn"></span></div>';
       host.appendChild(p); pages.push(p);
