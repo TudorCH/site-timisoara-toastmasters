@@ -52,6 +52,8 @@ function cleanMember(m) {
     .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
   return {
     id: slug(name), name, fullName: str(m.fullName, 80), emails: [...new Set(emails)].slice(0, 4),
+    // Toastmasters' member number ("Customer ID" in the club export): the member and VPM / President / admins see it
+    customerId: cleanCustomerId(m.customerId),
     credentials: str(m.credentials, 60), position: str(m.position, 60), futurePosition: str(m.futurePosition, 60),
     memberSince: isoDate(m.memberSince), joined: isoDate(m.joined), paidUntil: isoDate(m.paidUntil),
     status: str(m.status, 30), mentor: str(m.mentor, 60), enrolled: str(m.enrolled, 200),
@@ -63,6 +65,8 @@ function cleanMember(m) {
     srcKey: /^[a-z -]{2,80}$/.test(m.srcKey || '') ? m.srcKey : '', added: m.added === true,
   };
 }
+// "PN-01234567" as the export writes it (the digits alone are accepted too)
+const cleanCustomerId = (v) => { const m = /^(PN-?)?(\d{4,12})$/i.exec(String(v || '').trim()); return m ? (m[1] ? 'PN-' : '') + m[2] : ''; };
 const cleanBirthday = (v) => {
   const x = /^(\d{2})\.(\d{2})$/.exec(v || '');
   return x && +x[1] >= 1 && +x[1] <= 31 && +x[2] >= 1 && +x[2] <= 12 ? v : '';
@@ -240,10 +244,11 @@ async function importRosterCore(body) {
   // fields (Pathways entries, notes) are carried over. Members added by hand stay unless the export has them.
   const old = await readRoster();
   const prev = Object.create(null), matched = new Set(), renamed = [];
-  old.members.forEach((m) => { [m.srcKey, nameKey(m.name), m.fullName && nameKey(m.fullName)].filter(Boolean).forEach((x) => { if (!prev[x]) prev[x] = m; }); });
+  // The member number matches first (a renamed member is still found), then the names
+  old.members.forEach((m) => { [m.customerId && '#' + m.customerId, m.srcKey, nameKey(m.name), m.fullName && nameKey(m.fullName)].filter(Boolean).forEach((x) => { if (!prev[x]) prev[x] = m; }); });
   list.forEach((m) => {
     m.srcKey = nameKey(m.fullName || m.name);
-    const o = prev[m.srcKey] || prev[nameKey(m.name)] || (m.fullName && prev[nameKey(m.fullName)]);
+    const o = (m.customerId && prev['#' + m.customerId]) || prev[m.srcKey] || prev[nameKey(m.name)] || (m.fullName && prev[nameKey(m.fullName)]);
     if (!o || matched.has(o)) return;
     matched.add(o);
     m.id = o.id;
@@ -251,6 +256,7 @@ async function importRosterCore(body) {
     if (o.name !== m.name) renamed.push([o.name, m.name]);
     if (!m.edu.length && o.edu) m.edu = o.edu;
     if (!m.notes && o.notes) m.notes = o.notes;
+    if (!m.customerId && o.customerId) m.customerId = o.customerId;
     m.edited = (o.edited || []).slice();
   });
   old.members.forEach((o) => { if (o.added && !matched.has(o) && list.length < MAX_MEMBERS) list.push(o); });
@@ -289,13 +295,14 @@ async function importClubListCore(body) {
   const old = await readRoster(), merged = old.members.map((m) => Object.assign({}, m, { emails: (m.emails || []).slice() }));
   const byKey = Object.create(null), taken = new Set();
   merged.forEach((m) => {
+    if (m.customerId) byKey['#' + m.customerId] = m;
     [m.name, m.fullName].filter(Boolean).forEach((n) => { byKey[nameKey(n)] = byKey[nameKey(n)] || m; });
     m.emails.forEach((e) => taken.add(e));
   });
   let skippedEmails = 0;
   incoming.forEach((m) => {
     const fresh = (m.emails || []).filter((e) => !taken.has(e));
-    const hit = byKey[nameKey(m.name)] || (m.fullName && byKey[nameKey(m.fullName)]);
+    const hit = (m.customerId && byKey['#' + m.customerId]) || byKey[nameKey(m.name)] || (m.fullName && byKey[nameKey(m.fullName)]);
     if (!hit) {
       skippedEmails += (m.emails || []).length - fresh.length;
       Object.assign(m, { emails: fresh, position: '', futurePosition: '' });
@@ -311,7 +318,7 @@ async function importClubListCore(body) {
     } else {
       skippedEmails += (m.emails || []).filter((e) => !hit.emails.includes(e)).length;
     }
-    ['birthday', 'mentor', 'memberSince', 'enrolled'].forEach((field) => { if (m[field]) hit[field] = m[field]; });
+    ['birthday', 'mentor', 'memberSince', 'enrolled', 'customerId'].forEach((field) => { if (m[field]) hit[field] = m[field]; });
   });
   const [code, out] = await importRosterCore({ members: merged, leftOut: old.leftOut || [], syncAgenda: true });
   return [code, code === 200 ? Object.assign(out, { skippedEmails }) : out];

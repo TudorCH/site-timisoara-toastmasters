@@ -151,7 +151,7 @@
       <h2>Membri salvați</h2>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Nume</th><th>Pathways</th><th>Funcție</th><th>Cotizație până</th><th>Mentor</th><th>Ziua</th><th></th></tr></thead>
+          <thead><tr><th>Nume</th><th>Customer ID</th><th>Pathways</th><th>Funcție</th><th>Cotizație până</th><th>Mentor</th><th>Ziua</th><th></th></tr></thead>
           <tbody id="list"></tbody>
         </table>
       </div>
@@ -212,7 +212,7 @@
     if (head.indexOf('Customer ID') !== -1) {
       return { type: 'export', rows: data.map(function (r) {
         var g = function (n) { var i = col(n); return i < 0 ? '' : (r[i] || '').trim(); };
-        return { name: g('Name'), credentials: g('Credentials'), emails: [g('Email'), g('Secondary Email')].filter(Boolean),
+        return { name: g('Name'), customerId: g('Customer ID'), credentials: g('Credentials'), emails: [g('Email'), g('Secondary Email')].filter(Boolean),
           paidUntil: mdy(g('Paid Until')), memberSince: mdy(g('Member of Club Since')), joined: mdy(g('Original Join Date')),
           status: g('Status (*)'), position: g('Current Position'), futurePosition: g('Future Position') };
       }).filter(function (m) { return m.name; }) };
@@ -421,7 +421,7 @@
   });
   $('save').addEventListener('click', function () {
     var list = merged.filter(function (m) { return m.include && m.display.trim(); }).map(function (m) {
-      return { name: m.display.trim(), fullName: m.name, emails: m.emails, credentials: m.credentials, position: m.position, futurePosition: m.futurePosition,
+      return { name: m.display.trim(), fullName: m.name, customerId: m.customerId || '', emails: m.emails, credentials: m.credentials, position: m.position, futurePosition: m.futurePosition,
         memberSince: m.memberSince, joined: m.joined, paidUntil: m.paidUntil, status: m.status, mentor: m.mentor, birthday: m.birthday, enrolled: m.enrolled };
     });
     if (!list.length) return;
@@ -447,7 +447,7 @@
       $('list').innerHTML = j.members.map(function (m) {
         var p = m.pathways.paths.map(function (x) { return x.name + (x.completed ? ' ' + x.completed : ''); }).concat(m.pathways.titles).join(', ');
         var late = m.paidUntil && m.paidUntil < today;
-        return '<tr><td style="color:#fff;font-weight:600">' + esc(m.name) + '</td><td>' + esc(p) + '</td><td>' + esc(m.position) + '</td>' +
+        return '<tr><td style="color:#fff;font-weight:600">' + esc(m.name) + '</td><td>' + esc(m.customerId || '-') + '</td><td>' + esc(p) + '</td><td>' + esc(m.position) + '</td>' +
           '<td>' + esc(fmtDate(m.paidUntil)) + (late ? ' <span class="tag late">expirată</span>' : '') + '</td>' +
           '<td>' + esc(m.mentor || '') + '</td><td>' + esc(m.birthday || '') + '</td>' +
           '<td><a class="lnk" href="/mytoast?as=' + encodeURIComponent('m:' + m.id) + '">MyToast</a></td></tr>';

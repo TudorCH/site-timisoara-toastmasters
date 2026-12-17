@@ -3,7 +3,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-  var view = $('view');
+  var view = $('view'), MAIN = view;   // view: where a page draws (a tab's body on the Club page); MAIN: the page area
   var me = null, viewAs = '', cache = {}, realMe = null;
   try { viewAs = sessionStorage.getItem('tm-viewas') || ''; } catch (e) { /* private mode */ }
   // Dev links open straight into "Vezi ca" (/dashboard?as=vpe); the server still checks the real rights
@@ -213,6 +213,7 @@
         row(p.mentees.length === 1 ? 'Mentee' : 'Mentees', chips(p.mentees || [])) +
         row('Path', cur ? esc(cur.name) + (cur.level ? ' <span class="muted">· nivelul ' + cur.level + '</span>' : '') : '') +
         row('Membru din', esc(p.memberSince ? fmtMonth(p.memberSince) : '')) +
+        row('Customer ID', p.customerId ? '<b class="cid">' + esc(p.customerId) + '</b>' : '') +
         row('Următorul rol', p.nextRole ? esc(fmtDate(p.nextRole)) : '') + '</dl>';
     }
     var check = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
@@ -308,13 +309,12 @@
     { id: 'calendar', t: 'Calendar', ic: 'cal', tab: 1 },
     { id: 'statistici', t: 'Statistici ședințe', short: 'Statistici', ic: 'stats', tab: 1 },
     { id: 'parcurs', t: 'Parcursul meu', short: 'Parcurs', ic: 'path2', tab: 1 },
-    { id: 'mentor', t: 'Mentorat', ic: 'mentor', ment: 1 },
+    { id: 'club', t: 'Club', ic: 'users', tab: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
     { id: 'blog', t: 'Articole blog', short: 'Blog', ic: 'blog', blog: 1 },
     { sep: 'Ofițeri', off: 1 },
     { id: 'rol', t: 'MyToast de rol', ic: 'stats', off: 1 },
     { id: 'board', t: 'Board idei', ic: 'board', off: 1 },
-    { id: 'membri', t: 'Membri', ic: 'users', off: 1 },
     { id: 'setari', t: 'Setări', ic: 'cog', off: 1 },
   ];
   function renderNav(cur) {
@@ -397,20 +397,23 @@
   var routeN = 0;
   function route() {
     var id = (location.hash || '#home').slice(1).split('/')[0];
+    // Mentorat and Membri are tabs of Club now; old links still land there
+    if (id === 'mentor' || id === 'membri') { location.replace('#club/' + (id === 'mentor' ? 'mentorat' : 'admin')); return; }
+    view = MAIN;
     var r = ROUTES.filter(function (x) { return x.id === id && allowed(x, true); })[0] || ROUTES[0];
     renderNav(r.id);
     if (!$('sheet').hidden) closeSheet();
     $('page-title').textContent = r.t;
     document.title = r.t === 'MyToast' ? 'MyToast | Timișoara Toastmasters' : r.t + ' | MyToast';
     var my = ++routeN;
-    view.classList.add('view-wait');
-    var skelT = setTimeout(function () { if (my === routeN) { view.innerHTML = '<div class="skel"><i></i><i></i><i></i></div>'; view.classList.remove('view-wait'); } }, 140);
+    MAIN.classList.add('view-wait');
+    var skelT = setTimeout(function () { if (my === routeN) { view.innerHTML = '<div class="skel"><i></i><i></i><i></i></div>'; MAIN.classList.remove('view-wait'); } }, 140);
     stopTimer();
     var shown = function () {
       if (my !== routeN) return;
       clearTimeout(skelT);
-      view.classList.remove('view-wait', 'view-in'); void view.offsetWidth; view.classList.add('view-in');
-      view.focus({ preventScroll: true });
+      MAIN.classList.remove('view-wait', 'view-in'); void MAIN.offsetWidth; MAIN.classList.add('view-in');
+      MAIN.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     };
     (VIEWS[r.id] || VIEWS.home)().then(shown, function (e) {
@@ -534,7 +537,7 @@
     $('viewas').classList.toggle('on', !!viewAs);
     cache = {}; WMORE = {};
     // Mentors get "Mentorat" in the menu; when testing as someone else, ask the server for that person's count
-    if (viewAs) { me.mentees = null; api('mentor-n').then(function (r) { var cur = (location.hash || '#home').slice(1).split('/')[0]; me.mentees = r.n; if (!r.n && cur === 'mentor') location.hash = '#home'; else renderNav(cur); }).catch(function () { /* no menu entry */ }); }
+    if (viewAs) { me.mentees = null; api('mentor-n').then(function (r) { var cur = (location.hash || '#home').slice(1).split('/')[0]; me.mentees = r.n; if (!r.n && /^#club\/mentorat/.test(location.hash)) location.hash = '#club'; else renderNav(cur); }).catch(function () { /* no menu entry */ }); }
   }
   /* ── Profile: click your photo (sidebar or top bar) ── */
   // Your own uploaded photo (not the club's file)
@@ -672,7 +675,7 @@
         var photoDone = function (r, msg) {
           window.TM_PHOTOS.setOwn(r.photos);
           el.querySelector('#prof-av').innerHTML = face(me.name); applyViewAs(); toast(msg);
-          var v = (location.hash || '#home').slice(1).split('/')[0]; if (v === 'home' || v === 'membri') route();
+          var v = (location.hash || '#home').slice(1).split('/')[0]; if (v === 'home' || v === 'club') route();
         };
         if (pick) pick.onclick = function () { menuOpen(menu.hidden); };
         if (file) file.onchange = function () {
@@ -721,9 +724,9 @@
       h.meetings.forEach(function (m) { m.slots.forEach(function (x) { if (x.name && nk(x.name) === nk(me.name)) mine.push({ date: m.date, role: x.label, slot: x.slot }); }); });
       // Everything is in the side menu, so Acasă keeps four shortcuts: tools, mentees, the person's dashboard, members
       var short = [['@tools', 'grid', 'Unelte', 'Agenda, cuvântul serii, Basecamp']];
-      if (me.mentees > 0) short.push(['#mentor', 'mentor', 'Menteii mei', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees')]);
+      if (me.mentees > 0) short.push(['#club/mentorat', 'mentor', 'Menteii mei', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees')]);
       short.push(officer() ? ['#rol' + (me.pos ? '/' + me.pos : ''), 'stats', me.pos ? 'MyToast ' + window.TM_ROLES.POS_SHORT[me.pos] : 'MyToast de rol', 'Secțiunile funcției tale'] : ['#parcurs', 'path2', 'Parcursul meu', 'Discursuri, obiective, cotizație']);
-      short.push(officer() ? ['#membri', 'users', 'Membri', 'Lista clubului'] : ['#calendar', 'cal', 'Calendar', 'Ședințe și evenimente']);
+      short.push(officer() ? ['#club/admin', 'users', 'Membri', 'Lista clubului'] : ['#calendar', 'cal', 'Calendar', 'Ședințe și evenimente']);
       var tilesHtml = '<div class="tiles tiles-compact sg">' + short.map(function (t) {
         return (t[0] === '@tools' ? '<button type="button" class="tile" id="home-tools">' : '<a class="tile" href="' + t[0] + '">') + '<span class="ic">' + svg(t[1]) + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small>' + (t[0] === '@tools' ? '</button>' : '</a>');
       }).join('') + '</div>';
@@ -872,6 +875,12 @@
       if (b) b.onclick = function () { F.tab = R.form; closeModal(); if (location.hash === '#formulare') route(); else location.hash = '#formulare'; };
     });
   }
+  // "Copiază" next to a number (the Customer ID)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+    e.stopPropagation();
+    (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(function () { toast('Copiat: ' + b.dataset.copy); }, function () { toast(b.dataset.copy); });
+  });
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-rinfo]'); if (b) { e.stopPropagation(); showRoleInfo(b.dataset.rinfo); } });
   // A speech form: the speaker's usual path and level (latest speech in the agendas, else the club export),
   // unless already chosen by hand. Asked once per visit.
@@ -2311,6 +2320,56 @@
   var nameKey = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' '); };
   /* ═════════ Membri: VPM manages the club list (profiles, new members, removals); other officers read it ═════════ */
   var MB = null, MBF = { q: '', f: 'toti' };
+  /* ═════════ Club: the club's details, the members (everyone), mentoring, and the officers' list tools ═════════ */
+  var CL = null, CLQ = '';
+  function clubTabs() {
+    return [['despre', 'Despre club'], ['membri', 'Membri']].concat(me && me.mentees > 0 ? [['mentorat', 'Menteii mei']] : []).concat(officer() ? [['admin', 'Administrare']] : []);
+  }
+  VIEWS.club = function () {
+    var tabs = clubTabs(), sub = location.hash.split('/')[1] || 'despre';
+    if (!tabs.some(function (t) { return t[0] === sub; })) sub = 'despre';
+    // The tab draws into its own box (view), under the tab bar, so its redraws keep the bar
+    MAIN.innerHTML = '<div class="rtabs club-tabs" role="tablist" aria-label="Club">' + tabs.map(function (t) {
+      return '<a class="rtab" role="tab" href="#club/' + t[0] + '" aria-selected="' + (t[0] === sub) + '">' + t[1] + '</a>';
+    }).join('') + '</div><div class="club-body"></div>';
+    view = MAIN.querySelector('.club-body');
+    var run = sub === 'admin' ? VIEWS.membri : sub === 'mentorat' ? VIEWS.mentor
+      : function () { return api('club').then(function (r) { CL = r; if (sub === 'membri') drawClubMembers(); else drawClubAbout(); }); };
+    return run();
+  };
+  function drawClubAbout() {
+    var c = CL.info, d = CL.dcp, offs = CL.officers || {};
+    var fact = function (l, v) { return v ? '<div class="cp-fact"><dt>' + l + '</dt><dd>' + v + '</dd></div>' : ''; };
+    var years = c.chartered ? Math.floor((Date.parse(todayYmd()) - Date.parse(c.chartered)) / (365.2425 * 864e5)) : 0;
+    var offHtml = Object.keys(OFF_LABEL).filter(function (k) { return offs[k]; }).map(function (k) {
+      return '<button type="button" class="club-off" data-person="' + esc(offs[k]) + '" data-pos="' + k + '"><span class="avatar" style="width:40px;height:40px;border-radius:50%;overflow:hidden">' + face(offs[k]) + '</span>' +
+        '<span><b>' + esc(offs[k]) + '</b><small>' + esc(OFF_LABEL[k]) + '</small></span></button>';
+    }).join('');
+    view.innerHTML = '<div class="grid g2 club-about">' +
+      '<section class="card"><h2>' + esc(c.name) + '</h2><p class="muted small" style="margin:-4px 0 12px">' + (years ? years + ' de ani de la fondare' : 'Clubul nostru') + '</p><dl class="cp-facts">' +
+        fact('Numărul clubului', '<b>' + esc(c.number) + '</b>') + fact('Districtul', esc(c.district)) + fact('Divizia', esc(c.division)) + fact('Aria', esc(c.area)) +
+        fact('Regiunea', esc(c.region)) + fact('Fondat', c.chartered ? esc(fmtDate(c.chartered)) : '') + '</dl></section>' +
+      '<section class="card"><h2>Ședințele</h2><dl class="cp-facts">' + fact('Când', esc(c.meets)) + fact('Unde', esc(c.place) + (c.map ? ' · <a href="' + esc(c.map) + '" target="_blank" rel="noopener">hartă ↗</a>' : '')) +
+        fact('Limba', esc(c.langs)) + '</dl>' +
+        '<div class="kpis" style="margin-top:14px">' + kpi('Membri', d ? d.toDate : CL.members.length, d ? 'oficial, toastmasters.org' : '') + (d ? kpi('Obiective DCP', d.met + '/10') + kpi('Creștere', (d.net >= 0 ? '+' : '') + d.net, 'față de baza de ' + d.base) : '') + '</div></section>' +
+      '<section class="card" style="grid-column:1/-1"><h2>Comitetul executiv</h2><div class="club-offs">' + (offHtml || '<div class="empty">Ofițerii nu sunt încă setați.</div>') + '</div></section>' +
+      '<section class="card" style="grid-column:1/-1"><h2>Linkuri</h2><div class="row" style="flex-wrap:wrap;gap:8px">' + (c.links || []).map(function (l) { return '<a class="btn btn-ghost btn-sm" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div></section>' +
+      '</div>';
+  }
+  function drawClubMembers() {
+    var q = nk(CLQ), L = CL.members.filter(function (m) { return !q || nk(m.name + ' ' + (m.path ? m.path.name : '') + ' ' + (OFF_LABEL[m.pos] || '') + ' ' + (m.customerId || '')).indexOf(q) >= 0; });
+    view.innerHTML = '<section class="card"><div class="row club-mhead"><h2 style="margin:0">Membri <span class="muted">' + CL.members.length + '</span></h2>' +
+      '<input class="in in-sm" type="search" id="club-q" placeholder="Caută un nume sau un path" aria-label="Caută un membru" value="' + esc(CLQ) + '" /></div>' +
+      '<div class="club-grid">' + (L.map(function (m) {
+        return '<button type="button" class="club-m" data-person="' + esc(m.name) + '"' + (m.pos ? ' data-pos="' + m.pos + '"' : '') + '><span class="avatar" style="width:48px;height:48px;border-radius:50%;overflow:hidden">' + face(m.name) + '</span>' +
+          '<span class="club-mi"><b>' + esc(m.name) + '</b>' + (m.pos ? '<small class="club-pos">' + esc(OFF_LABEL[m.pos]) + '</small>' : '') +
+          '<small>' + (m.path ? esc(m.path.name) + (m.path.level ? ' · nivelul ' + m.path.level : '') : 'Pathways necompletat') + '</small>' +
+          '<small class="muted">' + m.speeches + (m.speeches === 1 ? ' discurs' : ' discursuri') + ' · ' + m.roles + (m.roles === 1 ? ' rol' : ' roluri') + (m.memberSince ? ' · din ' + esc(fmtMonth(m.memberSince)) : '') + '</small>' +
+          (m.customerId ? '<small class="muted">Customer ID <b class="cid">' + esc(m.customerId) + '</b></small>' : '') + '</span></button>';
+      }).join('') || '<div class="empty">Niciun membru nu se potrivește.</div>') + '</div></section>';
+    var inp = $('club-q');
+    inp.oninput = function () { CLQ = this.value; var pos = this.selectionStart; drawClubMembers(); var n = $('club-q'); n.focus(); n.setSelectionRange(pos, pos); };
+  }
   VIEWS.membri = function () { return api('members').then(function (r) { MB = r; drawMembers(); }); };
   var daysTo = function (ymd) { return ymd ? Math.round((Date.parse(ymd + 'T12:00:00') - Date.parse(todayYmd() + 'T12:00:00')) / 86400000) : null; };
   var MB_FILTERS = [
@@ -2333,7 +2392,7 @@
   function drawMembers() {
     var L = MB.members, fl = MB_FILTERS.filter(function (f) { return f[0] === MBF.f; })[0] || MB_FILTERS[0];
     var q = nk(MBF.q);
-    var list = L.filter(fl[2]).filter(function (m) { return !q || nk(m.name + ' ' + m.fullName + ' ' + (m.emails || []).join(' ') + ' ' + m.mentor + ' ' + m.position).indexOf(q) >= 0; });
+    var list = L.filter(fl[2]).filter(function (m) { return !q || nk(m.name + ' ' + m.fullName + ' ' + (m.emails || []).join(' ') + ' ' + m.mentor + ' ' + m.position + ' ' + (m.customerId || '')).indexOf(q) >= 0; });
     var cnt = function (k) { return L.filter(MB_FILTERS.filter(function (f) { return f[0] === k; })[0][2]).length; };
     var head = '<div class="card ws-head"><div class="row" style="gap:14px"><div class="grow"><h2 style="margin:0;font-size:19px;display:block">Membrii clubului</h2><p class="muted head-sub">' +
       (MB.can ? 'Adaugi membri, le editezi profilul sau îi scoți din listă.' : 'Doar VPM modifică lista. Tu o poți consulta.') + '</p></div>' +
@@ -2345,7 +2404,7 @@
         return '<button class="rtab" role="tab" aria-selected="' + (f[0] === MBF.f) + '" data-mbf="' + f[0] + '">' + f[1] + (f[0] === 'toti' ? '' : ' · ' + cnt(f[0])) + '</button>';
       }).join('') + '</div>';
     var rows = list.length ? list.map(function (m) {
-      var sub = [m.position, m.memberSince ? 'membru din ' + fmtMonth(m.memberSince) : '', pathLine(m), m.mentor ? 'mentor ' + m.mentor : ''].filter(Boolean).join(' · ');
+      var sub = [m.customerId ? 'ID ' + m.customerId : '', m.position, m.memberSince ? 'membru din ' + fmtMonth(m.memberSince) : '', pathLine(m), m.mentor ? 'mentor ' + m.mentor : ''].filter(Boolean).join(' · ');
       return '<div class="li mb-row" role="button" tabindex="0" data-mb="' + esc(m.id) + '"><span class="avatar" style="width:38px;height:38px;font-size:13px;border-radius:50%;overflow:hidden;flex-shrink:0">' + face(m.name) + '</span>' +
         '<div class="grow" style="min-width:0"><div class="mb-top"><b class="clip1">' + esc(m.name) + '</b><span class="mb-under">' + duesPill(m) + '</span></div>' +
         '<div class="muted small clip1"><span class="mb-roles">' + m.roles + ' roluri · </span>' + esc(sub || 'profil incomplet') + '</div></div>' +
@@ -2363,6 +2422,7 @@
     $('mb-csv').onclick = function () {
       var cols = [['name', 'Nume'], ['position', 'Funcție'], ['memberSince', 'Membru din'], ['paidUntil', 'Cotizație până la'], ['mentor', 'Mentor'], ['birthday', 'Zi de naștere'], ['path', 'Pathways'], ['roles', 'Roluri'], ['speeches', 'Discursuri'], ['lastRole', 'Ultimul rol']];
       if (MB.can) cols.splice(1, 0, ['emails', 'Email']);
+      if (MB.seeIds) cols.splice(1, 0, ['customerId', 'Customer ID']);
       var qv = function (v) { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
       var out = [cols.map(function (c) { return qv(c[1]); }).join(',')].concat(list.map(function (m) { return cols.map(function (c) { return qv(c[0] === 'emails' ? (m.emails || []).join(' ') : c[0] === 'path' ? pathLine(m) : c[0] === 'memberSince' ? fmtMonth(m.memberSince || '') : m[c[0]]); }).join(','); })).join('\r\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + out], { type: 'text/csv;charset=utf-8' })); a.download = 'membri-' + todayYmd() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -3540,7 +3600,8 @@
     }).join('');
     view.innerHTML =
       '<div class="card ws-head"><div class="row" style="gap:14px"><span class="avatar" style="width:54px;height:54px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div class="grow"><h2 style="margin:0;font-size:20px;display:block">' + esc(me.name) + '</h2><p class="muted">' +
-      [me_.since ? 'membru din ' + fmtMonth(me_.since) : 'membru', me_.officer ? RS.POS_SHORT[me_.officer] + ' în board' : ''].filter(Boolean).map(esc).join(' · ') + '</p></div>' +
+      [me_.since ? 'membru din ' + fmtMonth(me_.since) : 'membru', me_.officer ? RS.POS_SHORT[me_.officer] + ' în board' : ''].filter(Boolean).map(esc).join(' · ') +
+      (me_.customerId ? ' · Customer ID <b class="cid">' + esc(me_.customerId) + '</b> <button type="button" class="btn btn-ghost btn-xs" data-copy="' + esc(me_.customerId) + '">Copiază</button>' : '') + '</p></div>' +
       (me_.officer ? '<a class="btn btn-ghost btn-sm head-btn" href="#rol/' + me_.officer + '">MyToast ' + esc(RS.POS_SHORT[me_.officer]) + '</a>' : '') + '</div>' +
       '<div class="kpis" style="margin-top:14px">' + kpi('Roluri făcute', PM.history.length, PM.history.length ? 'toate confirmate' : '') + kpi('Discursuri', SP.total, SP.total ? (confirmed === SP.total ? 'toate confirmate' : confirmed + ' confirmate, ' + (SP.total - confirmed) + ' la VPE') : '') + kpi('Următoarele roluri', PM.upcoming.length) + kpi('Obiective atinse', m.goals.filter(function (g) { return g.done; }).length + '/' + m.goals.length) + '</div></div>' +
       '<div class="ws-grid">' +
@@ -3555,7 +3616,7 @@
         return '<div class="li"><div class="grow">„' + esc(s.title || (s.fromHistory ? 'Discurs' : 'fără titlu')) + '”<div class="muted small">' + esc(fmtDate(s.date)) + (s.path ? ' · ' + esc(s.path) + (s.level ? ' L' + s.level : '') : '') + (s.project ? ' · ' + esc(s.project) : '') + '</div></div>' + pillOf(s.status) + (s.status === 'declarat' ? '<button class="btn btn-ghost btn-xs" data-spdel="' + s.id + '" aria-label="Șterge">×</button>' : '') + '</div>';
       }).join('') : '<div class="empty">Niciun discurs încă.</div>') + '</div></section>' +
       '<section class="card ws-sec"><h2>Cotizația mea</h2>' + duesHtml + '</section>' +
-      '<section class="card ws-sec"><h2>Mentorat' + (me.mentees > 0 ? ' <a class="btn btn-ghost btn-xs" href="#mentor">Menteii mei</a>' : '') + '</h2><div class="list">' + (mentorHtml || '<div class="empty">Nu ai încă un mentor. VPE alocă mentorii.</div>') + '</div></section>' +
+      '<section class="card ws-sec"><h2>Mentorat' + (me.mentees > 0 ? ' <a class="btn btn-ghost btn-xs" href="#club/mentorat">Menteii mei</a>' : '') + '</h2><div class="list">' + (mentorHtml || '<div class="empty">Nu ai încă un mentor. VPE alocă mentorii.</div>') + '</div></section>' +
       '<section class="card ws-sec"><h2>Realizările mele <button class="btn btn-ghost btn-xs" id="my-win">+ Realizare</button></h2><div class="list">' + ((PM.pathways && PM.pathways.titles || []).map(function (t) { return '<div class="li">🏅<span class="grow">' + esc(t) + '</span></div>'; }).join('') +
         m.wins.map(function (w) { return '<div class="li">🏆<span class="grow">' + esc(w.t) + (w.date ? ' <span class="muted small">' + esc(fmtDate(w.date)) + '</span>' : '') + '</span><button class="btn btn-ghost btn-xs" data-wdel="' + w.id + '" aria-label="Șterge">×</button></div>'; }).join('') || '<div class="empty">Diplome, niveluri, concursuri. Adaugă-le aici.</div>') + '</div></section>' +
       '<section class="card ws-sec"><h2>Sugestii pentru board</h2><form class="stack" id="my-fb"><textarea class="in" name="t" rows="3" maxlength="1500" placeholder="Ce ai schimba sau ai adăuga în club?"></textarea><label class="row small"><input type="checkbox" name="anon" /> Trimite anonim</label><div class="row"><button class="btn btn-gold btn-sm">Trimite</button></div></form></section>' +

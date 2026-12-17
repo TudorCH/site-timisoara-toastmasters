@@ -20,6 +20,8 @@
 // Modules (every action needs a session; "officer" means ofiter or admin):
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
 //   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
+//   GET  ?action=club                          signed-in members: the club's details, officers and the member list (no contact data;
+//                                                member numbers only your own, or all for VPM / President / admins)
 //   GET  ?action=speaker-paths                 each speaker's Pathways path and level, to fill a speech
 //   POST ?action=signup    { date, slot, speech? }   asks for a role; VPE/admin approve it before it reaches the agenda
 //   POST ?action=unsign    { date, slot }            withdraws the request or gives the role back (officers can free any)
@@ -679,10 +681,15 @@ async function reviewSignups(req, res, s, all) {
 
 // ── Members (VPM): the club list, profiles, adding and removing members ─────────────────────────
 const canManageMembers = (s, officers) => s.role === 'admin' || posOf(s, officers) === 'vpm';
+// Toastmasters member numbers (Customer ID): everyone sees their own; VPM, President and admins see all
+const canSeeIds = (s, officers) => s.role === 'admin' || ['vpm', 'pres'].includes(posOf(s, officers));
+const isSelf = (s, m) => !!m && (m.id === s.id || nameKey(m.name) === nameKey(s.name) || (!!m.fullName && nameKey(m.fullName) === nameKey(s.name)));
+const idFor = (s, officers, m) => (m && m.customerId && (canSeeIds(s, officers) || isSelf(s, m)) ? m.customerId : '');
 async function membersView(s) {
   const M = require('./members');
   const [{ officers }, r, ov] = await Promise.all([roster(), M.readRoster(), M.clubOverview().catch(() => ({ members: [] }))]);
   const can = canManageMembers(s, officers);
+  const seeIds = canSeeIds(s, officers);
   const stats = {};
   ov.members.forEach((m) => { stats[m.id] = m; });
   const today = day();
@@ -693,9 +700,11 @@ async function membersView(s) {
       pathways: x.pathways, added: !!m.added, roles: st.roles || 0, speeches: st.speeches || 0, lastRole: st.lastRole || '', nextRole: st.nextRole || '',
       paid: m.paidUntil ? m.paidUntil >= today : null };
     if (can) out.emails = m.emails || [];
+    const cid = idFor(s, officers, m);
+    if (cid) out.customerId = cid;
     return out;
   }).sort((a, b) => a.name.localeCompare(b.name, 'ro'));
-  return { can, members, updated: r.updated || 0, officers, paths: Object.entries(M.PATHS).map(([code, p]) => ({ code, name: p.name, current: p.current })) };
+  return { can, seeIds, members, updated: r.updated || 0, officers, paths: Object.entries(M.PATHS).map(([code, p]) => ({ code, name: p.name, current: p.current })) };
 }
 async function memberEdit(req, res, s, del) {
   const { officers } = await roster();
@@ -1105,7 +1114,7 @@ async function myView(s) {
     pathways = me ? me.pathways : null;
   } catch (e) { console.error('dash my history:', e); }
   return {
-    me: { name: s.name, since: member ? member.memberSince || '' : '', paidUntil: member ? member.paidUntil || '' : '', mentor: member ? member.mentor || '' : '', officer: posOf(s, officers) },
+    me: { name: s.name, customerId: (member && member.customerId) || '', since: member ? member.memberSince || '' : '', paidUntil: member ? member.paidUntil || '' : '', mentor: member ? member.mentor || '' : '', officer: posOf(s, officers) },
     my: cleanMy(parseJson(rawMy)), speeches, dues, mentoring, history, upcoming, pathways, paths: ROLES.PATHS,
   };
 }
@@ -1254,10 +1263,10 @@ async function photoVersions() {
 
 // A member's card for anyone signed in: only what the club already shares about them (birthdays are on
 // the home page, mentors in Parcursul meu). No emails, dues or notes.
-async function personCard(name) {
+async function personCard(name, s) {
   const key = nameKey(name);
   if (!key) return null;
-  const [ov, { officers }] = await Promise.all([require('./members').clubOverview(), roster()]);
+  const [ov, { officers, members: ros }] = await Promise.all([require('./members').clubOverview(), roster()]);
   const m = ov.members.find((x) => nameKey(x.name) === key);
   const pos = Object.keys(officers).find((kk) => officers[kk] && nameKey(officers[kk]) === key) || '';
   if (!m) return { name, found: false, pos };
@@ -1266,7 +1275,33 @@ async function personCard(name) {
     name: m.name, found: true, pos, position: m.position || '', memberSince: m.memberSince || '', birthday: m.birthday || '',
     mentor: m.mentor || '', mentees: ov.members.filter((x) => x.mentor && nameKey(x.mentor) === key).map((x) => x.name),
     paths, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole || '', nextRole: m.nextRole || '',
+    customerId: idFor(s, officers, ros.find((x) => x.id === m.id)),
   };
+}
+
+// The "Club" page: the club's details (the daily DCP sync keeps the Toastmasters ones current), the
+// officers, and every member with what the profile card shows anyway. No emails, phones or payments.
+const CLUB_DETAILS = {
+  name: 'Timișoara Toastmasters', number: '01269633', region: '10', district: '231', division: 'F', area: '01', chartered: '2008-12-16',
+  meets: 'Miercuri, 19:30', place: 'ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', map: 'https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7',
+  langs: 'Română; ultima miercuri din lună în engleză',
+  links: [['Site', 'https://timisoaratoastmasters.ro'], ['Facebook', 'https://www.facebook.com/timisoara.toastmasters'], ['Instagram', 'https://www.instagram.com/timisoaratoastmasters'],
+    ['LinkedIn', 'https://www.linkedin.com/company/toastmasters-timisoara'], ['Raportul DCP', 'https://dashboards.toastmasters.org/ClubReport.aspx?id=1269633']],
+};
+async function clubPage(s) {
+  const [ov, { officers, members: ros }, dcp] = await Promise.all([require('./members').clubOverview(), roster(), DCP.read().catch(() => null)]);
+  const posOf = {};
+  Object.keys(officers).forEach((kk) => { if (officers[kk]) posOf[nameKey(officers[kk])] = kk; });
+  const info = Object.assign({}, CLUB_DETAILS);
+  if (dcp && dcp.info) Object.keys(dcp.info).forEach((kk) => { if (dcp.info[kk]) info[kk] = dcp.info[kk]; });
+  const members = ov.members.map((m) => {
+    const ps = (m.pathways && m.pathways.paths) || [], cur = ps.find((x) => x.current && x.completed < 5) || ps.find((x) => x.completed < 5) || ps[0];
+    return { name: m.name, pos: posOf[nameKey(m.name)] || '', memberSince: m.memberSince || '', mentor: m.mentor || '',
+      path: cur ? { name: cur.name, level: cur.completed || 0 } : null, roles: m.roles || 0, speeches: m.speeches || 0,
+      customerId: idFor(s, officers, ros.find((x) => x.id === m.id)) };
+  }).sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+  return { info, officers, members,
+    dcp: dcp ? { met: dcp.met, base: dcp.base, toDate: dcp.toDate, net: dcp.net, at: dcp.at } : null };
 }
 
 async function meetingStatistics() {
@@ -1397,10 +1432,11 @@ module.exports = async function handler(req, res) {
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
     // Each speaker's path and level, to fill the speech form (asked when the form opens)
     if (action === 'speaker-paths' && req.method === 'GET') return res.status(200).json({ paths: await require('./members').speakerPaths() });
+    if (action === 'club' && req.method === 'GET') return res.status(200).json(await clubPage(s));
     if (action === 'person' && req.method === 'GET') {
       const name = str(String(req.query.name || ''), 80);
       if (!name) return res.status(400).json({ error: 'Lipsește numele.' });
-      return res.status(200).json(configured() ? await personCard(name) : { name, found: false });
+      return res.status(200).json(configured() ? await personCard(name, s) : { name, found: false });
     }
     if (action === 'statistics' && req.method === 'GET') return res.status(200).json(await meetingStatistics());
     if (action === 'statistics-draft' && req.method === 'GET') {

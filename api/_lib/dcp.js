@@ -56,7 +56,16 @@ function parse(html) {
     }
     goals.push({ goal: g, realizat, tinta, met, lines: ls.map((l) => ({ label: l.label, target: l.target, toDate: l.toDate, status: l.status })) });
   }
-  return { base: +head[1], toDate: +head[2], net: +head[3], met: +head[4], goals };
+  return { base: +head[1], toDate: +head[2], net: +head[3], met: +head[4], goals, info: clubInfo(html) };
+}
+// The club's place in the organisation, from the report's heading ("Region: 10", "Division: F", "Chartered: 12/16/2008")
+function clubInfo(html) {
+  const text = cellText(html.replace(/<(script|style|select)[\s\S]*?<\/\1>/gi, ' '));
+  const get = (label) => { const m = new RegExp(label + ':\\s*([A-Za-z0-9/]{1,12})').exec(text); return m ? m[1] : ''; };
+  const ch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(get('Chartered'));
+  const num = /\b(\d{8})\s+[A-Z]/.exec(text);
+  return { number: num ? num[1] : '', region: get('Region'), district: get('District'), division: get('Division'), area: get('Area'),
+    chartered: ch ? ch[3] + '-' + ch[1].padStart(2, '0') + '-' + ch[2].padStart(2, '0') : '' };
 }
 
 async function fetchReport(id) {
@@ -82,7 +91,7 @@ async function sync(withSeeds, officers) {
     if (g.goal === 9) row.f.note = g.lines.map((l) => l.label.replace(/^Club officer roles trained /, 'Ofițeri instruiți ') + ': ' + l.toDate + '/' + l.target).join('; ');
     row.by = 'toastmasters.org'; row.at = Date.now();
   });
-  const saved = { at: Date.now(), club: CLUB_ID, url: REPORT_URL(CLUB_ID), base: rep.base, toDate: rep.toDate, net: rep.net, met: rep.met, goals: rep.goals };
+  const saved = { at: Date.now(), club: CLUB_ID, url: REPORT_URL(CLUB_ID), base: rep.base, toDate: rep.toDate, net: rep.net, met: rep.met, goals: rep.goals, info: rep.info };
   await pipeline([['SET', k('dash:ws:pres'), JSON.stringify(ws)], ['SET', k(KEY), JSON.stringify(saved)]]);
   return saved;
 }
