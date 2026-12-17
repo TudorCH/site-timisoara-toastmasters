@@ -1964,7 +1964,7 @@
       var n = new Date(Date.UTC(last[0], last[1] - 1, last[2] + 1));
       dates = o.date.replace(/-/g, '') + '/' + n.getUTCFullYear() + p(n.getUTCMonth() + 1) + p(n.getUTCDate());
     }
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(o.title) + '&dates=' + dates + '&ctz=Europe%2FBucharest' +
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(o.title) + '&dates=' + dates + '&ctz=' + encodeURIComponent(CLUB.timeZone) +
       (o.desc ? '&details=' + encodeURIComponent(o.desc) : '') + (o.place ? '&location=' + encodeURIComponent(o.place) : '');
   }
   var GCAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#fff" stroke="#4285F4" stroke-width="2"/><path d="M3 9h18" stroke="#4285F4" stroke-width="2"/><path d="M8 2.5v3M16 2.5v3" stroke="#4285F4" stroke-width="2" stroke-linecap="round"/><text x="12" y="18.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#4285F4" font-family="Arial,sans-serif">31</text></svg>';

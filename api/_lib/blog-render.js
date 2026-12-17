@@ -138,7 +138,7 @@ ${p.html}
       <div class="absolute top-[-120px] right-[-60px] w-80 h-80 rounded-full border border-gold/10 pointer-events-none"></div>
       <div class="relative">
         <p class="font-heading font-bold text-white text-xl sm:text-2xl" data-i18n="blog-cta-title">Cel mai bine înveți <span class="text-gold">exersând</span></p>
-        <p class="text-white/70 text-sm mt-1" data-i18n="blog-cta-text">Vino ca invitat la o ședință, miercuri seara. Participarea e gratuită.</p>
+        <p class="text-white/70 text-sm mt-1" data-i18n="blog-cta-text">Vino ca invitat la o ședință, ${CLUB.meeting.day} seara. Participarea e gratuită.</p>
       </div>
       <a href="/contact" class="relative shrink-0 inline-flex items-center justify-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 text-white font-bold text-sm px-5 py-3 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors whitespace-nowrap">
         <span data-i18n="blog-cta-btn">Alege o ședință</span>

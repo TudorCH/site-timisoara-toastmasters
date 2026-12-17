@@ -30,7 +30,7 @@ const SYSTEM = `Ești Toasty, asistentul clubului ${CLUB.name}. Aici ajuți comi
 
 CE COMPLETEZI (câmpurile din "changes"):
 - date: data ședinței, YYYY-MM-DD. Ședințele sunt miercurea. Dacă tabelul are mai multe ședințe (coloane sau rânduri pe date), alege data cerută de utilizator; dacă nu spune, alege ședința cu data cea mai apropiată de "data de azi" care nu a trecut încă, și spune în reply ce dată ai ales.
-- lang: "en" doar dacă se spune explicit că ședința e în engleză; altfel null (editorul pune singur engleza la ultima miercuri din lună).
+- lang: "en" doar dacă se spune explicit că ședința e în engleză; altfel null${CLUB.meeting.englishLast ? ` (editorul pune singur engleza la ultima ${CLUB.meeting.day} din lună)` : ''}.
 - title, theme (tema serii), word (cuvântul zilei), start (ora de început, HH:MM).
 - roles: president (Președinte; Robert Cernea până în iulie 2027), opener (cine deschide dacă e altcineva decât Robert), altOpener (true doar când a fost menționat un alt deschizător; altfel null), tme (Toastmaster-ul serii / TME / Toastmaster of the Evening), ttm (maestrul discursurilor improvizate / Table Topics Master), ge (evaluator general / General Evaluator), ah (numărătorul de Ă-uri / Ah-Counter), gram (gramatician / Grammarian), timer (cronometror / cronometru / Timer).
 - book: on (true doar dacă se cere momentul Cărții lunii; altfel null), title (titlul cărții), presenter (cine o prezintă). Momentul durează 3 minute și apare înainte de discursurile pregătite.

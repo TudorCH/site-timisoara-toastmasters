@@ -34,12 +34,12 @@ Fiecare club are conturile lui și baza lui de date (membrii unui club nu ajung 
 
 | Serviciu | Variabile |
 |---|---|
-| Upstash Redis (baza de date) | `KV_REST_API_URL`, `KV_REST_API_TOKEN` (le pune Vercel când conectezi baza) |
+| Upstash Redis (baza de date) | `KV_REST_API_URL`, `KV_REST_API_TOKEN` sau `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (le pune Vercel când conectezi baza) |
 | Resend (emailuri: codul de login, remindere, invitații) | `RESEND_API_KEY`, `RESEND_FROM` sau `FROM_EMAIL` (domeniul verificat în Resend) |
 | Formularul de vizită | `CLUB_EMAIL` (unde ajung cererile) |
 | Cloudinary (galerie, blog) | `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (sau `CLOUDINARY_URL`) |
 | Admin și cron | `ADMIN_PASSWORD`, `ADMIN_SECRET`, `CRON_SECRET`, `DEV_ACCESS_TOKEN` |
-| Opționale | `ANTHROPIC_API_KEY` (Toasty, completarea agendei, textele diplomelor), `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (citirea cu voce), `GOOGLE_MAPS_API_KEY` (Toasty: drumul până la sală), `REMINDER_TO`, `PATHWAYS_URL`, `CMS_BRANCH`, `DEV_AS` |
+| Opționale | `ANTHROPIC_API_KEY` (Toasty, completarea agendei, textele diplomelor), `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (citirea cu voce), `GOOGLE_MAPS_API_KEY` (Toasty: drumul până la sală), `REMINDER_TO`, `PATHWAYS_URL`, `CMS_BRANCH`, `DEV_AS`, `DASH_SEED_ROSTER` (doar Preview: lista de membri de test, base64 JSON) |
 
 ## 3. Conținut de rescris
 
@@ -56,8 +56,8 @@ Fiecare club are conturile lui și baza lui de date (membrii unui club nu ajung 
 
 ## 4. De verificat dacă ziua, limba sau ora diferă
 
-- **Ziua ședinței alta decât miercuri**: textele din MyToast se formează singure („Ședințele sunt în fiecare joi…”), dar traducerile lor în engleză din `dashboard-i18n.js` sunt scrise pentru „miercuri”. Se adaugă intrări pentru noua zi.
-- **Fus orar în afara României**: `api/_lib/ics.js` are regulile de oră de vară pentru `Europe/Bucharest` (blocul `VTIMEZONE`). Se înlocuiesc cu ale noului fus.
+- **Ziua ședinței alta decât miercuri**: textele din MyToast se formează singure („Ședințele sunt în fiecare joi…”), dar traducerile lor în engleză din `dashboard-i18n.js` sunt scrise pentru „miercuri”. Se adaugă intrări pentru noua zi. La fel textul „miercuri seara” al blogului în engleză, din `i18n.js` (`blog-cta-text`).
+- **Fus orar în afara României**: `api/_lib/ics.js` are regulile de oră de vară pentru `Europe/Bucharest` (blocul `VTIMEZONE` și `TZID`). Se înlocuiesc cu ale noului fus.
 - **Misiunea clubului de pe agendă** (`admin/agenda.html`, `mission`) e misiunea standard Toastmasters, în română și engleză. Se schimbă doar dacă clubul o scrie altfel.
 
 ## 5. Pornirea
