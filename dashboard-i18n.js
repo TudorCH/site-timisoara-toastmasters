@@ -555,7 +555,7 @@
     "Se încarcă profilul…": "Loading the profile…", "Nu e în lista membrilor clubului.": "Not in the club's member list.",
     "Profilul nu s-a putut încărca.": "The profile could not be loaded.",
     "ultimul rol": "last role", "Ziua de naștere": "Birthday", "Următorul rol": "Next role",
-    "În comitet": "On the committee", "Pagina funcției": "Position page", "Invitat": "Guest",
+    "În comitet": "On the committee", "Pagina funcției": "Position page", "Editează profilul": "Edit profile", "Invitat": "Guest",
     "Președinte": "President", "VP Educație": "VP Education", "VP Membri": "VP Membership", "VP Relații Publice": "VP Public Relations",
     "Trezorier": "Treasurer", "Sergent": "Sergeant at Arms", "Secretar": "Secretary",
     "Președinte precedent": "Immediate Past President", "Fost Președinte": "Immediate Past President",
