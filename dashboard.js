@@ -1690,7 +1690,7 @@
 
   /* ═════════ Calendar ═════════ */
   var CAL = { y: 0, m: 0 };
-  var NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+  var NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];
   // Events: one day or several (end), all day or time–endTime, and who is invited (aud, people)
   var AUD = { toti: 'Toată lumea, și invitați', membri: 'Membrii clubului', ofiteri: 'Doar ofițerii', persoane: 'Anumite persoane' };
   var evOn = function (e, ymd) { return ymd >= e.date && ymd <= (e.end || e.date); };

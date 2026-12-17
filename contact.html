@@ -407,7 +407,7 @@
         const today = new Date(); today.setHours(0,0,0,0);
 
         // miercuri fără ședință (vacanța de iarnă; reîncepem pe 13 ianuarie 2027)
-        const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+        const NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];
         const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         // toate miercurile cu ședință dintr-o lună (offset = luni față de luna curentă)
         function wednesdays(offset) {

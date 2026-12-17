@@ -90,7 +90,7 @@ const CODE_TRIES = 5;
 // The club's own address (public, on every page of the site) signs in as admin without being in the roster.
 const CLUB_EMAILS = ['toastmasterstimisoara1@gmail.com'];
 const CLUB_ID = 'club';
-const NO_MEETING = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
+const NO_MEETING = ['2026-12-23', '2026-12-30', '2027-01-06'];   // winter break, same list as the site
 const ROLE_SLOTS = [
   // Short, so each fits on one line next to the buttons on a phone
   ['tme', 'Toastmaster'], ['ttm', 'Table Topics'], ['ge', 'GE'],
