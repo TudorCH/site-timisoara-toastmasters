@@ -1433,3 +1433,4 @@ html:not([data-skin="glass"]) .hero-card, html:not([data-skin="glass"]) .hero-ca
 .sx-wrap > h3 { font: 800 20px/1.2 "Plus Jakarta Sans", sans-serif; margin: 0 0 12px; color: var(--text); }
 
 .dcp-sync { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: -2px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--soft); }
+.stat-draft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--soft)}

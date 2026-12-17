@@ -89,6 +89,28 @@ async function allAgendas() {
   const [raws] = await pipeline([['MGET', ...dates.map((d) => k('agenda:' + d))]]);
   return (raws || []).map(parseJson).filter((a) => a && a.date).sort((x, y) => (x.date < y.date ? -1 : 1));
 }
+// What a speaker's next speech probably is, for the agenda maker and the role sign-up: the path and level of
+// their latest Pathways speech in the saved agendas, else the path they follow per the club export / their
+// profile (the level after the last one completed). Keyed by nameKey; the forms keep it editable.
+// agendas: saved agendas oldest first (read here when not given).
+async function speakerPaths(agendas) {
+  const [ro, ags] = await Promise.all([readRoster(), agendas ? Promise.resolve(agendas) : allAgendas()]);
+  const out = {};
+  (ro.members || []).forEach((m) => {
+    const ps = pathwaysFor(m.credentials, m.enrolled, m.edu).paths.filter((p) => p.completed < 5);
+    const p = ps.find((x) => x.current) || ps[0];
+    if (p && m.name) out[nameKey(m.name)] = { path: p.name, level: Math.max(1, p.completed + 1), done: p.completed };
+  });
+  ags.forEach((a) => (a.speeches || []).forEach((sp) => {
+    if (!sp || !sp.speaker || sp.free || !sp.path) return;
+    const key = nameKey(sp.speaker), prev = out[key];
+    // a level completed since (board's entry) moves the suggestion up
+    const floor = prev && prev.path === sp.path && prev.done ? prev.done + 1 : 1;
+    out[key] = { path: String(sp.path).slice(0, 80), level: Math.min(5, Math.max(+sp.level || 1, floor)), done: prev && prev.path === sp.path ? prev.done : 0 };
+  }));
+  Object.keys(out).forEach((key) => { delete out[key].done; });
+  return out;
+}
 // The role history imported from the club planner
 async function readHistory() {
   const [raw] = await pipeline([['GET', k(HISTORY)]]);
@@ -461,3 +483,5 @@ module.exports.withPathways = withPathways;
 module.exports.PATHS = PATHS;
 module.exports.allMeetings = allMeetings;
 module.exports.rolesFor = rolesFor;
+module.exports.speakerPaths = speakerPaths;
+module.exports.nameKey = nameKey;

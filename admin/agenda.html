@@ -962,6 +962,23 @@
       '<input class="input" data-k="' + k + '"' + (opts ? ' data-choice="proj:' + i + '"' : ' placeholder="Scrie numele proiectului"') + ' value="' + esc(s.project) + '" /></label>';
   }
 
+  // A speaker picked: their usual path and level (latest speech, else the club export), unless the
+  // path was chosen by hand. The fields stay editable.
+  var speakerPaths = {}, autoFilled = new WeakMap();
+  var pathKey = function (n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' '); };
+  function autoPath(s) {
+    var x = s && !s.free && speakerPaths[pathKey(s.speaker)], was = autoFilled.get(s);
+    if (s.path && s.path !== was) return false;
+    // nothing known about the new speaker: the previous speaker's filled-in path goes
+    if (!x) { if (!was || s.path !== was) return false; x = { path: '', level: 1 }; }
+    if (s.path === x.path && +s.level === +x.level) return false;
+    var before = projectOptions(s);
+    s.path = x.path; s.level = x.level;
+    var after = projectOptions(s);
+    if (before && before.indexOf(s.project) !== -1 && !(after && after.indexOf(s.project) !== -1)) s.project = '';
+    autoFilled.set(s, x.path);
+    return true;
+  }
   function onField(e) {
     var el = e.target, k = el.getAttribute && el.getAttribute('data-k');
     if (!k) return;
@@ -1008,6 +1025,8 @@
     // Ice Breaker is 4–6 minutes; the other Level 1 projects 5–7.
     var m = /^speeches\.(\d+)\.project$/.exec(k);
     if (m && /ice\s*breaker/i.test(v)) { state.speeches[+m[1]].min = 6; var mi = document.querySelector('[data-k="speeches.' + m[1] + '.min"]'); if (mi) mi.value = 6; }
+    var spk = /^speeches\.(\d+)\.speaker$/.exec(k);
+    if (spk && autoPath(state.speeches[+spk[1]])) renderSpeeches();
     syncLangToggle();
     changed();
   }
@@ -1019,7 +1038,8 @@
     select.dispatchEvent(new Event('input', { bubbles: true }));
   });
   $('speeches').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
+    // Only the arrows and the cross redraw the list; the name fields are buttons too and open the picker
+    var b = e.target.closest('[data-remove], [data-move]'); if (!b) return;
     if (b.hasAttribute('data-remove')) {
       var i = +b.getAttribute('data-remove');
       var s = state.speeches[i];
@@ -1050,7 +1070,8 @@
     enhancePeople(box);
   }
   $('extras').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
+    // Only the arrows and the cross redraw the list; the name fields are buttons too and open the picker
+    var b = e.target.closest('[data-remove], [data-move]'); if (!b) return;
     if (b.hasAttribute('data-remove')) {
       var i = +b.getAttribute('data-remove'), x = state.extras[i];
       if ((x.text || x.name) && !confirm('Ștergi punctul ' + (i + 1) + '?')) return;
@@ -1175,7 +1196,7 @@
   // ── Session ──
   function refreshList() {
     return api('agendas').then(function (j) {
-      dbReady = !!j.configured; savedDates = j.agendas || []; settings = j.settings || settings; words = j.words || {};
+      dbReady = !!j.configured; savedDates = j.agendas || []; speakerPaths = j.paths || {}; settings = j.settings || settings; words = j.words || {};
       $('names').innerHTML = (j.names || []).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
       return j;
     });

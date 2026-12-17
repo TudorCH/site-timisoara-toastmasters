@@ -104,7 +104,7 @@
      moving between pages doesn't wait for the server. When the fresh copy differs, the page redraws
      itself in place. After a write every entry is shown once more and refreshed right away.
      Kept in sessionStorage, so a reload is instant too; signing out or a 401 empties it. */
-  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1 };
+  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1 };
   try { AC = JSON.parse(sessionStorage.getItem(ACK) || '{}') || {}; } catch (e) { AC = {}; }
   var acSaveT = null;
   function acSave() { clearTimeout(acSaveT); acSaveT = setTimeout(function () { try { sessionStorage.setItem(ACK, JSON.stringify(AC)); } catch (e) { /* full: memory only */ } }, 300); }
@@ -873,6 +873,20 @@
     });
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-rinfo]'); if (b) { e.stopPropagation(); showRoleInfo(b.dataset.rinfo); } });
+  // A speech form: the speaker's usual path and level (latest speech in the agendas, else the club export),
+  // unless already chosen by hand. Asked once per visit.
+  var SPK = null;
+  var pathKey = function (n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).sort().join(' '); };
+  function fillPath(form, name) {
+    (SPK ? Promise.resolve(SPK) : api('speaker-paths').then(function (r) { SPK = r.paths || {}; return SPK; }, function () { return {}; })).then(function (m) {
+      var x = name && m[pathKey(name)], ps = form.querySelector('[name="path"]'), lv = form.querySelector('[name="level"]');
+      if (!ps || (ps.value && ps.value !== ps.dataset.auto)) return;
+      if (!x) { if (ps.dataset.auto) { ps.value = ''; ps.dataset.auto = ''; if (lv && lv.value === lv.dataset.auto) lv.value = ''; } return; }
+      if (![].some.call(ps.options, function (o) { return o.value === x.path; })) ps.insertAdjacentHTML('beforeend', '<option>' + esc(x.path) + '</option>');
+      ps.value = ps.dataset.auto = x.path;
+      if (lv && (!lv.value || lv.value === lv.dataset.auto)) lv.value = lv.dataset.auto = String(x.level);
+    });
+  }
   function take(v) {
     var p = v.split('|'), date = p[0], slot = p[1];
     var go = function (speech) {
@@ -888,6 +902,7 @@
       '<div class="grid g2"><label class="lbl">Nivel<select class="in" name="level"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>' +
       '<label class="lbl">Proiect<input class="in" name="project" maxlength="120" placeholder="ex. Ice Breaker" /></label></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">' + (reviewer() ? 'Iau rolul' : 'Cer rolul') + '</button></div></form>', function (el) {
+      fillPath(el.querySelector('#sp-f'), me && me.name);
       el.querySelector('#sp-f').onsubmit = function (e) { e.preventDefault(); var f = new FormData(this); go({ title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') }); };
     });
   }
@@ -949,6 +964,11 @@
         }).catch(function (er) { b.disabled = false; fail(er); });
       };
       wirePicker(el);
+      if (sp) {
+        var asf = el.querySelector('#as-f'), later = function () { setTimeout(function () { fillPath(asf, pickedName(asf)); }, 0); };
+        asf.addEventListener('click', function (e) { if (e.target.closest('.pk')) later(); });
+        asf.addEventListener('change', function (e) { if (e.target.classList.contains('pk-in')) later(); });
+      }
       // A role (not a speech, which has more to fill in): tapping a name assigns it at once. "Alt nume" still
       // waits for the name to be typed and the button.
       if (!sp) el.querySelector('.pk-grid').addEventListener('click', function (e) {
@@ -2172,7 +2192,9 @@
       (history || '<div class="empty">Nu există încă statistici pentru ședințe.</div>') + '</section></div>';
     if ($('stat-year')) $('stat-year').onchange = function () { STAT_YEAR = this.value; drawStatistics(); };
     if ($('stat-add')) $('stat-add').onclick = function () {
-      var date = todayYmd(), existing = entries.filter(function (e) { return e.date === date; })[0];
+      // the latest Wednesday (meeting day), today included
+      var dd = new Date(todayYmd() + 'T12:00'); dd.setDate(dd.getDate() - ((dd.getDay() + 4) % 7));
+      var date = dd.toLocaleDateString('en-CA'), existing = entries.filter(function (e) { return e.date === date; })[0];
       editStatistics(existing || { date: date });
     };
     view.querySelectorAll('[data-stat-edit]').forEach(function (b) {
@@ -2235,9 +2257,28 @@
     modal(editing ? 'Statistica ședinței' : 'Adaugă statisticile ședinței', '<form class="stack" id="stat-entry-form">' +
       '<label class="lbl">Data ședinței<input class="in" type="date" name="date" required value="' + esc(entry.date || todayYmd()) + '"' + (editing ? ' readonly' : '') + ' /></label>' +
       (legacySpeeches ? '<p class="muted small">Istoricul are doar totalul de ' + statNumber(entry.speeches) + ' discursuri, fără împărțire pe categorii. Dacă îl cunoști, completează ambele câmpuri; altfel totalul existent rămâne păstrat.</p>' : '') +
+      '<div class="stat-draft"><button type="button" class="btn btn-ghost btn-sm" id="stat-draft">Preia din rapoarte</button><span class="muted small" id="stat-draft-note">Cronometrorul, agenda și prezența de la secretar.</span></div>' +
       '<div class="grid g2">' + fields + '</div><label class="lbl">Observații<textarea class="in" name="notes" rows="3" maxlength="1200">' + esc(entry.notes || '') + '</textarea></label>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></div></form>', function () {
-      $('stat-entry-form').onsubmit = function (e) {
+      // The figures from the timer's report, the agenda and the attendance; a new entry gets them in its empty
+      // fields at once, the button overwrites. Either way they are checked before saving.
+      var form = $('stat-entry-form');
+      var draft = function (overwrite) {
+        var d = form.elements.date.value; if (!d) return;
+        api('statistics-draft', undefined, '&date=' + d).then(function (r) {
+          var n = 0;
+          Object.keys(r.values || {}).forEach(function (key) {
+            var inp = form.elements[key], v = r.values[key], x = STAT_FIELDS.filter(function (y) { return y[0] === key; })[0];
+            if (!inp || v == null || (!overwrite && inp.value !== '')) return;
+            inp.value = x && x[4] === 'clock' ? toClock(v) : String(v); n++;
+          });
+          $('stat-draft-note').textContent = !r.from.length ? 'Nu există încă rapoarte pentru această ședință.'
+            : (n ? 'Preluat din ' : 'Nimic de completat din ') + r.from.join(', ') + (n ? '. Verifică înainte să salvezi.' : '.');
+        }).catch(fail);
+      };
+      $('stat-draft').onclick = function () { draft(true); };
+      if (!editing) { draft(false); form.elements.date.addEventListener('change', function () { draft(false); }); }
+      form.onsubmit = function (e) {
         e.preventDefault();
         var f = new FormData(this), value = { date: f.get('date'), notes: f.get('notes'), speeches: entry.speeches };
         var bad = '';

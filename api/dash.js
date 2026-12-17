@@ -20,6 +20,7 @@
 // Modules (every action needs a session; "officer" means ofiter or admin):
 //   GET  ?action=home                          next meetings with open roles, my roles, events, birthdays
 //   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
+//   GET  ?action=speaker-paths                 each speaker's Pathways path and level, to fill a speech
 //   POST ?action=signup    { date, slot, speech? }   asks for a role; VPE/admin approve it before it reaches the agenda
 //   POST ?action=unsign    { date, slot }            withdraws the request or gives the role back (officers can free any)
 //   POST ?action=signup-review { date, slot, ok }    VPE or admin: approve (written into the agenda) or reject one request
@@ -60,6 +61,8 @@
 //   GET  ?action=person&name=X                  signed-in members: a member's card (position, birthday, mentor, mentees,
 //                                               path, role counts); no emails, dues or notes
 //   GET  ?action=statistics                     signed-in members: meeting statistics and monthly summaries
+//   GET  ?action=statistics-draft&date=          officer: that meeting's figures from the timer's report, the agenda
+//                                                and the secretary's attendance, to check before saving
 //   POST ?action=statistics-save { entry }       officer: add or update one meeting's statistics
 //   POST ?action=statistics-note { month, observation } officer: update a monthly observation
 //   POST ?action=sheet-push { secret, grid }      from the Apps Script in the club's Google Sheet (see _lib/sheet.js):
@@ -430,6 +433,46 @@ async function seedRoster(req, res) {
     ['SET', k('agenda:settings'), JSON.stringify(Object.assign({}, settings, { members: cur.map((m) => m.name), club }))],
   ]);
   return res.status(200).json({ ok: true, added, updated, total: cur.length, withEmail: cur.filter((m) => (m.emails || []).length).length });
+}
+
+// ── A meeting's statistics from what was recorded ─────────────────────────────────────────
+// The timer's report gives the speeches, their average times and the meeting's length; without one,
+// the saved agenda gives the prepared speeches. The secretary's attendance gives participants and guests.
+// Times are kept in minutes (7.5 = 7:30), like the statistics.
+const clockMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
+async function statisticsDraft(date) {
+  const [subs, rawSec, rawAg] = await pipeline([['HGETALL', k('dash:sub:' + date)], ['GET', k('dash:ws:sec')], ['GET', k('agenda:' + date)]]);
+  const values = {}, from = [];
+  const timers = [];
+  for (let i = 0; Array.isArray(subs) && i < subs.length; i += 2) {
+    const v = parseJson(subs[i + 1]);
+    if (String(subs[i]).startsWith('timer:') && v && v.data && Array.isArray(v.data.rows)) timers.push(v);
+  }
+  const when = (v) => (v.edited && v.edited.at) || v.at || 0;
+  const t = timers.sort((a, b) => when(b) - when(a))[0];
+  const avg = (rows) => (rows.length ? Math.round(rows.reduce((n, r) => n + +r.sec, 0) / rows.length / 60 * 1000) / 1000 : undefined);
+  if (t) {
+    const timed = t.data.rows.filter((r) => +r.sec > 0);
+    const prep = timed.filter((r) => r.kind === 'speech' || r.kind === 'ice'), tt = timed.filter((r) => r.kind === 'tt');
+    values.preparedSpeeches = prep.length;
+    values.improvisedSpeeches = tt.length;
+    if (prep.length) values.readyAvg = avg(prep);
+    if (tt.length) values.improvAvg = avg(tt);
+    const a = clockMin(t.data.start), b = clockMin(t.data.end);
+    if (a != null && b != null) values.duration = b >= a ? b - a : b + 1440 - a;
+    from.push('raportul cronometrorului (' + (t.by || '') + ')');
+  } else {
+    const ag = parseJson(rawAg);
+    if (ag && Array.isArray(ag.speeches)) { values.preparedSpeeches = ag.speeches.filter((x) => x && x.speaker).length; from.push('agenda'); }
+  }
+  const ws = parseJson(rawSec);
+  const pr = ((ws && ws.sec && ws.sec.prezenta) || []).filter((x) => x && x.f && x.f.data === date).pop();
+  if (pr) {
+    const mem = Math.max(0, Math.round(+pr.f.membri || 0)), inv = Math.max(0, Math.round(+pr.f.invitati || 0));
+    values.participants = mem + inv; values.guests = inv;
+    from.push('prezența de la secretar');
+  }
+  return { date, values, from };
 }
 
 // ── Meetings and role sign-up (written into the agenda) ────────────────────────────────────
@@ -1352,12 +1395,20 @@ module.exports = async function handler(req, res) {
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
     if (action === 'meetings' && req.method === 'GET') return res.status(200).json({ meetings: await meetings(s), me: s.name });
+    // Each speaker's path and level, to fill the speech form (asked when the form opens)
+    if (action === 'speaker-paths' && req.method === 'GET') return res.status(200).json({ paths: await require('./members').speakerPaths() });
     if (action === 'person' && req.method === 'GET') {
       const name = str(String(req.query.name || ''), 80);
       if (!name) return res.status(400).json({ error: 'Lipsește numele.' });
       return res.status(200).json(configured() ? await personCard(name) : { name, found: false });
     }
     if (action === 'statistics' && req.method === 'GET') return res.status(200).json(await meetingStatistics());
+    if (action === 'statistics-draft' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar pentru ofițeri.' });
+      const date = String(req.query.date || '');
+      if (!isDate(date)) return res.status(400).json({ error: 'Dată invalidă.' });
+      return res.status(200).json(await statisticsDraft(date));
+    }
     if (action === 'statistics-save' && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica statisticile.' });
       const { entry, error } = cleanStatsEntry(parseBody(req).entry);

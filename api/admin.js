@@ -161,12 +161,16 @@ async function agendaList(req, res) {
   ]);
   let titles = [];
   if (dates && dates.length) titles = (await pipeline([['MGET', ...dates.map(d => k('agenda:' + d))]]))[0] || [];
+  // Each speaker's path and level, to fill a new speech (asc order: the latest speech wins)
+  const parsed = titles.map(parseJson).filter((a) => a && a.date).sort((x, y) => (x.date < y.date ? -1 : 1));
+  const paths = await require('./members').speakerPaths(parsed).catch(() => ({}));
   return res.status(200).json({
     configured: true,
     agendas: (dates || []).map((date, i) => { const a = parseJson(titles[i]) || {}; return { date, title: a.title || '', lang: a.lang || 'ro' }; }),
     names: (names || []).sort((a, b) => a.localeCompare(b, 'ro')),
     settings: parseJson(settings),
     words: await wordMap(),
+    paths,
   });
 }
 async function agendaGet(req, res) {
