@@ -1436,7 +1436,10 @@ html:not([data-skin="glass"]) .hero-card, html:not([data-skin="glass"]) .hero-ca
 .stat-draft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--soft)}
 /* Club */
 .club-tabs .rtab { text-decoration: none; }
-.club-offs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+/* 8 officers: 4 x 2 on desktop, 2 x 4 on tablets, one column on phones */
+.club-offs { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 560px) { .club-offs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1240px) { .club-offs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .club-off, .club-m { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 14px; background: var(--soft); color: inherit; font: inherit; cursor: pointer; }
 .club-off:hover, .club-m:hover { border-color: var(--gold); }
 .club-mhead { justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -1446,7 +1449,8 @@ html:not([data-skin="glass"]) .hero-card, html:not([data-skin="glass"]) .hero-ca
 .club-tile { padding: 9px 10px; border-radius: 12px; background: var(--soft); border: 1px solid var(--hair); min-width: 0; }
 .club-tile small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
 .club-tile b { display: block; font-size: clamp(13.5px, 3.7vw, 17px); margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
-.club-off b { display: block; }
+.club-off b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.club-off > span:last-child { min-width: 0; }
 .club-off small { display: block; font-size: 12.5px; color: var(--text-2); }
 .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
 .club-m { padding: 12px 14px; gap: 14px; }
