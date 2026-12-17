@@ -310,7 +310,7 @@
     { id: 'roluri', t: 'Înscriere la roluri', short: 'Roluri', ic: 'roles', tab: 1 },
     { id: 'formulare', t: 'Formulare roluri', short: 'Formulare', ic: 'forms', tab: 1 },
     { id: 'calendar', t: 'Calendar', ic: 'cal', tab: 1 },
-    { id: 'statistici', t: 'Statistici ședințe', short: 'Statistici', ic: 'stats', tab: 1, off: 1 },   // the board only
+    { id: 'statistici', t: 'Statistici ședințe', short: 'Stats', ic: 'stats', tab: 1, off: 1 },   // the board only
     { id: 'parcurs', t: 'Parcursul meu', short: 'Parcurs', ic: 'path2', tab: 1 },
     { id: 'club', t: 'Club', ic: 'users', tab: 1 },
     { id: 'diplome', t: 'Diplome', ic: 'dip', dip: 1 },
@@ -799,7 +799,7 @@
       h.meetings.forEach(function (m) { m.slots.forEach(function (x) { if (x.name && nk(x.name) === nk(me.name)) mine.push({ date: m.date, role: x.label, slot: x.slot }); }); });
       // Everything is in the side menu, so Acasă keeps four shortcuts: tools, mentees, the person's dashboard, members
       var short = [['@tools', 'grid', 'Unelte', 'Agenda, cuvântul serii, Basecamp']];
-      if (me.mentees > 0) short.push(['#club/mentorat', 'mentor', 'Menteii mei', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees')]);
+      if (me.mentees > 0) short.push(['#club/mentorat', 'mentor', 'Mentorat', me.mentees + (me.mentees === 1 ? ' mentee' : ' mentees')]);
       short.push(officer() ? ['#rol' + (me.pos ? '/' + me.pos : ''), 'stats', me.pos ? 'MyToast ' + window.TM_ROLES.POS_SHORT[me.pos] : 'MyToast de rol', 'Secțiunile funcției tale'] : ['#parcurs', 'path2', 'Parcursul meu', 'Discursuri, obiective, cotizație']);
       short.push(officer() ? ['#club/admin', 'users', 'Membri', 'Lista clubului'] : ['#calendar', 'cal', 'Calendar', 'Ședințe și evenimente']);
       var tilesHtml = '<div class="tiles tiles-compact sg">' + short.map(function (t) {
@@ -2545,7 +2545,7 @@
   /* ═════════ Club: the club's details, the members (everyone), mentoring, and the officers' list tools ═════════ */
   var CL = null, CLQ = '';
   function clubTabs() {
-    return [['despre', 'Despre club'], ['membri', 'Membri']].concat(me && me.mentees > 0 ? [['mentorat', 'Menteii mei']] : []).concat(officer() ? [['admin', 'Administrare']] : []);
+    return [['despre', 'Despre club'], ['membri', 'Membri']].concat(me && me.mentees > 0 ? [['mentorat', 'Mentorat']] : []).concat(officer() ? [['admin', 'Administrare']] : []);
   }
   VIEWS.club = function () {
     var tabs = clubTabs(), sub = location.hash.split('/')[1] || 'despre';
