@@ -545,8 +545,16 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .journey li::before { content: ''; position: absolute; left: -25px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--text-3); box-shadow: 0 0 0 3px var(--card-solid); }
 .journey li small { color: var(--text-3); font-size: 11.5px; }
 .journey .j-speech::before { background: var(--gold); } .journey .j-goal::before, .journey .j-win::before { background: var(--good); } .journey .j-start::before { background: var(--blue-dot); }
+/* Parcursul meu: two columns that do not share rows (long lists left, short cards right) */
+.my-cols { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.my-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (max-width: 900px) {
   .ws-grid { grid-template-columns: minmax(0, 1fr); }
+  /* one column, in a reading order: roles, goals, speeches, dues, mentor, wins, journey, ideas, library */
+  .my-cols { display: flex; flex-direction: column; align-items: stretch; }
+  .my-col { display: contents; }
+  .my-o1 { order: 1; } .my-o2 { order: 2; } .my-o3 { order: 3; } .my-o4 { order: 4; } .my-o5 { order: 5; }
+  .my-o6 { order: 6; } .my-o7 { order: 7; } .my-o8 { order: 8; } .my-o9 { order: 9; }
   .ws-head .row { align-items: flex-start; }
 }
 .viewas.on { color: var(--gold-text); }
