@@ -2742,7 +2742,8 @@
       '<div class="grid mb-basic" style="grid-column:1/-1">' +
       '<label class="lbl">Nume<input class="in" name="name" required maxlength="60" value="' + esc(m.name) + '"' + dis + ' /></label>' +
       (can ? '<label class="lbl">Email<input class="in" name="emails" type="text" inputmode="email" value="' + esc((m.emails || []).join(', ')) + '" /></label>' : '') +
-      fullNameField + '</div>' +
+      fullNameField +
+      (can ? '<label class="lbl">Customer ID (PN)<input class="in" name="customerId" maxlength="16" autocomplete="off" spellcheck="false" placeholder="PN-01234567" value="' + esc(m.customerId || '') + '" /></label>' : '') + '</div>' +
       '<label class="lbl">Funcție în club<input class="in" name="position" maxlength="60" value="' + esc(m.position) + '" list="dl-pos"' + dis + ' placeholder="ex. Vice President Membership" /></label>' +
       '<div style="grid-column:1/-1">' + namePicker(mentorNames, { label: 'Mentor', name: 'mentor', value: m.mentor, allowOther: false, allowNone: true, noneLabel: 'Fără mentor', disabled: !can }) + '</div>' +
       '<label class="lbl">Membru din<input class="in" name="memberSince" type="month" value="' + esc(String(m.memberSince || '').slice(0, 7)) + '"' + dis + ' /></label>' +
@@ -2772,10 +2773,11 @@
         e.preventDefault();
         var f = new FormData(this), btn = this.querySelector('.btn-gold');
         var edu = [].map.call(box.querySelectorAll('.edu-row'), function (r) { return { code: r.querySelector('[data-edu=code]').value, completed: +r.querySelector('[data-edu=lvl]').value }; }).filter(function (x) { return x.code; });
-        var member = { name: f.get('name'), fullName: f.get('fullName'), emails: String(f.get('emails') || '').split(/[\s,;]+/).filter(Boolean), position: f.get('position'), mentor: pickedName(this, 'mentor'),
+        var member = { name: f.get('name'), fullName: f.get('fullName'), customerId: String(f.get('customerId') || '').trim().toUpperCase().replace(/^(\d)/, 'PN-$1'), emails: String(f.get('emails') || '').split(/[\s,;]+/).filter(Boolean), position: f.get('position'), mentor: pickedName(this, 'mentor'),
           memberSince: f.get('memberSince') ? f.get('memberSince') + '-01' : '', joined: f.get('joined'), paidUntil: f.get('paidUntil'), birthday: f.get('bday') && f.get('bmonth') ? f.get('bday') + '.' + f.get('bmonth') : '', edu: edu, notes: f.get('notes') };
         var bad = member.emails.filter(function (x) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); });
         if (bad.length) return toast('Email invalid: ' + bad.join(', '), true);
+        if (member.customerId && !/^(PN-?)?\d{4,12}$/.test(member.customerId)) return toast('Customer ID-ul arată ca PN-12345678.', true);
         btn.disabled = true;
         api('member-save', { id: isNew ? '' : m.id, member: member, onboard: isNew && !!f.get('onboard') }).then(function (r) {
           MB = r; closeModal(); redraw();

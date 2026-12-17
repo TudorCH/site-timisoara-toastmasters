@@ -78,7 +78,7 @@ const cleanEdu = (v) => {
     .slice(0, 11).map((e) => ({ code: e.code, completed: Math.max(0, Math.min(5, Math.round(+e.completed || 0))) }));
 };
 // Fields the board can edit on a profile (the rest comes only from the export)
-const EDITABLE = ['name', 'fullName', 'emails', 'position', 'memberSince', 'joined', 'paidUntil', 'mentor', 'birthday', 'edu', 'notes'];
+const EDITABLE = ['name', 'fullName', 'emails', 'customerId', 'position', 'memberSince', 'joined', 'paidUntil', 'mentor', 'birthday', 'edu', 'notes'];
 const withPathways = (m) => Object.assign({}, m, { pathways: pathwaysFor(m.credentials, m.enrolled, m.edu) });
 
 async function readRoster() {
@@ -252,8 +252,11 @@ async function importRosterCore(body) {
     if (!o || matched.has(o)) return;
     matched.add(o);
     m.id = o.id;
+    const exportId = m.customerId;
     (o.edited || []).forEach((f) => { m[f] = o[f]; });
     if (o.name !== m.name) renamed.push([o.name, m.name]);
+    // the member number in the export is the official one: it wins over one typed by hand
+    if (exportId) m.customerId = exportId;
     if (!m.edu.length && o.edu) m.edu = o.edu;
     if (!m.notes && o.notes) m.notes = o.notes;
     if (!m.customerId && o.customerId) m.customerId = o.customerId;
@@ -365,6 +368,9 @@ async function saveMemberCore(body) {
   if (!next.name) return [400, { error: 'Numele nu poate fi gol.' }];
   const dupe = r.members.find((x, k2) => k2 !== i && nameKey(x.name) === nameKey(next.name));
   if (dupe) return [409, { error: 'Există deja un membru cu numele ' + dupe.name + '.' }];
+  if ('customerId' in input && String(input.customerId || '').trim() && !cleanCustomerId(input.customerId)) return [400, { error: 'Customer ID-ul arată ca PN-12345678 (sau doar cifrele).' }];
+  const sameId = next.customerId && r.members.find((x, k2) => k2 !== i && x.customerId && x.customerId.replace(/\D/g, '') === next.customerId.replace(/\D/g, ''));
+  if (sameId) return [409, { error: 'Customer ID-ul ' + next.customerId + ' e deja la ' + sameId.name + '.' }];
   next.edited = [...edited];
   if (i < 0) {
     // a new member: an id that no one else has
