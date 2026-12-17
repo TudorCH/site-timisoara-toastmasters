@@ -1439,12 +1439,28 @@ html:not([data-skin="glass"]) .hero-card, html:not([data-skin="glass"]) .hero-ca
 .club-offs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
 .club-off, .club-m { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 14px; background: var(--soft); color: inherit; font: inherit; cursor: pointer; }
 .club-off:hover, .club-m:hover { border-color: var(--gold); }
-.club-off b, .club-m b { display: block; }
-.club-off small, .club-mi small { display: block; font-size: 12.5px; color: var(--text-2); }
-.club-mi { min-width: 0; display: grid; gap: 2px; }
-.club-mi .club-pos { color: var(--gold-ink, inherit); font-weight: 600; }
 .club-mhead { justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .club-mhead .in { max-width: 280px; }
-.club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .club-about .cp-facts { margin: 0; }
 .cid { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.club-line { display: flex; gap: 8px; margin: 0; font-size: 14px; line-height: 1.4; }
+.club-sum { display: grid; gap: 14px; }
+.club-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.club-tile { padding: 9px 10px; border-radius: 12px; background: var(--soft); border: 1px solid var(--hair); min-width: 0; }
+.club-tile small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.club-tile b { display: block; font-size: clamp(13.5px, 3.7vw, 17px); margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+.club-lines { display: grid; gap: 8px; align-content: center; }
+@media (min-width: 900px) { .club-sum { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: center; } .club-tile b { font-size: 17px; } }
+.club-off b { display: block; }
+.club-off small { display: block; font-size: 12.5px; color: var(--text-2); }
+.club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.club-m { padding: 12px 14px; gap: 14px; }
+.club-mi { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.club-mn { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.club-mn b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15.5px; }
+.club-pos { flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); }
+.club-mi small { display: block; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.club-mi .club-path { color: var(--text); font-weight: 500; }
+.mem-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.mem-f { display: grid; gap: 3px; min-width: 150px; flex: 1 1 150px; max-width: 260px; }
+@media (max-width: 520px) { .club-grid { grid-template-columns: 1fr; } .club-m .avatar { width: 46px !important; height: 46px !important; } .club-m { padding: 10px 12px; gap: 12px; } .club-mi small { font-size: 12.5px; } .mem-f { min-width: 0; flex-basis: 30%; } }
