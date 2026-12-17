@@ -1,7 +1,8 @@
 // One calendar event as an .ics file (RFC 5545), for "Adaugă în calendar" in MyToast. iPhone opens it straight
 // in Calendar; Android, Outlook and desktop apps import it. Times are Bucharest time (with its time zone
 // rules included, for Outlook); an event without a time is an all-day event.
-//   { uid, title, date 'YYYY-MM-DD', time 'HH:MM' | '', minutes, place, desc, url }
+//   { uid, title, date 'YYYY-MM-DD', end 'YYYY-MM-DD' | '' (last day), time 'HH:MM' | '', endTime 'HH:MM' | '', minutes, place, desc, url }
+//   Without endTime a timed event lasts `minutes`.
 const TZ = [
   'BEGIN:VTIMEZONE', 'TZID:Europe/Bucharest',
   'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0300', 'TZNAME:EEST', 'DTSTART:19700329T030000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
@@ -36,9 +37,12 @@ function nextDay(date) {
 function build(e) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const timed = /^\d{2}:\d{2}$/.test(e.time || '');
+  const last = /^\d{4}-\d{2}-\d{2}$/.test(e.end || '') && e.end > e.date ? e.end : e.date;
+  const endAt = /^\d{2}:\d{2}$/.test(e.endTime || '') ? addMinutes(last, e.endTime, 0)
+    : last !== e.date ? addMinutes(last, '23:59', 0) : addMinutes(e.date, e.time || '00:00', e.minutes || 120);
   const when = timed
-    ? [`DTSTART;TZID=Europe/Bucharest:${addMinutes(e.date, e.time, 0)}`, `DTEND;TZID=Europe/Bucharest:${addMinutes(e.date, e.time, e.minutes || 120)}`]
-    : [`DTSTART;VALUE=DATE:${ymd(e.date)}`, `DTEND;VALUE=DATE:${nextDay(e.date)}`];
+    ? [`DTSTART;TZID=Europe/Bucharest:${addMinutes(e.date, e.time, 0)}`, `DTEND;TZID=Europe/Bucharest:${endAt}`]
+    : [`DTSTART;VALUE=DATE:${ymd(e.date)}`, `DTEND;VALUE=DATE:${nextDay(last)}`];
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Timisoara Toastmasters//MyToast//RO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
     .concat(timed ? TZ : [])
     .concat(['BEGIN:VEVENT', `UID:${e.uid}@timisoaratoastmasters.ro`, `DTSTAMP:${stamp}`], when, [`SUMMARY:${text(e.title)}`])

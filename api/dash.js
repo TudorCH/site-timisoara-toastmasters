@@ -34,7 +34,9 @@
 //   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words)
 //   POST ?action=forms-save   { forms }         officer
 //   POST ?action=form-submit  { date, role, data }   a filled role form (timer, ah-counter, grammarian, ...)
-//   GET  ?action=form-results&date=YYYY-MM-DD   officer: everything submitted for that meeting
+//   GET  ?action=form-results&date=YYYY-MM-DD   officer: everything submitted for that meeting (each with its field)
+//   POST ?action=form-result-save   { date, field, data }   officer: corrects a submitted form (author kept, edit noted)
+//   POST ?action=form-result-delete { date, field }         officer: deletes one submission; field 'vote:*' = all in-app votes
 //   POST ?action=diploma-ai   { brief, template, fields }   AI wording + palette for the diploma maker
 //   GET  ?action=ws                             officer: the 8 role dashboards (see /dashboard-roles.js) + data for widgets
 //   POST ?action=ws-save { pos, section, item | id+del | id+status | state }   one row at a time
@@ -744,7 +746,7 @@ async function home(s) {
   const dcpRows = withSeeds('pres', parseJson(rawPres), officers).sec.dcp || [];
   const dcp = { done: dcpRows.filter((x) => +x.f.tinta && +x.f.realizat >= +x.f.tinta).length, total: 10 };
   const today = day();
-  const events = withPlan(parseJson(rawEvents)).filter((e) => e.date >= today).slice(0, 5);
+  const events = eventsFor(parseJson(rawEvents), s).filter((e) => lastDay(e) >= today).slice(0, 5);
   // Birthdays in the next 30 days: name and day.month only
   const now = new Date(today + 'T12:00:00Z');
   const birthdays = [];
@@ -791,12 +793,33 @@ async function home(s) {
 }
 
 // ── Events, board, forms ───────────────────────────────────────────────────────────────────
+// An event: one day or several (end, at most 60 days later), all day or from time to endTime, and who is invited:
+// aud 'toti' (anyone, guests too), 'membri' (the club's members), 'ofiteri' (the board), 'persoane' (only `people`)
+const EVENT_AUD = ['toti', 'membri', 'ofiteri', 'persoane'];
 function cleanEvent(e) {
   if (!e || !isDate(e.date)) return null;
-  return { id: /^[a-f0-9]{12}$/.test(e.id || '') ? e.id : id(), date: e.date, time: /^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '',
+  const hhmm = (v) => (/^\d{2}:\d{2}$/.test(v || '') ? v : '');
+  const allDay = e.allDay === true;
+  const end = isDate(e.end) && e.end > e.date && (new Date(e.end) - new Date(e.date)) / 86400000 <= 60 ? e.end : '';
+  const time = allDay ? '' : hhmm(e.time);
+  // the end time is after the start on a one-day event; on several days it is the time on the last day
+  const endTime = allDay || !time ? '' : (hhmm(e.endTime) && (end || hhmm(e.endTime) > time) ? hhmm(e.endTime) : '');
+  const aud = EVENT_AUD.includes(e.aud) ? e.aud : 'toti';
+  const people = aud === 'persoane' ? [...new Set((Array.isArray(e.people) ? e.people : []).map((n) => str(n, 60)).filter(Boolean))].slice(0, 40) : [];
+  return { id: /^[a-f0-9]{12}$/.test(e.id || '') ? e.id : id(), date: e.date, end, allDay, time, endTime,
     title: str(e.title, 100) || 'Eveniment', place: str(e.place, 120), kind: ['sedinta', 'concurs', 'social', 'training', 'altul'].includes(e.kind) ? e.kind : 'altul',
-    desc: text(e.desc, 600), link: /^https:\/\//.test(e.link || '') ? str(e.link, 300) : '' };
+    desc: text(e.desc, 600), link: /^https:\/\//.test(e.link || '') ? str(e.link, 300) : '', aud: aud === 'persoane' && !people.length ? 'ofiteri' : aud, people };
 }
+// Who sees an event: officers see all (they manage the calendar); the board's only events stay with the board;
+// an event for some people shows only to them
+function canSeeEvent(e, s) {
+  if (isOfficer(s)) return true;
+  if (e.aud === 'ofiteri') return false;
+  if (e.aud === 'persoane') return Boolean(s && s.name) && (e.people || []).some((n) => nameKey(n) === nameKey(s.name));
+  return true;
+}
+const eventsFor = (stored, s) => withPlan(stored).filter((e) => canSeeEvent(e, s));
+const lastDay = (e) => e.end || e.date;
 const BOARD_COLS = [['idei', 'Idei'], ['lucru', 'În lucru'], ['review', 'De discutat'], ['done', 'Gata']];
 function cleanBoard(b) {
   const cols = (Array.isArray(b && b.cols) ? b.cols : BOARD_COLS.map(([i, t]) => ({ id: i, title: t })))
@@ -998,7 +1021,7 @@ async function workspaceContext(s) {
   return {
     officers, today, members: members.length, rosterAt: updated,
     meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '', from: x.pending.from || '', replace: !!x.pending.replace, remove: !!x.pending.remove } : undefined })) })),
-    events: withPlan(parseJson(rawEvents)).filter((e) => e.date >= today).slice(0, 6),
+    events: eventsFor(parseJson(rawEvents), s).filter((e) => lastDay(e) >= today).slice(0, 6),
     board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
     people, speeches: speeches.slice(0, 80),
   };
@@ -1354,9 +1377,9 @@ module.exports = async function handler(req, res) {
           place: 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri', url: 'https://timisoaratoastmasters.ro/mytoast#roluri' };
       } else {
         const [raw] = configured() ? await pipeline([['GET', k('dash:events')]]) : [null];
-        const e = withPlan(parseJson(raw)).find((x) => x.id === String(req.query.id || ''));
+        const e = eventsFor(parseJson(raw), s).find((x) => x.id === String(req.query.id || ''));
         if (e) {
-          ev = { uid: 'eveniment-' + e.id, title: e.title, date: e.date, time: e.time || '', minutes: 120, place: e.place || '',
+          ev = { uid: 'eveniment-' + e.id, title: e.title, date: e.date, end: e.end || '', time: e.time || '', endTime: e.endTime || '', minutes: 120, place: e.place || '',
             desc: [e.desc, e.link].filter(Boolean).join('\n\n'), url: /^https:\/\/[^\s]+$/.test(e.link || '') ? e.link : '' };
         }
       }
@@ -1368,7 +1391,7 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'events' && req.method === 'GET') {
       const [raw] = await pipeline([['GET', k('dash:events')]]);
-      return res.status(200).json({ events: withPlan(parseJson(raw)) });
+      return res.status(200).json({ events: eventsFor(parseJson(raw), s) });
     }
     if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
@@ -1385,7 +1408,7 @@ module.exports = async function handler(req, res) {
         list = list.filter((x) => x.id !== gone).concat(planned ? [{ id: gone, date: planned.date, hidden: true }] : []);
       }
       await pipeline([['SET', k('dash:events'), JSON.stringify(list)]]);
-      return res.status(200).json({ events: withPlan(list) });
+      return res.status(200).json({ events: eventsFor(list, s) });
     }
 
     if (action === 'board' || action === 'board-save') {
@@ -1427,8 +1450,33 @@ module.exports = async function handler(req, res) {
       if (!isDate(date)) return res.status(400).json({ error: 'Dată invalidă.' });
       const [h] = await pipeline([['HGETALL', k('dash:sub:' + date)]]);
       const out = [];
-      for (let i = 0; Array.isArray(h) && i < h.length; i += 2) { const v = parseJson(h[i + 1]); if (v) out.push(v); }
+      for (let i = 0; Array.isArray(h) && i < h.length; i += 2) { const v = parseJson(h[i + 1]); if (v) out.push(Object.assign({ field: h[i] }, v)); }
       return res.status(200).json({ date, results: out });
+    }
+    if ((action === 'form-result-save' || action === 'form-result-delete') && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii gestionează rezultatele.' });
+      const b = parseBody(req);
+      const field = String(b.field || '');
+      if (!isDate(b.date) || !/^[a-z]{1,20}:([\w-]{1,80}|\*)$/.test(field)) return res.status(400).json({ error: 'Raport invalid.' });
+      const hk = k('dash:sub:' + b.date);
+      if (action === 'form-result-delete') {
+        if (field.endsWith(':*')) {
+          const [h] = await pipeline([['HKEYS', hk]]);
+          const gone = (Array.isArray(h) ? h : []).filter((f) => f.startsWith(field.slice(0, -1)));
+          if (gone.length) await pipeline([['HDEL', hk, ...gone]]);
+          return res.status(200).json({ ok: true, deleted: gone.length });
+        }
+        await pipeline([['HDEL', hk, field]]);
+        return res.status(200).json({ ok: true, deleted: 1 });
+      }
+      const [raw] = await pipeline([['HGET', hk, field]]);
+      const cur = parseJson(raw);
+      if (!cur) return res.status(404).json({ error: 'Raportul nu mai există.' });
+      if (!b.data || typeof b.data !== 'object') return res.status(400).json({ error: 'Lipsesc datele.' });
+      const json = JSON.stringify(Object.assign({}, cur, { data: b.data, edited: { by: s.name, at: Date.now() } }));
+      if (json.length > 60000) return res.status(413).json({ error: 'Formularul e prea mare.' });
+      await pipeline([['HSET', hk, field, json]]);
+      return res.status(200).json({ ok: true });
     }
     if (action === 'diploma-ai' && req.method === 'POST') {
       // Diplomas belong to the President, VPE and VPM (admins without a position too, e.g. the board password)

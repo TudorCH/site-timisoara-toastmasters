@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Votare Table Topics | Timișoara Toastmasters</title>
+  <title>Votare | Timișoara Toastmasters</title>
   <link rel="icon" type="image/webp" href="/logo.webp" />
   <script src="/admin/admin-ui.js"></script>
   <link rel="stylesheet" href="/admin/admin-ui.css" />
@@ -28,6 +28,9 @@
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn:hover { border-color: rgba(255,255,255,.35); }
     .btn:disabled { opacity: .5; cursor: default; }
+    .presets { gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+    .chip-btn { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+    .chip-btn:hover { border-color: rgba(242,223,116,.6); }
     .btn.gold { background: var(--gold); color: #00273E; border-color: transparent; }
     .btn.danger { color: var(--bad); }
     .btn.big { padding: 11px 16px; font-size: 15px; border-radius: 12px; }
@@ -145,7 +148,7 @@
 <body>
 <header>
   <div class="wrap">
-    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Votare Table Topics</span></span></a>
+    <a class="brand" href="/mytoast"><img src="/logo.webp" alt="" /><span><b>Timișoara Toastmasters</b><span>Votare</span></span></a>
     <span class="spacer"></span>
     <a class="btn back" href="/mytoast"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Înapoi la MyToast</a>
   </div>
@@ -161,13 +164,14 @@
     <!-- New vote -->
     <div class="card" id="new-card">
       <h1>Vot nou</h1>
-      <p class="hint">Publicul votează de pe telefon, fără cont: scanează codul QR și apasă pe un nume. Poți crea votul înainte de ședință și adăuga vorbitorii pe parcurs.</p>
+      <p class="hint">Publicul votează de pe telefon, fără cont: scanează codul QR și apasă pe un nume. Votează orice: cel mai bun vorbitor, evaluator, Table Topic sau altceva. Poți crea votul înainte de ședință și adăuga numele pe parcurs.</p>
+      <div class="row presets" id="n-presets"></div>
       <label>Ce se votează<input id="n-title" class="input" maxlength="80" value="Cel mai bun vorbitor Table Topics" /></label>
       <div class="g2">
         <label>Ședința<input id="n-date" class="input" type="date" /></label>
         <label>Limba paginii de vot<select id="n-lang" class="input"><option value="ro">Română</option><option value="en">English</option></select></label>
       </div>
-      <label>Vorbitori (unul pe rând, opțional acum)<textarea id="n-people" class="input" rows="4" placeholder="Îi poți adăuga și după, pe măsură ce vorbesc"></textarea></label>
+      <label>Candidați (unul pe rând, opțional acum)<textarea id="n-people" class="input" rows="4" placeholder="Numele sau opțiunile; le poți adăuga și după"></textarea></label>
       <div class="row"><button class="btn gold big" type="button" id="n-create">Creează votul</button><button class="btn" type="button" id="n-cancel" hidden>Renunță</button></div>
       <p class="msg" id="n-msg"></p>
     </div>
@@ -181,11 +185,11 @@
     </div>
 
     <div class="card" id="people-card" hidden>
-      <h2>Vorbitori</h2>
+      <h2>Candidați</h2>
       <div class="people" id="people"></div>
-      <form class="copy" id="add-form" autocomplete="off"><input id="add" class="input" maxlength="60" list="names" placeholder="Nume vorbitor" /><button class="btn" type="submit">Adaugă</button></form>
+      <form class="copy" id="add-form" autocomplete="off"><input id="add" class="input" maxlength="60" list="names" placeholder="Nume sau opțiune" /><button class="btn" type="submit">Adaugă</button></form>
       <datalist id="names"></datalist>
-      <p class="hint">Numele apar pe telefoane imediat, în ordinea de aici (schimbă-o cu săgețile). Un vorbitor șters își pierde voturile.</p>
+      <p class="hint">Numele apar pe telefoane imediat, în ordinea de aici (schimbă-o cu săgețile). Un candidat șters își pierde voturile.</p>
     </div>
 
     <div class="card" id="res-card" hidden>
@@ -250,7 +254,13 @@
   // Ședințele sunt miercurea; ultima din lună e în engleză
   var nextWed = function () { var d = parse(TODAY); return addDays(TODAY, (3 - d.getUTCDay() + 7) % 7); };
   var autoLang = function (s) { return parse(addDays(s, 7)).getUTCMonth() !== parse(s).getUTCMonth() ? 'en' : 'ro'; };
-  var TITLE_EN = 'Best Table Topics Speaker', TITLE_RO = 'Cel mai bun vorbitor Table Topics';
+  // Ready-made titles, Romanian -> English: the title follows the language of the voting page
+  var PRESETS = [['Cel mai bun vorbitor Table Topics', 'Best Table Topics Speaker'], ['Cel mai bun vorbitor', 'Best Speaker'],
+    ['Cel mai bun evaluator', 'Best Evaluator'], ['Cel mai bun Table Topic', 'Best Table Topic']];
+  var otherLang = function (t, lang) {
+    var hit = PRESETS.filter(function (p) { return p[0] === t || p[1] === t; })[0];
+    return hit ? hit[lang === 'en' ? 1 : 0] : t;
+  };
 
   // ── Keys kept in this browser: { id: { key, title, date } } ──
   var STORE = 'tm_votes';
@@ -292,13 +302,21 @@
   $('n-lang').value = autoLang($('n-date').value);
   $('n-date').addEventListener('change', function () {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(this.value)) return;
-    var t = $('n-title').value.trim(), l = autoLang(this.value);
+    var l = autoLang(this.value);
     $('n-lang').value = l;
-    if (t === TITLE_RO || t === TITLE_EN) $('n-title').value = l === 'en' ? TITLE_EN : TITLE_RO;
+    $('n-title').value = otherLang($('n-title').value.trim(), l);
   });
   $('n-lang').addEventListener('change', function () {
-    var t = $('n-title').value.trim();
-    if (t === TITLE_RO || t === TITLE_EN) $('n-title').value = this.value === 'en' ? TITLE_EN : TITLE_RO;
+    $('n-title').value = otherLang($('n-title').value.trim(), this.value);
+  });
+  // Preset chips: one tap fills "Ce se votează"
+  $('n-presets').innerHTML = PRESETS.map(function (p, i) { return '<button type="button" class="chip-btn" data-preset="' + i + '">' + esc(p[0]) + '</button>'; }).join('') +
+    '<button type="button" class="chip-btn" data-preset="-1">Altceva</button>';
+  $('n-presets').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-preset]'); if (!b) return;
+    var i = +b.getAttribute('data-preset');
+    $('n-title').value = i < 0 ? '' : PRESETS[i][$('n-lang').value === 'en' ? 1 : 0];
+    $('n-title').focus();
   });
   $('n-create').addEventListener('click', function () {
     var b = this; b.disabled = true; msg('n-msg', 'Se creează…');
@@ -374,8 +392,8 @@
       hide: '<button class="btn" type="button" data-st="closed">Ascunde câștigătorul de pe telefoane</button>'
     };
     $('v-actions').innerHTML = v.status === 'draft' ? A.open : v.status === 'open' ? A.close : v.status === 'closed' ? A.reveal + A.reopen : A.hide + A.reopen;
-    if (v.status === 'draft') msg('v-msg', v.candidates.length ? 'Telefoanele care au scanat deja codul așteaptă: lista apare singură când deschizi votul.' : 'Adaugă vorbitorii, apoi deschide votul.');
-    else if (v.status === 'open') msg('v-msg', 'Telefoanele văd lista acum. Poți adăuga vorbitori și în timpul votului.');
+    if (v.status === 'draft') msg('v-msg', v.candidates.length ? 'Telefoanele care au scanat deja codul așteaptă: lista apare singură când deschizi votul.' : 'Adaugă candidații, apoi deschide votul.');
+    else if (v.status === 'open') msg('v-msg', 'Telefoanele văd lista acum. Poți adăuga candidați și în timpul votului.');
     else if (v.status === 'closed') msg('v-msg', 'Nu se mai primesc voturi. Telefoanele arată „Votul s-a încheiat”.');
     else msg('v-msg', 'Telefoanele și ecranul de proiecție arată câștigătorul.');
 
@@ -386,7 +404,7 @@
         '<button class="mv" type="button" data-mv="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Mută ' + esc(c.name) + ' mai sus">' + ARROW_UP + '</button>' +
         '<button class="mv" type="button" data-mv="' + i + ':1"' + (i === last ? ' disabled' : '') + ' aria-label="Mută ' + esc(c.name) + ' mai jos">' + ARROW_DOWN + '</button>' +
         '<button class="x" type="button" data-del="' + i + '" aria-label="Șterge ' + esc(c.name) + '">×</button></div>';
-    }).join('') : '<p class="hint">Niciun vorbitor încă.</p>';
+    }).join('') : '<p class="hint">Niciun candidat încă.</p>';
 
     // Results
     var r = v.results, max = Math.max(1, Math.max.apply(null, [0].concat(v.candidates.map(function (c) { return r.counts[c.id] || 0; }))));
@@ -459,7 +477,7 @@
   function resetVotes() {
     if (!cur) return;
     var again = cur.status === 'open';
-    if (!confirm('Ștergi toate cele ' + cur.results.total + ' voturi primite? Vorbitorii rămân.' + (again ? ' Votul rămâne deschis, toți pot vota din nou.' : ' Votul trece înapoi la „Nedeschis”.'))) return;
+    if (!confirm('Ștergi toate cele ' + cur.results.total + ' voturi primite? Candidații rămân.' + (again ? ' Votul rămâne deschis, toți pot vota din nou.' : ' Votul trece înapoi la „Nedeschis”.'))) return;
     update(again ? { reset: true } : { reset: true, status: 'draft' });
   }
   $('r-reset').addEventListener('click', resetVotes);
@@ -520,7 +538,7 @@
         (rows.length ? '<div class="rs-list">' + rows.map(function (c) {
           var n = r.counts[c.id] || 0;
           return '<div class="rb' + (won(c) ? ' win' : '') + '"><div class="nm">' + esc(c.name) + '</div><div class="tr"><div class="fl" style="width:' + (n * 100 / max) + '%"></div></div><div class="vt">' + n + '</div></div>';
-        }).join('') + '</div>' : '<div class="rs-empty">' + (en ? 'No speakers yet.' : 'Niciun vorbitor încă.') + '</div>') +
+        }).join('') + '</div>' : '<div class="rs-empty">' + (en ? 'No candidates yet.' : 'Niciun candidat încă.') + '</div>') +
         (r.total > 0 && r.winners.length > 1 ? '<div class="c">' + (en ? 'It\'s a tie!' : 'Egalitate!') + '</div>' : '') +
         '</div><div class="band"></div>';
       return;
@@ -555,8 +573,19 @@
   // Names from earlier agendas, for autocomplete
   api('agendas').then(function (j) { $('names').innerHTML = (j.names || []).map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); }, function () {});
 
-  var start = localStorage.getItem('tm_vote_cur');
-  if (start && saved[start]) select(start); else newMode();
+  // From MyToast (Formulare roluri → Vot): /admin/vot?title=..&date=..&people=name1|name2 opens a new vote, filled in
+  var pre = new URLSearchParams(location.search);
+  if (pre.has('title')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    newMode();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(pre.get('date') || '')) { $('n-date').value = pre.get('date'); $('n-lang').value = autoLang(pre.get('date')); }
+    $('n-title').value = otherLang(pre.get('title').slice(0, 80), $('n-lang').value);
+    $('n-people').value = (pre.get('people') || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean).join('\n');
+    $('n-title').focus();
+  } else {
+    var start = localStorage.getItem('tm_vote_cur');
+    if (start && saved[start]) select(start); else newMode();
+  }
 })();
 </script>
 </body>

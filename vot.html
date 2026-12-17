@@ -60,13 +60,13 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var T = {
-    ro: { kicker: 'Votează', pick: 'Apasă pe numele celui care ți-a plăcut cel mai mult, apoi pe „Trimite votul”.', send: 'Trimite votul', change: 'Schimbă votul',
+    ro: { kicker: 'Votează', pick: 'Alege preferatul tău, apoi apasă „Trimite votul”.', send: 'Trimite votul', change: 'Schimbă votul',
       thanks: 'Mulțumim, ai votat!', you: 'Votul tău', canChange: 'Îl poți schimba până se închide votul.', changeBtn: 'Schimbă votul',
       wait: 'Votul începe în curând', waitSub: 'Lasă pagina deschisă: lista apare singură când se deschide votul.',
       closed: 'Votul s-a încheiat', closedSub: 'Câștigătorul se anunță în sală.', winner: 'Câștigătorul', winners: 'Câștigătorii', congrats: 'Felicitări!',
       notFound: 'Votul nu există sau a fost șters.', notOpen: 'Votul nu mai e deschis.', tooMany: 'Prea multe voturi din această rețea. Încearcă de pe datele mobile.',
       net: 'Nu am putut trimite votul. Verifică internetul și încearcă din nou.', badCand: 'Lista s-a schimbat. Alege din nou.', sending: 'Se trimite…', months: ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'] },
-    en: { kicker: 'Vote', pick: 'Tap the name of the speaker you liked most, then “Send my vote”.', send: 'Send my vote', change: 'Change my vote',
+    en: { kicker: 'Vote', pick: 'Pick your favourite, then tap “Send my vote”.', send: 'Send my vote', change: 'Change my vote',
       thanks: 'Thank you for voting!', you: 'Your vote', canChange: 'You can change it until voting closes.', changeBtn: 'Change my vote',
       wait: 'Voting opens soon', waitSub: 'Keep this page open: the list appears on its own when voting opens.',
       closed: 'Voting has closed', closedSub: 'The winner will be announced in the room.', winner: 'The winner', winners: 'The winners', congrats: 'Congratulations!',

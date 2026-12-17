@@ -43,7 +43,7 @@ const PLAN = [
 // Stable ids (12 hex characters, like the ones the calendar makes) so an edit replaces the planned event
 const SEED = PLAN.map(([date, kind, title, who, place, note]) => ({
   id: crypto.createHash('sha256').update('club-plan:' + date + ':' + title).digest('hex').slice(0, 12),
-  date, time: '', title, place: place || '', kind,
+  date, end: '', allDay: false, time: '', endTime: '', title, place: place || '', kind, aud: 'toti', people: [],
   desc: [who ? 'Organizează: ' + who + '.' : '', note || ''].filter(Boolean).join(' '), link: '', plan: true,
 }));
 const SEED_IDS = new Set(SEED.map((e) => e.id));
@@ -52,7 +52,11 @@ const SEED_IDS = new Set(SEED.map((e) => e.id));
 function withPlan(stored) {
   const list = Array.isArray(stored) ? stored : [];
   const taken = new Set(list.map((e) => e.id));
-  const days = new Set(list.filter((e) => !e.hidden).map((e) => e.date));
+  // every day an event added by hand covers (all of a several-day one)
+  const days = new Set();
+  list.filter((e) => !e.hidden).forEach((e) => {
+    for (let d = new Date(e.date + 'T12:00:00Z'), n = 0; n <= 60 && d.toISOString().slice(0, 10) <= (e.end || e.date); d.setUTCDate(d.getUTCDate() + 1), n++) days.add(d.toISOString().slice(0, 10));
+  });
   return list.filter((e) => !e.hidden)
     .concat(SEED.filter((e) => !taken.has(e.id) && !days.has(e.date)))
     .sort((a, b) => (a.date + (a.time || '') < b.date + (b.time || '') ? -1 : 1));

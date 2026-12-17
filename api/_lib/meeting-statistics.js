@@ -77,7 +77,9 @@ function cleanEntry(input) {
     if (raw === '' || raw == null) { entry[field] = null; continue; }
     if (typeof raw !== 'string' && typeof raw !== 'number') return { error: 'Valoarea pentru „' + field + '” nu este validă.' };
     if (typeof raw === 'string' && !raw.trim()) { entry[field] = null; continue; }
-    const value = Number(raw);
+    // average speech times may come as minutes:seconds ("7:30"); they are kept in minutes (7.5)
+    const clock = typeof raw === 'string' && /Avg$/.test(field) ? /^(\d{1,2}):([0-5]\d)$/.exec(raw.trim()) : null;
+    const value = clock ? Math.round((+clock[1] + +clock[2] / 60) * 1000) / 1000 : Number(raw);
     if (!Number.isFinite(value) || value < rules.min || value > rules.max || (rules.integer && !Number.isInteger(value))) {
       return { error: 'Valoarea pentru „' + field + '” nu este validă.' };
     }
