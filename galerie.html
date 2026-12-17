@@ -429,12 +429,16 @@
     <div class="flex justify-center mb-10 lg:mb-12">
       <div class="inline-flex bg-[#123a5e]/35 border border-[#4f7ba3]/25 rounded-xl p-1 gap-1" role="tablist">
         <button id="tab-sedinte" type="button" role="tab" onclick="switchTab('sedinte')"
-          class="cat-tab active inline-flex items-center gap-2 px-5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg><span data-i18n="gal-tab-meetings">Ședințe</span>
+          class="cat-tab active inline-flex items-center gap-2 px-3.5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
+          <svg class="w-4 h-4 hidden sm:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg><span data-i18n="gal-tab-meetings">Ședințe</span>
         </button>
         <button id="tab-concursuri" type="button" role="tab" onclick="switchTab('concursuri')"
-          class="cat-tab inline-flex items-center gap-2 px-5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg><span data-i18n="gal-tab-contests-long">Evenimente</span>
+          class="cat-tab inline-flex items-center gap-2 px-3.5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
+          <svg class="w-4 h-4 hidden sm:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg><span data-i18n="gal-tab-contests-long">Evenimente</span>
+        </button>
+        <button id="tab-socializare" type="button" role="tab" onclick="switchTab('socializare')"
+          class="cat-tab inline-flex items-center gap-2 px-3.5 sm:px-6 py-2 rounded-xl text-sm font-semibold">
+          <svg class="w-4 h-4 hidden sm:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg><span data-i18n="gal-tab-social-long">Socializare</span>
         </button>
       </div>
     </div>
@@ -469,6 +473,10 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
         </button>
       </div>
+    </div>
+
+    <div id="panel-socializare" class="hidden">
+      <div id="gal-grid-socializare" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5"></div>
     </div>
 
     <!-- Empty state (shown when a panel has no entries) -->
@@ -907,6 +915,23 @@ function galMore(panel) {
   renderCards(panel, galleryData[panel]);
 }
 
+// "Socializare": loose photos (no albums), each opens in the lightbox
+function renderSocial() {
+  const grid = document.getElementById('gal-grid-socializare');
+  if (!grid) return;
+  const label = siteLang() === 'en' ? 'View photo' : 'Vezi fotografia';
+  // an odd count: the first photo spans both columns on phones, so the last row is full
+  const wide = galleryData.socializare.length % 2 === 1;
+  grid.innerHTML = galleryData.socializare.map((ph, i) => `
+    <button type="button" onclick="openSocPhoto(${i})" aria-label="${label} ${i + 1}"
+            class="${wide && i === 0 ? 'col-span-2 lg:col-span-1 ' : ''}group relative aspect-[4/3] rounded-2xl overflow-hidden shadow-lg shadow-black/30 bg-[#0b2a40] ring-1 ring-white/10">
+      <img src="${cldThumb(ph.src, 640, 480)}" alt="" loading="lazy" decoding="async"
+           class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+           onerror="this.onerror=null;this.src='${cldUrl(ph.src, 640)}'" />
+      <span class="absolute inset-0 bg-[#001c2d]/0 group-hover:bg-[#001c2d]/15 transition-colors"></span>
+    </button>`).join('');
+}
+
 // "Momente recente": bento grid with the latest meetings (one big tile + four small), date on each tile
 function renderMoments() {
   const grid = document.getElementById('gal-moments-grid');
@@ -1243,7 +1268,7 @@ galleryReady.then(() => { if (location.hash.startsWith('#lb-')) parseLbHash(); }
 let galTab = 'sedinte';
 function switchTab(tab) {
   galTab = tab;
-  ['sedinte', 'concursuri'].forEach(t => {
+  ['sedinte', 'concursuri', 'socializare'].forEach(t => {
     const isActive = t === tab;
     document.getElementById('panel-' + t).classList.toggle('hidden', !isActive);
     const btn = document.getElementById('tab-' + t);
@@ -1284,6 +1309,7 @@ function closeMobile() {
 function renderGallery() {
   renderCards('sedinte',    galleryData.sedinte);
   renderCards('concursuri', galleryData.concursuri);
+  renderSocial();
   renderMoments();
 }
 
