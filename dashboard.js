@@ -447,14 +447,13 @@
     var t = Date.now();
     api('notif-seen', {}).then(function () { NT.seen = t; ntBadge(); }).catch(function () { /* stays unread */ });
   }
-  var ymdOf = function (ms) { var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   function ntTodoHtml(x) {
     return '<a class="li nt-li" href="' + esc(x.link) + '">' + (x.n ? '<span class="nt-n">' + x.n + '</span>' : '<span class="nt-dot" aria-hidden="true"></span>') +
       '<span class="grow">' + esc(x.t) + (x.date ? '<small class="nt-sub">' + esc(fmtDate(x.date, true)) + '</small>' : '') + '</span><span class="nt-go" aria-hidden="true">›</span></a>';
   }
   function ntNewsHtml(x) {
     // an event shows when it takes place; the rest who and when it happened
-    var sub = /^\d{4}-\d{2}-\d{2}$/.test(x.sub || '') ? fmtDate(x.sub, true) : [x.sub, fmtDate(ymdOf(x.at))].filter(Boolean).join(' · ');
+    var sub = /^\d{4}-\d{2}-\d{2}$/.test(x.sub || '') ? fmtDate(x.sub, true) : [x.sub, fmtDate(ymdOf(new Date(x.at)))].filter(Boolean).join(' · ');
     return '<a class="li nt-li' + (x.at > NT.seen ? ' is-new' : '') + '" href="' + esc(x.link) + '"' + (x.link.charAt(0) === '/' ? ' target="_blank" rel="noopener"' : '') + '>' +
       '<span class="nt-dot" aria-hidden="true"></span><span class="grow">' + esc(x.t) + '<small class="nt-sub">' + esc(sub) + '</small></span><span class="nt-go" aria-hidden="true">›</span></a>';
   }
