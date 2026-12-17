@@ -278,6 +278,8 @@
   /* ── Icons (24px, 1.75 stroke) ── */
   var P = {
     home: 'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',
+    pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12.5a3 3 0 100-6 3 3 0 000 6z',
+    clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
     roles: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6',
     forms: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 13h6M9 17h4',
     cal: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
@@ -2345,14 +2347,17 @@
       return '<button type="button" class="club-off" data-person="' + esc(offs[k]) + '" data-pos="' + k + '"><span class="avatar" style="width:40px;height:40px;border-radius:50%;overflow:hidden">' + face(offs[k]) + '</span>' +
         '<span><b>' + esc(offs[k]) + '</b><small>' + esc(OFF_LABEL[k]) + '</small></span></button>';
     }).join('');
-    // One compact card: the figures as tiles, then when / where / language as lines
-    var tile = function (l, v) { return v === '' || v == null ? '' : '<div class="club-tile"><small>' + l + '</small><b>' + v + '</b></div>'; };
-    var line = function (ic, v) { return v ? '<p class="club-line"><span aria-hidden="true">' + ic + '</span><span>' + v + '</span></p>' : ''; };
+    // One compact card: when and where first, then the figures as tiles (the club's six, then the three counts)
+    var tile = function (l, v, wide) { return v === '' || v == null ? '' : '<div class="club-tile' + (wide ? ' wide' : '') + '"><small>' + l + '</small><b>' + v + '</b></div>'; };
+    var place = String(c.place || ''), addr = c.address || '';
+    if (!addr && place.indexOf(', ') > 0) { var parts = place.split(', '); place = parts.slice(0, 2).join(', '); addr = parts.slice(2).join(', '); }
+    var meet = '<div class="club-meet">' +
+      '<div class="club-mt"><span class="club-ic">' + svg('clock') + '</span><span><small>Ședințe</small><b>' + esc(c.meets) + '</b><em>în fiecare săptămână</em></span></div>' +
+      '<a class="club-mt" href="' + esc(c.map || '#') + '" target="_blank" rel="noopener"><span class="club-ic">' + svg('pin') + '</span><span><small>Locație</small><b>' + esc(place) + '</b><em>' + esc(addr) + '</em></span><span class="club-go" aria-hidden="true">↗</span></a></div>';
     view.innerHTML = '<div class="grid g2 club-about">' +
-      '<section class="card" style="grid-column:1/-1"><h2>' + esc(c.name) + '</h2><p class="muted small" style="margin:-4px 0 12px">' + (years ? years + ' de ani de la fondare' : 'Clubul nostru') + '</p>' +
-        '<div class="club-sum"><div class="club-tiles">' + tile('Nr. club', esc(c.number)) + tile('District', esc(c.district)) + tile('Divizia', esc(c.division)) + tile('Aria', esc(c.area)) + tile('Regiunea', esc(c.region)) +
-        tile('Fondat', c.chartered ? esc(c.chartered.split('-').reverse().join('.')) : '') + tile('Membri', d ? d.toDate : CL.members.length) + (d ? tile('DCP', d.met + '/10') + tile('Creștere', (d.net >= 0 ? '+' : '') + d.net) : '') + '</div>' +
-        '<div class="club-lines">' + line('🕖', esc(c.meets)) + line('📍', esc(c.place) + (c.map ? ' · <a href="' + esc(c.map) + '" target="_blank" rel="noopener">hartă ↗</a>' : '')) + line('🗣️', esc(c.langs)) + '</div></div></section>' +
+      '<section class="card" style="grid-column:1/-1"><h2>' + esc(c.name) + '</h2><p class="muted small" style="margin:-4px 0 14px">' + (years ? years + ' de ani de la fondare' : 'Clubul nostru') + '</p>' + meet +
+        '<div class="club-tiles">' + tile('Nr. club', esc(c.number)) + tile('District', esc(c.district)) + tile('Divizia', esc(c.division)) + tile('Aria', esc(c.area)) + tile('Regiunea', esc(c.region)) +
+        tile('Fondat', c.chartered ? esc(c.chartered.split('-').reverse().join('.')) : '') + tile('Membri', d ? d.toDate : CL.members.length, true) + (d ? tile('DCP', d.met + '/10', true) + tile('Creștere', (d.net >= 0 ? '+' : '') + d.net, true) : '') + '</div></section>' +
       '<section class="card" style="grid-column:1/-1"><h2>Comitetul executiv</h2><div class="club-offs">' + (offHtml || '<div class="empty">Ofițerii nu sunt încă setați.</div>') + '</div></section>' +
       '<section class="card" style="grid-column:1/-1"><h2>Linkuri</h2><div class="row" style="flex-wrap:wrap;gap:8px">' + (c.links || []).map(function (l) { return '<a class="btn btn-ghost btn-sm" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div></section>' +
       '</div>';

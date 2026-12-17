@@ -1283,8 +1283,7 @@ async function personCard(name, s) {
 // officers, and every member with what the profile card shows anyway. No emails, phones or payments.
 const CLUB_DETAILS = {
   name: 'Timișoara Toastmasters', number: '01269633', region: '10', district: '231', division: 'F', area: '01', chartered: '2008-12-16',
-  meets: 'Miercuri, 19:30', place: 'ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', map: 'https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7',
-  langs: 'Română; ultima miercuri din lună în engleză',
+  meets: 'Miercuri, 19:30', place: 'ASIROM, etajul 8', address: 'Piața Consiliul Europei nr. 1, Timișoara', map: 'https://maps.app.goo.gl/JHUJxbN5vdxw7eyS7',
   links: [['Site', 'https://timisoaratoastmasters.ro'], ['Facebook', 'https://www.facebook.com/timisoara.toastmasters'], ['Instagram', 'https://www.instagram.com/timisoaratoastmasters'],
     ['LinkedIn', 'https://www.linkedin.com/company/toastmasters-timisoara'], ['Raportul DCP', 'https://dashboards.toastmasters.org/ClubReport.aspx?id=1269633']],
 };

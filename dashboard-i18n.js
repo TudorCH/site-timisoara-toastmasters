@@ -665,6 +665,7 @@
     "Copiază": "Copy",
     "Nr. club": "Club no.", "District": "District", "Divizia": "Division", "DCP": "DCP", "hartă ↗": "map ↗",
     "Ofițeri": "Officers", "Fără Pathways": "No Pathways", "Fără mentor": "No mentor", "Toate": "All", "Ordine": "Order", "Nume": "Name", "Cele mai multe roluri": "Most roles", "Cele mai multe discursuri": "Most speeches", "Cei mai vechi membri": "Longest members", "Cei mai noi membri": "Newest members", "nivelul 1 în curs": "level 1 in progress", "Nivel 1 în curs": "Level 1 in progress",
+    "Ședințe": "Meetings", "Locație": "Location", "în fiecare săptămână": "every week",
     "Preia din rapoarte": "Fill in from the reports", "Cronometrorul, agenda și prezența de la secretar.": "The timer's report, the agenda and the secretary's attendance.", "Nu există încă rapoarte pentru această ședință.": "No reports for this meeting yet.",
     "Actualizează acum": "Update now", "Se preiau…": "Fetching…", "Raportul oficial ↗": "Official report ↗", "Obiectivele se preiau zilnic la 7:00 de pe dashboards.toastmasters.org.": "The goals are fetched daily at 7:00 from dashboards.toastmasters.org.",
     "Renunță": "Cancel", "Șterge voturile": "Delete the votes", "Butonul de trimitere salvează modificările.": "The send button saves the changes.", "Editezi raportul trimis de": "You are editing the report sent by", "modificat de": "edited by",
