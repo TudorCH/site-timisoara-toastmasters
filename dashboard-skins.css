@@ -201,13 +201,15 @@ html[data-skin="craciun"] .side-brand::after { content: '🎄'; margin-left: aut
 html[data-skin="craciun"] .hello::after { content: ' 🎄'; }
 html[data-skin="craciun"] .hello { color: var(--xm-red); }
 html[data-skin="craciun"][data-theme="dark"] .hello { color: #f2c94c; }
-/* Căciula de Moș Crăciun pe avatarul din meniu și pe cel din salut */
-html[data-skin="craciun"] :is(.who, .hero-hi) { position: relative; }
-html[data-skin="craciun"] :is(.who, .hero-hi)::before {
-  content: ''; position: absolute; z-index: 2; pointer-events: none; width: 30px; height: 26px; left: -7px; top: -13px; transform: rotate(-22deg);
-  background: var(--xm-hat) center / contain no-repeat;
+/* Căciula de Moș Crăciun peste tot avatarul (meniu, bara de sus pe telefon, salut): banda albă cade pe fruntea pozei,
+   vârful se ridică deasupra. Avatarul lasă căciula să iasă din el; poza își păstrează colțurile rotunjite. */
+html[data-skin="craciun"] :is(#who-av, #top-av, .hero-hi .avatar) { position: relative; overflow: visible !important; }
+html[data-skin="craciun"] :is(#who-av, #top-av, .hero-hi .avatar) img { border-radius: inherit; }
+html[data-skin="craciun"] :is(#who-av, #top-av, .hero-hi .avatar)::after {
+  content: ''; position: absolute; z-index: 2; pointer-events: none; left: -8%; top: -68%; width: 122%; height: 104%;
+  background: var(--xm-hat) center bottom / contain no-repeat; transform: rotate(-8deg); transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2));
 }
-html[data-skin="craciun"] .hero-hi::before { width: 40px; height: 34px; left: -10px; top: -18px; }
 /* Bare de progres ca bastonașele de zahăr */
 html[data-skin="craciun"] :is(.lvl i.on, .stat-bar i) { background: repeating-linear-gradient(-45deg, #c8102e 0 6px, #ffffff 6px 12px); box-shadow: inset 0 0 0 1px rgba(200, 16, 46, .35); }
 html[data-skin="craciun"] .lvl i.half { background: linear-gradient(90deg, transparent 50%, var(--soft-2) 50%), repeating-linear-gradient(-45deg, #c8102e 0 6px, #ffffff 6px 12px); }
@@ -273,7 +275,7 @@ html.a11y-still[data-skin="barbie"] .btn::after { display: none; }
 
 /* ── Crăciun, mai multe: sania cu reni care trece pe cer, scena de iarnă din meniu, funda de pe cardul principal,
    zăpadă pe plăci, căciula clopoțelului, steaua paginii active, fulgi din butoanele roșii (dashboard.js) ── */
-html[data-skin="craciun"] { --xm-hat: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2030%2026%27%3E%3Cpath%20d%3D%27M3%2020%20C6%208%2014%202%2022%204%20C26%205%2027%2010%2026%2013%20L24%2012%20C23%209%2020%208%2018%209%20C15%2011%2014%2016%2014%2020%20Z%27%20fill%3D%27%23c8102e%27%2F%3E%3Crect%20x%3D%271%27%20y%3D%2718%27%20width%3D%2716%27%20height%3D%276%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20stroke%3D%27%23e6e6e6%27%2F%3E%3Ccircle%20cx%3D%2725.5%27%20cy%3D%2714%27%20r%3D%273.5%27%20fill%3D%27%23fff%27%20stroke%3D%27%23e6e6e6%27%2F%3E%3C%2Fsvg%3E"); --xm-cap: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%2014%27%20preserveAspectRatio%3D%27none%27%3E%20%3Cpath%20d%3D%27M0%206%20Q10%200%2025%204%20Q40%200%2055%205%20Q70%200%2090%204%20Q110%200%20125%205%20Q140%200%20160%204%20Q180%200%20200%206%20L200%209%20Q196%209%20194%2012%20Q191%2014%20189%2010%20Q170%2011%20150%209%20Q146%209%20144%2013%20Q141%2014%20139%209%20Q110%2011%2080%209%20Q76%209%2075%2012%20Q72%2014%2070%209%20Q40%2011%2020%209%20Q16%209%2014%2012%20Q11%2014%2010%209%20Q5%2010%200%209%20Z%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E"); --xm-sleigh-c: #7a1424; }
+html[data-skin="craciun"] { --xm-hat: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2034%27%3E%20%3Cpath%20d%3D%27M4%2026%20C7%2012%2017%203%2028%204%20C34%205%2037%2010%2036%2016%20L32%2015%20C31%2012%2029%2011%2027%2012%20C30%2017%2033%2021%2034%2026%20Z%27%20fill%3D%27%23c8102e%27%2F%3E%20%3Cpath%20d%3D%27M14%2025%20C16%2016%2021%209%2027%207%20C22%2011%2019%2017%2018%2025%20Z%27%20fill%3D%27%23e2364f%27%20opacity%3D%27.7%27%2F%3E%20%3Crect%20x%3D%271%27%20y%3D%2723%27%20width%3D%2737%27%20height%3D%2710%27%20rx%3D%275%27%20fill%3D%27%23fff%27%20stroke%3D%27%23e3e3e3%27%2F%3E%20%3Ccircle%20cx%3D%2734%27%20cy%3D%2717%27%20r%3D%274.5%27%20fill%3D%27%23fff%27%20stroke%3D%27%23e3e3e3%27%2F%3E%3C%2Fsvg%3E"); --xm-cap: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%2014%27%20preserveAspectRatio%3D%27none%27%3E%20%3Cpath%20d%3D%27M0%206%20Q10%200%2025%204%20Q40%200%2055%205%20Q70%200%2090%204%20Q110%200%20125%205%20Q140%200%20160%204%20Q180%200%20200%206%20L200%209%20Q196%209%20194%2012%20Q191%2014%20189%2010%20Q170%2011%20150%209%20Q146%209%20144%2013%20Q141%2014%20139%209%20Q110%2011%2080%209%20Q76%209%2075%2012%20Q72%2014%2070%209%20Q40%2011%2020%209%20Q16%209%2014%2012%20Q11%2014%2010%209%20Q5%2010%200%209%20Z%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E"); --xm-sleigh-c: #7a1424; }
 html[data-skin="craciun"][data-theme="dark"] { --xm-sleigh-c: #f2c94c; }
 /* Sania: trece o dată la 40 de secunde, sus, de la stânga la dreapta, ca o siluetă */
 html[data-skin="craciun"]::after {
@@ -308,7 +310,7 @@ html[data-skin="craciun"] .tile::before {
 }
 /* Căciula clopoțelului de notificări */
 html[data-skin="craciun"] .nt-btn::after {
-  content: ''; position: absolute; top: -9px; left: -6px; width: 20px; height: 17px; transform: rotate(-24deg); pointer-events: none;
+  content: ''; position: absolute; top: -11px; left: -5px; width: 22px; height: 19px; transform: rotate(-20deg); pointer-events: none;
   background: var(--xm-hat) center / contain no-repeat;
 }
 /* Steaua paginii active */
