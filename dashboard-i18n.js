@@ -495,7 +495,7 @@
     "Dispozitivele se văd doar când ești intrat cu codul primit pe email.": "Devices are shown only when you signed in with the email code.",
     "ieri": "yesterday",
     "Setări": "Settings", "Aspect": "Appearance", "Accesibilitate": "Accessibility",
-    "Mod întunecat": "Dark mode", "Stil": "Style", "Sticlă": "Glass", "Minimalist": "Minimal", "Modern": "Modern", "Retro": "Retro",
+    "Mod întunecat": "Dark mode", "Stil": "Style", "Sticlă": "Glass", "Minimalist": "Minimal", "Modern": "Modern", "Retro": "Retro", "Crăciun": "Christmas", "Crăciun fericit!": "Merry Christmas!", "Mâine e Crăciunul!": "Christmas is tomorrow!", "Sărbători fericite!": "Happy holidays!", "La mulți ani!": "Happy New Year!",
     "Culoare de accent": "Accent colour", "Butoane, linkuri și fundalul din Sticlă.": "Buttons, links and the Glass background.", "Altă culoare": "Another colour",
     "Albastru Toastmasters": "Toastmasters blue", "Bordo": "Maroon", "Smarald": "Emerald", "Turcoaz": "Teal", "Portocaliu": "Orange", "Roz": "Pink", "Grafit": "Graphite",
     "Mărimea textului": "Text size", "Fără animații": "No animations",

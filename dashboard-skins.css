@@ -121,3 +121,152 @@ html[data-skin="barbie"] :is(.hero, .tile) { border-radius: 22px; }
 html[data-skin="barbie"] .kpi { border-radius: 16px; }
 html[data-skin="barbie"] .btn-gold { box-shadow: 0 8px 20px rgba(224, 33, 138, .3); }
 html[data-skin="barbie"] .avatar { border-radius: 50%; }
+
+/* ── Crăciun: verde de brad și roșu pe zăpadă (noaptea: pădure întunecată), ninsoare, instalație de beculețe sub bara
+   de sus, căciulă pe avatar, bare de progres ca bastonașele de zahăr și numărătoarea până la Crăciun.
+   Deocamdată doar pentru admini (butonul din setări). Ninsoarea și beculețele stau pe loc la „Fără animații”. ── */
+html[data-skin="craciun"] {
+  --r: 18px; --r-in: 14px;
+  --acc: #146b47; --acc-d: #6fd3a0; --acc-d2: #9be3bd; --acc-tint: #e3f3ea; --acc-tint2: #cbe8d8; --acc-tint-d: #14372a;
+  --gold: #c8102e; --gold-hover: #de2a46; --gold-ink: #ffffff; --gold-glow: rgba(200, 16, 46, .12);
+  --xm-red: #c8102e; --xm-green: #146b47; --xm-gold: #e8b923;
+}
+html[data-skin="craciun"][data-theme="light"] {
+  --page: #f5f0e6; --side: #fffaf1; --card: #ffffff; --card-2: #fbf6ec; --card-solid: #ffffff; --well: #f8f2e7; --modal-bg: #ffffff;
+  --line: #e9dcc6; --line-strong: #d8c3a2; --hair: #f0e6d5; --field-line: #d8c3a2;
+  --text: #2a1c14; --text-2: #4f3a2c; --text-3: #7a6250;
+  --gold-text: #a50d26; --gold-soft: rgba(200, 16, 46, .1); --gold-line: rgba(200, 16, 46, .35);
+  --top-bg: rgba(245, 240, 230, .9);
+  --card-shadow: 0 1px 2px rgba(42, 28, 20, .05), 0 10px 26px rgba(42, 28, 20, .07);
+}
+html[data-skin="craciun"][data-theme="dark"] {
+  --page: #0a1d15; --side: #0d241a; --card: #112b20; --card-2: #163527; --card-solid: #112b20; --well: #0d241a; --modal-bg: #112b20;
+  --line: rgba(232, 185, 35, .16); --line-strong: rgba(232, 185, 35, .32); --hair: rgba(255, 255, 255, .07);
+  --text: #f6f0e2; --text-2: #dcd2bd; --text-3: #a9b8a8;
+  --gold: #e23a4f; --gold-hover: #ef5a6d; --gold-ink: #ffffff; --gold-text: #f2c94c; --gold-soft: rgba(232, 185, 35, .14); --gold-line: rgba(232, 185, 35, .4);
+  --avatar-ink: #f2c94c; --top-bg: rgba(10, 29, 21, .88); --dock-bg: rgba(17, 43, 32, .95);
+  --card-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+}
+/* Fundal: fulgi mici, pe loc */
+html[data-skin="craciun"] body {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(20, 107, 71, .08), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(200, 16, 46, .07), transparent 40%),
+    var(--page);
+  background-attachment: fixed;
+}
+/* Ninsoarea: trei straturi de fulgi care cad cu viteze diferite, deasupra paginii, fără să prindă clicuri */
+html[data-skin="craciun"] body::after {
+  content: ''; position: fixed; inset: 0; z-index: 15; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .95) 0 2px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 255, 255, .8) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, .6) 0 1px, transparent 1.5px);
+  background-size: 210px 230px, 150px 170px, 90px 110px;
+  background-position: 0 0, 40px 60px, 20px 30px;
+  animation: xm-snow 18s linear infinite;
+  filter: drop-shadow(0 0 1px rgba(120, 140, 160, .5));
+  opacity: .85;
+}
+/* Pe fundalul deschis fulgii albi nu s-ar vedea: acolo sunt albăstrui */
+html[data-skin="craciun"][data-theme="light"] body::after {
+  background-image:
+    radial-gradient(circle, rgba(150, 178, 205, .75) 0 2px, transparent 2.5px),
+    radial-gradient(circle, rgba(160, 186, 212, .6) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(175, 198, 220, .5) 0 1px, transparent 1.5px);
+  filter: none;
+}
+@keyframes xm-snow { to { background-position: 30px 230px, 70px 400px, 0 250px; } }
+/* Instalația: un fir cu beculețe în patru culori sub bara de sus; jumătate din ele clipesc pe rând */
+html[data-skin="craciun"] .top::before,
+html[data-skin="craciun"] .top::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -12px; height: 14px; pointer-events: none;
+}
+html[data-skin="craciun"] .top::before {
+  background:
+    radial-gradient(circle at 50% 70%, #ff3347 0 4px, transparent 4.5px) 0 0 / 72px 14px repeat-x,
+    radial-gradient(circle at 50% 70%, #2ecc71 0 4px, transparent 4.5px) 36px 0 / 72px 14px repeat-x,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 2px / 100% 1.5px no-repeat;
+}
+html[data-skin="craciun"] .top::after {
+  background:
+    radial-gradient(circle at 50% 70%, #ffd23f 0 4px, transparent 4.5px) 18px 0 / 72px 14px repeat-x,
+    radial-gradient(circle at 50% 70%, #3fa9ff 0 4px, transparent 4.5px) 54px 0 / 72px 14px repeat-x;
+  animation: xm-twinkle 1.6s steps(2, jump-none) infinite;
+}
+@keyframes xm-twinkle { 0% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); } 100% { opacity: .35; filter: none; } }
+html[data-skin="craciun"] .top::before { filter: drop-shadow(0 0 3px rgba(255, 80, 80, .55)); }
+/* Bradul la logo și în salut */
+html[data-skin="craciun"] .side-brand::after { content: '🎄'; margin-left: auto; font-size: 20px; }
+html[data-skin="craciun"] .hello::after { content: ' 🎄'; }
+html[data-skin="craciun"] .hello { color: var(--xm-red); }
+html[data-skin="craciun"][data-theme="dark"] .hello { color: #f2c94c; }
+/* Căciula de Moș Crăciun pe avatarul din meniu și pe cel din salut */
+html[data-skin="craciun"] :is(.who, .hero-hi) { position: relative; }
+html[data-skin="craciun"] :is(.who, .hero-hi)::before {
+  content: ''; position: absolute; z-index: 2; pointer-events: none; width: 30px; height: 26px; left: -7px; top: -13px; transform: rotate(-22deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M3 20 C6 8 14 2 22 4 C26 5 27 10 26 13 L24 12 C23 9 20 8 18 9 C15 11 14 16 14 20 Z' fill='%23c8102e'/%3E%3Crect x='1' y='18' width='16' height='6' rx='3' fill='%23fff' stroke='%23e6e6e6'/%3E%3Ccircle cx='25.5' cy='14' r='3.5' fill='%23fff' stroke='%23e6e6e6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-skin="craciun"] .hero-hi::before { width: 40px; height: 34px; left: -10px; top: -18px; }
+/* Bare de progres ca bastonașele de zahăr */
+html[data-skin="craciun"] :is(.lvl i.on, .stat-bar i) { background: repeating-linear-gradient(-45deg, #c8102e 0 6px, #ffffff 6px 12px); box-shadow: inset 0 0 0 1px rgba(200, 16, 46, .35); }
+html[data-skin="craciun"] .lvl i.half { background: linear-gradient(90deg, transparent 50%, var(--soft-2) 50%), repeating-linear-gradient(-45deg, #c8102e 0 6px, #ffffff 6px 12px); }
+/* Cardurile: o margine de sus roșu-verde, ca o panglică */
+html[data-skin="craciun"] .hero { border-top: 4px solid var(--xm-red); background: radial-gradient(ellipse at 100% 0%, rgba(232, 185, 35, .14), transparent 55%), var(--card); }
+html[data-skin="craciun"] .card { border-top: 3px solid var(--xm-green); }
+html[data-skin="craciun"][data-theme="dark"] .card { border-top-color: #2e8b5f; }
+html[data-skin="craciun"] .tile .ic { background: var(--acc-tint); color: var(--xm-green); }
+html[data-skin="craciun"][data-theme="dark"] .tile .ic { background: rgba(111, 211, 160, .12); color: #6fd3a0; }
+html[data-skin="craciun"] .btn-gold { box-shadow: 0 6px 16px rgba(200, 16, 46, .25); }
+/* Numărătoarea până la Crăciun, în bara de sus */
+.xmas-pill { display: none; }
+html[data-skin="craciun"] .xmas-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  background: var(--gold-soft); color: var(--gold-text); border: 1px solid var(--gold-line); white-space: nowrap; }
+@media (max-width: 900px) { html[data-skin="craciun"] .xmas-pill { display: none; } }
+/* „Fără animații” sau reduced motion: ninsoarea dispare, beculețele stau aprinse */
+html.a11y-still[data-skin="craciun"] body::after { display: none; }
+html.a11y-still[data-skin="craciun"] .top::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="craciun"] body::after { display: none; }
+  html[data-skin="craciun"] .top::after { animation: none; }
+}
+
+/* ── Barbie: butoane 3D lucioase. Un gradient de sus în jos, o muchie mai închisă dedesubt (butonul „stă” pe ea),
+   un luciu alb pe jumătatea de sus și o rază de lumină care trece peste buton la hover. La apăsare coboară pe muchie. ── */
+html[data-skin="barbie"] .btn { position: relative; overflow: hidden; isolation: isolate; }
+html[data-skin="barbie"] .btn-gold {
+  background: linear-gradient(180deg, #ff7cc0 0%, #ec3796 48%, #d81b7f 52%, #c2126f 100%);
+  border-color: #b40f66; color: #fff; text-shadow: 0 1px 0 rgba(120, 0, 60, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -2px 0 rgba(120, 0, 60, .25), 0 4px 0 #a30f5c, 0 9px 18px rgba(224, 33, 138, .35);
+}
+html[data-skin="barbie"] .btn-ghost {
+  background: linear-gradient(180deg, #ffffff 0%, #fff4f9 50%, #ffe3f0 100%);
+  border-color: #f4b6d3; color: #8a1450;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(242, 156, 197, .25), 0 3px 0 #f2a9cc, 0 6px 12px rgba(194, 24, 91, .12);
+}
+html[data-skin="barbie"][data-theme="dark"] .btn-ghost {
+  background: linear-gradient(180deg, #5a1d45 0%, #46153a 50%, #3a1030 100%);
+  border-color: #6e2856; color: #ffd6ea;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 0 #250818, 0 6px 12px rgba(0, 0, 0, .35);
+}
+html[data-skin="barbie"][data-theme="dark"] .btn-gold { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(120, 0, 60, .3), 0 4px 0 #7d0a46, 0 9px 18px rgba(0, 0, 0, .4); }
+/* Luciul: o elipsă albă pe jumătatea de sus */
+html[data-skin="barbie"] .btn::before {
+  content: ''; position: absolute; z-index: -1; left: 8%; right: 8%; top: 1px; height: 46%; border-radius: 999px 999px 40% 40% / 999px 999px 60% 60%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+html[data-skin="barbie"] .btn-ghost::before { background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)); }
+html[data-skin="barbie"][data-theme="dark"] .btn-ghost::before { background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0)); }
+/* Raza de lumină: o dungă albă înclinată, în afara butonului; la hover trece de la stânga la dreapta */
+html[data-skin="barbie"] .btn::after {
+  content: ''; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); pointer-events: none; transition: left .55s var(--ease);
+}
+html[data-skin="barbie"] .btn:hover::after { left: 130%; }
+html[data-skin="barbie"] .btn:hover { filter: brightness(1.04) saturate(1.05); }
+html[data-skin="barbie"] .btn:active { transform: translateY(3px); }
+html[data-skin="barbie"] .btn-gold:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 #a30f5c, 0 3px 8px rgba(224, 33, 138, .3); }
+html[data-skin="barbie"] .btn-ghost:active { box-shadow: inset 0 1px 0 #fff, 0 1px 0 #f2a9cc, 0 2px 6px rgba(194, 24, 91, .1); }
+html[data-skin="barbie"] .btn:disabled { filter: saturate(.5); }
+html.a11y-still[data-skin="barbie"] .btn::after { display: none; }
+@media (prefers-reduced-motion: reduce) { html[data-skin="barbie"] .btn::after { display: none; } }

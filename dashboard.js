@@ -608,6 +608,16 @@
     try { localStorage.setItem('tm-theme', t); } catch (e) {}
   }
   function themeColor() { if (window.tmThemeColor) window.tmThemeColor(); }
+  // Numărătoarea până la Crăciun (se vede doar în stilul Crăciun); după 25, urări până la Bobotează
+  (function () {
+    var now = new Date(), y = now.getFullYear(), t = new Date(y, 11, 25), d = Math.ceil((t - new Date(y, now.getMonth(), now.getDate())) / 864e5), txt;
+    if (now.getMonth() === 0 && now.getDate() <= 6) txt = '✨ La mulți ani!';
+    else if (d === 0 || d === -1) txt = '🎅 Crăciun fericit!';
+    else if (d < 0) txt = '✨ Sărbători fericite!';
+    else if (d === 1) txt = '🎁 Mâine e Crăciunul!';
+    else txt = '🎁 ' + d + (EN_UI ? ' days to Christmas' : ' zile până la Crăciun');
+    $('xmas-pill').textContent = txt;
+  })();
   // Stilul (tm-skin): Sticlă, Clasic, Minimalist, Modern, Retro; independent de tema luminoasă / întunecată
   function setSkin(k) {
     var h = document.documentElement;
@@ -617,17 +627,18 @@
     }
     h.setAttribute('data-skin', k);
     try { localStorage.setItem('tm-skin', k); } catch (e) {}
-    if (window.tmAccent) window.tmAccent(savedAccent());   // albastrul salvat contează doar în Barbie
+    if (window.tmAccent) window.tmAccent(savedAccent());   // albastrul salvat contează doar în Barbie și Crăciun
     themeColor();
   }
   // Culoarea de accent (tm-accent); nuanțele le calculează window.tmAccent din dashboard.html
   function setAccent(hex) {
-    // Albastrul Toastmasters e implicit, deci nu se salvează; în Barbie (care are rozul ei) se salvează, ca să se poată alege
-    if (hex === '#004165' && document.documentElement.getAttribute('data-skin') !== 'barbie') hex = '';
+    // Albastrul Toastmasters e implicit, deci nu se salvează; în Barbie și Crăciun (care au culoarea lor) se salvează, ca să se poată alege
+    if (hex === '#004165' && !OWN_ACC.test(document.documentElement.getAttribute('data-skin'))) hex = '';
     try { if (hex) localStorage.setItem('tm-accent', hex); else localStorage.removeItem('tm-accent'); } catch (e) {}
     if (window.tmAccent) window.tmAccent(hex);
     themeColor();
   }
+  var OWN_ACC = /^(barbie|craciun)$/;   // stilurile cu culoarea lor: acolo albastrul se salvează ca alegere
   function savedAccent() { var a = ''; try { a = localStorage.getItem('tm-accent') || ''; } catch (e) {} return /^#[0-9a-f]{6}$/i.test(a) ? a.toLowerCase() : ''; }
   /* ── Settings (gear in the top bar): theme, style and accessibility ── */
   var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}') || {}; } catch (e) { A11Y = {}; }
@@ -640,12 +651,17 @@
   function syncSettings() {
     var h = document.documentElement, on = function (id, v) { $(id).setAttribute('aria-checked', v ? 'true' : 'false'); };
     on('s-theme', h.getAttribute('data-theme') === 'dark');
-    var sk = h.getAttribute('data-skin'), ac = savedAccent() || (sk === 'barbie' ? '' : '#004165'), preset = false;
+    var sk = h.getAttribute('data-skin'), ac = savedAccent() || (OWN_ACC.test(sk) ? '' : '#004165'), preset = false;
     $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.skinV === sk)); });
     // Barbie: special pentru Adriana (și pentru admini, ca să-l poată vedea); rămâne vizibil cui îl are deja ales
     var bb = $('setpop').querySelector('[data-skin-v="barbie"]'); if (bb) bb.hidden = !(sk === 'barbie' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
+    // Crăciun: deocamdată doar pentru admini
+    var xb = $('setpop').querySelector('[data-skin-v="craciun"]'); if (xb) xb.hidden = !(sk === 'craciun' || (realMe && realMe.role === 'admin'));
+    // Peste 5 stiluri vizibile, butoanele trec pe două rânduri
+    var pick = $('setpop').querySelector('.sk-pick'), nv = pick.querySelectorAll('button:not([hidden])').length;
+    pick.style.setProperty('--n', nv > 5 ? (nv % 3 ? 4 : 3) : nv);
     $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
-    $('s-acc').value = ac || '#e0218a'; $('s-acc').parentNode.classList.toggle('on', !!ac && !preset); $('s-acc').parentNode.style.setProperty('--sw', ac || '#e0218a');
+    $('s-acc').value = ac || '#c2185b'; $('s-acc').parentNode.classList.toggle('on', !!ac && !preset); $('s-acc').parentNode.style.setProperty('--sw', ac || '#c2185b');
     on('s-still', A11Y.still); on('s-contrast', A11Y.contrast); on('s-links', A11Y.links);
     $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.fs === (+A11Y.fs || 0))); });
   }
