@@ -47,7 +47,7 @@
 //   POST ?action=board-save   { board, v }      officer; v must match the stored version
 //   GET  ?action=forms                          role-form settings (themes, timer limits, roles, filler words), plus
 //                                                guests: the names (only) of the guests who come often, for the pickers
-//   POST ?action=forms-save   { forms }         officer
+//   POST ?action=forms-save   { forms }         VPE or admin
 //   POST ?action=form-submit  { date, role, data }   a filled role form (timer, ah-counter, grammarian, ...)
 //   GET  ?action=dcp-sync           Vercel Cron, daily: DCP progress from dashboards.toastmasters.org into the President's MyToast
 //   POST ?action=dcp-sync           officer: the same, now
@@ -976,7 +976,7 @@ async function home(s) {
     meetings: ms, events, birthdays, officers, members: members.length, roleStats, dcp,
     board: isOfficer(s) && board ? { open: (board.cards || []).filter((c) => c.col !== 'done').length } : null,
     pathways: process.env.PATHWAYS_URL || 'https://www.toastmasters.org/pathways-overview',
-    basecamp: 'https://basecamp.toastmasters.org/',
+    basecamp: 'https://toastmasters.org/login',
     env: ENV,
   };
 }
@@ -1053,7 +1053,11 @@ const DEFAULT_FORMS = {
   timer: { speech: [5, 6, 7], tt: [1, 1.5, 2], eval: [2, 2.5, 3], ice: [4, 5, 6], role: [2, 2.5, 3], gram: [5, 5.5, 6] },
   fillers: ['ăăă', 'îîî', 'deci', 'practic', 'gen', 'adică', 'și așa', 'like', 'um', 'you know'],
   vote: ['Cel mai bun vorbitor', 'Cel mai bun evaluator', 'Cel mai bun Table Topic'],
+  // Who each report form lists (groups of the agenda); tt = the improvised speeches, nTT of them to start with
+  people: { timer: ['sp', 'tt', 'ev', 'ah', 'gram', 'timer', 'ge'], ah: ['pres', 'tme', 'ttm', 'sp', 'ge', 'ev', 'tt'], gram: ['sp', 'tt', 'pres', 'tme', 'ttm', 'ge', 'ev'] },
+  nTT: 3,
 };
+const PEOPLE_GROUPS = ['pres', 'tme', 'ttm', 'sp', 'tt', 'ge', 'ev', 'ah', 'gram', 'timer'];
 function cleanForms(f) {
   f = f || {};
   const nums = (a, d) => (Array.isArray(a) && a.length === 3 ? a.map((x) => Math.min(30, Math.max(0.25, +x || 0))).sort((x, y) => x - y) : d);
@@ -1068,6 +1072,9 @@ function cleanForms(f) {
     roles, timer,
     fillers: (Array.isArray(f.fillers) ? f.fillers : DEFAULT_FORMS.fillers).map((x) => str(x, 24)).filter(Boolean).slice(0, 20),
     vote: (Array.isArray(f.vote) ? f.vote : DEFAULT_FORMS.vote).map((x) => str(x, 60)).filter(Boolean).slice(0, 6),
+    people: Object.fromEntries(Object.keys(DEFAULT_FORMS.people).map((kk) => [kk, f.people && Array.isArray(f.people[kk])
+      ? PEOPLE_GROUPS.filter((g) => f.people[kk].includes(g)) : DEFAULT_FORMS.people[kk].slice()])),
+    nTT: Number.isInteger(+f.nTT) && f.nTT !== '' && f.nTT != null ? Math.min(10, Math.max(0, +f.nTT)) : DEFAULT_FORMS.nTT,
   };
 }
 
@@ -1962,7 +1969,8 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ forms: cleanForms(parseJson(raw) || DEFAULT_FORMS), guests });
     }
     if (action === 'forms-save' && req.method === 'POST') {
-      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot schimba formularele.' });
+      const { officers } = await roster();
+      if (!canReview(s, officers)) return res.status(403).json({ error: 'Doar VPE sau un admin schimbă setările formularelor.' });
       const forms = cleanForms(parseBody(req).forms);
       await pipeline([['SET', k('dash:forms'), JSON.stringify(forms)]]);
       return res.status(200).json({ forms });

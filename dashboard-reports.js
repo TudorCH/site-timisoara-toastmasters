@@ -221,7 +221,7 @@
   // ── Cronometror
   function timer(data, ctx, L) {
     var rows = (data.rows || []).slice(), blank = !rows.length;
-    if (blank) rows = castRows(ctx.cast).map(function (r) { return { id: r.id, name: r.name, label: r.title, kind: /^sp/.test(r.id) ? 'speech' : /^tt/.test(r.id) ? 'tt' : /^ev/.test(r.id) ? 'eval' : r.id === 'gram' ? 'gram' : 'role' }; });
+    if (blank) rows = castRows(ctx.cast, ctx.people && ctx.people.timer).map(function (r) { return { id: r.id, name: r.name, label: r.title, kind: /^sp/.test(r.id) ? 'speech' : /^tt/.test(r.id) ? 'tt' : /^ev/.test(r.id) ? 'eval' : r.id === 'gram' ? 'gram' : 'role' }; });
     var spTitle = function (id) { var m = /^sp(\d)$/.exec(id); return m && ctx.cast && ctx.cast.sp[+m[1]] ? ctx.cast.sp[+m[1]].title || '' : ''; };
     var row = function (r, i) {
       var lim = ctx.lim(r.kind || 'role'), has = r.sec != null;
@@ -244,7 +244,7 @@
   // ── Ah-counter
   function ah(data, ctx, L) {
     var rows = (data.rows || []).slice(), blank = !rows.length;
-    if (blank) rows = castRows(ctx.cast).filter(function (r) { return r.id !== 'ah'; });
+    if (blank) rows = ctx.people ? castRows(ctx.cast, ctx.people.ah) : castRows(ctx.cast).filter(function (r) { return r.id !== 'ah'; });
     var sum = { f: 0, p: 0, rep: 0 }, words = {}, Q = ctx.lang === 'en' ? ['“', '”'] : ['„', '”'];
     rows.forEach(function (r) { sum.f += r.f || 0; sum.p += r.p || 0; sum.rep += r.rep || 0; Object.keys(r.w || {}).forEach(function (k) { words[k] = (words[k] || 0) + (r.w[k] || 0); }); });
     var top = Object.keys(words).filter(function (k) { return words[k]; }).sort(function (a, b) { return words[b] - words[a]; })[0];
@@ -266,7 +266,7 @@
   // ── Gramatician
   function gram(data, ctx, L) {
     var people = (data.people || []).slice(), blank = !people.length;
-    if (blank) people = castRows(ctx.cast).filter(function (r) { return ['ah', 'timer', 'gram'].indexOf(r.id) < 0; });
+    if (blank) people = ctx.people ? castRows(ctx.cast, ctx.people.gram) : castRows(ctx.cast).filter(function (r) { return ['ah', 'timer', 'gram'].indexOf(r.id) < 0; });
     var card = function (r, i) {
       var title = r.title || (function () { var m = /^sp(\d)$/.exec(r.id); return m && ctx.cast && ctx.cast.sp[+m[1]] ? ctx.cast.sp[+m[1]].title || '' : ''; })();
       var col = function (cls, ic, h, t) { return '<div class="' + cls + '"><h5>' + svg(ICON[ic], 13) + h + '</h5>' + (t ? esc(t) : '<span class="dim">—</span>') + '</div>'; };

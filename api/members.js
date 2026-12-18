@@ -375,9 +375,9 @@ async function saveMemberCore(body) {
   if (!next.name) return [400, { error: 'Numele nu poate fi gol.' }];
   const dupe = r.members.find((x, k2) => k2 !== i && nameKey(x.name) === nameKey(next.name));
   if (dupe) return [409, { error: 'Există deja un membru cu numele ' + dupe.name + '.' }];
-  if ('customerId' in input && String(input.customerId || '').trim() && !cleanCustomerId(input.customerId)) return [400, { error: 'Customer ID-ul arată ca PN-12345678 (sau doar cifrele).' }];
+  if ('customerId' in input && String(input.customerId || '').trim() && !cleanCustomerId(input.customerId)) return [400, { error: 'Member ID-ul arată ca PN-12345678 (sau doar cifrele).' }];
   const sameId = next.customerId && r.members.find((x, k2) => k2 !== i && x.customerId && x.customerId.replace(/\D/g, '') === next.customerId.replace(/\D/g, ''));
-  if (sameId) return [409, { error: 'Customer ID-ul ' + next.customerId + ' e deja la ' + sameId.name + '.' }];
+  if (sameId) return [409, { error: 'Member ID-ul ' + next.customerId + ' e deja la ' + sameId.name + '.' }];
   next.edited = [...edited];
   if (i < 0) {
     // a new member: an id that no one else has

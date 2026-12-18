@@ -56,7 +56,7 @@
     .status { font-size: 12px; color: var(--text-3); }
 
     .items { display: grid; gap: 8px; }
-    .item { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 92px auto auto; gap: 6px; align-items: center; }
+    .item { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 112px auto auto; gap: 6px; align-items: center; }
     .item .input { padding: 7px 9px; font-size: 13px; }
     .mini { border: 1px solid var(--line); background: none; color: var(--text-2); border-radius: 8px; height: 34px; padding: 0 9px; cursor: pointer; font-size: 12px; font-weight: 600; }
     .mini:hover { color: #fff; border-color: rgba(255,255,255,.35); }
@@ -101,6 +101,20 @@
     .badge .pill { width: 86%; padding: 1em 1.6em; border-radius: 5em; background: var(--pill); color: var(--pill-fg); box-shadow: 0 .4em 1em rgba(0, 0, 0, .4), inset 0 .1em .1em rgba(255, 255, 255, .6); }
     .badge .pill span { display: block; overflow: hidden; font-size: 1.5em; font-weight: 800; letter-spacing: .067em; text-transform: uppercase; white-space: nowrap; }
     .badge .tag { width: 94%; overflow: hidden; margin-bottom: .5em; font-size: 1.35em; font-weight: 700; letter-spacing: .115em; text-transform: uppercase; color: var(--tag); white-space: nowrap; }
+
+    /* Event and contest badges: the event (or the contest's stage and type) under a smaller logo; date and place at the foot */
+    .badge .ev { position: relative; z-index: 3; width: 90%; overflow: hidden; white-space: nowrap; font-size: 2.2em; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--tag); line-height: 1.1; }
+    .badge .sub { position: relative; z-index: 3; width: 90%; overflow: hidden; white-space: nowrap; margin-top: .25em; font-size: 1.45em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
+    .badge.event .logo, .badge.contest .logo { width: 12em; height: 12em; margin: -.6em 0 -.9em; }
+    .badge.event .nm, .badge.contest .nm { font-size: 4.1em; }
+    .badge .head { position: relative; z-index: 3; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    /* Contests: Toastmasters maroon with the gold frame */
+    .badge.contest { background: radial-gradient(circle at 50% 35%, #8e2c3d 0%, #4f1621 88%); }
+    /* Guests: a plain white card, no frame or globe, navy type and a navy "Guest" pill */
+    .badge.guest { --tag: #004165; --pill: #004165; --pill-fg: #fff; background: #fff; color: #00273e; box-shadow: inset 0 0 0 .35em #004165; }
+    .badge.guest .nm { text-shadow: none; color: #00273e; }
+    .badge.guest .pill { box-shadow: none; }
+    .badge.guest .logo { width: 15em; height: 15em; }
 
     @media print {
       @page { size: A4; margin: 0; }
@@ -151,7 +165,36 @@
         <button class="btn" type="button" id="add-members"><span class="dot" style="background:#e9eef2"></span>Toți membrii (alb)</button>
         <button class="btn" type="button" id="add-one">+ Un ecuson</button>
       </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" type="button" data-add="guest"><span class="dot" style="background:#fff;box-shadow:inset 0 0 0 2px #004165"></span>+ Invitat</button>
+        <button class="btn" type="button" data-add="event"><span class="dot" style="background:#103a52;box-shadow:inset 0 0 0 2px #d6b24e"></span>+ Participant eveniment</button>
+        <button class="btn" type="button" data-add="contest"><span class="dot" style="background:#772432;box-shadow:inset 0 0 0 2px #d6b24e"></span>+ Concurs</button>
+      </div>
       <p class="hint" style="margin-top:8px">Board-ul și membrii vin din lista de la Agende (secțiunile „Membri” și „Date club”).</p>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Mai mulți deodată: lipește numele, unul pe rând</summary>
+        <div class="grid2" style="margin-top:8px;grid-template-columns:minmax(0,1fr) auto;align-items:start">
+          <textarea class="input" id="bulk" rows="4" placeholder="Ana Pop&#10;Ion Ionescu"></textarea>
+          <div style="display:grid;gap:6px"><select class="input" id="bulk-kind" aria-label="Tip"><option value="guest">Invitați</option><option value="event">Participanți eveniment</option><option value="contest">Concurs</option><option value="white">Membri</option></select><button class="btn" type="button" id="bulk-add">Adaugă</button></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" id="ev-card" hidden>
+      <h2>Evenimentul</h2>
+      <div class="grid2">
+        <label class="f">Numele evenimentului<input class="input" id="ev-title" maxlength="60" placeholder="Bootcamp Iarna" /></label>
+        <label class="f">Data și locul (opțional)<input class="input" id="ev-when" maxlength="60" placeholder="Timișoara · 15 ianuarie 2027" /></label>
+      </div>
+    </div>
+
+    <div class="card" id="ct-card" hidden>
+      <h2>Concursul</h2>
+      <div class="grid2">
+        <label class="f">Etapa<select class="input" id="ct-stage"><option value="club">Club</option><option value="area">Arie</option><option value="division">Divizie</option><option value="district">District</option></select></label>
+        <label class="f">Tipul concursului<input class="input" id="ct-type" list="ct-types" maxlength="50" /></label>
+        <label class="f" style="grid-column:1/-1">Data și locul (opțional)<input class="input" id="ct-when" maxlength="60" placeholder="Timișoara · 15 martie 2027" /></label>
+      </div>
+      <p class="hint" style="margin-top:8px">Rolul fiecăruia (Concurent, Jurat, Cronometror…) se alege în listă, la fiecare ecuson.</p>
     </div>
 
     <div class="card">
@@ -176,6 +219,8 @@
 </div>
 
 <datalist id="names"></datalist>
+<datalist id="ct-types"></datalist>
+<datalist id="ct-roles"></datalist>
 
 <script src="/member-photos.js"></script>
 <script src="/admin/admin-people.js"></script>
@@ -191,13 +236,27 @@
     en: { pres: 'President', vpe: 'VP Education', vpm: 'VP Membership', vppr: 'VP Public Relations', treas: 'Treasurer', saa: 'Sergeant at Arms', sec: 'Secretary', ipp: 'Immediate Past President', member: 'Member' },
     ro: { pres: 'Președinte', vpe: 'VP Educație', vpm: 'VP Membri', vppr: 'VP Relații Publice', treas: 'Trezorier', saa: 'Sergent', sec: 'Secretar', ipp: 'Fost Președinte', member: 'Membru' }
   };
+  ROLES.en.guest = 'Guest'; ROLES.ro.guest = 'Invitat';
+  ROLES.en.participant = 'Participant'; ROLES.ro.participant = 'Participant';
+  ROLES.en.contestant = 'Contestant'; ROLES.ro.contestant = 'Concurent';
+  // Contests: the stage's title, the usual contest types and roles (any other can be typed)
+  var STAGES = { en: { club: 'Club Contest', area: 'Area Contest', division: 'Division Contest', district: 'District Contest' },
+    ro: { club: 'Concurs de club', area: 'Concurs de arie', division: 'Concurs de divizie', district: 'Concurs de district' } };
+  var CT_TYPES = { en: ['International Speech', 'Evaluation', 'Humorous Speech', 'Table Topics', 'Tall Tales'],
+    ro: ['Discurs internațional', 'Evaluare', 'Discurs umoristic', 'Table Topics', 'Povești fantastice'] };
+  var CT_ROLES = { en: ['Contestant', 'Judge', 'Chief Judge', 'Timer', 'Ballot Counter', 'Contest Chair', 'Toastmaster', 'Sergeant at Arms', 'Volunteer'],
+    ro: ['Concurent', 'Jurat', 'Jurat-șef', 'Cronometror', 'Numărător de voturi', 'Președinte concurs', 'Toastmaster', 'Sergent', 'Voluntar'] };
+  // style = the kind of badge: gold (board), white (member), guest, event, contest
+  var KINDS = [['gold', 'Board'], ['white', 'Membru'], ['guest', 'Invitat'], ['event', 'Eveniment'], ['contest', 'Concurs']];
+  var DEF_ROLE = { gold: 'member', white: 'member', guest: 'guest', event: 'participant', contest: 'contestant' };
   // "orig" keeps the proportions of the original badge design (340 × 480).
   var SIZES = { orig: { w: 60, h: 85, cols: 3, rows: 3 }, cr80: { w: 54, h: 86, cols: 3, rows: 3 }, large: { w: 70, h: 100, cols: 2, rows: 2 } };
 
   // Club data: the copy saved from /admin/agenda when the database has one, else the defaults.
   var club = { members: window.TM_CLUB.members.slice(), officers: Object.assign({}, window.TM_CLUB.club.officers) };
-  var state = { lang: 'en', size: 'orig', cut: true, items: [] };
+  var state = { lang: 'en', size: 'orig', cut: true, items: [], event: { title: '', when: '' }, contest: { stage: 'area', type: '', when: '' } };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  state.event = Object.assign({ title: '', when: '' }, state.event); state.contest = Object.assign({ stage: 'area', type: '', when: '' }, state.contest);
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   // An item shows a role key's label (follows the language) unless the text was edited by hand.
@@ -211,8 +270,8 @@
     $('items').innerHTML = state.items.map(function (it, i) {
       return '<div class="item" data-i="' + i + '">' +
         '<button type="button" class="input pp-field" data-who="' + i + '" aria-label="Nume: ' + esc(it.name || 'alege') + '">' + (it.name ? '<span class="pk-av">' + TMPeople.face(it.name) + '</span><span class="pp-v">' + esc(it.name) + '</span>' : '<span class="pp-v empty">Alege</span>') + '</button>' +
-        '<input class="input" data-f="role" placeholder="Rol" value="' + esc(roleText(it)) + '" aria-label="Rol" />' +
-        '<select class="input" data-f="style" aria-label="Culoare"><option value="gold"' + (it.style === 'gold' ? ' selected' : '') + '>Auriu</option><option value="white"' + (it.style === 'white' ? ' selected' : '') + '>Alb</option></select>' +
+        '<input class="input" data-f="role" placeholder="Rol" value="' + esc(roleText(it)) + '" aria-label="Rol"' + (it.style === 'contest' ? ' list="ct-roles"' : '') + ' />' +
+        '<select class="input" data-f="style" aria-label="Tipul ecusonului">' + KINDS.map(function (x) { return '<option value="' + x[0] + '"' + (it.style === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="mini" data-png="' + i + '" title="Descarcă imaginea acestui ecuson">PNG</button>' +
         '<button type="button" class="mini bad" data-del="' + i + '" aria-label="Șterge">✕</button></div>';
     }).join('');
@@ -222,12 +281,17 @@
     var it = state.items[+row.getAttribute('data-i')], f = e.target.getAttribute('data-f');
     if (f === 'name') it.name = e.target.value;
     if (f === 'role') { it.role = e.target.value; it.rk = ''; }
-    if (f === 'style') it.style = e.target.value;
+    if (f === 'style') {
+      // a new kind brings its usual label (Guest, Participant, Contestant) unless the role was typed by hand
+      var was = it.style; it.style = e.target.value;
+      if (it.rk && (it.rk === DEF_ROLE[was] || it.rk === 'guest' || it.rk === 'participant' || it.rk === 'contestant')) it.rk = DEF_ROLE[it.style];
+      save(); renderItems(); renderPages(); showCards(); return;
+    }
     save(); renderPages();
   });
   $('items').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-del')) { state.items.splice(+b.getAttribute('data-del'), 1); save(); renderItems(); renderPages(); }
+    if (b.hasAttribute('data-del')) { state.items.splice(+b.getAttribute('data-del'), 1); save(); renderItems(); renderPages(); showCards(); }
     if (b.hasAttribute('data-png')) downloadPng(+b.getAttribute('data-png'), b);
     // the name: the members' cards, like everywhere else ("Membru nou" for a guest)
     if (b.hasAttribute('data-who')) {
@@ -261,11 +325,43 @@
       save(); renderItems(); renderPages(); status(name ? 'Ecuson adăugat pentru ' + name + '.' : '');
     } });
   });
+  // Guests, event participants, contest people: the members' cards or any name typed
+  var KIND_T = { guest: 'Ecuson de invitat pentru', event: 'Participant la eveniment', contest: 'Ecuson de concurs pentru' };
+  function addKind(kind, name) { state.items.push({ name: name, rk: DEF_ROLE[kind], role: '', style: kind }); }
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var kind = b.getAttribute('data-add');
+      TMPeople.open({ title: KIND_T[kind], names: club.members, onPick: function (name) {
+        addKind(kind, name); save(); renderItems(); renderPages(); showCards(); status(name ? 'Ecuson adăugat pentru ' + name + '.' : '');
+      } });
+    });
+  });
+  $('bulk-add').addEventListener('click', function () {
+    var kind = $('bulk-kind').value, names = $('bulk').value.split(/\r?\n/).map(function (x) { return x.trim().replace(/\s+/g, ' '); }).filter(Boolean);
+    if (!names.length) { status('Scrie numele, unul pe rând.'); return; }
+    names.forEach(function (n) { addKind(kind, n); });
+    $('bulk').value = ''; save(); renderItems(); renderPages(); showCards();
+    status(names.length + (names.length === 1 ? ' ecuson adăugat.' : ' ecusoane adăugate.'));
+  });
+  // The event's and the contest's details show only when the list has such badges
+  function showCards() {
+    $('ev-card').hidden = !state.items.some(function (x) { return x.style === 'event'; });
+    $('ct-card').hidden = !state.items.some(function (x) { return x.style === 'contest'; });
+  }
+  function fillLists() {
+    $('ct-types').innerHTML = CT_TYPES[state.lang].map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+    $('ct-roles').innerHTML = CT_ROLES[state.lang].map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+    var st = $('ct-stage'); [].forEach.call(st.options, function (o) { o.textContent = STAGES[state.lang][o.value]; });
+  }
+  [['ev-title', 'event', 'title'], ['ev-when', 'event', 'when'], ['ct-type', 'contest', 'type'], ['ct-when', 'contest', 'when'], ['ct-stage', 'contest', 'stage']].forEach(function (x) {
+    var el = $(x[0]); el.value = state[x[1]][x[2]] || el.value;
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () { state[x[1]][x[2]] = el.value; save(); renderPages(); });
+  });
   $('clear').addEventListener('click', function () {
     if (state.items.length && !confirm('Golești lista de ecusoane?')) return;
-    state.items = []; save(); renderItems(); renderPages();
+    state.items = []; save(); renderItems(); renderPages(); showCards();
   });
-  $('lang').addEventListener('change', function () { state.lang = this.value; save(); renderItems(); renderPages(); });
+  $('lang').addEventListener('change', function () { state.lang = this.value; save(); fillLists(); renderItems(); renderPages(); });
   $('size').addEventListener('change', function () { state.size = this.value; save(); renderPages(); });
   $('cut').addEventListener('change', function () { state.cut = this.checked; save(); renderPages(); });
 
@@ -293,13 +389,28 @@
   }
   function badgeHtml(it, i, sz) {
     var parts = String(it.name || '').trim().split(/\s+/).filter(Boolean);
-    var first = parts.shift() || '', rest = parts.join(' '), white = it.style === 'white';
-    return '<div class="badge ' + (white ? 'white' : 'gold') + '" data-b="' + i + '">' +
-      '<div class="wm-clip"><img class="wm" src="' + GLOBE + '" alt="" /></div><img class="frame" src="' + frameSvg(sz, white) + '" alt="" />' +
+    var first = parts.shift() || '', rest = parts.join(' '), kind = it.style || 'gold', white = kind === 'white';
+    var nm = '<div class="nm"><span>' + esc(first || ' ') + '</span>' + (rest ? '<span>' + esc(rest) + '</span>' : '') + '</div>';
+    var pill = '<div class="pill"><span>' + esc(roleText(it) || ' ') + '</span></div>';
+    // Guests: plain white card with the logo, the name and "Guest"
+    if (kind === 'guest') {
+      return '<div class="badge guest" data-b="' + i + '"><div class="club">Timișoara Toastmasters</div>' +
+        '<img class="logo" src="/logo.webp" alt="Toastmasters International" />' + nm + pill + '<div class="tag">Where Leaders Are Made</div></div>';
+    }
+    var deco = '<div class="wm-clip"><img class="wm" src="' + GLOBE + '" alt="" /></div><img class="frame" src="' + frameSvg(sz, white) + '" alt="" />';
+    // An event (its name) or a contest (stage and type), with the date and place at the foot
+    if (kind === 'event' || kind === 'contest') {
+      var ev = kind === 'event' ? state.event.title : STAGES[state.lang][state.contest.stage] || '';
+      var sub = kind === 'contest' ? state.contest.type : '';
+      var when = (kind === 'event' ? state.event.when : state.contest.when) || 'Timișoara Toastmasters';
+      return '<div class="badge gold ' + kind + '" data-b="' + i + '">' + deco +
+        '<div class="head"><div class="club">Timișoara Toastmasters</div><img class="logo" src="/logo.webp" alt="Toastmasters International" />' +
+        '<div class="ev">' + esc(ev || ' ') + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
+        nm + pill + '<div class="tag">' + esc(when) + '</div></div>';
+    }
+    return '<div class="badge ' + (white ? 'white' : 'gold') + '" data-b="' + i + '">' + deco +
       '<div class="club">Timișoara Toastmasters</div>' +
-      '<img class="logo" src="/logo.webp" alt="Toastmasters International" />' +
-      '<div class="nm"><span>' + esc(first || ' ') + '</span>' + (rest ? '<span>' + esc(rest) + '</span>' : '') + '</div>' +
-      '<div class="pill"><span>' + esc(roleText(it) || ' ') + '</span></div>' +
+      '<img class="logo" src="/logo.webp" alt="Toastmasters International" />' + nm + pill +
       '<div class="tag">Where Leaders Are Made</div></div>';
   }
   function renderPages() {
@@ -318,7 +429,7 @@
   }
   // Long names and roles shrink until they fit the badge width.
   function fitText() {
-    document.querySelectorAll('#pages .nm, #pages .club, #pages .tag, #pages .pill span').forEach(function (el) {
+    document.querySelectorAll('#pages .nm, #pages .club, #pages .tag, #pages .pill span, #pages .ev, #pages .sub').forEach(function (el) {
       el.style.fontSize = '';
       // Each line clips its own overflow, so it is measured against its own width (inside the pill's padding).
       var fs = parseFloat(getComputedStyle(el).fontSize), min = fs * 0.45;
@@ -428,7 +539,7 @@
   // ── Start ──
   function fillNames() { $('names').innerHTML = club.members.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join(''); }
   $('lang').value = state.lang; $('size').value = state.size; $('cut').checked = state.cut !== false;
-  fillNames(); renderItems(); renderPages();
+  fillNames(); fillLists(); renderItems(); renderPages(); showCards();
   // Re-fit once the badge font (Montserrat) has loaded: it is wider than the fallback.
   if (document.fonts) {
     if (document.fonts.ready) document.fonts.ready.then(function () { fitText(); scalePreview(); });
