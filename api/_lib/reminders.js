@@ -12,6 +12,11 @@ const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
 const nameKey = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter((w) => w.length > 1).sort().join(' ');
 
+// Replies go to the club's own inbox, not to the no-reply sender (REPLY_TO overrides); a message's own reply_to wins
+const replyTo = () => {
+  const r = (process.env.REPLY_TO || (CLUB.clubEmails || [])[0] || '').trim();
+  return r ? { reply_to: r } : {};
+};
 async function sendMail(msg) {
   msg = Object.assign({}, msg, require('./spelling').fixDeep({ subject: msg.subject, text: msg.text, html: msg.html }));
   const apiKey = process.env.RESEND_API_KEY;
@@ -22,7 +27,7 @@ async function sendMail(msg) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({ from }, msg)),
+    body: JSON.stringify(Object.assign({ from }, replyTo(), msg)),
   });
   if (!r.ok) console.error('resend:', r.status, await r.text().catch(() => ''));
   return r.ok;
@@ -35,7 +40,7 @@ async function sendBatch(msgs) {
   const from = /</.test(raw) ? raw : `${CLUB.name} <${raw.trim()}>`;
   const fix = require('./spelling').fixDeep;
   for (let i = 0; i < msgs.length; i += 100) {
-    const body = msgs.slice(i, i + 100).map((m) => Object.assign({ from }, m, fix({ subject: m.subject, text: m.text, html: m.html })));
+    const body = msgs.slice(i, i + 100).map((m) => Object.assign({ from }, replyTo(), m, fix({ subject: m.subject, text: m.text, html: m.html })));
     const r = await fetch('https://api.resend.com/emails/batch', {
       method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });

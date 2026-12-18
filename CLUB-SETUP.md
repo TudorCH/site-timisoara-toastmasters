@@ -35,7 +35,7 @@ Fiecare club are conturile lui și baza lui de date (membrii unui club nu ajung 
 | Serviciu | Variabile |
 |---|---|
 | Upstash Redis (baza de date) | `KV_REST_API_URL`, `KV_REST_API_TOKEN` sau `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (le pune Vercel când conectezi baza) |
-| Resend (emailuri: codul de login, remindere, invitații) | `RESEND_API_KEY`, `RESEND_FROM` sau `FROM_EMAIL` (domeniul verificat în Resend) |
+| Resend (emailuri: codul de login, remindere, invitații) | `RESEND_API_KEY`, `RESEND_FROM` sau `FROM_EMAIL` (domeniul verificat în Resend), opțional `REPLY_TO` (implicit prima adresă din `clubEmails`). În DNS, pe lângă recordurile cerute de Resend, pune și un TXT `_dmarc` cu `v=DMARC1; p=none`: fără el Gmail și Yahoo trimit mailurile în Spam |
 | Formularul de vizită | `CLUB_EMAIL` (unde ajung cererile) |
 | Cloudinary (galerie, blog) | `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (sau `CLOUDINARY_URL`) |
 | Admin și cron | `ADMIN_PASSWORD`, `ADMIN_SECRET`, `CRON_SECRET`, `DEV_ACCESS_TOKEN` |

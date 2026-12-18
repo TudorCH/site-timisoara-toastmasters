@@ -345,10 +345,40 @@ async function limited(bucket, max, seconds) {
   const [, n] = await pipeline([['SET', rl, 0, 'EX', seconds, 'NX'], ['INCR', rl]]);
   return n > max;
 }
+// The sign-in email: the code alone on its own line (one tap selects it, nothing else gets copied with it),
+// a plain-text twin with the same content (HTML-only or text-only mail scores worse with spam filters),
+// and a unique X-Entity-Ref-ID so Gmail doesn't fold successive codes into one thread.
 function sendCode(email, code, name) {
+  const first = String(name || '').split(' ')[0];
+  const hi = `Bună${first ? ', ' + first : ''}!`;
+  const e = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const app = `${CLUB.site}/mytoast`;
+  const text = [hi, '', `Codul tău pentru MyToast, aplicația ${CLUB.name}:`, '', code, '',
+    'Scrie-l pe pagina de login. Expiră în 10 minute și merge o singură dată.', '',
+    'Dacă nu tu l-ai cerut, ignoră mesajul: fără cod nu se poate intra în contul tău.', '', '--', CLUB.name, app].join('\n');
+  const font = "font-family:Inter,'Segoe UI',Arial,sans-serif";
+  const html = `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codul tău pentru MyToast</title></head>
+<body style="margin:0;padding:0;background:#f3f5f8">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Codul tău de login este ${code}. Expiră în 10 minute.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e8ee">
+<tr><td style="background:#004165;padding:18px 28px;${font};font-size:15px;font-weight:700;color:#ffffff">${e(CLUB.name)} <span style="font-weight:400;color:#c9d6e0">· MyToast</span></td></tr>
+<tr><td style="padding:28px 28px 8px;${font};font-size:15px;line-height:1.55;color:#0f1c26">
+<p style="margin:0 0 12px">${e(hi)}</p>
+<p style="margin:0">Acesta e codul tău pentru a intra în MyToast:</p>
+</td></tr>
+<tr><td align="center" style="padding:18px 28px">
+<div style="display:inline-block;padding:14px 26px;background:#fdf8dc;border:1px solid #f2df74;border-radius:12px;font-family:'SF Mono',Consolas,'Courier New',monospace;font-size:34px;font-weight:700;letter-spacing:8px;color:#0b1b26;-webkit-user-select:all;user-select:all">${code}</div>
+</td></tr>
+<tr><td style="padding:4px 28px 26px;${font};font-size:14px;line-height:1.55;color:#475569">
+<p style="margin:0 0 10px">Scrie-l pe pagina de login. Expiră în <b>10 minute</b> și merge o singură dată.</p>
+<p style="margin:0">Dacă nu tu l-ai cerut, ignoră mesajul: fără cod nu se poate intra în contul tău.</p>
+</td></tr>
+<tr><td style="padding:14px 28px;border-top:1px solid #e3e8ee;${font};font-size:12.5px;color:#64748b">${e(CLUB.name)} · <a href="${app}" style="color:#004165">${e(CLUB.domain)}/mytoast</a></td></tr>
+</table></td></tr></table></body></html>`;
   return sendMail({
-    to: [email], subject: `Codul tău pentru MyToast: ${code}`,
-    text: `Bună${name ? ', ' + name.split(' ')[0] : ''}!\n\nCodul tău pentru MyToast, aplicația ${CLUB.name}, este ${code}. Expiră în 10 minute.\n\nDacă nu tu l-ai cerut, ignoră mesajul.`,
+    to: [email], subject: `${code} este codul tău pentru MyToast`, text, html,
+    headers: { 'X-Entity-Ref-ID': crypto.randomUUID() },
   });
 }
 

@@ -550,7 +550,14 @@
   $('f-code').addEventListener('submit', function (e) {
     e.preventDefault(); $('login-err').textContent = '';
     api('verify', { email: $('in-email').value.trim(), code: $('in-code').value }).then(function () { return api('me'); }).then(start)
-      .catch(function (er) { $('login-err').textContent = er.message; });
+      .catch(function (er) { $('login-err').textContent = er.message; delete $('in-code').dataset.sent; });
+  });
+  // A pasted code may come with spaces, a dash or the sentence around it: keep the digits, sign in once there are 6
+  $('in-code').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 6);
+    if (d !== this.value) this.value = d;
+    if (d.length === 6 && !this.dataset.sent) { this.dataset.sent = '1'; $('f-code').requestSubmit(); }
+    if (d.length < 6) delete this.dataset.sent;
   });
   $('b-back').addEventListener('click', function () { $('f-code').hidden = true; $('f-email').hidden = false; $('in-code').value = ''; $('in-email').focus(); });
   // Light / dark theme, shared with the site through tm-theme
