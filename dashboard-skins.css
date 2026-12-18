@@ -88,3 +88,36 @@ html[data-skin="retro"] .btn-gold:hover { background: #f7d56e; }
 html[data-skin="retro"] .in { border-radius: 6px; border-width: 2px; }
 html[data-skin="retro"] :is(.pill, .seg) { border-radius: 6px; }
 html[data-skin="retro"] .avatar { border-radius: 6px; border: 2px solid var(--line); }
+
+/* ── Barbie: roz aprins pe roz pal, colțuri rotunde, butoanele principale roz. Special pentru Adriana
+   (butonul apare doar ei și adminilor), dar merge pentru oricine îl are salvat. ── */
+html[data-skin="barbie"] {
+  --r: 22px; --r-in: 16px;
+  --acc: #c2185b; --acc-d: #ff7ab8; --acc-d2: #ffa6cf; --acc-tint: #ffe0ef; --acc-tint2: #ffc9e2; --acc-tint-d: #3d1029;
+  --gold: #e0218a; --gold-hover: #f03f9c; --gold-ink: #ffffff; --gold-glow: rgba(224, 33, 138, .14);
+}
+html[data-skin="barbie"][data-theme="light"] {
+  --page: #ffe6f2; --side: #fff3f9; --card: #ffffff; --card-2: #fff3f9; --card-solid: #ffffff; --well: #fff0f7; --modal-bg: #ffffff;
+  --line: #f8c6de; --line-strong: #f29cc5; --hair: #fbdbeb; --field-line: #f29cc5;
+  --text: #4a0e2e; --text-2: #6e2349; --text-3: #94506f;
+  --gold-text: #b0156a; --gold-soft: rgba(224, 33, 138, .14); --gold-line: rgba(224, 33, 138, .4);
+  --top-bg: rgba(255, 230, 242, .88); --dock-bg: rgba(255, 255, 255, .95);
+  --card-shadow: 0 2px 4px rgba(194, 24, 91, .06), 0 12px 30px rgba(194, 24, 91, .1);
+  --shadow-lg: 0 30px 80px rgba(194, 24, 91, .25);
+}
+html[data-skin="barbie"][data-theme="dark"] {
+  --page: #22081a; --side: #2b0b21; --card: #36102a; --card-2: #431535; --card-solid: #36102a; --well: #2b0b21; --modal-bg: #36102a;
+  --line: rgba(255, 122, 184, .22); --line-strong: rgba(255, 122, 184, .4); --hair: rgba(255, 122, 184, .12);
+  --text: #ffe6f2; --text-2: #f7c3dc; --text-3: #d896b6;
+  --gold: #ff4fa3; --gold-hover: #ff73b6; --gold-ink: #2b0016; --gold-text: #ff8cc2; --gold-soft: rgba(255, 79, 163, .16); --gold-line: rgba(255, 79, 163, .45);
+  --avatar-ink: #ff8cc2; --top-bg: rgba(34, 8, 26, .85); --dock-bg: rgba(54, 16, 42, .95);
+  --card-shadow: 0 14px 36px rgba(0, 0, 0, .4);
+}
+html[data-skin="barbie"] body { background: radial-gradient(900px 500px at 100% -10%, rgba(255, 105, 180, .22), transparent 60%), radial-gradient(700px 400px at -10% 110%, rgba(255, 105, 180, .14), transparent 60%), var(--page); background-attachment: fixed; }
+html[data-skin="barbie"] :is(h1, h2, h3, .h) { font-weight: 800; letter-spacing: -0.02em; }
+html[data-skin="barbie"] .hello { color: var(--acc); }
+html[data-skin="barbie"][data-theme="dark"] .hello { color: var(--acc-d); }
+html[data-skin="barbie"] :is(.hero, .tile) { border-radius: 22px; }
+html[data-skin="barbie"] .kpi { border-radius: 16px; }
+html[data-skin="barbie"] .btn-gold { box-shadow: 0 8px 20px rgba(224, 33, 138, .3); }
+html[data-skin="barbie"] .avatar { border-radius: 50%; }

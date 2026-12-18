@@ -616,17 +616,19 @@
       themeT = setTimeout(function () { h.classList.remove('theme-anim'); }, 400);
     }
     h.setAttribute('data-skin', k);
-    themeColor();
     try { localStorage.setItem('tm-skin', k); } catch (e) {}
+    if (window.tmAccent) window.tmAccent(savedAccent());   // albastrul salvat contează doar în Barbie
+    themeColor();
   }
   // Culoarea de accent (tm-accent); nuanțele le calculează window.tmAccent din dashboard.html
   function setAccent(hex) {
-    if (hex === '#004165') hex = '';
+    // Albastrul Toastmasters e implicit, deci nu se salvează; în Barbie (care are rozul ei) se salvează, ca să se poată alege
+    if (hex === '#004165' && document.documentElement.getAttribute('data-skin') !== 'barbie') hex = '';
     try { if (hex) localStorage.setItem('tm-accent', hex); else localStorage.removeItem('tm-accent'); } catch (e) {}
     if (window.tmAccent) window.tmAccent(hex);
     themeColor();
   }
-  function curAccent() { var a = ''; try { a = localStorage.getItem('tm-accent') || ''; } catch (e) {} return /^#[0-9a-f]{6}$/i.test(a) ? a.toLowerCase() : '#004165'; }
+  function savedAccent() { var a = ''; try { a = localStorage.getItem('tm-accent') || ''; } catch (e) {} return /^#[0-9a-f]{6}$/i.test(a) ? a.toLowerCase() : ''; }
   /* ── Settings (gear in the top bar): theme, style and accessibility ── */
   var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}') || {}; } catch (e) { A11Y = {}; }
   function saveA11y() {
@@ -638,10 +640,12 @@
   function syncSettings() {
     var h = document.documentElement, on = function (id, v) { $(id).setAttribute('aria-checked', v ? 'true' : 'false'); };
     on('s-theme', h.getAttribute('data-theme') === 'dark');
-    var sk = h.getAttribute('data-skin'), ac = curAccent(), preset = false;
+    var sk = h.getAttribute('data-skin'), ac = savedAccent() || (sk === 'barbie' ? '' : '#004165'), preset = false;
     $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.skinV === sk)); });
+    // Barbie: special pentru Adriana (și pentru admini, ca să-l poată vedea); rămâne vizibil cui îl are deja ales
+    var bb = $('setpop').querySelector('[data-skin-v="barbie"]'); if (bb) bb.hidden = !(sk === 'barbie' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
     $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
-    $('s-acc').value = ac; $('s-acc').parentNode.classList.toggle('on', !preset); $('s-acc').parentNode.style.setProperty('--sw', ac);
+    $('s-acc').value = ac || '#e0218a'; $('s-acc').parentNode.classList.toggle('on', !!ac && !preset); $('s-acc').parentNode.style.setProperty('--sw', ac || '#e0218a');
     on('s-still', A11Y.still); on('s-contrast', A11Y.contrast); on('s-links', A11Y.links);
     $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.fs === (+A11Y.fs || 0))); });
   }
