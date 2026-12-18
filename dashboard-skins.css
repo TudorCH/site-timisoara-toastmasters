@@ -201,12 +201,12 @@ html[data-skin="craciun"] .side-brand::after { content: '🎄'; margin-left: aut
 html[data-skin="craciun"] .hello::after { content: ' 🎄'; }
 html[data-skin="craciun"] .hello { color: var(--xm-red); }
 html[data-skin="craciun"][data-theme="dark"] .hello { color: #f2c94c; }
-/* Căciula de Moș Crăciun peste tot avatarul (meniu, bara de sus pe telefon, salut): banda albă cade pe fruntea pozei,
+/* Căciula de Moș Crăciun peste tot avatarul (meniu, bara de sus pe telefon, salut): banda albă stă pe marginea de sus a pozei (doar creștetul, nu fața),
    vârful se ridică deasupra. Avatarul lasă căciula să iasă din el; poza își păstrează colțurile rotunjite. */
 html[data-skin="craciun"] :is(#who-av, #top-av, .hero-hi .avatar) { position: relative; overflow: visible !important; }
 html[data-skin="craciun"] :is(#who-av, #top-av, .hero-hi .avatar) img { border-radius: inherit; }
 html[data-skin="craciun"] :is(#who-av, #top-av, .hero-hi .avatar)::after {
-  content: ''; position: absolute; z-index: 2; pointer-events: none; left: -8%; top: -68%; width: 122%; height: 104%;
+  content: ''; position: absolute; z-index: 2; pointer-events: none; left: -6%; top: -80%; width: 112%; height: 96%;
   background: var(--xm-hat) center bottom / contain no-repeat; transform: rotate(-8deg); transform-origin: 50% 100%;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2));
 }
