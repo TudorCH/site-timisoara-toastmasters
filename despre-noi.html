@@ -114,6 +114,12 @@
       background: rgba(255,255,255,.5); transition: width .3s, background-color .3s;
     }
     .hero-dot.is-active { width: 20px; background: #F2DF74; }
+    /* Mobile hero: the photo counter becomes thin bars along the top edge (it no longer sits on faces),
+       and the time and place read as a caption in the bottom-left corner, one under the other */
+    #hero-slider-m .hero-dots-m { left: 14px; right: 14px; top: 12px; gap: 4px; }
+    #hero-slider-m .hero-dot { flex: 1; width: auto; height: 3px; background: rgba(255,255,255,.4); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    #hero-slider-m .hero-dot.is-active { width: auto; background: #F2DF74; }
+    #hero-slider-m .hero-meta-m { flex-direction: column; align-items: flex-start; justify-content: flex-end; left: 14px; bottom: 14px; }
     @media (prefers-reduced-motion: reduce) {
       .hero-slide { transition: opacity .3s; transform: none; }
     }
@@ -339,11 +345,11 @@
         <img src="https://res.cloudinary.com/dnxcej0q5/image/upload/c_crop,x_958,y_0,w_2736,h_2736/w_1000,h_1000,c_fill,q_auto,f_auto/IMG_1037_etxh6u" alt="" class="hero-slide" loading="lazy" />
         <img src="https://res.cloudinary.com/dnxcej0q5/image/upload/c_crop,x_274,y_0,w_3648,h_3648/w_1000,h_1000,c_fill,q_auto,f_auto/IMG_2550_iggolp" alt="" class="hero-slide" loading="lazy" />
       <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 to-transparent pointer-events-none"></div>
-      <div class="absolute left-3 right-3 bottom-3 flex flex-wrap justify-center items-end gap-1.5 z-10">
+      <div class="hero-meta-m absolute left-3 right-3 bottom-3 flex flex-wrap justify-center items-end gap-1.5 z-10">
         <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-xs font-semibold shadow-sm whitespace-nowrap"><svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="hero-d1">Miercuri 19:30–21:00</span></span>
         <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-xs font-semibold shadow-sm whitespace-nowrap"><svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="hero-d2">Clădirea ASIROM, Timișoara</span></span>
       </div>
-      <div class="absolute right-4 top-4 flex gap-1.5 z-10"><button type="button" class="hero-dot is-active" aria-label="Poza 1"></button><button type="button" class="hero-dot" aria-label="Poza 2"></button><button type="button" class="hero-dot" aria-label="Poza 3"></button><button type="button" class="hero-dot" aria-label="Poza 4"></button><button type="button" class="hero-dot" aria-label="Poza 5"></button><button type="button" class="hero-dot" aria-label="Poza 6"></button><button type="button" class="hero-dot" aria-label="Poza 7"></button><button type="button" class="hero-dot" aria-label="Poza 8"></button><button type="button" class="hero-dot" aria-label="Poza 9"></button></div>
+      <div class="hero-dots-m absolute right-4 top-4 flex gap-1.5 z-10"><button type="button" class="hero-dot is-active" aria-label="Poza 1"></button><button type="button" class="hero-dot" aria-label="Poza 2"></button><button type="button" class="hero-dot" aria-label="Poza 3"></button><button type="button" class="hero-dot" aria-label="Poza 4"></button><button type="button" class="hero-dot" aria-label="Poza 5"></button><button type="button" class="hero-dot" aria-label="Poza 6"></button><button type="button" class="hero-dot" aria-label="Poza 7"></button><button type="button" class="hero-dot" aria-label="Poza 8"></button><button type="button" class="hero-dot" aria-label="Poza 9"></button></div>
     </div>
 
     <div class="text-center">
