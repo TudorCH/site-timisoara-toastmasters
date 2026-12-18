@@ -4157,12 +4157,19 @@
       return '<h3 class="sig-t">Decizii de urmărit</h3>' + (dec.length ? '<div class="list">' + dec.map(function (x) { return '<div class="li"><div class="grow"><b>' + esc(x.f.decizie || '') + '</b><div class="muted small">' + esc([x.f.resp, x.f.termen ? 'până la ' + fmtDate(x.f.termen) : ''].filter(Boolean).join(' · ')) + '</div></div>' + pillOf(x.f.status || 'de făcut') + '</div>'; }).join('') + '</div>' : '<div class="empty">Nicio decizie deschisă.</div>');
     },
     ipp: function () {
-      // The board around the IPP: each role links to its dashboard
-      var o = WS.ctx.officers, P = [['pres', 57, 38], ['vpe', 170, 38], ['vpm', 283, 38], ['vppr', 57, 158], ['treas', 283, 158], ['sec', 57, 278], ['saa', 170, 278], ['ipp', 283, 278]];
-      return '<h3 class="sig-t">Boardul, dintr-o privire</h3><svg class="board-map" viewBox="0 0 340 316" role="img" aria-label="Boardul clubului">' +
-        P.map(function (p) { return '<path d="M170 158 L' + p[1] + ' ' + p[2] + '" />'; }).join('') +
-        '<circle cx="170" cy="158" r="34" class="hub" /><text x="170" y="155" class="hub-t">Club</text><text x="170" y="170" class="hub-s">2026-2027</text>' +
-        P.map(function (p) { return '<a href="#rol/' + p[0] + '" data-pos="' + p[0] + '"><rect x="' + (p[1] - 48) + '" y="' + (p[2] - 23) + '" width="96" height="46" rx="12" class="node' + (p[0] === 'ipp' ? ' me' : '') + '"/><text x="' + p[1] + '" y="' + (p[2] - 3) + '" class="n">' + RS.POS_SHORT[p[0]] + '</text><text x="' + p[1] + '" y="' + (p[2] + 12) + '" class="s">' + esc((o[p[0]] || '').split(' ')[0]) + '</text></a>'; }).join('') + '</svg>';
+      // The board in three tiers along a gold spine: leadership (President, IPP), the three VPs, the team.
+      // Each card links to the role's dashboard; the viewer's own role is outlined.
+      var o = WS.ctx.officers, SUB = { pres: 'Conduce clubul', ipp: 'Președinte anterior', vpe: 'Educație', vpm: 'Membri', vppr: 'Promovare', treas: 'Finanțe', sec: 'Evidențe', saa: 'Logistică' };
+      var card = function (p, lead) {
+        var n = o[p] || '';
+        return '<a class="bm-n' + (lead ? ' lead' : '') + (me && me.pos === p ? ' me' : '') + '" href="#rol/' + p + '" data-pos="' + p + '">' +
+          '<span class="avatar">' + (n ? face(n) : '?') + '</span><span class="bm-t"><b>' + RS.POS_SHORT[p] + '</b><small>' + esc(n ? n.split(' ')[0] : 'liber') + ' · <span>' + SUB[p] + '</span></small></span></a>';
+      };
+      var tier = function (label, list, cls) { return '<div class="bm-tier"><span class="bm-lbl">' + label + '</span><div class="bm-row ' + cls + '">' + list.join('') + '</div></div>'; };
+      return '<h3 class="sig-t">Boardul, dintr-o privire <span class="pill gold" style="margin-left:auto">2026-2027</span></h3><div class="bmap" role="list" aria-label="Boardul clubului">' +
+        tier('Conducere', [card('pres', true), card('ipp')], 'bm-lead') +
+        tier('Vicepreședinți', [card('vpe'), card('vpm'), card('vppr')], 'bm-3') +
+        tier('Echipa', [card('sec'), card('treas'), card('saa')], 'bm-3') + '</div>';
     },
   };
 

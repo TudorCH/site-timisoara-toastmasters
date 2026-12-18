@@ -574,15 +574,26 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .agenda-mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
 .am-row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--hair); font-size: 13.5px; min-width: 0; }
 .am-row > .muted { width: 128px; flex-shrink: 0; }
-.board-map { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
-.board-map path { stroke: var(--gold-line); stroke-width: 1.5; fill: none; }
-.board-map .hub { fill: var(--gold-soft); stroke: var(--gold); }
-.board-map .node { fill: var(--card-2); stroke: var(--line-strong); }
-.board-map .node.me { stroke: var(--blue); stroke-width: 2; }
-.board-map a:hover .node { fill: var(--node-hover); }
-.board-map text { text-anchor: middle; fill: var(--text); font-family: Inter, sans-serif; }
-.board-map .n { font-size: 12px; font-weight: 700; } .board-map .s { font-size: 10px; fill: var(--text-3); }
-.board-map .hub-t { font-size: 13px; font-weight: 800; fill: var(--gold-text); } .board-map .hub-s { font-size: 9.5px; fill: var(--text-3); }
+/* Boardul (pe MyToast-ul IPP): trei niveluri pe o linie aurie, fiecare ofițer cu poza, funcția și prenumele */
+.bmap { position: relative; display: grid; gap: 14px; padding-left: 22px; }
+.bmap::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 30px; border-left: 2px solid var(--gold-line); border-radius: 2px; }
+.bm-tier { position: relative; display: grid; gap: 7px; }
+.bm-lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.bm-lbl::before { content: ''; position: absolute; left: -21px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.bm-row { display: grid; gap: 8px; }
+.bm-row.bm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bm-row.bm-lead { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.bm-n { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 10px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line);
+  color: var(--text); text-decoration: none; transition: border-color .18s, background-color .18s, transform .18s var(--ease); }
+.bm-n:hover { background: var(--node-hover); border-color: var(--line-strong); transform: translateY(-1px); }
+.bm-n .avatar { width: 32px; height: 32px; font-size: 12px; border-radius: 50%; overflow: hidden; }
+.bm-n.lead { background: linear-gradient(135deg, var(--gold-soft), transparent 70%), var(--card-2); border-color: var(--gold-line); }
+.bm-n.lead .avatar { width: 40px; height: 40px; font-size: 14px; box-shadow: 0 0 0 2px var(--gold); }
+.bm-n.me { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.bm-t { min-width: 0; display: grid; }
+.bm-t b { font-size: 13px; line-height: 1.2; }
+.bm-t small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .bm-row.bm-3 { grid-template-columns: minmax(0, 1fr); } .bm-row.bm-lead { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-card { min-width: 0; max-width: none; flex: 1 1 220px; }
@@ -695,7 +706,6 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
   .am-row > .muted { width: 112px; }
   .pipe { grid-template-columns: repeat(5, 78%); scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
   .pcol { scroll-snap-align: start; }
-  .board-map { max-width: 340px; }
   .home { gap: 12px; }
   .ws-sec [data-csv] { display: none; }
   .ws-sec h2 { align-items: flex-start; }
