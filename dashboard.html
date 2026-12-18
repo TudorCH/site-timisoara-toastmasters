@@ -13,13 +13,45 @@
       var t = null; try { t = localStorage.getItem('tm-theme'); } catch (e) {}
       if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
-      // Stilul: „glass” (implicit pe dev-glass) sau „classic”; cheie separată de tm-theme, ca site-ul public să nu fie atins
+      // Stilul (tm-skin): Sticlă (implicit), Clasic, Minimalist, Modern sau Retro; cheie separată de tm-theme, ca site-ul public să nu fie atins
       var k = null; try { k = localStorage.getItem('tm-skin'); } catch (e) {}
-      if (k !== 'classic') k = 'glass';
+      if (['glass', 'classic', 'minimal', 'modern', 'retro'].indexOf(k) < 0) k = 'glass';
       document.documentElement.setAttribute('data-skin', k);
+      // Culoarea de accent (tm-accent): din ea se calculează nuanțele --acc* pe care le folosesc toate stilurile.
+      // Varianta pentru fundal deschis e închisă până are contrast bun pe alb, cea pentru fundal închis e deschisă la fel.
+      window.tmAccent = function (hex) {
+        var st = document.documentElement.style;
+        ['', '-d', '-d2', '-tint', '-tint2', '-tint-d', '-deep', '-g3', '-g4', '-panel', '-dock', '-modal', '-l1', '-l2', '-l3', '-l4'].forEach(function (n) { st.removeProperty('--acc' + n); });
+        if (!/^#[0-9a-f]{6}$/i.test(hex || '') || hex.toLowerCase() === '#004165') return;
+        var W = [255, 255, 255], K = [0, 0, 0], D = [20, 23, 28];
+        var c = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+        function mx(a, b, p) { return a.map(function (v, i) { return v + (b[i] - v) * p; }); }
+        function lum(x) { x = x.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * x[0] + .7152 * x[1] + .0722 * x[2]; }
+        function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+        function css(x) { return '#' + x.map(function (v) { return ('0' + Math.round(Math.max(0, Math.min(255, v))).toString(16)).slice(-2); }).join(''); }
+        // Nuanța și saturația culorii alese, ca fundalurile să păstreze tonul (un gri rămâne gri)
+        var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mxv = Math.max(r, g, b), mnv = Math.min(r, g, b), l = (mxv + mnv) / 2, dl = mxv - mnv, hu = 0, sa = 0;
+        if (dl) { sa = dl / (1 - Math.abs(2 * l - 1)); hu = mxv === r ? ((g - b) / dl) % 6 : mxv === g ? (b - r) / dl + 2 : (r - g) / dl + 4; hu *= 60; if (hu < 0) hu += 360; }
+        function hsl(s, L) { s *= sa; var q = (1 - Math.abs(2 * L - 1)) * s, x = q * (1 - Math.abs((hu / 60) % 2 - 1)), m = L - q / 2, p = hu < 60 ? [q, x, 0] : hu < 120 ? [x, q, 0] : hu < 180 ? [0, q, x] : hu < 240 ? [0, x, q] : hu < 300 ? [x, 0, q] : [q, 0, x]; return p.map(function (v) { return (v + m) * 255; }); }
+        var a = c, d = c, i;
+        for (i = 0; i < 24 && cr(a, W) < 5; i++) a = mx(a, K, .1);
+        for (i = 0; i < 24 && cr(d, D) < 6.5; i++) d = mx(d, W, .12);
+        var set = { '': a, '-d': d, '-d2': mx(d, W, .25), '-tint': hsl(.55, .94), '-tint2': hsl(.4, .87), '-tint-d': hsl(.42, .14),
+          '-deep': hsl(1, .14), '-g3': hsl(.86, .32), '-g4': hsl(.62, .48), '-panel': hsl(.82, .24), '-dock': hsl(1, .15), '-modal': hsl(1, .165),
+          '-l1': hsl(.78, .95), '-l2': hsl(.7, .89), '-l3': hsl(.66, .795), '-l4': hsl(.62, .71) };
+        for (var n in set) st.setProperty('--acc' + n, css(set[n]));
+      };
+      try { window.tmAccent(localStorage.getItem('tm-accent')); } catch (e) {}
       // Accessibility settings from the gear menu (tm-dash-a11y): text size, no animations, high contrast, underlined links
       try { var a = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}'), c = document.documentElement.classList; if (a.fs) document.documentElement.setAttribute('data-fs', a.fs); if (a.still) c.add('a11y-still'); if (a.contrast) c.add('a11y-contrast'); if (a.links) c.add('a11y-links'); } catch (e) {}
-      document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#004165' : '#eaf3fc') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
+      // Culoarea barei browserului, după stil și temă
+      window.tmThemeColor = function () {
+        var e = document.documentElement, dk = e.getAttribute('data-theme') === 'dark', st = e.style;
+        var M = { classic: ['#f4f6f9', '#0b0d10'], minimal: ['#ffffff', '#0a0a0a'], modern: ['#eef1f6', '#0d1117'], retro: ['#f1e7d0', '#1c1813'],
+          glass: [st.getPropertyValue('--acc-l1') || '#eaf3fc', st.getPropertyValue('--acc') || '#004165'] }[e.getAttribute('data-skin')] || ['#f4f6f9', '#0b0d10'];
+        document.querySelector('meta[name="theme-color"]').content = M[dk ? 1 : 0];
+      };
+      window.tmThemeColor();
     })();
   </script>
   <link rel="manifest" href="/dashboard.webmanifest" />
@@ -33,6 +65,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/dashboard.css" />
   <link rel="stylesheet" href="/dashboard-glass.css" />
+  <link rel="stylesheet" href="/dashboard-skins.css" />
 </head>
 <body>
   <!-- ═════════ Sign-in ═════════ -->
@@ -79,7 +112,8 @@
           <div class="setpop" id="setpop" role="dialog" aria-label="Setări" hidden>
           <p class="set-h">Aspect</p>
           <div class="set-row"><span class="set-t"><b id="s-theme-l">Mod întunecat</b></span><button type="button" class="sw sw-theme" id="s-theme" role="switch" aria-checked="false" aria-labelledby="s-theme-l"><i class="sw-k"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></i><i class="sw-stars" aria-hidden="true"></i></button></div>
-          <div class="set-row"><span class="set-t"><b id="s-skin-l">Stil modern</b><small>Sticlă pe albastru. Oprit: stilul clasic.</small></span><button type="button" class="sw" id="s-skin" role="switch" aria-checked="false" aria-labelledby="s-skin-l"><i class="sw-k"></i></button></div>
+          <div class="set-row set-col"><span class="set-t"><b id="s-skin-l">Stil</b></span><div class="sk-pick" role="radiogroup" aria-labelledby="s-skin-l"><button type="button" role="radio" aria-checked="false" data-skin-v="glass"><i class="sk-prev sk-glass" aria-hidden="true"></i>Sticlă</button><button type="button" role="radio" aria-checked="false" data-skin-v="classic"><i class="sk-prev sk-classic" aria-hidden="true"></i>Clasic</button><button type="button" role="radio" aria-checked="false" data-skin-v="minimal"><i class="sk-prev sk-minimal" aria-hidden="true"></i>Minimalist</button><button type="button" role="radio" aria-checked="false" data-skin-v="modern"><i class="sk-prev sk-modern" aria-hidden="true"></i>Modern</button><button type="button" role="radio" aria-checked="false" data-skin-v="retro"><i class="sk-prev sk-retro" aria-hidden="true"></i>Retro</button></div></div>
+          <div class="set-row set-col"><span class="set-t"><b id="s-acc-l">Culoare de accent</b><small>Butoane, linkuri și fundalul din Sticlă.</small></span><div class="acc-pick" role="radiogroup" aria-labelledby="s-acc-l"><button type="button" role="radio" aria-checked="false" data-acc="#004165" style="--sw:#004165" title="Albastru Toastmasters" aria-label="Albastru Toastmasters"></button><button type="button" role="radio" aria-checked="false" data-acc="#772432" style="--sw:#772432" title="Bordo" aria-label="Bordo"></button><button type="button" role="radio" aria-checked="false" data-acc="#047857" style="--sw:#047857" title="Smarald" aria-label="Smarald"></button><button type="button" role="radio" aria-checked="false" data-acc="#6d28d9" style="--sw:#6d28d9" title="Violet" aria-label="Violet"></button><button type="button" role="radio" aria-checked="false" data-acc="#0e7490" style="--sw:#0e7490" title="Turcoaz" aria-label="Turcoaz"></button><button type="button" role="radio" aria-checked="false" data-acc="#c2410c" style="--sw:#c2410c" title="Portocaliu" aria-label="Portocaliu"></button><button type="button" role="radio" aria-checked="false" data-acc="#be185d" style="--sw:#be185d" title="Roz" aria-label="Roz"></button><button type="button" role="radio" aria-checked="false" data-acc="#334155" style="--sw:#334155" title="Grafit" aria-label="Grafit"></button><label class="acc-custom" title="Altă culoare"><input type="color" id="s-acc" value="#004165" aria-label="Altă culoare" /></label></div></div>
           <p class="set-h">Accesibilitate</p>
           <div class="set-row set-col"><span class="set-t"><b id="s-fs-l">Mărimea textului</b></span><div class="seg set-seg" role="radiogroup" aria-labelledby="s-fs-l"><button type="button" role="radio" aria-checked="true" data-fs="0" style="font-size:12px">A</button><button type="button" role="radio" aria-checked="false" data-fs="1" style="font-size:14px">A</button><button type="button" role="radio" aria-checked="false" data-fs="2" style="font-size:16px">A</button></div></div>
           <div class="set-row"><span class="set-t"><b id="s-still-l">Fără animații</b><small>Paginile și meniurile apar instant.</small></span><button type="button" class="sw" id="s-still" role="switch" aria-checked="false" aria-labelledby="s-still-l"><i class="sw-k"></i></button></div>

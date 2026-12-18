@@ -1,0 +1,90 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MyToast, stilurile Minimalist, Modern și Retro (<html data-skin="...">), fiecare cu varianta
+   luminoasă și întunecată (data-theme). Clasic = dashboard.css fără strat; Sticlă = dashboard-glass.css.
+   Culoarea de accent (setări, tm-accent) se pune peste oricare stil, ca variabile pe <html>.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Minimalist: alb pe alb (sau negru pe negru), linii fine, fără umbre și gradienți ── */
+html[data-skin="minimal"] {
+  --r: 10px; --r-in: 8px;
+  --card-shadow: none; --shadow-lg: 0 16px 40px rgba(0, 0, 0, .12); --dock-shadow: 0 8px 24px rgba(0, 0, 0, .1);
+}
+html[data-skin="minimal"][data-theme="light"] {
+  --page: #ffffff; --side: #ffffff; --card: #ffffff; --card-2: #fafafa; --well: #fafafa;
+  --line: #e7e7e7; --line-strong: #d4d4d4; --hair: #f0f0f0; --field-line: #d9d9d9;
+  --text: #111111; --text-2: #404040; --text-3: #6b6b6b;
+  --next-bg: #ffffff; --avatar-bg: #f2f2f2; --top-bg: rgba(255, 255, 255, .92);
+}
+html[data-skin="minimal"][data-theme="dark"] {
+  --page: #0a0a0a; --side: #0a0a0a; --card: #0a0a0a; --card-2: #141414; --card-solid: #111111; --well: #111111; --modal-bg: #111111;
+  --line: rgba(255, 255, 255, .1); --hair: rgba(255, 255, 255, .06);
+  --next-bg: #0a0a0a; --avatar-bg: #1a1a1a; --top-bg: rgba(10, 10, 10, .9);
+}
+html[data-skin="minimal"] :is(h1, h2, h3, .h) { font-family: Inter, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+html[data-skin="minimal"] .next::after { display: none; }
+html[data-skin="minimal"] :is(.btn, .seg, .pill) { border-radius: 8px; }
+html[data-skin="minimal"] .btn-gold { background: var(--text); color: var(--page); }
+html[data-skin="minimal"] .btn-gold:hover { background: var(--text-2); }
+html[data-skin="minimal"] .avatar { border-radius: 50%; }
+html[data-skin="minimal"] :is(.hero, .tile, .kpi) { border-radius: 10px; }
+html[data-skin="minimal"] .hero { background: var(--card); }
+
+/* ── Modern: carduri mari, rotunjite, ridicate cu umbre moi, fundal cu o strălucire în culoarea de accent ── */
+html[data-skin="modern"] { --r: 24px; --r-in: 16px; }
+html[data-skin="modern"] :is(.hero, .tile) { border-radius: 24px; }
+html[data-skin="modern"] .kpi { border-radius: 16px; }
+html[data-skin="modern"][data-theme="light"] {
+  --page: #eef1f6; --side: #ffffff; --card: #ffffff; --card-2: #f6f8fb; --well: #f3f5f9;
+  --line: rgba(15, 28, 38, .06); --hair: rgba(15, 28, 38, .05);
+  --card-shadow: 0 1px 2px rgba(15, 28, 38, .04), 0 12px 32px rgba(15, 28, 38, .07);
+  --shadow-lg: 0 30px 80px rgba(15, 28, 38, .2);
+  --top-bg: rgba(238, 241, 246, .8);
+}
+html[data-skin="modern"][data-theme="dark"] {
+  --page: #0d1117; --side: #11161d; --card: #161b22; --card-2: #1c222b; --card-solid: #161b22; --modal-bg: #161b22; --well: #11161d;
+  --line: rgba(255, 255, 255, .06);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 36px rgba(0, 0, 0, .35);
+  --top-bg: rgba(13, 17, 23, .78);
+}
+html[data-skin="modern"] body { background: radial-gradient(1200px 600px at 85% -10%, var(--blue-soft), transparent 60%), var(--page); background-attachment: fixed; }
+html[data-skin="modern"] :is(h1, h2, h3, .h) { font-weight: 800; letter-spacing: -0.025em; }
+html[data-skin="modern"] .side { border-right: 0; box-shadow: var(--card-shadow); }
+html[data-skin="modern"] .card { border-color: transparent; }
+html[data-skin="modern"] .avatar { border-radius: 14px; }
+html[data-skin="modern"] .in { border-radius: 14px; }
+html[data-skin="modern"] .btn-gold { box-shadow: 0 8px 20px rgba(242, 223, 116, .35); }
+
+/* ── Retro: hârtie crem, contur de cerneală, umbre tari decalate și titluri ca la mașina de scris ── */
+html[data-skin="retro"] { --r: 6px; --r-in: 4px; --ink: #2b2118; }
+html[data-skin="retro"][data-theme="light"] {
+  --page: #f1e7d0; --side: #f8f0dc; --card: #fffaf0; --card-2: #f8f0dc; --card-solid: #fffaf0; --well: #f8f0dc; --field: #fffdf7; --modal-bg: #fffaf0;
+  --line: #2b2118; --line-strong: #2b2118; --hair: rgba(43, 33, 24, .2); --field-line: #2b2118;
+  --text: #2b2118; --text-2: #4e3f30; --text-3: #6e5c48;
+  --next-bg: #fff3d6; --next-line: #2b2118; --avatar-bg: #f4d98a; --avatar-ink: #2b2118;
+  --top-bg: rgba(241, 231, 208, .94); --dock-bg: #fffaf0; --overlay: rgba(43, 33, 24, .45);
+  --card-shadow: 4px 4px 0 #2b2118; --shadow-lg: 8px 8px 0 #2b2118; --dock-shadow: 4px 4px 0 #2b2118;
+}
+html[data-skin="retro"][data-theme="dark"] {
+  --ink: #000000;
+  --page: #1c1813; --side: #221d17; --card: #29231c; --card-2: #312a21; --card-solid: #29231c; --well: #221d17; --field: #221d17; --modal-bg: #29231c;
+  --line: #d9c8a6; --line-strong: #f1e7d0; --hair: rgba(241, 231, 208, .16); --field-line: #b9a888;
+  --text: #f1e7d0; --text-2: #dccdb0; --text-3: #b9a888;
+  --next-bg: #332a1e; --next-line: #d9c8a6; --avatar-bg: #5b4a2c; --avatar-ink: #f4d98a;
+  --top-bg: rgba(28, 24, 19, .94); --dock-bg: #29231c;
+  --card-shadow: 4px 4px 0 #000000; --shadow-lg: 8px 8px 0 #000000; --dock-shadow: 4px 4px 0 #000000;
+}
+html[data-skin="retro"] :is(h1, h2, h3, .h, .next .date) { font-family: 'Courier New', Courier, ui-monospace, monospace; font-weight: 700; letter-spacing: 0; }
+html[data-skin="retro"] :is(.hero, .tile, .kpi) { border-radius: 6px; }
+html[data-skin="retro"] :is(.hero, .tile) { border-width: 2px; }
+html[data-skin="retro"] .card h2 > span { text-transform: uppercase; letter-spacing: .04em; font-size: 15px; }
+html[data-skin="retro"] :is(h1, h2, h3) .btn { font-family: Inter, system-ui, sans-serif; }
+html[data-skin="retro"] :is(.card, .tile, .modal-card, .side) { border-width: 2px; }
+html[data-skin="retro"] .side { box-shadow: none; }
+html[data-skin="retro"] .next::after { display: none; }
+html[data-skin="retro"] .btn { border-radius: 6px; border: 2px solid var(--line); box-shadow: 2px 2px 0 var(--ink); }
+html[data-skin="retro"] .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+html[data-skin="retro"] .btn-gold { background: #f4c84a; color: #2b2118; }
+html[data-skin="retro"] .btn-gold:hover { background: #f7d56e; }
+html[data-skin="retro"] .in { border-radius: 6px; border-width: 2px; }
+html[data-skin="retro"] :is(.pill, .seg) { border-radius: 6px; }
+html[data-skin="retro"] .avatar { border-radius: 6px; border: 2px solid var(--line); }

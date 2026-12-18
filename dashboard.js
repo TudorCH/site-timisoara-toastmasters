@@ -607,11 +607,8 @@
     themeColor();
     try { localStorage.setItem('tm-theme', t); } catch (e) {}
   }
-  function themeColor() {
-    var h = document.documentElement, t = h.getAttribute('data-theme'), k = h.getAttribute('data-skin');
-    document.querySelector('meta[name="theme-color"]').content = k === 'glass' ? (t === 'dark' ? '#004165' : '#eaf3fc') : t === 'dark' ? '#0b0d10' : '#f4f6f9';
-  }
-  // Stilul Sticlă / Clasic (tm-skin), independent de tema luminoasă / întunecată
+  function themeColor() { if (window.tmThemeColor) window.tmThemeColor(); }
+  // Stilul (tm-skin): Sticlă, Clasic, Minimalist, Modern, Retro; independent de tema luminoasă / întunecată
   function setSkin(k) {
     var h = document.documentElement;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -622,6 +619,14 @@
     themeColor();
     try { localStorage.setItem('tm-skin', k); } catch (e) {}
   }
+  // Culoarea de accent (tm-accent); nuanțele le calculează window.tmAccent din dashboard.html
+  function setAccent(hex) {
+    if (hex === '#004165') hex = '';
+    try { if (hex) localStorage.setItem('tm-accent', hex); else localStorage.removeItem('tm-accent'); } catch (e) {}
+    if (window.tmAccent) window.tmAccent(hex);
+    themeColor();
+  }
+  function curAccent() { var a = ''; try { a = localStorage.getItem('tm-accent') || ''; } catch (e) {} return /^#[0-9a-f]{6}$/i.test(a) ? a.toLowerCase() : '#004165'; }
   /* ── Settings (gear in the top bar): theme, style and accessibility ── */
   var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}') || {}; } catch (e) { A11Y = {}; }
   function saveA11y() {
@@ -632,7 +637,11 @@
   }
   function syncSettings() {
     var h = document.documentElement, on = function (id, v) { $(id).setAttribute('aria-checked', v ? 'true' : 'false'); };
-    on('s-theme', h.getAttribute('data-theme') === 'dark'); on('s-skin', h.getAttribute('data-skin') === 'glass');
+    on('s-theme', h.getAttribute('data-theme') === 'dark');
+    var sk = h.getAttribute('data-skin'), ac = curAccent(), preset = false;
+    $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.skinV === sk)); });
+    $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
+    $('s-acc').value = ac; $('s-acc').parentNode.classList.toggle('on', !preset); $('s-acc').parentNode.style.setProperty('--sw', ac);
     on('s-still', A11Y.still); on('s-contrast', A11Y.contrast); on('s-links', A11Y.links);
     $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.fs === (+A11Y.fs || 0))); });
   }
@@ -644,7 +653,9 @@
   document.addEventListener('click', function (e) { if (!$('setpop').hidden && !e.target.closest('.set-wrap')) setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('setpop').hidden) { setOpen(false); $('b-set').focus(); } });
   $('s-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); syncSettings(); });
-  $('s-skin').addEventListener('click', function () { setSkin(document.documentElement.getAttribute('data-skin') === 'glass' ? 'classic' : 'glass'); syncSettings(); });
+  $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { b.addEventListener('click', function () { setSkin(b.dataset.skinV); syncSettings(); }); });
+  $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { b.addEventListener('click', function () { setAccent(b.dataset.acc); syncSettings(); }); });
+  $('s-acc').addEventListener('input', function () { setAccent(this.value.toLowerCase()); syncSettings(); });
   ['still', 'contrast', 'links'].forEach(function (k) { $('s-' + k).addEventListener('click', function () { A11Y[k] = !A11Y[k]; saveA11y(); syncSettings(); }); });
   $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { A11Y.fs = +b.dataset.fs || 0; saveA11y(); syncSettings(); }); });
   // RO / EN switch, the same one as on the site (top bar and sign-in): on = English. Saved under the

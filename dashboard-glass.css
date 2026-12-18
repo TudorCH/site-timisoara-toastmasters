@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    MyToast, stilul „Sticlă” (branch dev-glass).
    Un strat peste dashboard.css: se aplică doar când <html data-skin="glass">.
-   Fundal în gradient navy Toastmasters (#004165), cu un reflex maroon, panouri de sticlă mată, text alb, titluri mari.
+   Fundal în gradient navy Toastmasters (#004165; culoarea de accent din setări o înlocuiește prin --acc*), cu un reflex maroon, panouri de sticlă mată, text alb, titluri mari.
    Alb = selecție și acțiunea de aprobare; auriul clubului rămâne pentru CTA-ul principal.
    Blur doar pe containerele mari (carduri, meniu, bara de sus, dock, dialoguri);
    rândurile din interior (sloturi, liste, hero-card) au doar nuanțe, ca să nu încetinească telefoanele.
@@ -13,9 +13,9 @@ html[data-skin="glass"] .formwrap:not(.theme-light) {
   color-scheme: dark;
   /* Gradient albastru continuu sub sticlă: navy sus, azur spre colțul de jos, fără pete */
   --g-bg: linear-gradient(200deg, rgba(0, 18, 32, .45) 0%, transparent 45%),
-          linear-gradient(155deg, #002d47 0%, #004165 30%, #0b6198 62%, #2f86c8 100%);
+          linear-gradient(155deg, var(--acc-deep, #002d47) 0%, var(--acc, #004165) 30%, var(--acc-g3, #0b6198) 62%, var(--acc-g4, #2f86c8) 100%);
   --g-panel: rgba(255, 255, 255, .08);
-  --g-panel-solid: #0b4b70;
+  --g-panel-solid: var(--acc-panel, #0b4b70);
   --g-blur: blur(26px) saturate(170%);
   --g-row: rgba(0, 20, 34, .38);
   --g-row-hover: rgba(0, 20, 34, .5);
@@ -29,22 +29,22 @@ html[data-skin="glass"] .formwrap:not(.theme-light) {
   --field: rgba(255, 255, 255, .12); --field-line: rgba(255, 255, 255, .28);
   --text: #ffffff; --text-2: rgba(255, 255, 255, .86); --text-3: rgba(255, 255, 255, .74);
   --soft: rgba(255, 255, 255, .08); --soft-2: rgba(255, 255, 255, .16); --well: var(--g-row); --muted-dot: rgba(255, 255, 255, .4);
-  --blue: #ffffff; --blue-ink: #004165; --blue-text: #ffffff; --blue-soft: rgba(255, 255, 255, .2); --blue-ring: rgba(255, 255, 255, .35); --blue-dot: #ffffff;
+  --blue: #ffffff; --blue-ink: var(--acc, #004165); --blue-text: #ffffff; --blue-soft: rgba(255, 255, 255, .2); --blue-ring: rgba(255, 255, 255, .35); --blue-dot: #ffffff;
   --link: #ffffff; --hover-line: rgba(255, 255, 255, .5);
   --gold-text: #F7E68F; --gold-soft: rgba(242, 223, 116, .2); --gold-line: rgba(242, 223, 116, .55); --gold-glow: rgba(242, 223, 116, .14);
   --good: #34c759; --warn: #ffc56b; --bad: #ff9b8a; --good-text: #c9f7d6; --bad-text: #ffd6cf;
   --c-blue: #dbe7ff; --c-pink: #ffd9ec; --c-orange: #ffe0c2;
   --next-bg: linear-gradient(135deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .08)); --next-line: var(--g-edge);
   --avatar-bg: linear-gradient(145deg, #ffd9a0, #f6b56b); --avatar-ink: #4a2a00;
-  --top-bg: transparent; --dock-bg: rgba(0, 48, 78, .94); --modal-bg: rgba(0, 54, 84, .96); --overlay: rgba(0, 12, 22, .5);
-  --toast-bg: rgba(255, 255, 255, .95); --toast-ink: #004165; --grab: rgba(255, 255, 255, .4); --node-hover: rgba(255, 255, 255, .2);
+  --top-bg: transparent; --dock-bg: color-mix(in srgb, var(--acc-dock, #00304e) 94%, transparent); --modal-bg: color-mix(in srgb, var(--acc-modal, #003654) 96%, transparent); --overlay: rgba(0, 12, 22, .5);
+  --toast-bg: rgba(255, 255, 255, .95); --toast-ink: var(--acc, #004165); --grab: rgba(255, 255, 255, .4); --node-hover: rgba(255, 255, 255, .2);
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 12, 22, .18), 0 22px 50px rgba(0, 12, 22, .32);
   --shadow-lg: 0 30px 80px rgba(0, 12, 22, .5);
   --dock-shadow: 0 18px 44px rgba(0, 12, 22, .4), inset 0 1px 0 rgba(255, 255, 255, .35);
   --r: 22px; --r-in: 14px;
 }
 /* Fundalul: un strat fix, pictat o singură dată (nu se repictează la scroll pe telefon) */
-html[data-skin="glass"] { background: #004165; }
+html[data-skin="glass"] { background: var(--acc, #004165); }
 html[data-skin="glass"] body { background: transparent; }
 html[data-skin="glass"] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--g-bg); pointer-events: none; }
 html[data-skin="glass"] .login { background: transparent; }
@@ -92,14 +92,14 @@ html[data-skin="glass"] .btn-ghost { background: rgba(255, 255, 255, .14); borde
 html[data-skin="glass"] .btn-ghost:hover { background: rgba(255, 255, 255, .22); border-color: rgba(255, 255, 255, .5); }
 html[data-skin="glass"] .btn-gold { box-shadow: 0 6px 18px rgba(242, 223, 116, .25); }
 /* Aprobarea e albă, ca „Allow”; respingerea e translucidă, ca „No” */
-html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: #004165; border-color: #fff; box-shadow: 0 6px 18px rgba(0, 12, 22, .25); }
+html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: var(--acc, #004165); border-color: #fff; box-shadow: 0 6px 18px rgba(0, 12, 22, .25); }
 html[data-skin="glass"] [data-no] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .34); color: #fff; }
 
 html[data-skin="glass"] .in::placeholder { color: rgba(255, 255, 255, .55); }
-html[data-skin="glass"] select.in option { background: #004165; color: #fff; }
+html[data-skin="glass"] select.in option { background: var(--acc, #004165); color: #fff; }
 html[data-skin="glass"] .seg { background: rgba(255, 255, 255, .1); border-color: var(--g-edge); }
-html[data-skin="glass"] .seg button[aria-checked="true"] { background: #fff; color: #004165; }
-html[data-skin="glass"] .env-pill { background: rgba(255, 255, 255, .9); color: #004165; }
+html[data-skin="glass"] .seg button[aria-checked="true"] { background: #fff; color: var(--acc, #004165); }
+html[data-skin="glass"] .env-pill { background: rgba(255, 255, 255, .9); color: var(--acc, #004165); }
 
 /* ── Acasă: un titlu mare și o cifră mare, ca în „Your data. Your price.” ── */
 html[data-skin="glass"] .hero { background: none; border: 0; box-shadow: none; padding: 6px 0 10px; margin-bottom: 18px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
@@ -148,11 +148,11 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 
 @media (max-width: 900px) {
   html[data-skin="glass"] { --g-blur: blur(14px) saturate(140%); --r: 20px; --r-in: 13px; }
-  html[data-skin="glass"] .top { background: rgba(0, 54, 84, .6); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--g-edge-soft); }
+  html[data-skin="glass"] .top { background: color-mix(in srgb, var(--acc-modal, #003654) 60%, transparent); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--g-edge-soft); }
   html[data-skin="glass"] .tabbar.dock a, html[data-skin="glass"] .tabbar.dock button { border-radius: 22px; }
   html[data-skin="glass"] .tabbar.dock { border: 1px solid var(--g-edge); border-radius: 28px; -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); }
   html[data-skin="glass"] .tabbar.dock a, html[data-skin="glass"] .tabbar.dock button { color: rgba(255, 255, 255, .8); }
-  html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: #004165; }
+  html[data-skin="glass"] .tabbar.dock [aria-current="page"] { background: #fff; color: var(--acc, #004165); }
   html[data-skin="glass"] .hero { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 2px; }
   html[data-skin="glass"] .hello { font-size: 34px !important; }
   /* Pe telefon: „39 roluri făcute” pe un singur rând, cifra în față */
@@ -171,73 +171,73 @@ html[data-skin="glass"]:not([data-theme="dark"]),
 html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
   color-scheme: light;
   --g-bg: linear-gradient(200deg, rgba(255, 255, 255, .55) 0%, transparent 45%),
-          linear-gradient(155deg, #eaf3fc 0%, #cfe3f6 35%, #a8ccee 70%, #84b4e4 100%);
+          linear-gradient(155deg, var(--acc-l1, #eaf3fc) 0%, var(--acc-l2, #cfe3f6) 35%, var(--acc-l3, #a8ccee) 70%, var(--acc-l4, #84b4e4) 100%);
   --g-panel: rgba(255, 255, 255, .42);
   --g-panel-solid: #ffffff;
-  --g-row: rgba(0, 65, 101, .055);
-  --g-row-hover: rgba(0, 65, 101, .09);
+  --g-row: color-mix(in srgb, var(--acc, #004165) 5.5%, transparent);
+  --g-row-hover: color-mix(in srgb, var(--acc, #004165) 9%, transparent);
   --g-edge: rgba(255, 255, 255, .9);
-  --g-edge-soft: rgba(0, 65, 101, .1);
+  --g-edge-soft: color-mix(in srgb, var(--acc, #004165) 10%, transparent);
   --g-teal: rgba(0, 150, 136, .09);
   --g-teal-line: rgba(0, 140, 128, .45);
-  --line: rgba(0, 65, 101, .12); --line-strong: rgba(0, 65, 101, .22); --hair: rgba(0, 65, 101, .09);
+  --line: color-mix(in srgb, var(--acc, #004165) 12%, transparent); --line-strong: color-mix(in srgb, var(--acc, #004165) 22%, transparent); --hair: color-mix(in srgb, var(--acc, #004165) 9%, transparent);
   --card-2: rgba(255, 255, 255, .85);
-  --field: rgba(255, 255, 255, .75); --field-line: rgba(0, 65, 101, .2);
+  --field: rgba(255, 255, 255, .75); --field-line: color-mix(in srgb, var(--acc, #004165) 20%, transparent);
   --text: #0a1f2f; --text-2: #2f4456; --text-3: #4c6172;
-  --soft: rgba(0, 65, 101, .05); --soft-2: rgba(0, 65, 101, .1); --muted-dot: rgba(0, 65, 101, .3);
-  --blue: #004165; --blue-ink: #ffffff; --blue-text: #004165; --blue-soft: rgba(0, 65, 101, .1); --blue-ring: rgba(0, 65, 101, .2); --blue-dot: #004165;
-  --link: #004165; --hover-line: rgba(0, 65, 101, .35);
+  --soft: color-mix(in srgb, var(--acc, #004165) 5%, transparent); --soft-2: color-mix(in srgb, var(--acc, #004165) 10%, transparent); --muted-dot: color-mix(in srgb, var(--acc, #004165) 30%, transparent);
+  --blue: var(--acc, #004165); --blue-ink: #ffffff; --blue-text: var(--acc, #004165); --blue-soft: color-mix(in srgb, var(--acc, #004165) 10%, transparent); --blue-ring: color-mix(in srgb, var(--acc, #004165) 20%, transparent); --blue-dot: var(--acc, #004165);
+  --link: var(--acc, #004165); --hover-line: color-mix(in srgb, var(--acc, #004165) 35%, transparent);
   --gold-text: #7a5f00; --gold-soft: rgba(242, 223, 116, .4); --gold-line: rgba(176, 138, 0, .45);
   --good: #16a34a; --warn: #b45309; --bad: #dc2626; --good-text: #166534; --bad-text: #b91c1c;
   --c-blue: #1d4ed8; --c-pink: #be185d; --c-orange: #c2410c;
   --next-bg: var(--g-panel);
   --top-bg: transparent; --dock-bg: rgba(255, 255, 255, .95); --modal-bg: rgba(255, 255, 255, .95); --overlay: rgba(12, 34, 51, .3);
-  --toast-bg: #004165; --toast-ink: #ffffff; --grab: rgba(0, 65, 101, .2); --node-hover: rgba(0, 65, 101, .06);
+  --toast-bg: var(--acc, #004165); --toast-ink: #ffffff; --grab: color-mix(in srgb, var(--acc, #004165) 20%, transparent); --node-hover: color-mix(in srgb, var(--acc, #004165) 6%, transparent);
   --card-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 45, 71, .06), 0 1px 3px rgba(0, 45, 71, .08), 0 18px 44px rgba(0, 45, 71, .12);
   --shadow-lg: 0 30px 80px rgba(0, 45, 71, .22);
   --dock-shadow: 0 16px 40px rgba(0, 45, 71, .16), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-html[data-skin="glass"]:not([data-theme="dark"]) { background: #cfe3f6; }
-html[data-skin="glass"]:not([data-theme="dark"]) :is(.side-brand small, .brand small) { color: #004165; }
+html[data-skin="glass"]:not([data-theme="dark"]) { background: var(--acc-l2, #cfe3f6); }
+html[data-skin="glass"]:not([data-theme="dark"]) :is(.side-brand small, .brand small) { color: var(--acc, #004165); }
 html[data-skin="glass"]:not([data-theme="dark"]) .nav a { color: #34495a; }
-html[data-skin="glass"]:not([data-theme="dark"]) .nav a:hover { background: rgba(0, 65, 101, .06); color: #0c2233; }
-html[data-skin="glass"]:not([data-theme="dark"]) .nav a[aria-current="page"] { background: #ffffff; color: #004165; box-shadow: 0 1px 2px rgba(0, 45, 71, .08), 0 4px 14px rgba(0, 45, 71, .06); }
+html[data-skin="glass"]:not([data-theme="dark"]) .nav a:hover { background: color-mix(in srgb, var(--acc, #004165) 6%, transparent); color: #0c2233; }
+html[data-skin="glass"]:not([data-theme="dark"]) .nav a[aria-current="page"] { background: #ffffff; color: var(--acc, #004165); box-shadow: 0 1px 2px rgba(0, 45, 71, .08), 0 4px 14px rgba(0, 45, 71, .06); }
 html[data-skin="glass"]:not([data-theme="dark"]) .nav .sep { color: #6b7e8e; }
-html[data-skin="glass"]:not([data-theme="dark"]) .btn-ghost { background: rgba(255, 255, 255, .7); border-color: rgba(0, 65, 101, .18); color: #0c2233; }
-html[data-skin="glass"]:not([data-theme="dark"]) .btn-ghost:hover { background: #fff; border-color: rgba(0, 65, 101, .35); }
+html[data-skin="glass"]:not([data-theme="dark"]) .btn-ghost { background: rgba(255, 255, 255, .7); border-color: color-mix(in srgb, var(--acc, #004165) 18%, transparent); color: #0c2233; }
+html[data-skin="glass"]:not([data-theme="dark"]) .btn-ghost:hover { background: #fff; border-color: color-mix(in srgb, var(--acc, #004165) 35%, transparent); }
 html[data-skin="glass"]:not([data-theme="dark"]) .btn-gold { box-shadow: 0 6px 16px rgba(176, 138, 0, .22); }
 /* Aprobarea: navy plin, cea mai puternică acțiune de pe pagină; respingerea: albă, discretă */
-html[data-skin="glass"]:not([data-theme="dark"]) :is([data-ok], [data-approve-all]) { background: #004165; color: #fff; border-color: #004165; box-shadow: 0 6px 16px rgba(0, 65, 101, .25); }
-html[data-skin="glass"]:not([data-theme="dark"]) [data-no] { background: rgba(255, 255, 255, .8); border-color: rgba(0, 65, 101, .2); color: #0c2233; }
+html[data-skin="glass"]:not([data-theme="dark"]) :is([data-ok], [data-approve-all]) { background: var(--acc, #004165); color: #fff; border-color: var(--acc, #004165); box-shadow: 0 6px 16px color-mix(in srgb, var(--acc, #004165) 25%, transparent); }
+html[data-skin="glass"]:not([data-theme="dark"]) [data-no] { background: rgba(255, 255, 255, .8); border-color: color-mix(in srgb, var(--acc, #004165) 20%, transparent); color: #0c2233; }
 html[data-skin="glass"]:not([data-theme="dark"]) .in::placeholder { color: #8293a2; }
 html[data-skin="glass"]:not([data-theme="dark"]) select.in option { background: #fff; color: #0c2233; }
-html[data-skin="glass"]:not([data-theme="dark"]) .seg { background: rgba(0, 65, 101, .06); }
-html[data-skin="glass"]:not([data-theme="dark"]) .seg button[aria-checked="true"] { background: #004165; color: #fff; }
-html[data-skin="glass"]:not([data-theme="dark"]) .env-pill { background: #004165; color: #fff; }
-html[data-skin="glass"]:not([data-theme="dark"]) .hello { color: #002d47; }
+html[data-skin="glass"]:not([data-theme="dark"]) .seg { background: color-mix(in srgb, var(--acc, #004165) 6%, transparent); }
+html[data-skin="glass"]:not([data-theme="dark"]) .seg button[aria-checked="true"] { background: var(--acc, #004165); color: #fff; }
+html[data-skin="glass"]:not([data-theme="dark"]) .env-pill { background: var(--acc, #004165); color: #fff; }
+html[data-skin="glass"]:not([data-theme="dark"]) .hello { color: var(--acc-deep, #002d47); }
 html[data-skin="glass"]:not([data-theme="dark"]) .hero-hi p.muted, html[data-skin="glass"]:not([data-theme="dark"]) .hero-big small { color: #34495a; }
-html[data-skin="glass"]:not([data-theme="dark"]) .hero-big b { color: #002d47; }
+html[data-skin="glass"]:not([data-theme="dark"]) .hero-big b { color: var(--acc-deep, #002d47); }
 html[data-skin="glass"]:not([data-theme="dark"]) .hero-card > small { color: #566b7c; }
-html[data-skin="glass"]:not([data-theme="dark"]) .stat-bar i { background: linear-gradient(90deg, #004165, #00537f); }
-html[data-skin="glass"]:not([data-theme="dark"]) .tile .ic { background: rgba(0, 65, 101, .08); color: #004165; }
-html[data-skin="glass"]:not([data-theme="dark"]) .pill { background: rgba(255, 255, 255, .75); border-color: rgba(0, 65, 101, .14); color: #34495a; }
+html[data-skin="glass"]:not([data-theme="dark"]) .stat-bar i { background: linear-gradient(90deg, var(--acc, #004165), var(--acc-g3, #00537f)); }
+html[data-skin="glass"]:not([data-theme="dark"]) .tile .ic { background: color-mix(in srgb, var(--acc, #004165) 8%, transparent); color: var(--acc, #004165); }
+html[data-skin="glass"]:not([data-theme="dark"]) .pill { background: rgba(255, 255, 255, .75); border-color: color-mix(in srgb, var(--acc, #004165) 14%, transparent); color: #34495a; }
 html[data-skin="glass"]:not([data-theme="dark"]) .pill.gold { background: rgba(242, 223, 116, .45); border-color: rgba(176, 138, 0, .4); color: #5c4700; }
 html[data-skin="glass"]:not([data-theme="dark"]) .pill.good { background: rgba(22, 163, 74, .1); border-color: rgba(22, 163, 74, .35); color: #166534; }
 html[data-skin="glass"]:not([data-theme="dark"]) .slot .t small { color: #566b7c; }
 html[data-skin="glass"] .off { background: var(--g-row); border-color: transparent; }
 html[data-skin="glass"]:not([data-theme="dark"]) .off { background: rgba(255, 255, 255, .35); border-color: rgba(255, 255, 255, .7); }
-html[data-skin="glass"]:not([data-theme="dark"]) .slot.open { border-color: rgba(0, 65, 101, .22); background: rgba(255, 255, 255, .35); }
+html[data-skin="glass"]:not([data-theme="dark"]) .slot.open { border-color: color-mix(in srgb, var(--acc, #004165) 22%, transparent); background: rgba(255, 255, 255, .35); }
 html[data-skin="glass"]:not([data-theme="dark"]) .slot.mine { background: rgba(22, 163, 74, .08); border-color: rgba(22, 163, 74, .35); }
 html[data-skin="glass"]:not([data-theme="dark"]) .slot .wait-t { color: #00796b; }
-html[data-skin="glass"]:not([data-theme="dark"]) .slot .avatar-free { background: rgba(0, 65, 101, .08); color: #004165; }
+html[data-skin="glass"]:not([data-theme="dark"]) .slot .avatar-free { background: color-mix(in srgb, var(--acc, #004165) 8%, transparent); color: var(--acc, #004165); }
 html[data-skin="glass"]:not([data-theme="dark"]) .toast { font-weight: 600; }
 @media (max-width: 900px) {
   html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(234, 243, 252, .5); }
   html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock a, html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock button { color: #566b7c; }
-  html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock [aria-current="page"] { background: #004165; color: #fff; }
+  html[data-skin="glass"]:not([data-theme="dark"]) .tabbar.dock [aria-current="page"] { background: var(--acc, #004165); color: #fff; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-skin="glass"]:not([data-theme="dark"]) { --g-row: rgba(0, 65, 101, .07); }
+  html[data-skin="glass"]:not([data-theme="dark"]) { --g-row: color-mix(in srgb, var(--acc, #004165) 7%, transparent); }
 }
 
 /* Clasa .hero-big există doar pentru stilul Sticlă */
@@ -267,7 +267,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .my-path { background: rgba(255
 html[data-skin="glass"] .sheet-grid a { background: rgba(255, 255, 255, .08); border-color: var(--g-edge-soft); color: #fff; }
 html[data-skin="glass"] .sheet-grid a svg { color: #fff; }
 html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a { background: rgba(255, 255, 255, .4); border-color: rgba(255, 255, 255, .8); color: #0a1f2f; }
-html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a svg { color: #004165; }
+html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a svg { color: var(--acc, #004165); }
 
 /* Phones: the top bar floats as a rounded panel, like the dock at the bottom (same background, edge,
    shadow and, in the glass style, the same gloss). In this file so it comes after both styles. */
