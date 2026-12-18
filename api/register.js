@@ -176,6 +176,8 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         from:    fromEmail,
         to:      [email.trim()],
+        // the email says „răspunde direct”: the reply goes to the club's inbox, not to the sender address
+        reply_to: process.env.REPLY_TO || clubEmail,
         subject: `Ne vedem ${CLUB.meeting.day}! Confirmare vizită ${CLUB.name}`,
         html:    confirmHtml,
       }),
