@@ -229,7 +229,7 @@ ECHIPA DE CONDUCERE (sezon curent):
 - Adriana Stamatin - Președinte Precedent
 
 POVESTEA CLUBULUI:
-Timișoara Toastmasters este primul club Toastmasters înființat în România. A început cu un grup de oameni care credeau că abilitatea de a vorbi clar și convingător se poate învăța, iar cel mai bun mod e practica, nu teoria. 17 ani mai târziu, peste 200 de membri au trecut prin club. Fie că ești la primul discurs sau ai ani de experiență în spate, locul tău este aici.
+Timișoara Toastmasters este primul club Toastmasters înființat în România. A început cu un grup de oameni care credeau că abilitatea de a vorbi clar și convingător se poate învăța, iar cel mai bun mod e practica, nu teoria. 18 ani mai târziu, peste 200 de membri au trecut prin club. Fie că ești la primul discurs sau ai ani de experiență în spate, locul tău este aici.
 
 RECENZII REALE DE LA MEMBRI:
 - "Toastmasters este locul unde am învățat că este normal să greșești atât ca lider, cât și ca vorbitor în public. Important este să perseverezi." - Argint Dragoș

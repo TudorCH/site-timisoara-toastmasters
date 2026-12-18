@@ -212,7 +212,7 @@
     'ct-cal-default': 'Select a date first',
 
     /* ─ Despre noi page ─ */
-    'hero-h1':          '17 Years of Public Speaking <span class="text-gold">in Timișoara</span>',
+    'hero-h1':          '18 Years of Public Speaking <span class="text-gold">in Timișoara</span>',
     'hero-d1':          'Wednesday, 19:30–21:00',
     'hero-d2':          'ASIROM Building, Timișoara',
     'hero-d3':          'Free entry',
@@ -230,7 +230,7 @@
     'val-v4-body':      'We consistently strive to exceed expectations by upholding the Toastmasters Promise, innovating and optimizing quality to produce superior service.',
     'achiev-h2':        'The First Toastmasters Club in Romania',
     'achiev-p1':        'Since 2008, more than 200 people have come through our doors: they arrived nervous and left confident, one speech at a time.',
-    'achiev-p2':        '17 years later, over 200 members have come through the club. Some gave their first public speech here. Others went on to lead teams, present at conferences, or become trainers.',
+    'achiev-p2':        '18 years later, over 200 members have come through the club. Some gave their first public speech here. Others went on to lead teams, present at conferences, or become trainers.',
     'achiev-p3':        'Whether you\'re giving your first speech or have years of experience, <strong class="text-maroon">your place is here.</strong>',
     'achiev-s1':        'Years Active',
     'achiev-s1-short':  'years',
@@ -362,7 +362,7 @@
 
     /* ─ Meta / titles ─ */
     'home-title':      'Public Speaking in Timișoara | Timișoara Toastmasters',
-    'home-desc':       'The first Toastmasters club in Romania, active for 17 years. Wednesday evening meetings in Timișoara: public speaking, leadership, feedback. Free to attend as a guest.',
+    'home-desc':       'The first Toastmasters club in Romania, active for 18 years. Wednesday evening meetings in Timișoara: public speaking, leadership, feedback. Free to attend as a guest.',
     'home-og-title':   'Public Speaking in Timișoara | Timișoara Toastmasters',
     'home-og-desc':    'The first Toastmasters club in Romania. Join as a free guest on Wednesday evening and practice public speaking with an active community.',
     'contact-title':   'Join as a Guest | Timișoara Toastmasters',
@@ -370,13 +370,13 @@
     'contact-og-title':'Join as a Guest | Timișoara Toastmasters',
     'contact-og-desc': 'Join a free Toastmasters meeting in Timișoara as a guest. Wednesday 19:30-21:00 in the ASIROM Building.',
     'about-title':     'About Us | Timișoara Toastmasters',
-    'about-desc':      'The first Toastmasters club in Romania: 17 years, 200+ members, 1,200+ speeches. Values, team, and meeting structure. Join us on Wednesday evening in Timișoara.',
+    'about-desc':      'The first Toastmasters club in Romania: 18 years, 200+ members, 1,200+ speeches. Values, team, and meeting structure. Join us on Wednesday evening in Timișoara.',
     'about-og-title':  'Public Speaking in Timișoara | Timișoara Toastmasters',
-    'about-og-desc':   'The first Toastmasters club in Romania, with 17 years of activity and 200+ members. Wednesday evenings in Timișoara: free entry for visitors.',
+    'about-og-desc':   'The first Toastmasters club in Romania, with 18 years of activity and 200+ members. Wednesday evenings in Timișoara: free entry for visitors.',
     'gallery-title':   'Photo Gallery Toastmasters Timișoara | Club Moments',
     'gallery-desc':    'Photos from Timișoara Toastmasters meetings and events, the oldest public speaking club in Romania. Join as a guest on Wednesday evening.',
     'gallery-og-title':'Photo Gallery Toastmasters Timișoara',
-    'gallery-og-desc': 'Photos from Timișoara Toastmasters meetings and events. Over 17 years of moments captured.',
+    'gallery-og-desc': 'Photos from Timișoara Toastmasters meetings and events. Over 18 years of moments captured.',
     'cookies-title':   'Cookie Policy | Timișoara Toastmasters',
     'cookies-desc':    'Timișoara Toastmasters cookie, privacy and GDPR policy: what data we store, which third-party services we use, and how to exercise your rights.',
     'cookies-og-title':'Cookie Policy | Timișoara Toastmasters',
