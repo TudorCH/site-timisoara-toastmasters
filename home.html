@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
-  <link rel="preload" as="image" href="Images/background-hero.webp" fetchpriority="high" type="image/webp" />
+  <link rel="preload" as="image" type="image/avif" imagesrcset="Images/hero-club-828.avif 828w, Images/hero-club-1280.avif 1280w, Images/hero-club-1920.avif 1920w, Images/hero-club-2560.avif 2560w, Images/hero-club-3200.avif 3200w" imagesizes="100vw" fetchpriority="high" />
   <title data-i18n="home-title">Vorbit în Public Timișoara | Timișoara Toastmasters</title>
-  <meta name="description" content="Primul club Toastmasters din România, activ de 17 ani. Ședințe miercuri seară în Timișoara – vorbit în public, leadership, feedback. Intrare gratuită ca invitat." data-i18n-content="home-desc" />
+  <meta name="description" content="Primul club Toastmasters din România, activ de 18 ani. Ședințe miercuri seară în Timișoara – vorbit în public, leadership, feedback. Intrare gratuită ca invitat." data-i18n-content="home-desc" />
   <link rel="canonical" href="https://timisoaratoastmasters.ro/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://timisoaratoastmasters.ro/" />
   <meta property="og:site_name" content="Timișoara Toastmasters" />
   <meta property="og:title" content="Vorbit în Public Timișoara | Timișoara Toastmasters" data-i18n-content="home-og-title" />
   <meta property="og:description" content="Primul club Toastmasters din România. Vino ca invitat gratuit miercuri seară și exersează vorbitul în public alături de o comunitate activă." data-i18n-content="home-og-desc" />
-  <meta property="og:image" content="https://timisoaratoastmasters.ro/Images/background-hero.webp" />
+  <meta property="og:image" content="https://timisoaratoastmasters.ro/Images/hero-club-1280.webp" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Ședință Timișoara Toastmasters – vorbit în public" />
@@ -22,7 +22,7 @@
   <meta name="twitter:site" content="@toastmastersti" />
   <meta name="twitter:title" content="Vorbit în Public Timișoara | Toastmasters" />
   <meta name="twitter:description" content="Primul club Toastmasters din România. Vino ca invitat gratuit miercuri seară în Timișoara." />
-  <meta name="twitter:image" content="https://timisoaratoastmasters.ro/Images/background-hero.webp" />
+  <meta name="twitter:image" content="https://timisoaratoastmasters.ro/Images/hero-club-1280.webp" />
   <meta name="twitter:image:alt" content="Ședință Timișoara Toastmasters" />
   <!-- Geo / Local SEO -->
   <meta name="geo.region" content="RO-TM" />
@@ -234,6 +234,11 @@
       .hero-title span { white-space: normal !important; }
     }
 
+    /* ── hero photo: responsive AVIF/WebP, fades in over its blurred preview ── */
+    .hero-img { opacity: 0; transition: opacity .7s ease; }
+    .hero-img.is-loaded { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .hero-img { transition: none; } }
+
     /* ── hero background (Ken Burns zoom) ── */
     .hero-bg-zoom {
       background-image: url('Images/background-hero.webp');
@@ -289,6 +294,7 @@
       }
     })();
   </script>
+<noscript><style>.hero-img { opacity: 1 !important; }</style></noscript>
 </head>
 <body class="font-sans bg-white text-gray-900 antialiased">
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:bg-white focus:text-primary focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg" data-i18n="skip-link">Sari la conținut</a>
@@ -424,8 +430,11 @@
 <!-- ════════════════════ HERO ════════════════════ -->
 <section class="hero-section lg:hidden relative overflow-hidden flex flex-col justify-end pt-16" style="min-height:100svh;background:#00182a">
   <!-- Group photo framed under the nav (the wide photo would be cropped to a sliver at full height) -->
-  <div class="absolute inset-x-0 top-16 overflow-hidden" style="height:52svh" aria-hidden="true">
-    <img src="Images/background-hero.webp" alt="" class="w-full h-full object-cover" style="object-position:50% 30%" fetchpriority="high" />
+  <div class="absolute inset-x-0 top-16 overflow-hidden" style="height:52svh;background:#00182a url('data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAADwBQCdASogABoAPsFMoEunpCMht/qoAPAYCWIAnTLiywntgJ75xwIlSK2Gas9RXwdVwJmkMfdUwAD+z0i9MAKOalj+8r1kuZimRmM153fd1ru612CYzuq4VHGzJ783j7qPzAnT/NAtu5T+GNbxhDJEf29pw/xSXWN3X3aYlEtPOsd/EAsHMOqjujIhgMWUoo+Es6YE77PJfYTUGVRuHFB6NKDL51zbRIZDyqQf1+0rmb/IEbYciiO0y71NNndXVz4FX8bAwQAAAA==') center / cover" aria-hidden="true">
+    <picture>
+      <source type="image/avif" srcset="Images/hero-club-828.avif 828w, Images/hero-club-1280.avif 1280w, Images/hero-club-1920.avif 1920w, Images/hero-club-2560.avif 2560w, Images/hero-club-3200.avif 3200w" sizes="100vw" />
+      <img src="Images/hero-club-1920.webp" srcset="Images/hero-club-828.webp 828w, Images/hero-club-1280.webp 1280w, Images/hero-club-1920.webp 1920w, Images/hero-club-2560.webp 2560w, Images/hero-club-3200.webp 3200w" sizes="100vw" width="4560" height="3648" alt="" class="hero-img w-full h-full object-cover" style="object-position:50% 50%" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded')" />
+    </picture>
     <div class="absolute inset-0" style="background:linear-gradient(to bottom,#001c2d 0,rgba(0,28,45,.75) 28px,rgba(0,28,45,0) 110px,rgba(0,24,42,0) 35%,rgba(0,24,42,.75) 70%,#00182a 100%)"></div>
   </div>
 
@@ -463,8 +472,11 @@
 </section>
 
 <!-- ════════════════════ HERO DESKTOP (full-bleed photo, centered copy) ════════════════════ -->
-<section id="hero-desktop" class="hidden lg:flex flex-col justify-end relative overflow-hidden pt-24 pb-20" style="min-height:100vh;min-height:100dvh;background:#002d47">
-  <img src="Images/background-hero.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 30%" />
+<section id="hero-desktop" class="hidden lg:flex flex-col justify-end relative overflow-hidden pt-24 pb-20" style="min-height:100vh;min-height:100dvh;background:#002d47 url('data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAADwBQCdASogABoAPsFMoEunpCMht/qoAPAYCWIAnTLiywntgJ75xwIlSK2Gas9RXwdVwJmkMfdUwAD+z0i9MAKOalj+8r1kuZimRmM153fd1ru612CYzuq4VHGzJ783j7qPzAnT/NAtu5T+GNbxhDJEf29pw/xSXWN3X3aYlEtPOsd/EAsHMOqjujIhgMWUoo+Es6YE77PJfYTUGVRuHFB6NKDL51zbRIZDyqQf1+0rmb/IEbYciiO0y71NNndXVz4FX8bAwQAAAA==') center 85% / cover">
+  <picture>
+      <source type="image/avif" srcset="Images/hero-club-828.avif 828w, Images/hero-club-1280.avif 1280w, Images/hero-club-1920.avif 1920w, Images/hero-club-2560.avif 2560w, Images/hero-club-3200.avif 3200w" sizes="100vw" />
+      <img src="Images/hero-club-1920.webp" srcset="Images/hero-club-828.webp 828w, Images/hero-club-1280.webp 1280w, Images/hero-club-1920.webp 1920w, Images/hero-club-2560.webp 2560w, Images/hero-club-3200.webp 3200w" sizes="100vw" width="4560" height="3648" alt="" aria-hidden="true" class="hero-img absolute inset-0 w-full h-full object-cover" style="object-position:center 85%" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded')" />
+    </picture>
   <!-- Navy overlay: darker behind the copy, lighter toward the bottom where the group stands -->
   <div class="absolute inset-0" style="background:linear-gradient(to bottom,rgba(0,30,50,.55) 0%,rgba(0,35,58,.2) 18%,rgba(0,35,58,.25) 38%,rgba(0,30,50,.78) 58%,rgba(0,25,42,.92) 100%)"></div>
   <div class="absolute inset-0" style="background:radial-gradient(ellipse at center 35%,transparent 40%,rgba(0,20,35,.35) 100%)"></div>
@@ -1974,7 +1986,7 @@
     "description": "Primul club Toastmasters înființat în România. Ședințe săptămânale de vorbit în public și leadership în Timișoara.",
     "url": "https://timisoaratoastmasters.ro/",
     "logo": "https://timisoaratoastmasters.ro/logo.webp",
-    "image": "https://timisoaratoastmasters.ro/Images/background-hero.webp",
+    "image": "https://timisoaratoastmasters.ro/Images/hero-club-1280.webp",
     "priceRange": "€",
     "address": {
       "@type": "PostalAddress",
