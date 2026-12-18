@@ -75,6 +75,7 @@
 //   POST ?action=member-save { id?, member, onboard? }   VPM or admin: edits a profile or adds a member
 //                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
 //   POST ?action=member-delete { id }           VPM or admin
+//   POST ?action=member-pathways-save { id, edu } VPE, VPM or admin: edits only that member's Pathways
 //   GET  ?action=person&name=X                  signed-in members: a member's card (position, birthday, mentor, mentees,
 //                                               path, role counts); no emails, dues or notes
 //   GET  ?action=statistics                     officer (the board): meeting statistics and monthly summaries
@@ -741,6 +742,7 @@ async function reviewSignups(req, res, s, all) {
 
 // ── Members (VPM): the club list, profiles, adding and removing members ─────────────────────────
 const canManageMembers = (s, officers) => s.role === 'admin' || posOf(s, officers) === 'vpm';
+const canManagePathways = (s, officers) => canManageMembers(s, officers) || posOf(s, officers) === 'vpe';
 // Toastmasters member numbers (Customer ID): everyone sees their own; VPM, President and admins see all
 const canSeeIds = (s, officers) => s.role === 'admin' || ['vpm', 'pres'].includes(posOf(s, officers));
 const isSelf = (s, m) => !!m && (m.id === s.id || nameKey(m.name) === nameKey(s.name) || (!!m.fullName && nameKey(m.fullName) === nameKey(s.name)));
@@ -748,7 +750,7 @@ const idFor = (s, officers, m) => (m && m.customerId && (canSeeIds(s, officers) 
 async function membersView(s) {
   const M = require('./members');
   const [{ officers }, r, ov] = await Promise.all([roster(), M.readRoster(), M.clubOverview().catch(() => ({ members: [] }))]);
-  const can = canManageMembers(s, officers);
+  const can = canManageMembers(s, officers), canPathways = canManagePathways(s, officers);
   const seeIds = canSeeIds(s, officers);
   const stats = {};
   ov.members.forEach((m) => { stats[m.id] = m; });
@@ -764,7 +766,7 @@ async function membersView(s) {
     if (cid) out.customerId = cid;
     return out;
   }).sort((a, b) => a.name.localeCompare(b.name, 'ro'));
-  return { can, seeIds, members, updated: r.updated || 0, officers, paths: Object.entries(M.PATHS).map(([code, p]) => ({ code, name: p.name, current: p.current })) };
+  return { can, canPathways, seeIds, members, updated: r.updated || 0, officers, paths: Object.entries(M.PATHS).map(([code, p]) => ({ code, name: p.name, current: p.current })) };
 }
 async function memberEdit(req, res, s, del) {
   const { officers } = await roster();
@@ -2211,6 +2213,14 @@ module.exports = async function handler(req, res) {
       return res.status(code).json(out);
     }
     if ((action === 'member-save' || action === 'member-delete') && req.method === 'POST') return await memberEdit(req, res, s, action === 'member-delete');
+    if (action === 'member-pathways-save' && req.method === 'POST') {
+      const { officers } = await roster();
+      if (!canManagePathways(s, officers)) return res.status(403).json({ error: 'Doar VPE, VPM sau administratorul poate edita Pathways.' });
+      const M = require('./members');
+      const [code, out] = await M.savePathwaysCore(parseBody(req));
+      if (code !== 200) return res.status(code).json(out);
+      return res.status(200).json(Object.assign(await membersView(s), { saved: out.member.name, id: out.member.id }));
+    }
     if (action === 'feedback' && req.method === 'POST') {
       const b = parseBody(req);
       const t = text(b.text, 1500);

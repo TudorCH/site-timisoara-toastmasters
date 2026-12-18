@@ -2990,7 +2990,7 @@
     list = memRefine(list, MBF);
     var cnt = function (k) { return L.filter(MB_FILTERS.filter(function (f) { return f[0] === k; })[0][2]).length; };
     var head = '<div class="card ws-head"><div class="row" style="gap:14px"><div class="grow"><h2 style="margin:0;font-size:19px;display:block">Membrii clubului</h2><p class="muted head-sub">' +
-      (MB.can ? 'Adaugi membri, le editezi profilul sau îi scoți din listă.' : 'Doar VPM modifică lista. Tu o poți consulta.') + '</p></div>' +
+      (MB.can ? 'Adaugi membri, le editezi profilul sau îi scoți din listă.' : MB.canPathways ? 'Editezi Pathways pentru membri; celelalte date rămân doar la VPM.' : 'Doar VPM modifică lista. Tu o poți consulta.') + '</p></div>' +
       (MB.can ? '<button class="btn btn-gold btn-sm head-btn" id="mb-new">+ Membru nou</button>' : '') + '</div>' +
       '<div class="kpis kpis4" style="margin-top:14px">' + kpi('Membri', L.length) + kpi('Noi', cnt('noi'), 'în ultimele 6 luni') + kpi('Cotizații de plătit', cnt('cotizatie'), 'expirate sau în 30 de zile') + kpi('Fără mentor', cnt('mentor')) + '</div></div>';
     var bar = '<div class="row" style="gap:10px;margin:14px 0 10px;flex-wrap:wrap"><input class="in" id="mb-q" type="search" placeholder="Caută după nume, email, mentor" value="' + esc(MBF.q) + '" style="flex:1;min-width:200px" />' +
@@ -3027,17 +3027,18 @@
   }
   function memberModal(m, after) {
     var redraw = after || drawMembers;
-    var can = MB.can, isNew = !m, dis = can ? '' : ' disabled';
+    var can = MB.can, canEditPathways = can || MB.canPathways, isNew = !m, dis = can ? '' : ' disabled', eduDis = canEditPathways ? '' : ' disabled';
     m = m || { name: '', fullName: '', emails: [], position: '', memberSince: todayYmd(), joined: todayYmd(), paidUntil: '', mentor: '', birthday: '', edu: [], notes: '', roles: 0, speeches: 0 };
     var bd = /^(\d{2})\.(\d{2})$/.exec(m.birthday || '') || [];
     var others = MB.members.filter(function (x) { return x.id !== m.id; }).map(function (x) { return x.name; });
     var mentorNames = others.slice();
     if (m.mentor && mentorNames.indexOf(m.mentor) < 0) mentorNames.unshift(m.mentor);
     var eduRow = function (e) {
-      return '<div class="row edu-row" style="gap:8px;flex-wrap:nowrap"><select class="in" data-edu="code" style="flex:1"' + dis + '><option value="">alege path-ul</option>' + MB.paths.map(function (p) { return '<option value="' + p.code + '"' + (p.code === e.code ? ' selected' : '') + '>' + esc(p.name) + (p.current ? '' : ' (vechi)') + '</option>'; }).join('') + '</select>' +
-        '<select class="in" data-edu="lvl" style="width:110px"' + dis + '>' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === (e.completed || 0) ? ' selected' : '') + '>' + (i ? 'nivel ' + i : 'început') + '</option>'; }).join('') + '</select>' +
-        (can ? '<button type="button" class="btn btn-ghost btn-xs ico-btn" data-edu-del aria-label="Scoate path-ul">✕</button>' : '') + '</div>';
+      return '<div class="row edu-row" style="gap:8px;flex-wrap:nowrap"><select class="in" data-edu="code" style="flex:1"' + eduDis + '><option value="">alege path-ul</option>' + MB.paths.map(function (p) { return '<option value="' + p.code + '"' + (p.code === e.code ? ' selected' : '') + '>' + esc(p.name) + (p.current ? '' : ' (vechi)') + '</option>'; }).join('') + '</select>' +
+        '<select class="in" data-edu="lvl" style="width:110px"' + eduDis + '>' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '"' + (i === (e.completed || 0) ? ' selected' : '') + '>' + (i ? 'nivel ' + i : 'început') + '</option>'; }).join('') + '</select>' +
+        (canEditPathways ? '<button type="button" class="btn btn-ghost btn-xs ico-btn" data-edu-del aria-label="Scoate path-ul">✕</button>' : '') + '</div>';
     };
+    var pathwayEntries = can ? (m.edu || []) : (m.pathways && m.pathways.paths || []).map(function (p) { return { code: p.code, completed: p.completed || 0 }; });
     var fromExport = (m.pathways && m.pathways.paths || []).filter(function (p) { return !(m.edu || []).some(function (e) { return e.code === p.code; }); });
     var fullNameField = m.fullName && m.fullName === m.name
       ? '<input type="hidden" name="fullName" value="' + esc(m.fullName) + '" />'
@@ -3045,7 +3046,7 @@
     var stats = isNew ? '' : '<div class="row" style="gap:14px;margin-bottom:6px"><span class="avatar" style="width:56px;height:56px;font-size:18px;border-radius:16px;overflow:hidden">' + face(m.name) + '</span><div class="grow"><b style="font-size:17px">' + esc(m.name) + '</b><div class="row" style="gap:6px;margin-top:4px">' + duesPill(m) + (m.position ? '<span class="pill">' + esc(m.position) + '</span>' : '') + (m.added ? '<span class="pill">adăugat manual</span>' : '') + '</div></div></div>' +
       '<div class="kpis kpis4" style="margin-bottom:6px">' + kpi('Roluri totale', m.roles) + kpi('Discursuri totale', m.speeches) + kpi('Ultimul rol', m.lastRole ? esc(fmtDM(m.lastRole)) : '-') + kpi('Următorul', m.nextRole ? esc(fmtDM(m.nextRole)) : '-') + '</div>' +
       (m.pathways && m.pathways.titles && m.pathways.titles.length ? '<p class="muted small">Titluri: ' + esc(m.pathways.titles.join(', ')) + '</p>' : '');
-    modal(isNew ? 'Membru nou' : (can ? 'Profil: ' : '') + m.name, '<form class="stack" id="mb-f">' + stats +
+    modal(isNew ? 'Membru nou' : (can ? 'Profil: ' : canEditPathways ? 'Pathways: ' : '') + m.name, '<form class="stack" id="mb-f">' + stats +
       '<div class="grid g2">' +
       '<div class="grid mb-basic" style="grid-column:1/-1">' +
       '<label class="lbl">Nume<input class="in" name="name" required maxlength="60" value="' + esc(m.name) + '"' + dis + ' /></label>' +
@@ -3061,12 +3062,12 @@
         '<select class="in" name="bmonth"' + dis + '><option value="">luna</option>' + MONTHS.map(function (mn, i) { var v = ('0' + (i + 1)).slice(-2); return '<option value="' + v + '"' + (v === bd[2] ? ' selected' : '') + '>' + mn + '</option>'; }).join('') + '</select></div></div>' +
       '</div>' +
       '<div class="lbl">Pathways' + (fromExport.length ? '<span class="muted small" style="font-weight:400"> · din exportul clubului: ' + esc(fromExport.map(function (p) { return p.name + (p.completed ? ' L' + p.completed : ''); }).join(', ')) + '</span>' : '') +
-        '<div class="stack" id="mb-edu" style="gap:8px;margin-top:6px">' + (m.edu || []).map(eduRow).join('') + '</div>' + (can ? '<div><button type="button" class="btn btn-ghost btn-xs" id="mb-edu-add">+ Path</button></div>' : '') + '</div>' +
+        '<div class="stack" id="mb-edu" style="gap:8px;margin-top:6px">' + pathwayEntries.map(eduRow).join('') + '</div>' + (canEditPathways ? '<div><button type="button" class="btn btn-ghost btn-xs" id="mb-edu-add">+ Path</button></div>' : '') + '</div>' +
       (can ? '<label class="lbl">Note pentru board<textarea class="in" name="notes" rows="3" maxlength="1000" placeholder="doar ofițerii le văd">' + esc(m.notes) + '</textarea></label>' : '') +
       (isNew ? '<label class="check" style="border:0"><input type="checkbox" name="onboard" checked /><span class="grow">Pornește onboarding-ul: apare la „Membri noi”, cotizație la Trezorier și mentorat la VPE</span></label>' : '') +
       '<datalist id="dl-pos">' + ['President', 'Vice President Education', 'Vice President Membership', 'Vice President Public Relations', 'Secretary', 'Treasurer', 'Sergeant at Arms', 'Immediate Past President'].map(function (n) { return '<option value="' + n + '">'; }).join('') + '</datalist>' +
       '<div class="row" style="justify-content:space-between">' + (can && !isNew ? '<button type="button" class="btn btn-danger" id="mb-del">Scoate din club</button>' : '<span></span>') +
-      '<span class="row"><button type="button" class="btn btn-ghost" data-close>' + (can ? 'Anulează' : 'Închide') + '</button>' + (can ? '<button class="btn btn-gold">' + (isNew ? 'Adaugă membrul' : 'Salvează') + '</button>' : '') + '</span></div></form>', function (el) {
+      '<span class="row"><button type="button" class="btn btn-ghost" data-close>' + (can || canEditPathways ? 'Anulează' : 'Închide') + '</button>' + (can || canEditPathways ? '<button class="btn btn-gold">' + (isNew ? 'Adaugă membrul' : 'Salvează') + '</button>' : '') + '</span></div></form>', function (el) {
       var box = el.querySelector('#mb-edu');
       wirePicker(el);
       var bindDel = function () { box.querySelectorAll('[data-edu-del]').forEach(function (b) { b.onclick = function () { b.parentNode.remove(); }; }); };
@@ -3076,11 +3077,18 @@
         if (!confirm('Îl scoți pe ' + m.name + ' din lista clubului? Nu se mai poate loga, iar menteii lui rămân fără mentor. Rolurile din agendele vechi rămân.')) return;
         api('member-delete', { id: m.id }).then(function (r) { MB = r; closeModal(); redraw(); toast(r.saved + ' a fost scos din listă.'); }).catch(fail);
       };
-      if (!can) return;
+      if (!can && !canEditPathways) return;
       el.querySelector('#mb-f').onsubmit = function (e) {
         e.preventDefault();
         var f = new FormData(this), btn = this.querySelector('.btn-gold');
         var edu = [].map.call(box.querySelectorAll('.edu-row'), function (r) { return { code: r.querySelector('[data-edu=code]').value, completed: +r.querySelector('[data-edu=lvl]').value }; }).filter(function (x) { return x.code; });
+        if (!can) {
+          btn.disabled = true;
+          api('member-pathways-save', { id: m.id, edu: edu }).then(function (r) {
+            MB = r; closeModal(); redraw(); toast('Pathways pentru ' + r.saved + ' au fost salvate.');
+          }).catch(function (er) { btn.disabled = false; fail(er); });
+          return;
+        }
         var member = { name: f.get('name'), fullName: f.get('fullName'), customerId: String(f.get('customerId') || '').trim().toUpperCase().replace(/^(\d)/, 'PN-$1'), emails: String(f.get('emails') || '').split(/[\s,;]+/).filter(Boolean), position: f.get('position'), mentor: pickedName(this, 'mentor'),
           memberSince: f.get('memberSince') ? f.get('memberSince') + '-01' : '', joined: f.get('joined'), paidUntil: f.get('paidUntil'), birthday: f.get('bday') && f.get('bmonth') ? f.get('bday') + '.' + f.get('bmonth') : '', edu: edu, notes: f.get('notes') };
         var bad = member.emails.filter(function (x) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); });

@@ -397,6 +397,18 @@ async function saveMemberCore(body) {
   return [200, { ok: true, member: withPathways(next) }];
 }
 
+async function savePathwaysCore(body) {
+  if (!Array.isArray(body.edu)) return [400, { error: 'Trimite lista Pathways a membrului.' }];
+  const r = await readRoster();
+  const member = r.members.find((x) => x.id === str(body.id, 80));
+  if (!member) return [404, { error: 'Membrul nu există.' }];
+  const next = Object.assign({}, member, { edu: cleanEdu(body.edu) });
+  next.edited = [...new Set([...(member.edited || []), 'edu'])];
+  r.members[r.members.indexOf(member)] = next;
+  await writeRoster(r);
+  return [200, { ok: true, member: withPathways(next) }];
+}
+
 // The planner history keeps names; a renamed member takes their roles along. pairs: [[old name, new name]]
 async function renameInHistory(pairs) {
   const h = await readHistory();
@@ -496,6 +508,7 @@ module.exports = async function handler(req, res) {
 module.exports.clubOverview = clubOverview;
 module.exports.TOP_RESET_DATE = TOP_RESET_DATE;
 module.exports.saveMemberCore = saveMemberCore;
+module.exports.savePathwaysCore = savePathwaysCore;
 module.exports.deleteMemberCore = deleteMemberCore;
 module.exports.importClubListCore = importClubListCore;
 module.exports.readRoster = readRoster;
