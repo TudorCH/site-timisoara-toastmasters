@@ -13,7 +13,8 @@
 //   POST ?action=history { meetings }   adds / replaces meetings from the club planner (who had which role),
 //                                       for the years before the agenda builder; a saved agenda wins on its date
 // A field the board edited by hand is remembered (member.edited), so the next import of the
-// toastmasters.org export does not overwrite it.
+// toastmasters.org export does not overwrite it. An empty cell in the export (mentor, birthday, path, dates)
+// keeps the saved value, and emails add up; position, dues and status follow the export.
 // Only these fields are stored: name, emails, credentials, club position, membership dates and status,
 // mentor, birthday (day.month), the paths the club sheet lists, the board's own Pathways entries and
 // short board notes. Phones and addresses never reach the
@@ -260,6 +261,12 @@ async function importRosterCore(body) {
     if (!m.edu.length && o.edu) m.edu = o.edu;
     if (!m.notes && o.notes) m.notes = o.notes;
     if (!m.customerId && o.customerId) m.customerId = o.customerId;
+    // The Toastmasters export has no mentor, birthday or path, and may miss a date: an empty cell keeps what
+    // was saved (from the club sheet or typed in). Position, dues and status still follow the export, where
+    // empty means something (no position any more).
+    ['mentor', 'birthday', 'enrolled', 'memberSince', 'joined', 'fullName', 'credentials'].forEach((f) => { if (!m[f] && o[f]) m[f] = o[f]; });
+    // Emails add up: the ones saved before (club sheet, profile) stay, the export's are added
+    m.emails = [...new Set((o.emails || []).concat(m.emails))].slice(0, 4);
     m.edited = (o.edited || []).slice();
   });
   old.members.forEach((o) => { if (o.added && !matched.has(o) && list.length < MAX_MEMBERS) list.push(o); });
