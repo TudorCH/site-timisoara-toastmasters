@@ -33,6 +33,7 @@
 //   GET  ?action=reminder-preview               admin: both emails as JSON, nothing sent
 //   POST ?action=signup-review-all { date? }         VPE or admin: approve every request (of one meeting, or all upcoming)
 //   POST ?action=assign { date, slot, name, speech? } VPE or admin: puts someone in a free role (drops a waiting request)
+//   POST ?action=slot-speech { date, slot, speech }   the speaker (or the one asking) or an admin: title, path, level, project
 //   GET  ?action=events                        club calendar
 //   POST ?action=event-save   { event }         officer
 //   POST ?action=event-delete { id }            officer
@@ -61,9 +62,10 @@
 //   POST ?action=mentor-save { mentee, note | delNote | next | focus | plan | goal }
 //   GET  ?action=links / POST ?action=links-save { links }   Drive links for the dashboards (Setări)
 //   POST ?action=my-save { my }                 own goals, path, achievements
-//   POST ?action=photo-save { img }             own profile photo: a 400x400 webp/jpeg data URL made in the browser (max ~200 KB)
+//   POST ?action=photo-sign                     own profile photo, step 1: a signed Cloudinary upload under a fresh name
+//   POST ?action=photo-save { public_id, version }  step 2, after the browser uploaded it: keeps only the name and version
 //   POST ?action=photo-delete                   back to the club's photo (or initials)
-//   GET  ?action=photo&n=SLUG[&v=VERSION]       a member's own photo (signed-in members only; cached, the version busts it)
+//   GET  ?action=photo&n=SLUG[&v=VERSION]       an old photo still in Redis (moves it to Cloudinary), or a redirect to Cloudinary
 //   POST ?action=speech-save|speech-delete      a speech the member declares; VPE confirms it
 //   POST ?action=speech-confirm { id, ok }      VPE or admin
 //   POST ?action=speech-edit { date, speaker?, id?, title, path, level, project }   an admin, the VPE or the speaker's
@@ -142,7 +144,6 @@ const nameKey = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').
 const id = () => crypto.randomBytes(6).toString('hex');
 // Same slug as /member-photos.js: "Anca Bâc" -> anca-bac
 const photoSlug = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const PHOTO_MAX = 280000;   // characters of the data URL, about 200 KB of image
 
 // ── Sessions ───────────────────────────────────────────────────────────────────────────────
 const key = () => crypto.createHash('sha256').update('tm-dash:' + secret()).digest();
@@ -672,6 +673,33 @@ async function assignRole(req, res, s) {
   if (setSlot(a, slot, who, sp) === null) return res.status(400).json({ error: 'Rol necunoscut.' });
   await saveAgenda(a);
   return res.status(200).json({ ok: true, name: who, meetings: await meetings(s) });
+}
+
+// The speaker in a slot (or the one waiting for it) and an admin change the speech's title, path, level and
+// project for an upcoming meeting; the agenda (or the request) gets the new details, empty fields clear them.
+async function slotSpeech(req, res, s) {
+  const b = parseBody(req), date = b.date, slot = String(b.slot || '');
+  if (!isDate(date) || !nextMeetings(12).includes(date)) return res.status(400).json({ error: 'Alege una dintre ședințele următoare.' });
+  if (!/^speeches\.\d\.speaker$/.test(slot)) return res.status(400).json({ error: 'Doar discursurile se editează aici.' });
+  const sp = b.speech && typeof b.speech === 'object' ? b.speech : {};
+  const fields = { title: str(sp.title, 120), path: ROLES.PATHS.includes(sp.path) ? sp.path : '', project: str(sp.project, 120), level: sp.level ? Math.min(5, Math.max(1, parseInt(sp.level, 10) || 1)) : '' };
+  const [[raw], [pend]] = await Promise.all([pipeline([['GET', k('agenda:' + date)]]), pendingFor([date])]);
+  const a = parseJson(raw);
+  const cur = a && (slotsOf(a).find((x) => x.slot === slot) || {}).name;
+  const owner = cur || (pend[slot] && !pend[slot].remove && pend[slot].name) || '';
+  if (!owner) return res.status(404).json({ error: 'Discursul nu mai are vorbitor.' });
+  if (s.role !== 'admin' && nameKey(owner) !== nameKey(s.name)) return res.status(403).json({ error: 'Doar vorbitorul sau un admin modifică discursul.' });
+  // A path written another way (the sheet, an older agenda) stays when it comes back unchanged
+  const put = (o) => Object.keys(fields).forEach((f) => { if (fields[f]) o[f] = fields[f]; else if (!(f === 'path' && sp.path && o.path === sp.path)) delete o[f]; });
+  if (cur) {
+    const i = +slot.split('.')[1];
+    put(a.speeches[i]);
+    await saveAgenda(a);
+  } else {
+    put(pend[slot]);
+    await pipeline([savePending(date, pend)]);
+  }
+  return res.status(200).json({ ok: true, meetings: await meetings(s) });
 }
 
 // VPE (or an admin) approves requests, which writes them into the agenda, or rejects them
@@ -1484,6 +1512,43 @@ async function photoVersions() {
   return out;
 }
 
+// Own profile photos live in Cloudinary as mytoast/membri/<slug>-<12 hex> (the random part keeps the address
+// unguessable). Redis keeps only "<version>/<public_id>" in the dash:photos hash; older photos, saved whole in
+// Redis (dash:photo:<slug>, a data URL), move to Cloudinary the first time someone views them.
+const PHOTO_DIR = (ENV === 'production' ? '' : ENV + '/') + 'mytoast/membri';
+const photoIdOk = (n, id) => typeof id === 'string' && id.startsWith(PHOTO_DIR + '/' + n + '-') && /^[a-f0-9]{12}$/.test(id.slice(PHOTO_DIR.length + n.length + 2));
+const newPhotoId = (n) => PHOTO_DIR + '/' + n + '-' + require('crypto').randomBytes(6).toString('hex');
+// Cloudinary signs every parameter but file, api_key, resource_type and cloud_name, sorted by name
+const cloudSign = (params, secret) => sha1(Object.keys(params).filter((x) => !['file', 'api_key', 'resource_type', 'cloud_name'].includes(x)).sort().map((x) => x + '=' + params[x]).join('&') + secret);
+async function cloudCall(op, params) {
+  const credentials = cloudinaryCredentials();
+  if (!credentials) throw Object.assign(new Error('Pozele de profil nu pot fi salvate acum (lipsesc cheile Cloudinary în Vercel).'), { statusCode: 503 });
+  const signed = Object.assign({}, params, { timestamp: Math.floor(Date.now() / 1000) });
+  const body = new URLSearchParams(Object.assign({}, signed, { api_key: credentials.key, signature: cloudSign(signed, credentials.secret) }));
+  const r = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/' + op, { method: 'POST', body });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) throw new Error('Cloudinary: ' + String((j && j.error && j.error.message) || r.status).slice(0, 160));
+  return j;
+}
+// The old photo leaves Cloudinary when a member changes or removes theirs; a failure only leaves a stray file
+const photoDestroy = (value) => {
+  const id = /^\d+\/(.+)$/.exec(value || '');
+  return id ? cloudCall('destroy', { public_id: id[1], invalidate: 'true' }).catch((e) => console.error('photo destroy:', e.message)) : Promise.resolve();
+};
+// A photo still stored in Redis goes to Cloudinary; returns the new hash value, or '' when it could not move
+async function photoMigrate(n, dataUrl) {
+  if (!cloudinaryCredentials()) return '';
+  try {
+    const j = await cloudCall('upload', { file: dataUrl, public_id: newPhotoId(n) });
+    const value = j.version + '/' + j.public_id;
+    await pipeline([['HSET', k('dash:photos'), n, value], ['DEL', k('dash:photo:' + n)]]);
+    return value;
+  } catch (e) {
+    console.error('photo migrate:', e.message);
+    return '';
+  }
+}
+
 // A member's card for anyone signed in: only what the club already shares about them (birthdays are on
 // the home page, mentors in Parcursul meu). No emails, dues or notes.
 async function personCard(name, s) {
@@ -1784,6 +1849,7 @@ module.exports = async function handler(req, res) {
     if (action === 'signup' && req.method === 'POST') return await signup(req, res, s, true);
     if (action === 'unsign' && req.method === 'POST') return await signup(req, res, s, false);
     if (action === 'assign' && req.method === 'POST') return await assignRole(req, res, s);
+    if (action === 'slot-speech' && req.method === 'POST') return await slotSpeech(req, res, s);
     if ((action === 'signup-review' || action === 'signup-review-all') && req.method === 'POST') return await reviewSignups(req, res, s, action === 'signup-review-all');
 
     // "Adaugă în calendar": one event (id) or one Wednesday meeting (meet) as an .ics file
@@ -1988,23 +2054,40 @@ module.exports = async function handler(req, res) {
       const n = photoSlug(req.query.n);
       const [raw] = n ? await pipeline([['GET', k('dash:photo:' + n)]]) : [null];
       const m = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(raw || '');
-      if (!m) return res.status(404).json({ error: 'Fără poză.' });
+      if (!m) {
+        // Already moved to Cloudinary: an old link (cached page) still finds the photo
+        const [value] = n ? await pipeline([['HGET', k('dash:photos'), n]]) : [null];
+        if (/^\d+\/.+/.test(value || '')) return res.redirect(302, 'https://res.cloudinary.com/' + CLOUDINARY_CLOUD + '/image/upload/f_auto,q_auto,w_400/v' + value);
+        return res.status(404).json({ error: 'Fără poză.' });
+      }
+      // An old photo kept whole in Redis: moved to Cloudinary now, served this once from here
+      await photoMigrate(n, raw);
       res.setHeader('Content-Type', m[1]);
       res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
       return res.status(200).send(Buffer.from(m[2], 'base64'));
     }
-    if ((action === 'photo-save' || action === 'photo-delete') && req.method === 'POST') {
+    if ((action === 'photo-sign' || action === 'photo-save' || action === 'photo-delete') && req.method === 'POST') {
       const n = s.via === 'password' ? '' : photoSlug(s.name);
       if (!n) return res.status(400).json({ error: 'Poza se schimbă din contul tău de membru.' });
+      // The browser sends the framed photo straight to Cloudinary, under a fresh name signed here
+      if (action === 'photo-sign') {
+        const credentials = cloudinaryCredentials();
+        if (!credentials) return res.status(503).json({ error: 'Pozele de profil nu pot fi încărcate acum (lipsesc cheile Cloudinary în Vercel).' });
+        const params = { public_id: newPhotoId(n), timestamp: Math.floor(Date.now() / 1000) };
+        return res.status(200).json(Object.assign({ url: 'https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', api_key: credentials.key, signature: cloudSign(params, credentials.secret) }, params));
+      }
+      const [old] = await pipeline([['HGET', k('dash:photos'), n]]);
       if (action === 'photo-delete') {
         await pipeline([['DEL', k('dash:photo:' + n)], ['HDEL', k('dash:photos'), n]]);
+        await photoDestroy(old);
         return res.status(200).json({ photos: await photoVersions() });
       }
-      const img = String(parseBody(req).img || '');
-      if (!/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(img)) return res.status(400).json({ error: 'Imaginea nu a putut fi citită.' });
-      if (img.length > PHOTO_MAX) return res.status(413).json({ error: 'Poza e prea mare.' });
-      const v = Date.now().toString(36);
-      await pipeline([['SET', k('dash:photo:' + n), img], ['HSET', k('dash:photos'), n, v]]);
+      // After the upload: only the Cloudinary name and version are kept
+      const b = parseBody(req), id = String(b.public_id || ''), version = String(b.version || '');
+      if (!photoIdOk(n, id) || !/^\d{1,12}$/.test(version)) return res.status(400).json({ error: 'Poza nu a putut fi salvată.' });
+      const value = version + '/' + id;
+      await pipeline([['HSET', k('dash:photos'), n, value], ['DEL', k('dash:photo:' + n)]]);
+      if (old && old !== value) await photoDestroy(old);
       return res.status(200).json({ photos: await photoVersions() });
     }
     if (action === 'my-save' && req.method === 'POST') {

@@ -14,7 +14,7 @@
   };
   // Finds the photo for a name as written anywhere (agenda, roster, forms): exact slug first, then first + last
   // word, so "Adriana M. Stamatin", "Stamatin Adriana" or "Ionut Cornean" still match their file.
-  // Photos members uploaded themselves in MyToast: slug -> version (served by /api/dash, signed-in only)
+  // Photos members uploaded themselves in MyToast: slug -> "<version>/<public_id>" in Cloudinary (or an older version id)
   var OWN = {};
   var has = function (s) { return HAVE.indexOf(s) !== -1 || Object.prototype.hasOwnProperty.call(OWN, s); };
   var find = function (name, only) {
@@ -31,7 +31,10 @@
   var url = function (name) {
     var s = find(name);
     if (!s) return '';
-    return OWN[s] ? '/api/dash?action=photo&n=' + s + '&v=' + encodeURIComponent(OWN[s]) : '/Profile%20Pictures/membri/' + s + '.webp';
+    if (!OWN[s]) return '/Profile%20Pictures/membri/' + s + '.webp';
+    // "<version>/<public_id>": a photo in Cloudinary; anything else is an older one still served by /api/dash
+    return /^\d+\/[\w\/-]+$/.test(OWN[s]) ? 'https://res.cloudinary.com/dnxcej0q5/image/upload/f_auto,q_auto,w_400/v' + OWN[s]
+      : '/api/dash?action=photo&n=' + s + '&v=' + encodeURIComponent(OWN[s]);
   };
   window.TM_PHOTOS = {
     url: url,

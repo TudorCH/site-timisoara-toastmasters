@@ -1193,6 +1193,25 @@ html[data-skin="glass"] .prof-menu { background: var(--g-panel-solid); }
 .pm-th { width: 40px !important; height: 40px !important; flex-shrink: 0; overflow: hidden; border-radius: 50% !important; font-size: 13px; display: flex; align-items: center; justify-content: center; }
 .pm-th svg { width: 18px; height: 18px; }
 .pm-opt[data-pm="mine"] .pm-th:not(:has(img)) { background: var(--blue-soft) !important; color: var(--blue-text) !important; border: 1px dashed var(--hover-line); }
+.pm-ic { background: var(--blue-soft) !important; color: var(--blue-text) !important; }
+.pm-now { cursor: default; border-color: var(--blue-ring); background: var(--blue-soft); }
+/* New profile photo: the camera and the framing, a layer over the profile */
+.pe { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--overlay); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pe-card { width: min(420px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; display: grid; gap: 12px; padding: 20px; border-radius: 18px; background: var(--modal-bg); border: 1px solid var(--line); box-shadow: var(--shadow-lg); animation: pop .22s var(--ease); }
+html[data-skin="glass"] .pe-card { background: var(--g-panel-solid); border-color: var(--g-edge); border-radius: 26px; }
+.pe-card h2 { font-size: 18px; margin: 0; }
+.pe-stage { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #000; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pe-stage:active { cursor: grabbing; }
+.pe-stage:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pe-stage canvas, .pe-stage video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pe-cam { cursor: default; }
+.pe-cam video { transform: scaleX(-1); }
+.pe-ring, .pe-cam::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 0 0 999px rgba(0, 0, 0, .5); }
+.pe-zoom { display: flex; align-items: center; gap: 12px; }
+.pe-zoom input { flex: 1; accent-color: var(--gold); }
+.pe-hint { margin: 0; }
+.pe-actions { gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .pe-card { animation: none; } }
 
 /* Meeting card: the language as a round flag in the top-right corner */
 .meet { position: relative; }
@@ -1635,6 +1654,10 @@ a.club-mt:hover { border-color: var(--gold); }
 .nt-dot { flex-shrink: 0; width: 8px; height: 8px; margin: 0 9px; border-radius: 50%; background: var(--line); }
 .nt-li.is-new .nt-dot { background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
 .nt-li.is-new .grow { font-weight: 600; }
+/* What a notification led to: marked for a moment */
+.nt-flash { animation: ntFlash 2.4s var(--ease); border-radius: 12px; }
+@keyframes ntFlash { 0%, 55% { box-shadow: 0 0 0 3px var(--gold), 0 0 24px var(--gold-glow); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .nt-flash { animation: none; outline: 3px solid var(--gold); outline-offset: 2px; } }
 .nt-go { color: var(--text-3); font-size: 18px; line-height: 1; transition: transform .15s, color .15s; }
 .nt-card { margin-bottom: 16px; }   /* Acasă: the same gap as the other blocks before the shortcuts */
 .nt-card h2 > span { display: inline-flex; align-items: center; gap: 8px; }

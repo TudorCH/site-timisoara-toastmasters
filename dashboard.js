@@ -104,7 +104,7 @@
      moving between pages doesn't wait for the server. When the fresh copy differs, the page redraws
      itself in place. After a write every entry is shown once more and refreshed right away.
      Kept in sessionStorage, so a reload is instant too; signing out or a 401 empties it. */
-  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1, rsvp: 1, 'pw-queue': 1 };
+  var AC = {}, ACK = 'tm-dash-cache', NOCACHE = { code: 1, verify: 1, logout: 1, devlink: 1, 'reminder-preview': 1, 'form-results': 1, 'statistics-draft': 1, devices: 1, 'devices-all': 1, blog: 1, 'blog-get': 1, rsvp: 1, 'pw-queue': 1, notif: 1 };
   try { AC = JSON.parse(sessionStorage.getItem(ACK) || '{}') || {}; } catch (e) { AC = {}; }
   var acSaveT = null;
   function acSave() { clearTimeout(acSaveT); acSaveT = setTimeout(function () { try { sessionStorage.setItem(ACK, JSON.stringify(AC)); } catch (e) { /* full: memory only */ } }, 300); }
@@ -121,7 +121,10 @@
   }
   function api(action, body, query) {
     if (body !== undefined || NOCACHE[action]) {
-      return apiFetch(action, body, query).then(function (j) { if (action === 'verify' || action === 'logout') acClear(); else if (body !== undefined) acStale(); return j; },
+      return apiFetch(action, body, query).then(function (j) {
+        if (action === 'verify' || action === 'logout') acClear(); else if (body !== undefined) { acStale(); if (!/^notif/.test(action) && typeof ntRefresh === 'function') ntRefresh(); }
+        return j;
+      },
         function (e) { if (e.status === 401) signedOut(e); throw e; });
     }
     var key = action + (query || '') + '|' + (action === 'me' ? '' : viewAs), hit = AC[key];
@@ -434,6 +437,7 @@
       MAIN.classList.remove('view-wait', 'view-in'); void MAIN.offsetWidth; MAIN.classList.add('view-in');
       MAIN.focus({ preventScroll: true });
       window.scrollTo(0, 0);
+      if (NT_GO) setTimeout(ntFocus, 60);
     };
     (VIEWS[r.id] || VIEWS.home)().then(shown, function (e) {
       if (e.status === 401) return showLogin();
@@ -457,7 +461,11 @@
     b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
     $('b-notif').setAttribute('aria-label', 'Notificări' + (n ? ', ' + n : ''));
   }
-  function ntLoad() { return api('notif').then(function (r) { NT = r; ntBadge(); return r; }, function () { return null; }); }
+  // Always asked fresh (no cache); what is already known shows at once and is redrawn when the answer comes
+  function ntLoad() {
+    var p = api('notif').then(function (r) { NT = r; ntDraw(); return r; }, function () { return null; });
+    return NT ? Promise.resolve(NT) : p;
+  }
   function ntSeen() {
     if (!NT || !ntUnread()) return;
     var t = Date.now();
@@ -482,7 +490,6 @@
   function ntPanel() {
     if (!NT) return;
     modal('Notificări', '<div class="nt-panel" id="nt-panel" data-nofocus>' + ntPanelBody() + '</div>', function (el) {
-      el.addEventListener('click', function (e) { var a = e.target.closest('.nt-a'); if (a && a.getAttribute('href').charAt(0) === '#') closeModal(); });
     });
     ntSeen();
   }
@@ -491,12 +498,51 @@
     if (!NT || !ids.length) return;
     NT.todo = NT.todo.filter(function (x) { return ids.indexOf(x.id) < 0; });
     NT.news = NT.news.filter(function (x) { return ids.indexOf(x.id) < 0; });
+    ntDraw();
+    api('notif-hide', { ids: ids }).catch(fail);
+  }
+  // A notification leads to the thing itself: the page opens, scrolls to it and marks it for a moment
+  var NT_GO = null, ntRefreshT = null;
+  function ntTarget(id) {
+    var p = String(id || '').split(':'), k = p[0];
+    if (k === 'signups') return '.slot.pending';
+    if (k === 'speeches') return '[data-rsp]';
+    if (k === 'pw') return '.pw-queue';
+    if (k === 'guests') return '[data-pending]';
+    if (k === 'approvals') return '[data-appr]';
+    if (k === 'ideas') return '[data-row^="pres|sugestii|"]';
+    if (k === 'role') return '[data-meetd="' + p[1] + '"]';
+    if (k === 'rsvp') return '[data-ev="' + p.slice(1).join(':') + '"]';
+    return '';
+  }
+  function ntFocus() {
+    var sel = NT_GO; NT_GO = null;
+    if (!sel) return;
+    var t = null; try { t = view.querySelector(sel); } catch (e) { return; }
+    if (!t) return;
+    var shut = t.closest('.shut'); if (shut) shut.classList.remove('shut');
+    var box = t.closest('.slot, .li, .ev, .meet, .card') || t;
+    box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    box.classList.remove('nt-flash'); void box.offsetWidth; box.classList.add('nt-flash');
+    setTimeout(function () { box.classList.remove('nt-flash'); }, 2400);
+  }
+  // After something is done (approved, answered, validated), the bell, the panel and the card follow
+  function ntDraw() {
     ntBadge();
     var p = $('nt-panel'); if (p) p.innerHTML = ntPanelBody();
     var c = $('nt-card'); if (c) { var html = ntCard(); if (html) c.outerHTML = html; else c.remove(); }
-    api('notif-hide', { ids: ids }).catch(fail);
   }
+  function ntRefresh() { clearTimeout(ntRefreshT); ntRefreshT = setTimeout(function () { ntLoad().then(function (r) { if (r) ntDraw(); }); }, 400); }
   document.addEventListener('click', function (e) {
+    var a = e.target.closest('.nt-a');
+    if (a && a.getAttribute('href').charAt(0) === '#' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      var li = a.closest('.nt-li'), hide = li && li.querySelector('[data-nthide]'), href = a.getAttribute('href');
+      NT_GO = ntTarget(hide && hide.dataset.nthide);
+      closeModal();
+      if (location.hash === href) route(); else location.hash = href;
+      return;
+    }
     var x = e.target.closest('[data-nthide]');
     if (x) { e.preventDefault(); ntHide([x.dataset.nthide]); return; }
     if (e.target.closest('[data-ntclear]') && NT) { e.preventDefault(); ntHide(NT.todo.concat(NT.news).map(function (n) { return n.id; })); return; }
@@ -628,23 +674,135 @@
   }
   /* ── Profile: click your photo (sidebar or top bar) ── */
   // Your own uploaded photo (not the club's file)
-  function ownPhoto() { var u = window.TM_PHOTOS && window.TM_PHOTOS.url(realMe.name); return !!u && u.indexOf('/api/dash') === 0; }
-  // A picture from the phone or computer, cropped square (a little above centre, where faces usually are), 400x400
-  function squarePhoto(f) {
+  function ownPhoto() { var P = window.TM_PHOTOS, u = P && P.url(realMe.name); return !!u && u !== P.clubUrl(realMe.name); }
+  // A picture file opened as an image (phones apply the photo's rotation themselves)
+  function loadImage(f) {
     return new Promise(function (ok, no) {
       if (!/^image\//.test(f.type || 'image/')) return no(new Error('Alege o imagine.'));
       var img = new Image(), u = URL.createObjectURL(f);
-      img.onload = function () {
-        var w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h), c = document.createElement('canvas'), x = c.getContext('2d');
-        c.width = c.height = 400; x.imageSmoothingQuality = 'high';
-        x.drawImage(img, (w - side) / 2, (h - side) * 0.3, side, side, 0, 0, 400, 400);
-        URL.revokeObjectURL(u);
-        var out = c.toDataURL('image/webp', 0.85);
-        if (out.indexOf('data:image/webp') !== 0 || out.length > 270000) out = c.toDataURL('image/jpeg', 0.82);
-        ok(out);
-      };
+      img.onload = function () { URL.revokeObjectURL(u); ok(img); };
       img.onerror = function () { URL.revokeObjectURL(u); no(new Error('Imaginea nu a putut fi deschisă. Încearcă o poză JPG sau PNG.')); };
       img.src = u;
+    });
+  }
+  // A full-screen layer over the profile (it stays open behind); close() takes it away
+  function photoLayer(title, html) {
+    var box = document.createElement('div');
+    box.className = 'pe'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title);
+    box.innerHTML = '<div class="pe-card"><h2>' + esc(title) + '</h2>' + html + '</div>';
+    document.body.appendChild(box);
+    return { el: box, close: function () { if (box.parentNode) box.parentNode.removeChild(box); } };
+  }
+  // The computer's camera (phones use their own camera app, through the file field): resolves with a canvas, or null
+  function cameraShot() {
+    return new Promise(function (ok, no) {
+      var L = photoLayer('Fă o poză', '<div class="pe-stage pe-cam"><video playsinline muted autoplay></video></div>' +
+        '<p class="muted small pe-hint">Așază-te în cerc și uită-te la cameră.</p>' +
+        '<div class="row pe-actions"><button type="button" class="btn btn-ghost" data-x>Anulează</button><span class="grow"></span><button type="button" class="btn btn-gold" data-shot disabled>Fă poza</button></div>');
+      var video = L.el.querySelector('video'), stream = null, gone = false;
+      var end = function (v) { gone = true; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); document.removeEventListener('keydown', key, true); L.close(); ok(v); };
+      var key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); end(null); } };
+      document.addEventListener('keydown', key, true);
+      L.el.querySelector('[data-x]').onclick = function () { end(null); };
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }).then(function (s) {
+        if (gone) return s.getTracks().forEach(function (t) { t.stop(); });   // closed before the camera started
+        stream = s; video.srcObject = s;
+        var shot = L.el.querySelector('[data-shot]'); shot.disabled = false; shot.focus();
+        shot.onclick = function () {
+          var w = video.videoWidth, h = video.videoHeight, c = document.createElement('canvas'), x = c.getContext('2d');
+          if (!w || !h) return;
+          c.width = w; c.height = h;
+          x.translate(w, 0); x.scale(-1, 1);   // as in the preview (a mirror)
+          x.drawImage(video, 0, 0, w, h);
+          end(c);
+        };
+      }, function (e) {
+        if (gone) return;
+        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        document.removeEventListener('keydown', key, true); L.close();
+        no(new Error(e && e.name === 'NotAllowedError' ? 'Camera nu e permisă. Dă voie din setările browserului sau alege o poză din galerie.' : 'Camera nu a putut fi pornită. Alege o poză din galerie.'));
+      });
+    });
+  }
+  // Framing: drag the picture, zoom with the slider, the wheel or two fingers; the circle is what others see.
+  // Resolves with a 512x512 webp (or jpeg) Blob, or null when cancelled.
+  function framePhoto(src) {
+    return new Promise(function (ok) {
+      var W = src.naturalWidth || src.width, H = src.naturalHeight || src.height, OUT = 512;
+      var L = photoLayer('Încadrează poza', '<div class="pe-stage" tabindex="0" aria-label="Poza: trage ca să o muți, + și − pentru mărire"><canvas></canvas><span class="pe-ring" aria-hidden="true"></span></div>' +
+        '<label class="pe-zoom"><span class="muted small">Mărire</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Mărire" /></label>' +
+        '<p class="muted small pe-hint">Trage poza ca să o muți. Ce e în cerc apare pe profil.</p>' +
+        '<div class="row pe-actions"><button type="button" class="btn btn-ghost" data-x>Anulează</button><span class="grow"></span><button type="button" class="btn btn-gold" data-ok>Folosește poza</button></div>');
+      var stage = L.el.querySelector('.pe-stage'), cv = stage.querySelector('canvas'), cx = cv.getContext('2d'), zoomIn = L.el.querySelector('input[type=range]');
+      var S = 0, dpr = Math.min(window.devicePixelRatio || 1, 3), zoom = 1, px = 0.5, py = 0.4;   // px, py: the picture's point at the stage centre (0..1)
+      var base = function () { return S / Math.min(W, H); };
+      // Keeps the picture covering the whole square
+      var clamp = function () {
+        var sc = base() * zoom, hw = S / 2 / sc / W, hh = S / 2 / sc / H;
+        px = Math.min(1 - hw, Math.max(hw, px)); py = Math.min(1 - hh, Math.max(hh, py));
+      };
+      var draw = function () {
+        S = stage.clientWidth;
+        if (cv.width !== Math.round(S * dpr)) { cv.width = cv.height = Math.round(S * dpr); }
+        clamp();
+        var sc = base() * zoom * dpr;
+        cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.imageSmoothingQuality = 'high';
+        cx.drawImage(src, cv.width / 2 - px * W * sc, cv.height / 2 - py * H * sc, W * sc, H * sc);
+      };
+      var setZoom = function (z) { zoom = Math.min(4, Math.max(1, z)); zoomIn.value = zoom; draw(); };
+      var pts = {}, pinch = 0;
+      var count = function () { return Object.keys(pts).length; };
+      var dist = function () { var p = Object.keys(pts).map(function (k) { return pts[k]; }); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); };
+      stage.addEventListener('pointerdown', function (e) { stage.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; if (count() === 2) pinch = dist(); });
+      stage.addEventListener('pointermove', function (e) {
+        var p = pts[e.pointerId]; if (!p) return;
+        if (count() === 2) { p.x = e.clientX; p.y = e.clientY; var d = dist(); if (pinch) setZoom(zoom * d / pinch); pinch = d; return; }
+        var sc = base() * zoom;
+        px -= (e.clientX - p.x) / sc / W; py -= (e.clientY - p.y) / sc / H;
+        p.x = e.clientX; p.y = e.clientY; draw();
+      });
+      var up = function (e) { delete pts[e.pointerId]; pinch = 0; };
+      stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+      zoomIn.oninput = function () { setZoom(+this.value); };
+      var key = function (e) {
+        if (e.key === 'Escape') { e.stopPropagation(); return done(false); }
+        if (e.target !== stage) return;
+        var step = 12 / (base() * zoom);
+        if (e.key === 'ArrowLeft') px -= step / W; else if (e.key === 'ArrowRight') px += step / W;
+        else if (e.key === 'ArrowUp') py -= step / H; else if (e.key === 'ArrowDown') py += step / H;
+        else if (e.key === '+' || e.key === '=') return setZoom(zoom * 1.1); else if (e.key === '-') return setZoom(zoom / 1.1);
+        else return;
+        e.preventDefault(); draw();
+      };
+      document.addEventListener('keydown', key, true);
+      window.addEventListener('resize', draw);
+      var done = function (keep) {
+        document.removeEventListener('keydown', key, true); window.removeEventListener('resize', draw);
+        if (!keep) { L.close(); return ok(null); }
+        var c = document.createElement('canvas'), x = c.getContext('2d'), side = S / (base() * zoom);
+        c.width = c.height = OUT; x.imageSmoothingQuality = 'high';
+        x.drawImage(src, px * W - side / 2, py * H - side / 2, side, side, 0, 0, OUT, OUT);
+        L.close();
+        c.toBlob(function (b) {
+          if (b && b.type === 'image/webp') return ok(b);
+          c.toBlob(function (j) { ok(j); }, 'image/jpeg', 0.88);   // Safari before 17 cannot write webp
+        }, 'image/webp', 0.88);
+      };
+      L.el.querySelector('[data-x]').onclick = function () { done(false); };
+      L.el.querySelector('[data-ok]').onclick = function () { done(true); };
+      requestAnimationFrame(function () { draw(); L.el.querySelector('[data-ok]').focus(); });
+    });
+  }
+  // The framed photo goes from the browser straight to Cloudinary; the server signs the upload and keeps only its name
+  function uploadPhoto(blob) {
+    return api('photo-sign', {}).then(function (sg) {
+      var fd = new FormData();
+      fd.append('file', blob, 'profil'); fd.append('api_key', sg.api_key); fd.append('timestamp', sg.timestamp); fd.append('public_id', sg.public_id); fd.append('signature', sg.signature);
+      return fetch(sg.url, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.public_id || !j.version) throw new Error((j.error && j.error.message) || 'Încărcarea pozei a eșuat.');
+        return api('photo-save', { public_id: j.public_id, version: j.version });
+      });
     });
   }
   /* ── Devices signed in to an account: each sign-in with the email code stays for 90 days ── */
@@ -733,7 +891,7 @@
       ].filter(Boolean);
       modal('Profilul meu', '<form class="stack prof" id="prof-f" data-nofocus>' +
         '<div class="prof-head">' + (viewAs ? '<span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span>'
-          : '<button type="button" class="prof-av-btn" id="prof-pick" aria-label="Schimbă poza" title="Schimbă poza" aria-haspopup="menu" aria-expanded="false" aria-controls="prof-menu"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><span class="prof-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button><input type="file" id="prof-file" accept="image/*" hidden /><div class="prof-menu" id="prof-menu" role="menu" aria-label="Poza de profil" hidden></div>') +
+          : '<button type="button" class="prof-av-btn" id="prof-pick" aria-label="Schimbă poza" title="Schimbă poza" aria-haspopup="menu" aria-expanded="false" aria-controls="prof-menu"><span class="avatar prof-av" id="prof-av">' + face(me.name) + '</span><span class="prof-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button><input type="file" id="prof-file" accept="image/*" hidden /><input type="file" id="prof-shot" accept="image/*" capture="user" hidden /><div class="prof-menu" id="prof-menu" role="menu" aria-label="Poza de profil" hidden></div>') +
           '<div class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small>' +
           '</div></div>' +
         (info.length ? '<dl class="prof-info">' + info.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
@@ -741,14 +899,17 @@
         '<p class="muted small">Numele și emailul le actualizează secretarul clubului.</p>' +
         (realMe && realMe.devices && !viewAs ? '<button type="button" class="btn btn-ghost btn-sm dev-open" id="prof-dev">' + DEV_SVG.pc + '<span>Dispozitive conectate</span></button>' : '') +
         '<div class="row prof-actions"><button type="button" class="btn btn-ghost" id="prof-out">Ieși din cont</button><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Închide</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
-        var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), menu = el.querySelector('#prof-menu');
-        // Chooser under the picture: your own photo (upload a new one) or the club's photo
+        var pick = el.querySelector('#prof-pick'), file = el.querySelector('#prof-file'), shotIn = el.querySelector('#prof-shot'), menu = el.querySelector('#prof-menu');
+        // Chooser under the picture: a new photo (camera or gallery, then framed) or back to the club's photo
         var thumb = function (u, fallback) { return '<span class="avatar pm-th">' + (u ? '<img src="' + esc(u) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />' : fallback) + '</span>'; };
         var drawMenu = function () {
           var own = ownPhoto(), mine = own ? window.TM_PHOTOS.url(realMe.name) : '', club = window.TM_PHOTOS.clubUrl(realMe.name);
-          var cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+          var ic = function (d) { return '<span class="avatar pm-th pm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></span>'; };
+          var camCan = coarse || !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
           menu.innerHTML =
-            '<button type="button" role="menuitemradio" aria-checked="' + own + '" class="pm-opt" data-pm="mine">' + thumb(mine, cam) + '<span><b>Poza ta</b><small>' + (own ? 'Alege alta din telefon' : 'Alege una din telefon') + '</small></span></button>' +
+            (own ? '<div class="pm-opt pm-now" role="presentation">' + thumb(mine, '') + '<span><b>Poza ta</b><small>Folosită acum</small></span></div>' : '') +
+            (camCan ? '<button type="button" role="menuitem" class="pm-opt" data-pm="shot">' + ic('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>') + '<span><b>Fă o poză</b><small>Cu camera, apoi o încadrezi</small></span></button>' : '') +
+            '<button type="button" role="menuitem" class="pm-opt" data-pm="file">' + ic('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>') + '<span><b>Alege din galerie</b><small>O poză din telefon sau calculator</small></span></button>' +
             '<button type="button" role="menuitemradio" aria-checked="' + !own + '" class="pm-opt" data-pm="club"' + (own ? '' : ' disabled') + '>' + thumb(club, esc(initials(realMe.name))) + '<span><b>' + (club ? 'Poza clubului' : 'Inițialele') + '</b><small>' + (own ? 'Revino la ea' : 'Folosită acum') + '</small></span></button>';
         };
         var menuOpen = function (open) { menu.hidden = !open; pick.setAttribute('aria-expanded', String(open)); if (open) drawMenu(); };
@@ -756,7 +917,8 @@
         if (menu) menu.onclick = function (e) {
           var b = e.target.closest('[data-pm]'); if (!b || b.disabled) return;
           menuOpen(false);
-          if (b.dataset.pm === 'mine') return file.click();
+          if (b.dataset.pm === 'file') return file.click();
+          if (b.dataset.pm === 'shot') return coarse ? shotIn.click() : cameraShot().then(function (c) { if (c) framed(c); }).catch(fail);
           api('photo-delete', {}).then(function (r) { photoDone(r, 'Ai revenit la poza clubului.'); }).catch(fail);
         };
         var photoDone = function (r, msg) {
@@ -765,14 +927,21 @@
           var v = (location.hash || '#home').slice(1).split('/')[0]; if (v === 'home' || v === 'club') route();
         };
         if (pick) pick.onclick = function () { menuOpen(menu.hidden); };
-        if (file) file.onchange = function () {
-          var f = file.files && file.files[0]; file.value = '';
-          if (!f) return;
-          pick.disabled = true; pick.classList.add('busy');
-          squarePhoto(f).then(function (img) { return api('photo-save', { img: img }); })
-            .then(function (r) { photoDone(r, 'Poza e schimbată.'); })
-            .catch(fail).then(function () { pick.disabled = false; pick.classList.remove('busy'); });
+        // Framed, then uploaded; nothing changes until "Folosește poza"
+        var framed = function (src) {
+          return framePhoto(src).then(function (blob) {
+            if (!blob) return;
+            pick.disabled = true; pick.classList.add('busy');
+            return uploadPhoto(blob).then(function (r) { photoDone(r, 'Poza e schimbată.'); })
+              .catch(fail).then(function () { pick.disabled = false; pick.classList.remove('busy'); });
+          });
         };
+        var picked = function () {
+          var f = this.files && this.files[0]; this.value = '';
+          if (f) loadImage(f).then(framed).catch(fail);
+        };
+        if (file) file.onchange = picked;
+        if (shotIn) shotIn.onchange = picked;
         if (el.querySelector('#prof-dev')) el.querySelector('#prof-dev').onclick = function () { showDevices(); };
         el.querySelector('#prof-out').onclick = function () { api('logout', {}).then(function () { location.hash = ''; location.reload(); }); };
         el.querySelector('#prof-f').onsubmit = function (e) {
@@ -913,6 +1082,11 @@
               : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + key + '">' + (mine ? 'Renunț' : p ? 'Retrage' : rv ? 'Scoate' : 'Eliberează') + '</button>' : '';
             var src = p || s;
             var extra = src.title ? '<small>„' + esc(src.title) + '”' + (src.path ? ' · ' + esc(src.path) + (src.level ? ' L' + esc(src.level) : '') : '') + '</small>' : '';
+            // The speaker (or the one asking for the slot) and admins change the speech's details
+            if (who && /speaker$/.test(s.slot) && !(p && (p.remove || p.replace)) && (mine || me.role === 'admin')) {
+              SPEECH_SLOT[key] = { title: src.title || '', path: src.path || '', level: src.level || '', project: src.project || '', who: who, label: s.label };
+              btn = '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-ghost btn-xs ico-btn" data-sedit="' + esc(key) + '" aria-label="Editează discursul lui ' + esc(who) + '" title="Editează discursul"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' + btn + '</span>';
+            }
             if (p && p.remove) extra = '<small class="wait-t">Sheet: rol golit</small>';
             else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
             var av = who ? '<span class="avatar" style="overflow:hidden" data-person="' + esc(who) + '">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
@@ -926,6 +1100,7 @@
       h.onclick = function () { if (phone()) tog(); }; h.onkeydown = function (e) { if (e.key === 'Enter' && phone()) tog(); };
     });
     view.querySelectorAll('[data-take]').forEach(function (b) { b.onclick = function () { take(b.dataset.take); }; });
+    view.querySelectorAll('[data-sedit]').forEach(function (b) { b.onclick = function () { slotSpeechEdit(b.dataset.sedit); }; });
     view.querySelectorAll('[data-free]').forEach(function (b) { b.onclick = function () { free(b.dataset.free); }; });
     view.querySelectorAll('[data-ok],[data-no]').forEach(function (b) {
       b.onclick = function () {
@@ -1037,6 +1212,31 @@
       wireProjectSuggestions(form);
       fillPath(form, me && me.name);
       el.querySelector('#sp-f').onsubmit = function (e) { e.preventDefault(); var f = new FormData(this); go({ title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') }); };
+    });
+  }
+  // Editing the speech in an upcoming slot (Vorbitor 1, 2, 3): title, path, level, project
+  var SPEECH_SLOT = {};
+  function slotSpeechEdit(key) {
+    var sp = SPEECH_SLOT[key], p = key.split('|'), date = p[0], slot = p[1];
+    if (!sp) return;
+    var paths = PATHS.indexOf(sp.path) < 0 && sp.path ? PATHS.concat([sp.path]) : PATHS;
+    modal(sp.label + ', ' + fmtDate(date), '<form class="stack" id="ss-f">' +
+      (sp.who !== me.name ? '<p class="muted small" style="margin:0">Discursul lui <b data-no-tr>' + esc(sp.who) + '</b></p>' : '') +
+      '<label class="lbl">Titlul discursului<input class="in" name="title" maxlength="120" value="' + esc(sp.title) + '" placeholder="poți completa și mai târziu" /></label>' +
+      '<label class="lbl">Parcursul Pathways<select class="in" name="path"><option value="">alege</option>' + paths.map(function (x) { return '<option' + (x === sp.path ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="grid g2"><label class="lbl">Nivel<select class="in" name="level"><option value="">-</option>' + [1, 2, 3, 4, 5].map(function (i) { return '<option' + (String(i) === String(sp.level) ? ' selected' : '') + '>' + i + '</option>'; }).join('') + '</select></label>' +
+      '<label class="lbl">Proiect / lecție<input class="in" name="project" list="speech-projects" maxlength="120" value="' + esc(sp.project) + '" placeholder="alege din sugestii sau scrie" /><datalist id="speech-projects"></datalist></label></div>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Anulează</button><button class="btn btn-gold">Salvează</button></div></form>', function (el) {
+      var form = el.querySelector('#ss-f');
+      wireProjectSuggestions(form);
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var f = new FormData(form), btn = form.querySelector('.btn-gold');
+        btn.disabled = true;
+        api('slot-speech', { date: date, slot: slot, speech: { title: f.get('title'), path: f.get('path'), level: f.get('level'), project: f.get('project') } }).then(function (r) {
+          closeModal(); cache.meetings = r.meetings; drawMeetings(r.meetings); toast('Discursul a fost actualizat.');
+        }).catch(function (er) { btn.disabled = false; fail(er); });
+      };
     });
   }
   function free(v) {
