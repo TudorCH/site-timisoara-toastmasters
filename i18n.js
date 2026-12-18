@@ -603,6 +603,21 @@
     'lk-gal-s':    'Gallery',
     'lk-close':    'Close',
     'lk-site-t':   'Official website',
+
+    /* ─ Developer profile (/dezvoltator) and footer credit ─ */
+    'footer-dev':   'Built by',
+    'dv-title':     'Tudor Chiu, the site developer | Timișoara Toastmasters',
+    'dv-desc':      'Tudor Chiu built the Timișoara Toastmasters website and the MyToast platform. Contact by email and LinkedIn.',
+    'dv-role':      'Developer of this website and the MyToast platform',
+    'dv-chip-sec':  'Secretary, Timișoara Toastmasters',
+    'dv-chip-uni':  'Business Informatics, FEAA UVT',
+    'dv-about-h':   'About me',
+    'dv-about-p1':  'I am a final-year Business Informatics student at the Faculty of Economics and Business Administration in Timișoara, and a member of Timișoara Toastmasters.',
+    'dv-about-p2':  'I built this website and the MyToast platform, which members and the board use every week, as my bachelor\'s project. If you need a website or a web app for your own project, get in touch.',
+    'dv-contact-h': 'Contact',
+    'dv-copy':      'Copy address',
+    'dv-li-s':      'My professional profile',
+    'dv-back':      '← Back to the club website',
   };
 
   /* ── Engine ── */
