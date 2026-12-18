@@ -433,6 +433,32 @@ async function verifyCode(req, res) {
   setSession(res, Object.assign({ id: m.id, name: m.name, role, sid, exp }, board ? { board: true } : {}), board, isBlogAdmin(m));
   return res.status(200).json({ ok: true, name: m.name, role });
 }
+// ── Demo ─────────────────────────────────────────────────────────────────────────────────────
+// Test deploys only: a fixed PIN (DEMO_PIN, else 2468) opens MyToast as an admin who can look at everything
+// and change nothing. Every POST is refused, the dev link, the Sheet set-up and the members' devices are
+// closed, emails and phone numbers come back masked, and there is no /admin cookie. The PIN only keeps
+// strangers and bots out (the repo is public); the read-only session is what protects the data.
+const DEMO_PIN = () => String(process.env.DEMO_PIN || '2468');
+const DEMO_CLOSED = ['devlink', 'sheet-setup', 'devices', 'devices-all', 'device-out', 'devices-out'];
+async function demoLogin(req, res) {
+  if (ENV === 'production') return res.status(404).json({ error: 'Not found' });
+  if (await limited('demo:ip:' + hmac(secret(), clientIp(req)).slice(0, 16), 10, 900)) return res.status(429).json({ error: 'Prea multe încercări. Mai încearcă peste 15 minute.' });
+  const pin = String(parseBody(req).pin || '').replace(/\D/g, '');
+  if (!pin || !safeEqual(pin, DEMO_PIN())) return res.status(401).json({ error: 'PIN greșit.' });
+  setSession(res, { id: 'demo', name: 'Vizitator demo', role: 'admin', via: 'demo', exp: Date.now() + 7 * 86400000 }, false, false);
+  return res.status(200).json({ ok: true, name: 'Vizitator demo', role: 'admin' });
+}
+const maskEmail = (e) => e.replace(/^([^@])[^@]*@([^.@])[^@]*(\.[^.@]+)$/, (m, a, b, tld) => `${a}***@${b}***${tld}`);
+const maskPhone = (v) => String(v).replace(/\d(?=(?:\D*\d){2})/g, '•');
+function demoMask(v, key) {
+  if (typeof v === 'string') {
+    if (/phone|tel/i.test(key || '') && /\d/.test(v)) return maskPhone(v);
+    return v.replace(/[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[a-z]{2,}/gi, maskEmail);
+  }
+  if (Array.isArray(v)) return v.map((x) => demoMask(x, key));
+  if (v && typeof v === 'object') { const o = {}; for (const kk of Object.keys(v)) o[kk] = demoMask(v[kk], kk); return o; }
+  return v;
+}
 const devToken = () => process.env.DEV_ACCESS_TOKEN || hmac(secret(), 'tm-dash-dev-link').slice(0, 40);
 // Fingerprint of the token Tudor received privately: the repo is public, so only the SHA-256 is here,
 // never the token itself. Works on preview deployments only, like the other two.
@@ -1637,6 +1663,7 @@ module.exports = async function handler(req, res) {
     if (req.method === 'POST' && !sameOrigin(req)) return res.status(403).json({ error: 'Cerere respinsă.' });
     if (action === 'code' && req.method === 'POST') return await requestCode(req, res);
     if (action === 'verify' && req.method === 'POST') return await verifyCode(req, res);
+    if (action === 'demo' && req.method === 'POST') return await demoLogin(req, res);
     if (action === 'logout' && req.method === 'POST') {
       const out = readSession(req);
       if (out && out.sid && configured()) await pipeline([['HDEL', devKey(out.id), out.sid]]);
@@ -1650,8 +1677,14 @@ module.exports = async function handler(req, res) {
       clearCookies(res);
       return res.status(401).json({ error: 'Ai fost deconectat de pe acest dispozitiv. Intră din nou.' });
     }
+    if (s.via === 'demo') {
+      if (ENV === 'production') { clearCookies(res); return res.status(401).json({ error: 'Nu ești logat.' }); }
+      if (req.method !== 'GET' || DEMO_CLOSED.includes(action)) return res.status(403).json({ error: 'Ești în demo: poți vedea tot, dar nu se salvează nimic.' });
+      const json = res.json.bind(res);
+      res.json = (body) => json(demoMask(body));
+    }
     let sessionRoster = null, roleChanged = false;
-    if (s.role === 'admin' && s.id !== CLUB_ID && s.via !== 'password' && s.via !== 'dev' && configured()) {
+    if (s.role === 'admin' && s.id !== CLUB_ID && s.via !== 'password' && s.via !== 'dev' && s.via !== 'demo' && configured()) {
       sessionRoster = await roster();
       const member = sessionRoster.members.find((m) => m.id === s.id);
       if (!member) return res.status(401).json({ error: 'Sesiunea nu mai este validă. Intră din nou.' });

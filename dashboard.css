@@ -110,6 +110,10 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 28px; background: var(--top-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
 .top h1 { font-size: 20px; }
 .top-right { display: flex; align-items: center; gap: 10px; }
+.demo-pill { font-size: 11px; font-weight: 700; color: var(--gold-ink); background: var(--gold); border-radius: 6px; padding: 3px 9px; white-space: nowrap; cursor: help; }
+.demo-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.demo-box.demo-first { margin-top: 0; padding-top: 0; border-top: 0; }
+.demo-box.demo-first .btn { background: var(--gold); color: var(--gold-ink); border-color: transparent; }
 .env-pill { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-ink); background: var(--gold); border-radius: 999px; padding: 3px 9px; }
 .viewas { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-3); }
 .view { padding: 24px 28px 60px; max-width: 1240px; }

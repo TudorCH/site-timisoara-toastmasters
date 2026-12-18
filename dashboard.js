@@ -520,7 +520,8 @@
   function start(m) {
     realMe = m; $('login').hidden = true; $('app').hidden = false;
     if (window.TM_PHOTOS && window.TM_PHOTOS.setOwn) window.TM_PHOTOS.setOwn(m.photos);
-    $('env-pill').hidden = m.env === 'production';
+    $('env-pill').hidden = m.env === 'production' || m.via === 'demo';
+    $('demo-pill').hidden = m.via !== 'demo';
     $('viewas').hidden = m.role !== 'admin';
     if (m.role !== 'admin') viewAs = '';
     if (m.role === 'admin') {
@@ -546,6 +547,24 @@
       $('code-note').textContent = 'Dacă ' + $('in-email').value.trim() + ' e în lista clubului, ți-am trimis un cod. Verifică și folderul Spam.';
       $('in-code').focus();
     }).catch(function (er) { $('login-err').textContent = er.message; }).then(function () { b.disabled = false; });
+  });
+  // Demo with a PIN, on test deploys only (the server refuses it on the live site): /mytoast?demo opens it first
+  var CC = window.CLUB_CONFIG || {}, host = location.hostname;
+  var demoHost = !(host === CC.domain || host === 'www.' + CC.domain || host === CC.vercelHost);
+  if (demoHost) {
+    $('f-demo').hidden = false;
+    if (/[?&]demo\b/.test(location.search)) { $('f-email').hidden = true; $('f-demo').classList.add('demo-first'); }
+  }
+  $('f-demo').addEventListener('submit', function (e) {
+    e.preventDefault(); $('login-err').textContent = '';
+    var b = this.querySelector('button'); b.disabled = true;
+    api('demo', { pin: $('in-pin').value }).then(function () { return api('me'); }).then(start)
+      .catch(function (er) { $('login-err').textContent = er.message; $('in-pin').select(); }).then(function () { b.disabled = false; });
+  });
+  $('in-pin').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 4);
+    if (d !== this.value) this.value = d;
+    if (d.length === 4) $('f-demo').requestSubmit();
   });
   $('f-code').addEventListener('submit', function (e) {
     e.preventDefault(); $('login-err').textContent = '';

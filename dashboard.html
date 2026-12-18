@@ -53,6 +53,11 @@
         <button class="btn btn-gold" type="submit">Intră</button>
         <button class="btn btn-ghost" type="button" id="b-back">Alt email</button>
       </form>
+      <form id="f-demo" class="stack demo-box" hidden>
+        <label class="lbl" for="in-pin">Ai primit un PIN de demo?</label>
+        <input id="in-pin" class="in in-code" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" />
+        <button class="btn btn-ghost" type="submit">Vezi demo-ul</button>
+      </form>
       <p class="err" id="login-err" role="alert"></p>
     </div>
   </section>
@@ -72,6 +77,7 @@
         <span class="top-left"><button class="avatar mob-only av-btn" id="top-av" type="button" aria-label="Profilul meu"></button><h1 id="page-title">MyToast</h1></span>
         <div class="top-right">
           <span class="env-pill" id="env-pill" hidden>dev</span>
+          <span class="demo-pill" id="demo-pill" hidden title="Poți vedea tot, dar nimic nu se salvează. Emailurile sunt ascunse.">Demo · doar vizualizare</span>
           <button type="button" role="switch" data-lang-toggle aria-checked="false" aria-label="English" title="Română / English" class="tm-lang-btn" data-no-tr><span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro"></span><span class="tm-flag-en"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span></button>
           <button class="btn btn-ghost btn-xs ico-btn nt-btn" id="b-notif" type="button" aria-label="Notificări" title="Notificări"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="nt-badge" id="nt-badge" hidden></span></button>
           <span class="set-wrap">
