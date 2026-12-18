@@ -608,6 +608,20 @@
     try { localStorage.setItem('tm-theme', t); } catch (e) {}
   }
   function themeColor() { if (window.tmThemeColor) window.tmThemeColor(); }
+  // Crăciun: un clic pe un buton roșu (btn-gold) aruncă câțiva fulgi din punctul apăsat; nu și la „Fără animații”
+  document.addEventListener('click', function (e) {
+    var h = document.documentElement;
+    if (h.getAttribute('data-skin') !== 'craciun' || h.classList.contains('a11y-still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var b = e.target.closest && e.target.closest('.btn-gold'); if (!b) return;
+    var r = b.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    for (var i = 0; i < 9; i++) {
+      var f = document.createElement('span'), a = (i / 9) * Math.PI * 2 + Math.random() * .5, d = 40 + Math.random() * 40;
+      f.className = 'xm-flake'; f.textContent = i % 3 ? '❄' : '✦'; f.setAttribute('aria-hidden', 'true');
+      f.style.left = x + 'px'; f.style.top = y + 'px';
+      f.style.setProperty('--dx', Math.cos(a) * d + 'px'); f.style.setProperty('--dy', Math.sin(a) * d + 20 + 'px'); f.style.setProperty('--rot', (Math.random() * 360 | 0) + 'deg');
+      document.body.appendChild(f); setTimeout(f.remove.bind(f), 1000);
+    }
+  }, true);
   // Numărătoarea până la Crăciun (se vede doar în stilul Crăciun); după 25, urări până la Bobotează
   (function () {
     var now = new Date(), y = now.getFullYear(), t = new Date(y, 11, 25), d = Math.ceil((t - new Date(y, now.getMonth(), now.getDate())) / 864e5), txt;
