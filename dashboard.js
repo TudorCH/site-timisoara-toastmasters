@@ -2253,6 +2253,16 @@
   // The last Wednesday of the month is in English
   function meetTitle(ymd) { var d = new Date(ymd + 'T12:00'); d.setDate(d.getDate() + 7); return d.getMonth() !== +ymd.slice(5, 7) - 1 ? 'Ședință în engleză' : 'Ședință'; }
   var MEET_PLACE = 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara';
+  var MEET_GEO = { lat: 45.7651913, lng: 21.2246926 };
+  // An event's place on Google Maps: the place picked on the map (geo), else a search for the text
+  function mapsLink(place, geo) {
+    if (geo && geo.gid) return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place || geo.lat + ',' + geo.lng) + '&query_place_id=' + encodeURIComponent(geo.gid);
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(geo ? geo.lat + ',' + geo.lng : place);
+  }
+  function mapEmbed(geo) {
+    return '<iframe class="pl-frame" src="https://maps.google.com/maps?q=' + geo.lat + ',' + geo.lng + '&z=16&output=embed&hl=ro" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Hartă" tabindex="-1"></iframe>';
+  }
+  var PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   /* "Adaugă în calendar": Google Calendar opens with the event filled in; the .ics file (from /api/dash, so an
      iPhone opens it straight in Calendar) goes to Apple Calendar, Outlook, Samsung and any other calendar app.
      An event without a time is an all-day event. */
@@ -2281,7 +2291,7 @@
   function showEvent(e) {
     modal(e.title, '<div class="stack"><div class="row"><span class="pill gold">' + esc(evWhen(e)) + '</span><span class="pill">' + esc(KIND[e.kind] || '') + '</span></div>' +
       '<p class="small"><span class="muted">Invitați:</span> <span data-no-tr>' + esc(evWho(e)) + '</span></p>' +
-      (e.place ? '<p data-no-tr>' + esc(e.place) + '</p>' : '') + (e.desc ? '<p class="muted" style="white-space:pre-wrap" data-no-tr>' + esc(e.desc) + '</p>' : '') + (e.link ? '<p><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Link eveniment ↗</a></p>' : '') +
+      (e.place ? '<div class="pl-show"><a class="pl-link" href="' + esc(mapsLink(e.place, e.geo)) + '" target="_blank" rel="noopener">' + PIN_SVG + '<span data-no-tr>' + esc(e.place) + '</span><small>Deschide în Google Maps ↗</small></a>' + (e.geo ? mapEmbed(e.geo) : '') + '</div>' : '') + (e.desc ? '<p class="muted" style="white-space:pre-wrap" data-no-tr>' + esc(e.desc) + '</p>' : '') + (e.link ? '<p><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Link eveniment ↗</a></p>' : '') +
       calAddHtml({ title: e.title, date: e.date, end: e.end, time: e.allDay ? '' : e.time, endTime: e.allDay ? '' : e.endTime, minutes: 120, place: e.place, desc: [e.desc, e.link].filter(Boolean).join('\n\n') }, 'id=' + encodeURIComponent(e.id)) +
       '<div id="ev-rsvp" class="rsvp"><p class="muted small">Se încarcă răspunsurile…</p></div>' +
       (officer() ? '<div class="row" style="justify-content:flex-end"><button class="btn btn-gold" id="ev-edit">Modifică</button></div>' : '') + '</div>', function () {
@@ -2358,8 +2368,56 @@
       calAddHtml({ title: t === 'Ședință' ? 'Ședință Timișoara Toastmasters' : 'Ședință Timișoara Toastmasters (în engleză)', date: ymd, time: '19:30', minutes: 90, place: MEET_PLACE, desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri' }, 'meet=' + ymd) +
       '<div class="row" style="justify-content:flex-end"><a class="btn btn-gold" href="#roluri" data-close>Vezi rolurile</a></div></div>');
   }
+  /* "Loc": type to search the map (Google Maps, else OpenStreetMap, via /api/dash?action=places), pick a place and
+     its pin shows below; the club's room and "Online" are one tap. Any text still works, without a pin. */
+  function wirePlace(inp, geo0, onGeo) {
+    var list = $('ev-pl-list'), map = $('ev-pl-map'), box = inp.closest('.pl-box'), items = [], hi = -1, seq = 0, timer = null;
+    var setGeo = function (g) {
+      onGeo(g);
+      map.hidden = !g;
+      map.innerHTML = g ? mapEmbed(g) + '<a class="small" href="' + esc(mapsLink(inp.value, g)) + '" target="_blank" rel="noopener">Verifică în Google Maps ↗</a>' : '';
+    };
+    var close = function () { list.hidden = true; list.innerHTML = ''; items = []; hi = -1; inp.setAttribute('aria-expanded', 'false'); };
+    var show = function (html) { list.innerHTML = html; list.hidden = false; inp.setAttribute('aria-expanded', 'true'); };
+    var label = function (p) { return p.address && p.address.indexOf(p.name) !== 0 ? p.name + ', ' + p.address : (p.address || p.name); };
+    var pick = function (p) { inp.value = label(p).slice(0, 200); close(); setGeo({ lat: p.lat, lng: p.lng, gid: p.gid }); };
+    var mark = function (i) {
+      hi = i;
+      list.querySelectorAll('.pl-opt').forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); if (j === i) b.scrollIntoView({ block: 'nearest' }); });
+    };
+    var search = function () {
+      var q = inp.value.trim(), my = ++seq;
+      if (q.length < 3) return close();
+      show('<p class="muted small pl-note">Se caută…</p>');
+      apiFetch('places', undefined, '&q=' + encodeURIComponent(q)).then(function (r) {
+        if (my !== seq) return;
+        items = r.places || []; hi = -1;
+        if (!items.length) return show('<p class="muted small pl-note">Nu am găsit locul pe hartă. Poți lăsa textul așa sau încerca altă formulare.</p>');
+        show(items.map(function (p, i) { return '<button type="button" class="pl-opt" role="option" aria-selected="false" data-i="' + i + '">' + PIN_SVG + '<span><b data-no-tr>' + esc(p.name) + '</b>' + (p.address && p.address !== p.name ? '<small data-no-tr>' + esc(p.address) + '</small>' : '') + '</span></button>'; }).join('') +
+          (r.src === 'osm' ? '<p class="muted small pl-note">Rezultate din OpenStreetMap</p>' : ''));
+      }).catch(function (x) { if (my === seq) show('<p class="err small pl-note">' + esc(x.message) + '</p>'); });
+    };
+    inp.addEventListener('input', function () { setGeo(null); clearTimeout(timer); timer = setTimeout(search, 350); });
+    inp.addEventListener('keydown', function (x) {
+      if (list.hidden || !items.length) { if (x.key === 'Escape' && !list.hidden) { x.preventDefault(); x.stopPropagation(); close(); } return; }
+      if (x.key === 'ArrowDown') { x.preventDefault(); mark((hi + 1) % items.length); }
+      else if (x.key === 'ArrowUp') { x.preventDefault(); mark((hi - 1 + items.length) % items.length); }
+      else if (x.key === 'Enter') { x.preventDefault(); pick(items[hi < 0 ? 0 : hi]); }
+      else if (x.key === 'Escape') { x.preventDefault(); x.stopPropagation(); close(); }
+    });
+    list.addEventListener('mousedown', function (x) { x.preventDefault(); });   // keeps the focus in the field while picking
+    list.addEventListener('click', function (x) { var b = x.target.closest('.pl-opt'); if (b) pick(items[+b.dataset.i]); });
+    inp.addEventListener('blur', function () { setTimeout(close, 150); });
+    box.querySelectorAll('[data-pl]').forEach(function (b) {
+      b.onclick = function () {
+        clearTimeout(timer); seq++; close();
+        if (b.dataset.pl === 'meet') { inp.value = MEET_PLACE; setGeo(MEET_GEO); } else { inp.value = 'Online'; setGeo(null); }
+      };
+    });
+    setGeo(geo0);
+  }
   function editEvent(e) {
-    var aud = e.aud || 'toti', people = (e.people || []).slice();
+    var aud = e.aud || 'toti', people = (e.people || []).slice(), geo = e.geo || null;
     modal(e.id ? 'Modifică evenimentul' : 'Eveniment nou', '<form class="stack" id="ev-f">' +
       '<label class="lbl">Titlu<input class="in" name="title" required maxlength="100" value="' + esc(e.title || '') + '" /></label>' +
       '<div class="grid g2"><label class="lbl">Începe<input class="in" type="date" name="date" required value="' + esc(e.date || '') + '" /></label>' +
@@ -2367,7 +2425,12 @@
       '<label class="check"><input type="checkbox" name="allDay"' + (e.allDay || (e.id && !e.time) ? ' checked' : '') + ' /> Toată ziua</label>' +
       '<div class="grid g2" id="ev-hours"><label class="lbl">Ora de început<input class="in" type="time" name="time" value="' + esc(e.time || '') + '" /></label>' +
       '<label class="lbl">Ora de sfârșit<input class="in" type="time" name="endTime" value="' + esc(e.endTime || '') + '" /></label></div>' +
-      '<div class="grid g2"><label class="lbl">Tip<select class="in" name="kind">' + Object.keys(KIND).map(function (k) { return '<option value="' + k + '"' + (e.kind === k ? ' selected' : '') + '>' + KIND[k] + '</option>'; }).join('') + '</select></label><label class="lbl">Loc<input class="in" name="place" value="' + esc(e.place || '') + '" /></label></div>' +
+      '<div class="grid g2"><label class="lbl">Tip<select class="in" name="kind">' + Object.keys(KIND).map(function (k) { return '<option value="' + k + '"' + (e.kind === k ? ' selected' : '') + '>' + KIND[k] + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="lbl pl-box"><span id="ev-pl-l">Loc</span>' +
+      '<input class="in" name="place" id="ev-place" maxlength="200" autocomplete="off" placeholder="Caută pe hartă o adresă sau un loc" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ev-pl-list" aria-labelledby="ev-pl-l" value="' + esc(e.place || '') + '" />' +
+      '<div class="pl-list" id="ev-pl-list" role="listbox" hidden></div>' +
+      '<div class="pl-quick"><button type="button" class="pill" data-pl="meet">' + PIN_SVG + 'Sala clubului (ASIROM)</button><button type="button" class="pill" data-pl="online">Online</button></div>' +
+      '<div class="pl-map" id="ev-pl-map" hidden></div></div>' +
       '<label class="lbl">Cine e invitat<select class="in" name="aud">' + Object.keys(AUD).map(function (k) { return '<option value="' + k + '"' + (aud === k ? ' selected' : '') + '>' + AUD[k] + '</option>'; }).join('') + '</select></label>' +
       '<div class="stack" id="ev-people"' + (aud === 'persoane' ? '' : ' hidden') + '><div id="ev-ppk"><p class="muted small">Se încarcă membrii…</p></div>' +
       '<p class="muted small">Atinge numele celor invitați. Evenimentul îl văd doar ei și ofițerii.</p></div>' +
@@ -2382,6 +2445,7 @@
         f.end.min = f.date.value || '';
       };
       f.allDay.onchange = sync; f.aud.onchange = sync; f.date.onchange = sync; sync();
+      wirePlace(f.place, e.geo || null, function (g) { geo = g; });
       // The invited people: the club as a grid, each name toggles
       clubNames().then(function (list) {
         var box = $('ev-ppk'); if (!box) return;
@@ -2392,7 +2456,7 @@
       f.onsubmit = function (x) {
         x.preventDefault(); var fd = new FormData(this), ev = { id: e.id };
         ['title', 'date', 'end', 'time', 'endTime', 'kind', 'place', 'desc', 'link', 'aud'].forEach(function (k) { ev[k] = fd.get(k) || ''; });
-        ev.allDay = f.allDay.checked; ev.people = aud === 'persoane' ? people : [];
+        ev.allDay = f.allDay.checked; ev.people = aud === 'persoane' ? people : []; ev.geo = ev.place ? geo : null;
         if (ev.end && ev.end <= ev.date) ev.end = '';
         if (!ev.allDay && ev.time && ev.endTime && !ev.end && ev.endTime <= ev.time) return toast('Ora de sfârșit e înainte de început.', true);
         if (aud === 'persoane' && !people.length) return toast('Adaugă cel puțin o persoană.', true);

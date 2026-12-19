@@ -35,7 +35,8 @@
 //   POST ?action=assign { date, slot, name, speech? } VPE or admin: puts someone in a free role (drops a waiting request)
 //   POST ?action=slot-speech { date, slot, speech }   the speaker (or the one asking) or an admin: title, path, level, project
 //   GET  ?action=events                        club calendar
-//   POST ?action=event-save   { event }         officer
+//   POST ?action=event-save   { event }         officer (event.geo = the place picked on the map: { lat, lng, gid? })
+//   GET  ?action=places&q=                      officer: places to pick as an event's "Loc" (Google Maps, else OpenStreetMap)
 //   POST ?action=event-delete { id }            officer
 //   GET  ?action=rsvp&id=                       who answered an event (see _lib/rsvp.js)
 //   POST ?action=rsvp-save  { id, st, guests }  my answer: vin / poate / nu, and the guests I bring (they wait for an officer)
@@ -998,7 +999,7 @@ function cleanEvent(e) {
   const aud = EVENT_AUD.includes(e.aud) ? e.aud : 'toti';
   const people = aud === 'persoane' ? [...new Set((Array.isArray(e.people) ? e.people : []).map((n) => str(n, 60)).filter(Boolean))].slice(0, 40) : [];
   return { id: /^[a-f0-9]{12}$/.test(e.id || '') ? e.id : id(), date: e.date, end, allDay, time, endTime,
-    title: str(e.title, 100) || 'Eveniment', place: str(e.place, 120), kind: ['sedinta', 'concurs', 'social', 'training', 'altul'].includes(e.kind) ? e.kind : 'altul',
+    title: str(e.title, 100) || 'Eveniment', place: str(e.place, 200), geo: (str(e.place, 200) && require('./_lib/places').cleanGeo(e.geo)) || undefined, kind: ['sedinta', 'concurs', 'social', 'training', 'altul'].includes(e.kind) ? e.kind : 'altul',
     desc: text(e.desc, 600), link: /^https:\/\//.test(e.link || '') ? str(e.link, 300) : '', aud: aud === 'persoane' && !people.length ? 'ofiteri' : aud, people };
 }
 // Who sees an event: officers see all (they manage the calendar); the board's only events stay with the board;
@@ -1869,12 +1870,12 @@ module.exports = async function handler(req, res) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(meet) && new Date(meet + 'T12:00:00Z').getUTCDay() === 3) {
         const d = new Date(meet + 'T12:00:00Z'), last = new Date(d.getTime() + 7 * 86400000).getUTCMonth() !== d.getUTCMonth();
         ev = { uid: 'sedinta-' + meet, title: 'Ședință Timișoara Toastmasters' + (last ? ' (în engleză)' : ''), date: meet, time: '19:30', minutes: 90,
-          place: 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri', url: 'https://timisoaratoastmasters.ro/mytoast#roluri' };
+          place: 'Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1, Timișoara', geo: { lat: 45.7651913, lng: 21.2246926 }, desc: 'Ședința săptămânală a clubului. Rolurile: https://timisoaratoastmasters.ro/mytoast#roluri', url: 'https://timisoaratoastmasters.ro/mytoast#roluri' };
       } else {
         const [raw] = configured() ? await pipeline([['GET', k('dash:events')]]) : [null];
         const e = eventsFor(parseJson(raw), s).find((x) => x.id === String(req.query.id || ''));
         if (e) {
-          ev = { uid: 'eveniment-' + e.id, title: e.title, date: e.date, end: e.end || '', time: e.time || '', endTime: e.endTime || '', minutes: 120, place: e.place || '',
+          ev = { uid: 'eveniment-' + e.id, title: e.title, date: e.date, end: e.end || '', time: e.time || '', endTime: e.endTime || '', minutes: 120, place: e.place || '', geo: e.geo || null,
             desc: [e.desc, e.link].filter(Boolean).join('\n\n'), url: /^https:\/\/[^\s]+$/.test(e.link || '') ? e.link : '' };
         }
       }
@@ -1932,6 +1933,15 @@ module.exports = async function handler(req, res) {
         await RSVP.write(e.id, mid, entry);
         return res.status(200).json(await reply());
       }
+    }
+    // "Loc" in the event editor: search a place on the map (see _lib/places.js)
+    if (action === 'places' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
+      const q = str(req.query.q, 100);
+      if (q.length < 3) return res.status(200).json({ places: [] });
+      if (await limited('places:' + (s.id || nameKey(s.name)), 120, 600)) return res.status(429).json({ error: 'Prea multe căutări. Încearcă peste câteva minute.' });
+      try { return res.status(200).json(await require('./_lib/places').search(q)); }
+      catch (e) { return res.status(502).json({ error: e.message || 'Căutarea pe hartă nu răspunde acum.' }); }
     }
     if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });

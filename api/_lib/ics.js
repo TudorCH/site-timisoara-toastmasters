@@ -47,6 +47,7 @@ function build(e) {
     .concat(timed ? TZ : [])
     .concat(['BEGIN:VEVENT', `UID:${e.uid}@timisoaratoastmasters.ro`, `DTSTAMP:${stamp}`], when, [`SUMMARY:${text(e.title)}`])
     .concat(e.place ? [`LOCATION:${text(e.place)}`] : [])
+    .concat(e.place && e.geo ? [`GEO:${e.geo.lat};${e.geo.lng}`] : [])
     .concat(e.desc ? [`DESCRIPTION:${text(e.desc)}`] : [])
     .concat(e.url ? [`URL:${e.url}`] : [])
     .concat(['END:VEVENT', 'END:VCALENDAR']);
