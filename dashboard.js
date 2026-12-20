@@ -338,13 +338,14 @@
   ];
   // In the menus the blog sits inside Administrare site for the site admins
   var inNav = function (r) { return allowed(r) && !(r.id === 'blog' && siteAdmin()); };
+  var TY_ICON = (window.MyToastToasty && window.MyToastToasty.icon) || '';
   function renderNav(cur) {
     if (cur === 'blog' && siteAdmin()) cur = 'site';
     var nav = ROUTES.filter(inNav).map(function (r) {
       if (r.sep) return '<div class="sep">' + r.sep + '</div>';
       return '<a href="#' + r.id + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + r.t + '</a>';
     }).join('');
-    nav += '<div class="sep">Unelte</div>' +
+    nav += '<div class="sep">Unelte</div>' + '<a href="#" data-toasty>' + TY_ICON + 'Întreabă-l pe Toasty</a>' +
       '<a href="/admin/agenda">' + svg('agenda') + 'Agenda maker</a>' +
       '<a href="/admin/cuvant">' + svg('word') + 'Cuvântul serii</a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + 'Ecusoane</a>' : '') +
@@ -366,7 +367,7 @@
       if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid sg">';
       return '<a href="#' + r.id + (r.id === 'rol' && me.pos ? '/' + me.pos : '') + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
     }).join('');
-    var tools = '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
+    var tools = '<a href="#" data-toasty>' + TY_ICON + '<span>Toasty</span></a>' + '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a><a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + '<span>Ecusoane</span></a>' : '') +
       '<a href="https://toastmasters.org/login" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
     $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
@@ -556,6 +557,20 @@
       '<div class="list">' + NT.todo.slice(0, 5).map(ntTodoHtml).join('') + news.map(ntNewsHtml).join('') + '</div></section>';
   }
   $('b-notif').addEventListener('click', function () { (NT ? Promise.resolve(NT) : ntLoad()).then(ntPanel); });
+  /* Toasty: answers how to use MyToast (dashboard-toasty.js, api/_lib/mytoast-toasty.js, content/mytoast-guide.md) */
+  function openToasty() {
+    if (!window.MyToastToasty || !me) return;
+    window.MyToastToasty.open({
+      name: me.name, role: role(), pos: me.pos,
+      ask: function (messages) {
+        var lang = 'ro'; try { lang = localStorage.getItem('tmt_lang') === 'en' ? 'en' : 'ro'; } catch (e) { /* ro */ }
+        return apiFetch('toasty', { messages: messages, page: (location.hash || '#home').split('?')[0], lang: lang })
+          .catch(function (e) { if (e.status === 401) signedOut(e); throw e; });
+      },
+    });
+  }
+  $('b-toasty').addEventListener('click', openToasty);
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-toasty]'); if (a) { e.preventDefault(); if (!$('sheet').hidden) closeSheet(); openToasty(); } });
 
   /* ── Sign-in ── */
   function showLogin() { $('app').hidden = true; $('login').hidden = false; $('in-email').focus(); }

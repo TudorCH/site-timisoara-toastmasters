@@ -1840,6 +1840,17 @@ module.exports = async function handler(req, res) {
 
     if (action === 'home' && req.method === 'GET') return res.status(200).json(await home(s));
     if (action === 'notif' && req.method === 'GET') return res.status(200).json(await notifications(s));
+    // Toasty in MyToast: how to use the platform, for this member (api/_lib/mytoast-toasty.js, content/mytoast-guide.md)
+    if (action === 'toasty' && req.method === 'POST') {
+      if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Toasty nu e configurat (lipsește ANTHROPIC_API_KEY).' });
+      const who = s.id || nameKey(s.name).replace(/\s/g, '-') || 'x';
+      if (await limited('toasty:h:' + who, 40, 3600) || await limited('toasty:d:' + who, 150, 86400)) return res.status(429).json({ error: 'Ai pus multe întrebări. Mai încearcă puțin mai târziu.' });
+      const ro = configured() ? (sessionRoster || await roster()) : null;
+      const b = parseBody(req);
+      const r = await require('./_lib/mytoast-toasty').ask(b.messages, { name: s.name, role: s.role, pos: posOf(s, ro ? ro.officers : DEFAULT_OFFICERS), page: str(b.page, 40), lang: b.lang === 'en' ? 'en' : 'ro', board: isBoard(req) });
+      if (r.error) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ reply: r.reply });
+    }
     if (action === 'notif-hide' && req.method === 'POST') {
       const ids = (Array.isArray(parseBody(req).ids) ? parseBody(req).ids : []).map((x) => str(x, 120)).filter(Boolean).slice(0, 100);
       if (s.via === 'test' || !ids.length) return res.status(200).json({ ok: true });   // viewing as someone else: nothing is saved

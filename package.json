@@ -2,7 +2,8 @@
   "name": "site-timisoara-toastmasters",
   "private": true,
   "scripts": {
-    "build": "npm run build:blog && npm run build:css",
+    "build": "npm run build:blog && npm run build:css && npm run check:toasty",
+    "check:toasty": "node scripts/check-toasty-guide.mjs",
     "build:blog": "node scripts/build-blog.mjs",
     "build:css": "tailwindcss -i ./src/input.css -o ./output.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./output.css --watch"
