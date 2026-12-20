@@ -996,9 +996,10 @@ function cleanEvent(e) {
   // the end time is after the start on a one-day event; on several days it is the time on the last day
   const endTime = allDay || !time ? '' : (hhmm(e.endTime) && (end || hhmm(e.endTime) > time) ? hhmm(e.endTime) : '');
   const aud = EVENT_AUD.includes(e.aud) ? e.aud : 'toti';
+  const place = str(e.place, 120);
   const people = aud === 'persoane' ? [...new Set((Array.isArray(e.people) ? e.people : []).map((n) => str(n, 60)).filter(Boolean))].slice(0, 40) : [];
   return { id: /^[a-f0-9]{12}$/.test(e.id || '') ? e.id : id(), date: e.date, end, allDay, time, endTime,
-    title: str(e.title, 100) || 'Eveniment', place: str(e.place, 120), kind: ['sedinta', 'concurs', 'social', 'training', 'altul'].includes(e.kind) ? e.kind : 'altul',
+    title: str(e.title, 100) || 'Eveniment', place, placeId: place && /^[\w-]{10,300}$/.test(e.placeId || '') ? e.placeId : '', kind: ['sedinta', 'concurs', 'social', 'training', 'altul'].includes(e.kind) ? e.kind : 'altul',
     desc: text(e.desc, 600), link: /^https:\/\//.test(e.link || '') ? str(e.link, 300) : '', aud: aud === 'persoane' && !people.length ? 'ofiteri' : aud, people };
 }
 // Who sees an event: officers see all (they manage the calendar); the board's only events stay with the board;
@@ -1010,6 +1011,41 @@ function canSeeEvent(e, s) {
   return true;
 }
 const eventsFor = (stored, s) => withPlan(stored).filter((e) => canSeeEvent(e, s));
+// The suggestions under an event's „Loc”, from Google Maps (Places Autocomplete) with the server's key, which never
+// reaches the page. Places API (New) first; a Cloud project that only has the older Places API answers on the second.
+// Around the club first (VENUE_GEO, the ASIROM building), anywhere else too. { places: [{ id, name, addr }] }, or off: true when
+// neither answers (no key, the API not enabled): the field stays plain text.
+const VENUE_GEO = { lat: 45.7651913, lng: 21.2246926 };
+async function placeSearch(q) {
+  const key = process.env.GOOGLE_MAPS_API_KEY, g = VENUE_GEO;
+  if (!key) return { places: [], off: true };
+  const pick = (list) => list.slice(0, 6).map((x) => ({ id: x.id, name: str(x.name, 120), addr: str(String(x.addr || '').replace(/, (România|Romania)$/, ''), 160) })).filter((x) => x.id && x.name);
+  try {
+    const r = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+      method: 'POST', signal: AbortSignal.timeout(5000),
+      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key },
+      body: JSON.stringify({ input: q, languageCode: 'ro', regionCode: 'ro', locationBias: { circle: { center: { latitude: g.lat, longitude: g.lng }, radius: 30000 } } }),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      return { places: pick((d.suggestions || []).filter((x) => x.placePrediction).map(({ placePrediction: p }) => {
+        const f = p.structuredFormat || {};
+        return { id: p.placeId, name: (f.mainText || {}).text || (p.text || {}).text, addr: (f.secondaryText || {}).text };
+      })) };
+    }
+    console.warn('place-search (new):', r.status);
+  } catch (err) { console.warn('place-search (new):', err.message); }
+  try {
+    const u = new URL('https://maps.googleapis.com/maps/api/place/autocomplete/json');
+    Object.entries({ input: q, language: 'ro', locationbias: `circle:30000@${g.lat},${g.lng}`, key }).forEach(([a, b]) => u.searchParams.set(a, b));
+    const d = await (await fetch(u, { signal: AbortSignal.timeout(5000) })).json();
+    if (d.status === 'OK' || d.status === 'ZERO_RESULTS') {
+      return { places: pick((d.predictions || []).map((p) => ({ id: p.place_id, name: (p.structured_formatting || {}).main_text || p.description, addr: (p.structured_formatting || {}).secondary_text }))) };
+    }
+    console.warn('place-search (legacy):', d.status, d.error_message || '');
+  } catch (err) { console.warn('place-search (legacy):', err.message); }
+  return { places: [], off: true };
+}
 // The calendar with each coming event's answers: mine and the counts
 async function eventsWithRsvp(stored, s) {
   const list = eventsFor(stored, s), today = day();
@@ -1662,7 +1698,7 @@ module.exports = async function handler(req, res) {
       if (!e) return res.status(410).send(RSVP.page('Link expirat', '<h1>Linkul nu mai e valabil</h1><p>Evenimentul a trecut sau nu mai există. Răspunsurile se dau și din MyToast.</p><a class="b" href="/mytoast#calendar">Deschide MyToast</a>'));
       const label = RSVP.ST_LABEL[t.s];
       if (req.method === 'GET') {
-        return res.status(200).send(RSVP.page(e.title, `<h1>${RSVP.hEsc(e.title)}</h1><p>${RSVP.hEsc(RSVP.when(e))}${e.place ? '<br>' + RSVP.hEsc(e.place) : ''}</p>` +
+        return res.status(200).send(RSVP.page(e.title, `<h1>${RSVP.hEsc(e.title)}</h1><p>${RSVP.hEsc(RSVP.when(e))}${e.place ? '<br>' + RSVP.placeHtml(e) : ''}</p>` +
           `<form method="post"><button type="submit">Confirm: ${RSVP.hEsc(label)}</button></form><a class="b g" href="/mytoast#calendar">Alt răspuns în MyToast</a>`));
       }
       if (req.method !== 'POST') return res.status(405).send('');
@@ -1932,6 +1968,13 @@ module.exports = async function handler(req, res) {
         await RSVP.write(e.id, mid, entry);
         return res.status(200).json(await reply());
       }
+    }
+    if (action === 'place-search' && req.method === 'GET') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
+      const q = str(req.query.q, 100);
+      if (q.length < 3) return res.status(200).json({ places: [] });
+      if (await limited('places:' + (s.id || nameKey(s.name).replace(/\s/g, '-')), 300, 3600)) return res.status(429).json({ error: 'Prea multe căutări. Mai încearcă peste o oră.' });
+      return res.status(200).json(await placeSearch(q));
     }
     if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });

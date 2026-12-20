@@ -740,6 +740,7 @@
     "Fără ședință (pauză)": "No meeting (break)", "Nimic de acum până la final de lună.": "Nothing from now to the end of the month.",
     "Luna anterioară": "Previous month", "Luna următoare": "Next month",
     "Adaugă în calendarul tău": "Add to your calendar", "Modifică evenimentul": "Edit event", "Ștergi evenimentul?": "Delete the event?",
+    "Loc": "Place", "Caută pe Google Maps sau scrie locul": "Search Google Maps or type the place", "Locuri pe Google Maps": "Places on Google Maps", "Harta locului": "Map of the place", "Deschide în Google Maps ↗": "Open in Google Maps ↗",
     "Eveniment nou": "New event", "Titlu": "Title", "Ora": "Time", "Locul": "Place", "Descriere": "Description",
 
     /* ── Certificates ── */

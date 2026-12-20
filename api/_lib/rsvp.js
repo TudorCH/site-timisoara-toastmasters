@@ -83,6 +83,11 @@ function readToken(t, today) {
 }
 
 const hEsc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// The event's place on Google Maps: the exact place when it was picked from the suggestions (placeId), else a search
+// for the text. None for an online event. The same link as mapsUrl in dashboard.js.
+const mapsUrl = (e) => (!e.place || /\b(online|zoom|meet|teams)\b/i.test(e.place) ? ''
+  : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place) + (e.placeId ? '&query_place_id=' + encodeURIComponent(e.placeId) : ''));
+const placeHtml = (e, style) => { const u = mapsUrl(e); return u ? `<a href="${hEsc(u)}"${style ? ` style="${style}"` : ''}>${hEsc(e.place)}</a>` : hEsc(e.place); };
 // The small page the email links open: the answer to confirm, then the result
 function page(title, body) {
   return `<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -123,12 +128,12 @@ function mail(e, m, kind, entry) {
   const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26;max-width:560px">
 <p>Bună${first ? ', ' + hEsc(first) : ''}!</p><p>${hEsc(intro)}</p>
 <p style="font-size:18px;font-weight:700;margin:18px 0 6px;color:#004165">${hEsc(e.title)}</p>
-${lines.map(([a, b]) => `<div><span style="color:#64748b">${a}:</span> ${hEsc(b)}</div>`).join('')}
+${lines.map(([a, b]) => `<div><span style="color:#64748b">${a}:</span> ${a === 'Unde' ? placeHtml(e, 'color:#004165') : hEsc(b)}</div>`).join('')}
 ${e.desc ? `<p style="white-space:pre-wrap;color:#334155">${hEsc(e.desc)}</p>` : ''}
 <p style="margin-top:18px">${ask ? 'Răspunsul tău:' : 'Dacă s-a schimbat ceva:'}</p><div>${buttons}</div>
 <p style="margin-top:16px"><a href="${SITE}/mytoast#calendar" style="color:#004165">Vezi evenimentul în MyToast</a> (acolo poți adăuga și invitați).</p>
 <p style="color:#64748b;font-size:12.5px;margin-top:22px">Mesaj automat de la Timișoara Toastmasters. Primești mailuri doar pentru evenimentele la care ești invitat(ă); „Nu ajung” le oprește pentru acest eveniment.</p></div>`;
-  const text = [`Bună${first ? ', ' + first : ''}!`, '', intro, '', e.title, ...lines.map(([a, b]) => `${a}: ${b}`), '',
+  const text = [`Bună${first ? ', ' + first : ''}!`, '', intro, '', e.title, ...lines.map(([a, b]) => `${a}: ${b}`), ...(mapsUrl(e) ? [`Hartă: ${mapsUrl(e)}`] : []), '',
     ...(ask ? ['vin', 'poate', 'nu'] : (entry && entry.st === 'poate' ? ['vin', 'nu'] : ['nu'])).map((st) => `${ST_LABEL[st]}: ${link(st)}`), '', `MyToast: ${SITE}/mytoast#calendar`].join('\n');
   return { to: m.emails.slice(0, 2), subject, html, text };
 }
@@ -151,4 +156,4 @@ async function due(events, members, officers, today) {
   return out;
 }
 
-module.exports = { ST, ST_LABEL, readMany, readOne, write, cleanGuests, summary, detail, token, readToken, page, hEsc, due, invited, mail, roDay, when, lastDay, nameKey };
+module.exports = { ST, ST_LABEL, readMany, readOne, write, cleanGuests, summary, detail, token, readToken, page, hEsc, mapsUrl, placeHtml, due, invited, mail, roDay, when, lastDay, nameKey };

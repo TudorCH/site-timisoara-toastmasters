@@ -1380,6 +1380,21 @@ button.cal-li:hover .cal-li-main b { color: var(--blue-text); }
 .cal-add-btns .btn { justify-content: center; gap: 8px; }
 .cal-add-btns svg { width: 18px; height: 18px; flex: 0 0 18px; }
 @media (max-width: 480px) { .cal-add-btns { grid-template-columns: minmax(0, 1fr); } }
+/* An event's place: a link to Google Maps; in the form, the field with suggestions from Google Maps and a small map */
+.ev-place { display: inline-flex; align-items: flex-start; gap: 6px; color: inherit; text-decoration: none; }
+.ev-place svg { width: 17px; height: 17px; flex: 0 0 17px; margin-top: 2px; color: var(--gold); }
+.ev-place:hover span:not(.ev-go) { text-decoration: underline; }
+.ev-go { color: var(--text-3); }
+.pl-box { position: relative; }
+.pl-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: var(--card-solid); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow-lg); }
+.pl-list li { display: grid; gap: 1px; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--text); font-size: 14px; font-weight: 400; }
+.pl-list li small { color: var(--text-3); font-size: 12.5px; }
+.pl-list li:hover, .pl-list li[aria-selected="true"] { background: var(--soft-2); }
+.pl-list .pl-by { cursor: default; padding: 4px 10px 2px; font-size: 11px; color: var(--text-3); text-align: right; }
+.pl-list .pl-by:hover { background: none; }
+.pl-map { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.pl-map iframe { display: block; width: 100%; height: 170px; border: 0; }
+.pl-map a { display: block; padding: 7px 10px; font-size: 12.5px; }
 
 /* Acasă, stilul clasic: aspectul clasic (cardul cu avatarul) cu așezarea din stilul Sticlă: salutul sus,
    zilele până la ședință în dreapta, apoi cardul ședinței pe toată lățimea, cu acțiunile pe un rând. */
