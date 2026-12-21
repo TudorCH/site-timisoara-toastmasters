@@ -326,3 +326,24 @@ html[data-skin="glass"]:not([data-theme="dark"]) .hero .hero-card { background: 
 .skp[data-skin-prev="glass"] { background: var(--g-bg); border-color: var(--g-edge); }
 .skp[data-skin-prev="glass"] :is(.skp-side, .skp-card, .skp-hero) { border-color: var(--g-edge); }
 .skp[data-skin-prev="glass"] .skp-card b { color: var(--text); }
+html[data-skin="glass"] .hero .hello { font-size: 28px !important; line-height: 1.15; margin-bottom: 0 !important; }
+html[data-skin="glass"] .hero-big b { font-size: 32px; }
+html[data-skin="glass"] .hero-hi p.muted { font-size: 15px; }
+html[data-skin="glass"] .meet-head h2 { margin: 0; font-size: 19px; }
+html[data-skin="glass"] .meet .slot { padding: 10px 12px; }
+html[data-skin="glass"] .view .card { box-shadow: 0 5px 16px rgba(0, 32, 54, .09); }
+html[data-skin="glass"]:not([data-theme="dark"]) .meet .slot .t small { color: #354e60; }
+html[data-skin="glass"]:not([data-theme="dark"]) .meet .slot .wait-t { color: #005b50; }
+html[data-skin="glass"]:not([data-theme="dark"]) .meet .slot.pending { background: rgba(255,235,177,.55); border-color: #b98c30; }
+html[data-skin="glass"]:not([data-theme="dark"]) .meet .slot.pending .wait-t { color: #724c00; }
+@media (min-width: 901px) {
+  html[data-skin="glass"] .top h1 { font-size: 24px; }
+  html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(234,243,252,.95); }
+}
+@media (max-width: 900px) {
+  html[data-skin="glass"] .hero { padding: 14px; gap: 8px; }
+  html[data-skin="glass"] .hero .hello { font-size: 23px !important; }
+  html[data-skin="glass"] .hero-big b { font-size: 22px; }
+  html[data-skin="glass"] .hero .hero-card { padding: 12px; }
+  html[data-skin="glass"] .top .top-left h1 { font-size: 16px; }
+}

@@ -825,6 +825,8 @@
 
     /* ── Settings (officers) ── */
     "Formularele de roluri": "Role forms", "Roluri incluse": "Roles included",
+    "Cum funcționează înscrierea?": "How does sign-up work?",
+    "Ah-counter și vot": "Ah-counter and voting",
     "Limitele cronometrului (minute: verde, galben, roșu)": "Timer limits (minutes: green, yellow, red)", "Roșu": "Red", "Verde": "Green", "Galben": "Yellow", "Tip": "Type",
     "Categorii de vot (câte una pe rând)": "Vote categories (one per line)", "Link de dev fără parolă": "Dev link without password",
     "Cine ce vede": "Who sees what", "Setările formularelor sunt salvate.": "Form settings saved.", "Salvează linkurile": "Save the links",

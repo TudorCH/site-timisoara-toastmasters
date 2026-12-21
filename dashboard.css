@@ -161,13 +161,12 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .meet { display: grid; gap: 10px; }
 .meet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .meet-head h2 { margin: 0; font-size: 18px; }
-.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
 .slot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--hair); min-width: 0; }
 .slot.open { border-style: dashed; border-color: var(--gold-line); }
 .slot.mine { border-color: rgba(52, 211, 153, .5); background: rgba(52, 211, 153, .07); }
 .slot .t { flex: 1; min-width: 0; }
-.slot:has(> .slot-speech) { flex-wrap: wrap; row-gap: 4px; }
-.slot-speech { flex: 0 0 100%; min-width: 0; font-size: 11.5px; color: var(--text-3); }
+.slot-speech { min-width: 0; }
 .slot-speech summary { cursor: pointer; overflow-wrap: anywhere; }
 .slot-speech:not([open]) summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot .t small { display: block; font-size: 11.5px; color: var(--text-3); }
@@ -767,7 +766,7 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--text-3); text-underline-offset: 3px; }
 .cal-list .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--blue-dot); }
 .cal-list .dot.is-meet { background: var(--gold); } .cal-list .dot.is-bday { background: #ec4899; } .cal-list .dot.is-off { background: var(--muted-dot); }
-.kpi small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view .kpi small { white-space: normal; font-size: 12px; line-height: 1.3; letter-spacing: .015em; overflow-wrap: anywhere; }
 .kpi .muted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 @media (max-width: 900px) {
@@ -811,14 +810,7 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
   .tile b { font-size: 13px; line-height: 1.25; }
   .tile small { display: none; }
   .mydash .sig-t { font-size: 14.5px; flex-wrap: wrap; }
-  /* Role sign-up: one meeting open at a time, compact slots */
-  .meet .meet-head { cursor: pointer; align-items: center; }
   .meet .meet-head h2 { font-size: 16.5px; }
-  .meet .meet-head::after { content: ''; width: 9px; height: 9px; border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .2s var(--ease); }
-  .meet.shut .meet-head::after { transform: rotate(-45deg); margin-top: 0; }
-  .meet.shut .slots { display: none; }
-  .meet .meet-head .row { margin-left: auto; }
-  .slots { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .slot { padding: 8px 10px; gap: 10px; border-radius: 12px; }
   .slot .avatar { width: 30px; height: 30px; }
   .slot .t b { font-size: 14px; }
@@ -870,9 +862,6 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .review-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; border-color: var(--hover-line); background: linear-gradient(135deg, var(--blue-soft), transparent 70%), var(--card); }
 .review-bar b { font-size: 15px; }
 @media (max-width: 900px) { .review-bar { flex-wrap: wrap; } .review-bar .btn { width: 100%; } }
-.slot.pending { flex-wrap: wrap; row-gap: 8px; }
-.slot.pending .t small { white-space: normal; }
-.slot.pending .review-btns { flex: 1 0 100%; justify-content: flex-end; }
 @media (max-width: 900px) {
   .meet-head .row:has(.pill.wait) .pill.lang, .meet-head [data-approve-all] { display: none; }
 }
@@ -922,11 +911,6 @@ button.who:hover { background: var(--soft); }
   .mb-roles { display: inline; }
 }
 
-/* VPE: a free role has two buttons (assign, take); on the wide grid they go under the label */
-@media (min-width: 901px) {
-  .slot.rvfree { flex-wrap: wrap; }
-  .slot.rvfree .review-btns { width: 100%; justify-content: flex-end; }
-}
 
 /* ═════════ Motion and smoothness ═════════ */
 /* Dialogs and the phone menu close with the same motion they open with */
@@ -1143,9 +1127,9 @@ p, .muted, .dcp-next, .hero-status { text-wrap-style: pretty; }
 /* Acasă on desktop: both columns end level, the committee runs across the full width in four columns */
 .home-bal { align-items: stretch; }
 .home-bal > .stack { display: flex; flex-direction: column; }
-.home-bal > .stack > .card:last-child { flex: 1 1 auto; }
+.home-bal > .stack > .card:last-child:not(:has(.empty)) { flex: 1 1 auto; }
 .home-wide { display: grid; gap: 16px; margin-top: 16px; }
-@media (min-width: 901px) { .home-wide .off-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 901px) { .home-wide .off-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); } }
 @media (max-width: 900px) { .home-wide { gap: 12px; margin-top: 12px; } }
 
 /* ── Settings menu (gear in the top bar) ── */
@@ -1921,4 +1905,102 @@ html.a11y-still .ty-card, html.a11y-still .ty-panel { transition: none; } html.a
   .my-o9 .li > a { display: inline-block; padding: 6px 0; }
   .nt-x { width: 40px; height: 40px; }
   .card h2 > a.small, .card h2 > .muted > a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 6px; }
+}
+
+/* Responsive dashboard components */
+html { scroll-padding-block: 84px 24px; }
+.view .empty { padding: 12px 8px; font-size: 14px; }
+.view .small, .view .lbl { font-size: 13px; }
+.view .pill { font-size: 12px; }
+.view :is(.grow, .hero-hi, .hero-hi > div, .li, .card) { min-width: 0; overflow-wrap: anywhere; }
+.hero-status:empty { display: none; }
+.view .off-t b, .view .club-mi small { white-space: normal; overflow-wrap: anywhere; }
+.view .off-t small { font-size: 12px; }
+.role-help { margin-bottom: 12px; font-size: 14px; color: var(--text-2); }
+.role-help p { max-width: 75ch; margin: 4px 0 10px; }
+:is(.role-help, .form-options) summary { cursor: pointer; font-weight: 600; padding-block: 8px; }
+.form-options { min-width: 0; border-top: 1px solid var(--hair); font-size: 14px; }
+.form-options .lbl { margin-top: 10px; }
+.form-options .table { width: 100%; table-layout: fixed; }
+.form-options :is(th, td) { padding-inline: 3px; white-space: normal; }
+.form-options input[data-t] { max-width: 100%; padding-inline: 4px; }
+
+/* Use the space inside the meeting, including when a sidebar is visible. */
+.meet.shut .slots { display: none; }
+.meet .meet-head { position: relative; cursor: pointer; align-items: center; padding-right: 26px; gap: 8px; }
+.meet .meet-head::after { content: ''; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; border: solid var(--text-3); border-width: 0 2px 2px 0; margin: -7px 0 0; transform: rotate(45deg); }
+.meet.shut .meet-head::after { transform: rotate(-45deg); margin-top: -5px; }
+.meet .meet-head .row { margin-left: 0; gap: 6px; flex-wrap: wrap; }
+.meet .slot { container: role-card / inline-size; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 6px 9px; }
+.meet .slot .t small { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.meet .slot .t b { font-size: 15px; line-height: 1.32; white-space: normal; overflow-wrap: anywhere; margin-top: 2px; }
+.slot-actions, .slot-actions .review-btns { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.meet .slot .btn-xs { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.meet .slot .slot-speech { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.slot-speech summary { padding-block: 3px; }
+@container role-card (max-width: 304px) {
+  .meet .slot.pending .slot-actions { grid-column: 1 / -1; }
+}
+@container role-card (max-width: 260px) {
+  .meet .slot.rvfree .slot-actions { grid-column: 1 / -1; }
+}
+@container role-card (max-width: 212px) {
+  .meet .slot .slot-actions { grid-column: 1 / -1; }
+}
+@media (min-width: 901px) {
+  .cal .day { min-width: 0; }
+  .cal .ev { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; font-size: 12px; line-height: 1.35; }
+}
+@media (max-width: 900px) {
+  html { scroll-padding-block: calc(78px + env(safe-area-inset-top)) calc(82px + env(safe-area-inset-bottom)); }
+  .main .top, .top .top-left, .top .top-right { gap: 5px; }
+  .top .top-left h1 { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; font-size: 16px; }
+  .top .tm-lang-btn { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
+  .top .tm-lang-btn .tm-glide { display: none; }
+  .top .tm-lang-btn::before, .top .tm-lang-btn::after { font-size: 13px; }
+  .top .tm-lang-btn[aria-checked="true"]::before, .top .tm-lang-btn:not([aria-checked="true"])::after { display: none; }
+  .top-right :is(#b-notif,#b-set), .top #top-av { width: 44px; height: 44px; min-height: 44px; }
+  .tabbar.dock { padding: 3px; bottom: calc(6px + env(safe-area-inset-bottom)); left: 6px; right: 6px; grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .tabbar.dock :is(a,button) { min-height: 48px; gap: 2px; padding: 3px 0; }
+  .tabbar.dock span { font-size: clamp(10px, 3vw, 12px); line-height: 1.15; }
+  .tabbar.dock svg { width: 21px; height: 21px; }
+  .view { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  #view :is(.btn-xs, .btn-sm, .rtab, .sx-tab, .sx-dot, .ico-btn, .cal-head button) { min-height: 44px; min-width: 44px; }
+  .view .meet .slot .btn-xs { padding-inline: 12px; }
+  .role-i::after { inset: -12px; }
+  .meet .slot:has(.role-i) .slot-actions { padding-right: 5px; }
+  .meet .slot-speech summary { padding-block: 6px; }
+  .view .review-bar p { margin-bottom: 0; }
+  .meet .slots { gap: 10px; }
+  .meet .meet-head .row { gap: 4px; }
+  .role-help summary, .form-options summary { min-height: 44px; padding-block: 11px; }
+  .view .sx-tabs, .view .sx-dots { scrollbar-width: thin; scrollbar-color: var(--text-3) transparent; margin-bottom: 8px; padding-bottom: 5px; }
+  .view .sx-tabs::-webkit-scrollbar, .view .sx-dots::-webkit-scrollbar { display: block; height: 4px; }
+  .view :is(.sx-tabs,.sx-dots)::-webkit-scrollbar-thumb { background: var(--text-3); border-radius: 6px; }
+  .sx-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sx-clock { padding: 14px 6px; }
+  .sx-clock .time { font-size: clamp(54px, 16vw, 80px); }
+  .sx-head, .sx-top, .sx-hint { margin-bottom: 8px; }
+  .sx-meet { min-width: 0; }
+  .sx-meet select { min-width: 0; }
+  .pk-grid .pk-n { white-space: normal; overflow-wrap: anywhere; }
+  .pk-grid { grid-auto-rows: minmax(96px,auto); }
+  .pk-n small { font-size: 12px; }
+}
+@media (max-width: 430px) {
+  .view .cal-head { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; }
+  .cal-head #c-next { grid-area: 1 / 3; }
+  .cal-head h2 { text-align: center; white-space: normal; }
+  .cal-head #c-today { grid-column: 1 / -1; }
+  .cal-head:has(#c-add) { grid-template-columns: 44px 1fr 1fr 44px; }
+  .cal-head:has(#c-add) h2 { grid-column: 2 / 4; }
+  .cal-head:has(#c-add) #c-next { grid-column: 4; }
+  .cal-head:has(#c-add) #c-today { grid-column: 1 / 3; }
+  .cal-head #c-add { grid-column: 3 / -1; }
+}
+@media (max-width: 374px) {
+  .pk-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .view { padding-inline: 10px; }
+  .top .top-right { gap: 1px; }
+  .top .top-left h1 { font-size: 14px; }
 }
