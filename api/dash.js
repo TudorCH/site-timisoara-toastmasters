@@ -1672,6 +1672,13 @@ async function mentorSave(req, res, s) {
   await pipeline([['SET', mentorKey(s), JSON.stringify(log)]]);
   return res.status(200).json(await mentorView(s));
 }
+// The coming meetings where this member is the approved Toastmaster (in the agenda, not a request): they get the Agenda maker
+async function tmDates(s) {
+  try {
+    const dates = nextMeetings(8), ags = await agendasFor(dates), mine = nameKey(s.name);
+    return dates.filter((d, i) => { const t = ags[i] && ags[i].roles && ags[i].roles.tme; return !!t && nameKey(t) === mine; });
+  } catch (e) { return []; }
+}
 async function menteeCount(s) {
   try { const { members, officers } = await roster(); return (await menteesOf(s, members, officers)).length; } catch (e) { return 0; }
 }
@@ -1921,7 +1928,7 @@ module.exports = async function handler(req, res) {
       if (roleChanged) setSession(res, s, board, blog);
       else if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, photos: configured() ? await photoVersions() : {} });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, tmDates: configured() ? await tmDates(s) : [], photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
