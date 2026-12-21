@@ -37,7 +37,7 @@
     t: 'MyToast Președinte', d: 'Management strategic și monitorizarea clubului',
     // sigHome: the objectives picture shows on Acasă only; on the dashboard it is the "Obiectivele mandatului" section
     sigHome: 1,
-    quick: [['Adaugă obiectiv', 'obiective'], ['Delegă task', '#board'], ['Planifică ședință de board', 'sedinte'], ['Generează raport', 'rapoarte']],
+    quick: [['Adaugă obiectiv', 'obiective'], ['Delegă task', '#board'], ['Programează ședință de board', '@sedinta'], ['Generează raport', 'rapoarte']],
     s: [
       { key: 'kpi', w: 'clubStats', t: 'Statistici club', d: 'Membri, roluri libere, prezență și evenimente' },
       { key: 'rapoarte', w: 'approvals', t: 'Rapoarte și aprobări', d: 'Ce așteaptă aprobarea ta în MyToast-urile ofițerilor, apoi rapoartele lunare și de final de mandat',
@@ -202,11 +202,12 @@
   // "Obiectivele mandatului" on every officer's dashboard (the President edits them in his)
   POS.forEach(function (p) {
     // After the role's first section; on the VPE dashboard after the Pathways tracker and the mentor pairs
-    if (p !== 'pres') D[p].s.splice(p === 'vpe' ? 2 : 1, 0, { key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Club Success Plan', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Progresul obiectivelor din Club Success Plan' });
+    // the other officers: their own goals, at the end of the page (the whole plan is the President's)
+    if (p !== 'pres') D[p].s.push({ key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Tot planul', drive: 'actionPlan', t: 'Obiectivele tale', d: 'Obiectivele din Club Success Plan care sunt pe numele tău' });
   });
   // Before each board meeting every officer sends the secretary their topics and a task update (api/dash.js, prepView)
   POS.forEach(function (p) {
-    D[p].s.splice(p === 'sec' ? 1 : 0, 0, { key: 'prep', w: 'boardPrep', t: 'Pregătire ședință de board', d: 'Subiectele tale de discutat și update-ul la taskurile tale din board, pentru secretar' });
+    D[p].s.splice(p === 'sec' ? 1 : 0, 0, { key: 'prep', w: 'boardPrep', t: 'Pregătire ședință de board', d: p === 'sec' ? 'Subiectele tale de discutat și update-ul la taskurile tale din board; intră în lista de mai sus' : 'Subiectele tale de discutat și update-ul la taskurile tale din board, pentru secretar' });
   });
 
   // Drive links, edited once in Setări: [key, label, who uses it]

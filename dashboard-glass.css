@@ -288,7 +288,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a svg { color: var(
     border-top-color: #fff; border-left-color: rgba(255, 255, 255, .95); }
   /* the settings panel opens right under the floating bar: the bar's transform makes it the containing block of
      "fixed", so the panel takes the bar's width (the button's own .set-wrap would make it narrow with "absolute") */
-  .setpop { position: fixed; top: calc(100% + 8px); left: 0; right: 0; width: auto; max-height: calc(100dvh - 150px); overflow-y: auto; }
+  .setpop { position: fixed; top: calc(100% + 8px); left: 0; right: 0; width: auto; max-height: calc(100dvh - 190px - env(safe-area-inset-bottom)); overflow-y: auto; }
 }
 
 /* Acasă: toată partea de sus într-un singur card, ca în stilul clasic. Cardul ședinței e o zonă mai închisă

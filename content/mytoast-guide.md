@@ -41,7 +41,7 @@ câte un MyToast al fiecărei funcții din comitet.
 
 ## Cum te orientezi
 
-- **Pe calculator**: meniul din stânga, cu paginile și, jos, **Unelte** (Agenda maker, Cuvântul serii, Ecusoane, Pathways Basecamp).
+- **Pe calculator**: meniul din stânga, cu paginile și, jos, **Unelte** (Agenda maker doar pentru ofițeri, Cuvântul serii, Ecusoane, Pathways Basecamp).
 - **Pe telefon**: bara de jos are MyToast, Roluri, Parcurs (la ofițeri: Rolul meu), Calendar și **Meniu**, care deschide toate paginile și uneltele.
 - **Sus în dreapta**:
   - **Notificările** (clopoțelul): „De făcut” (ce te așteaptă pe tine, de exemplu cereri de aprobat) și „Noutăți” (ce s-a schimbat în ultima lună). Atingi o notificare ca să mergi la ea; × o închide; „Șterge tot” le închide pe toate.
@@ -65,10 +65,14 @@ câte un MyToast al fiecărei funcții din comitet.
 
 Prima pagină după intrare.
 - Următoarea ședință: data, limba (română sau engleză), tema, câte roluri sunt libere și dacă ai tu un rol. Butoane: **Ia un rol**, **Vezi rolurile**, **Formulare**; ofițerii au și **Deschide agenda**.
-- **Rolurile mele**: rolurile tale din următoarele ședințe.
-- **Evenimente calendar**, **Zile de naștere** (30 de zile), **Top 5 · cele mai multe roluri** (Vezi tot deschide clasamentul), **Comitetul clubului**.
+- **Notificări** (De făcut și Noutăți) vin imediat după cardul ședinței, înaintea cifrelor. Un eveniment la care ești întrebat „Vii la …?” nu mai apare și ca „Eveniment nou”.
+- **Activitatea mea** (membri): path-ul (din importul Basecamp; până atunci, path-ul ultimului tău discurs declarat, cu „nivelul N în lucru”), discursuri, roluri, obiective.
+- **Rolurile mele**: rolurile tale din următoarele ședințe; „ținute” numără rolurile și discursurile deja făcute.
+- **Evenimente calendar**, **Zile de naștere** (30 de zile), **Top 5 · cele mai multe roluri** (Vezi tot deschide clasamentul; la membri apare doar când are cineva roluri), **Comitetul clubului**.
+- Cifrele din cardurile mici (KPI) au dedesubt și explicația, de exemplu „din 12, cu rol în 90 de zile”.
 - Pentru VPE: câte cereri de roluri așteaptă aprobarea, cu **Vezi cererile**.
-- Scurtături (tile-uri) spre paginile tale; ofițerii au progresul DCP.
+- Scurtături (tile-uri) care nu repetă bara de jos: membrii au Unelte, Formulare roluri, Club; ofițerii au Unelte, Board idei, Membri. Ofițerii au și progresul DCP.
+- Roluri libere se numără peste tot la fel: „1/8 roluri libere · 1/3 discursuri libere”. Discursurile se numără separat, iar evaluatorul unui discurs contează doar când discursul are vorbitor.
 
 ## Înscriere la roluri (#roluri)
 
@@ -77,6 +81,7 @@ Aici iei roluri la ședințele de miercuri.
 - Butonul ⓘ de lângă un rol arată ce face rolul (înainte, în timpul și la finalul ședinței, timp, sfat) și linkul spre formularul lui.
 - **Cum iei un rol** (membru): apeși **Iau** la un rol liber → **Cer rolul**. Cererea ajunge la VPE; după aprobare apari automat în agenda ședinței. Până atunci rolul apare „în așteptare”.
 - **Vorbitor**: când ceri rolul de vorbitor completezi titlul discursului (îl poți pune și mai târziu), parcursul Pathways, nivelul și proiectul.
+- Evaluatorul unui discurs fără vorbitor arată „după vorbitor” în loc de **Iau**: îl iei după ce discursul are vorbitor (VPE îl poate atribui oricând).
 - **Renunț** eliberează rolul tău; **Retrage** anulează o cerere încă neaprobată. Dacă nu mai poți ajunge, renunță din timp.
 - **VPE și adminii**: Iau rolul intră direct în agendă; **Aprobă** / ✕ pe fiecare cerere sau **Aprobă tot** pe ședință; **Atribuie** pune pe cineva direct într-un rol liber (atingi un nume, sau „Alt nume” pentru un invitat); **Scoate** eliberează rolul cuiva; ✎ editează discursul unui vorbitor.
 - **Google Sheet**: rolurile se țin la zi și cu sheet-ul „Planificare 2027”. Ce scrie cineva în sheet ajunge la VPE ca cerere („din sheet”) și intră în agendă doar după aprobare.
@@ -98,11 +103,11 @@ Formularele pe care le completezi în timpul ședinței, pe telefon. Alegi ședi
 ## Calendar (#calendar)
 
 - Ședințele sunt în fiecare miercuri la 19:30, la Clădirea ASIROM, etajul 8, Piața Consiliul Europei nr. 1; ultima miercuri din lună e în engleză. Miercurile fără ședință apar ca „pauză”.
-- Evenimentele clubului (concursuri, social, training, ședințe speciale), zilele de naștere (30 de zile).
+- Evenimentele clubului (concursuri, social, training, ședințe speciale), zilele de naștere (30 de zile). Pe telefon zilele au puncte colorate; sub calendar e legenda: galben ședință, albastru eveniment, roz zi de naștere (ofițeri), gri pauză.
 - Atingi o ședință sau un eveniment pentru detalii: locul (link spre Google Maps), descrierea, **Adaugă în calendar** (Google Calendar sau „Apple, Outlook și altele”).
 - **Vii?** la un eveniment: **Vin**, **Sunt interesat(ă)** sau **Nu ajung**. Primești un mail cu două zile înainte (dacă n-ai răspuns) și cu o zi înainte (dacă vii sau ești interesat(ă)). Poți răspunde direct din mail.
 - **Vii cu cineva?** Adaugi numele invitatului; un ofițer îl aprobă.
-- **Ofițerii**: **+ Nou** (sau **Eveniment nou**) creează un eveniment: titlu, începe / se termină (pentru mai multe zile), Toată ziua sau orele, tip, cine e invitat (Toată lumea și invitați, Membrii clubului, Doar ofițerii, Anumite persoane), locul (cauți pe Google Maps și alegi din sugestii, apare și o hartă mică; sau scrii locul), descriere, link. **Modifică** / **Șterge** din fereastra evenimentului. Tot ofițerii aprobă sau refuză invitații și pot trimite un mail de test.
+- **Ofițerii**: **+ Nou** (sau **Eveniment nou**) creează un eveniment: titlu, începe / se termină (pentru mai multe zile), Toată ziua sau orele, tip, cine e invitat (Toată lumea și invitați, Membrii clubului, Doar ofițerii, Anumite persoane), locul (cauți pe Google Maps și alegi din sugestii, apare și o hartă mică; sau scrii locul), descriere, link. Un eveniment are ori ora de început, ori bifa Toată ziua (fără niciuna nu se salvează). **Modifică** / **Șterge** din fereastra evenimentului. Tot ofițerii aprobă sau refuză invitații și pot trimite un mail de test.
 
 ## Parcursul meu (#parcurs)
 
@@ -133,7 +138,7 @@ Președinte, VPE, VPM. Alegi un șablon (Clasic, Modern, Minimal, Festiv), motiv
 
 ## Statistici ședințe (#statistici)
 
-Ofițeri. Participanți, invitați, discursuri pregătite și improvizate, durate, scoruri (energie, implicare, calitate), pe luni și pe ședințe. **+ Completează statistica** adaugă o ședință; **Preia din rapoarte** completează din cronometror, agendă și prezența de la secretar. Poți adăuga observații pe lună și pe ședință.
+Ofițeri. Participanți, invitați, discursuri pregătite și improvizate, durate, scoruri (energie, implicare, calitate), pe luni și pe ședințe. **+ Completează statistica** adaugă o ședință; **Preia din rapoarte** completează din cronometror, agendă și prezența de la secretar. Poți adăuga observații pe lună și pe ședință. Cardurile lunare arată media pe ședință (durata în minute, calitatea din 10) și cu cât s-a schimbat numărul de participanți față de luna dinainte.
 
 ## MyToast de rol (#rol)
 
@@ -141,14 +146,17 @@ Ofițeri. Câte un MyToast pentru fiecare funcție (#rol/pres, #rol/vpe, #rol/vp
 - Pe al tău scrie „Poți modifica”; pe ale celorlalți „Doar vizualizare”.
 - Secțiunile sunt liste (cu **+ Adaugă**, atingi un rând ca să-l modifici sau ștergi, **CSV** pentru export), widgeturi calculate din datele clubului sau linkuri spre alte pagini. Butonul **Drive ↗** deschide folderul din Drive al secțiunii (linkurile se pun o dată, în Setări).
 - Legături automate: un membru nou adăugat de VPM apare la Trezorier (cotizație) și la VPE (mentorat); o achiziție cerută de Sergent ajunge la Trezorier; o decizie cu responsabil de la Secretar devine card în Board idei; ce are statusul „de aprobat” ajunge la aprobările Președintelui.
-- **Pregătire ședință de board** (în MyToast-ul fiecărei funcții): pentru următoarea ședință de board scrii **Subiecte de discutat** (**+ Subiect**; sau bifezi **Nu am subiecte de data asta**) și, la fiecare card deschis al tău din Board idei, alegi statusul (coloana) și scrii ce s-a întâmplat; **Trimite secretarului**. Statusul mută și cardul în board. Poți reveni cu **Actualizează** până la ședință. Cât n-ai trimis, ai la notificări „De făcut”; cu 3 zile înainte primești și un email.
-- **Subiecte pentru ședința de board** (MyToast Secretar, #rol/sec/subiecte): cine a trimis și cine nu, subiectele și update-ul la taskuri ale fiecăruia, **Copiază ca agendă** (text pentru agenda ședinței sau minută). Secretarul primește la Noutăți fiecare trimitere și, în ziua dinaintea ședinței, un email cu tot ce s-a strâns.
+- **Pregătire ședință de board** (în MyToast-ul fiecărei funcții): pentru următoarea ședință de board scrii **Subiecte de discutat** (**+ Subiect**; sau bifezi **Nu am subiecte de data asta**) și, la fiecare card deschis al tău din Board idei, alegi statusul (coloana) și scrii ce s-a întâmplat; **Trimite secretarului** (Secretarul își scrie subiectele cu **Salvează**; ele intră direct în lista lui). Statusul mută și cardul în board. După trimitere vezi ce ai trimis; **Editează ce ai trimis** redeschide formularul, cu **Actualizează**, până la ședință. Cât n-ai trimis, ai la notificări „De făcut”; cu 3 zile înainte primești și un email.
+- **Subiecte pentru ședința de board** (MyToast Secretar, #rol/sec/subiecte): cine a trimis și cine nu, subiectele și update-ul la taskuri ale fiecăruia, **Copiază ca agendă** (text pentru agenda ședinței sau minută) și **Amintește-le pe email (N)**, care scrie celor care n-au trimis (fiecăruia cel mult o dată pe zi). Secretarul primește la Noutăți fiecare trimitere și, în ziua dinaintea ședinței, un email cu tot ce s-a strâns.
 - Ședința de board se programează în „Ședințe de board” (MyToast Președinte), de Președinte sau de Secretar (**Programează ședință de board**): data, ora, formatul (fizic, online, hibrid), locația, linkul online (Meet, Zoom), statusul (planificată, ținută, anulată), apoi agenda, deciziile și linkul minutei. Contează următoarea care nu e anulată. Ofițerii o văd la Noutăți când e programată sau mutată; în pregătire și în emailuri apar ora, locul (cu link spre hartă), **Intră online** și **Adaugă în Google Calendar**.
+- **Obiectivele tale** (la finalul MyToast-ului fiecărui ofițer, în afară de Președinte): procentul întregului Club Success Plan și obiectivele care sunt pe numele tău; **Tot planul** duce la Președinte.
+- **Trezorier**: cardul **Deconturi de plătit** numără ce a aprobat Președintele și nu e încă plătit; la notificări apare „decont aprobat de plătit”.
+- **VPE**: Pathways tracker are pe telefon un rând pe membru; în agenda următoarei ședințe, pe telefon, o cerere apare ca „așteaptă aprobarea” sub nume.
 - Lista exactă de secțiuni pe fiecare funcție e mai jos, în „Inventar generat din cod”.
 
 ## Board idei (#board)
 
-Ofițeri. Tablă cu coloane și carduri (idei, taskuri). **+ card** într-o coloană; un card are titlu, detalii, responsabil, termen, etichetă (Eveniment, Membri, Educație, Buget, Altul) și coloană. Tragi cardurile între coloane; pe telefon deschizi cardul și alegi coloana. Poți vota cardurile.
+Ofițeri. Tablă cu coloane și carduri (idei, taskuri). **+ card** într-o coloană; un card are titlu, detalii, responsabil, termen, etichetă (Eveniment, Membri, Educație, Buget, Altul) și coloană. Tragi cardurile între coloane; pe telefon deschizi cardul și alegi coloana. Pe telefon, sus sunt butoane cu fiecare coloană și câte carduri are; atingi unul ca să sari la coloană. Poți vota cardurile.
 
 ## Setări (#setari)
 
@@ -164,7 +172,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 ## Unelte (meniul Unelte)
 
-- **Agenda maker** (/admin/agenda): agenda ședinței, din rolurile luate în MyToast; teme, durate (orele se calculează singure), cuvântul zilei, puncte în plus la final; previzualizare A4 și print / PDF. Poate completa agenda și din text, Excel sau poze. Datele clubului (ofițeri, locație) se setează aici.
+- **Agenda maker** (/admin/agenda): agenda ședinței, din rolurile luate în MyToast; teme, durate (orele se calculează singure), cuvântul zilei, puncte în plus la final; previzualizare A4 și print / PDF. Poate completa agenda și din text, Excel sau poze. Datele clubului (ofițeri, locație) și lista de membri le schimbă doar ofițerii (logați în MyToast); agendele le poate salva oricine are linkul.
 - **Cuvântul serii** (/admin/cuvant): foaia cu cuvântul serii pentru gramatician (cuvânt, definiție, exemplu), automat în engleză la ultima ședință din lună.
 - **Ecusoane** (/admin/ecusoane, admin și Sergent): ecusoane pentru board, membri, evenimente sau concursuri; mai multe mărimi, print A4 („Grafică de fundal”, carton 250–300 g).
 - **Vot** (/admin/vot, din Formulare → Vot): votul sălii cu cod QR; un telefon are un singur vot (dacă votează din nou, se schimbă); votul se șterge singur după 120 de zile.
@@ -190,6 +198,8 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: Pe telefon: notificările vin înaintea cifrelor, butoanele mici sunt mai mari la atingere, board-ul are butoane pe coloane, calendarul are legendă, Pathways tracker e compact. Pregătirea de board se strânge după trimitere, iar Secretarul poate trimite o reamintire pe email. Trezorierul vede deconturile aprobate de plătit; ceilalți ofițeri văd doar obiectivele lor din Club Success Plan. Statisticile au unități și arată schimbarea la participanți.
+- 2026-12-21: Datele clubului din Agenda maker (ofițeri, locație, lista de membri) le schimbă doar ofițerii.
 - 2026-12-21: Ședința de board are oră, format (fizic, online, hibrid), locație, link online și status; se adaugă în Google Calendar dintr-un clic.
 - 2026-12-21: Fontul e același în toate stilurile și se alege din rotiță → Aspect → Font (printre ele și Lexend, ușor de citit).
 - 2026-12-21: Ședința de board: fiecare ofițer trimite secretarului subiectele de discutat și un update la taskurile lui din board; secretarul le vede adunate și le poate copia ca agendă. În formularele Cronometror, Ah-counter și Gramatician, Table Topics master-ul și improvizațiile vin la final, iar un improvizat se poate șterge.

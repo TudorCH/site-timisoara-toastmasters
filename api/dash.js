@@ -877,7 +877,7 @@ async function notifications(s, everything) {
     pipeline([['GET', k('dash:events')], ['HGETALL', k('dash:speeches')], ['HGET', k('dash:seen'), s.id || nk], ['HGETALL', pwKeyOf(member, s.name)], ['HGET', k('dash:nthide'), s.id || nk], ['GET', k('dash:ws:pres')]]),
     meetings(s, 6).catch(() => []),
     pwQueue(s).catch(() => null),
-    admin || pos === 'pres' ? allWorkspaces(officers).catch(() => null) : null,
+    admin || pos === 'pres' || pos === 'treas' ? allWorkspaces(officers).catch(() => null) : null,
     require('./_lib/blog-store').sources(false).catch(() => []),
   ]);
   const events = await eventsWithRsvp(parseJson(rawEvents), s).catch(() => []);
@@ -896,7 +896,12 @@ async function notifications(s, everything) {
     const g = events.reduce((t, e) => t + ((e.rsvp && e.rsvp.pending) || 0), 0);
     if (g) todo.push({ id: 'guests:' + g, n: g, t: g === 1 ? 'invitat de aprobat la un eveniment' : 'invitați de aprobat la evenimente', link: '#calendar' });
   }
-  if (ws) {
+  // the treasurer: what the President approved and is still to be paid
+  if (ws && (pos === 'treas' || admin)) {
+    const pay = ((ws.treas.sec.deconturi) || []).filter((x) => x && x.f && x.f.status === 'aprobat').length;
+    if (pay) todo.push({ id: 'pay:' + pay, n: pay, t: pay === 1 ? 'decont aprobat de plătit' : 'deconturi aprobate de plătit', link: '#rol/treas/deconturi' });
+  }
+  if (ws && (pos === 'pres' || admin)) {
     // what waits for the President's yes (requests in the officers' dashboards: titles only, they may be private)
     let a = 0;
     ROLES.POS.forEach((p) => ROLES.D[p].s.forEach((sec) => { if (sec.f) a += ((ws[p].sec[sec.key]) || []).filter((x) => x && x.f && x.f.status === 'de aprobat').length; }));
@@ -937,7 +942,8 @@ async function notifications(s, everything) {
     const project = key.split('|').slice(2).join('|') || 'proiect';
     news.push({ id: 'pwr:' + it.at, at: +it.at, t: (it.st === 'aprobat' ? 'Proiect validat: ' : 'Proiect respins: ') + project, sub: it.by || '', link: '#parcurs' });
   });
-  events.forEach((e) => { if (+e.at > since && lastDay(e) >= today) news.push({ id: 'ev:' + e.id, at: +e.at, t: 'Eveniment nou: ' + e.title, sub: e.date, link: '#calendar' }); });
+  // an event that already asks "Vii la ...?" is not announced a second time
+  events.forEach((e) => { if (+e.at > since && lastDay(e) >= today && !todo.some((t) => t.id === 'rsvp:' + e.id)) news.push({ id: 'ev:' + e.id, at: +e.at, t: 'Eveniment nou: ' + e.title, sub: e.date, link: '#calendar' }); });
   posts.forEach((p) => {
     const at = Date.parse((p.date || '') + 'T09:00:00Z');
     if (at > since && at <= Date.now() && !p.draft) news.push({ id: 'blog:' + p.slug, at, t: 'Articol nou pe blog: ' + p.title, sub: p.author || '', link: '/blog/' + p.slug });
@@ -1169,12 +1175,13 @@ function cleanPrep(b, board, ownerName) {
 const roDate = (ymd) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 // Emails (from the daily cron): up to 3 days before the meeting, each officer who has not sent yet; from the day
 // before, the secretary gets everything sent so far. Each email once.
-async function prepMails(members, officers, today) {
+// manual: the secretary's "Amintește-le" button: any day before the meeting, only those who have not sent, no summary
+async function prepMails(members, officers, today, manual) {
   const [rawPres, rawBoard] = await pipeline([['GET', k('dash:ws:pres')], ['GET', k('dash:board')]]);
   const bm = nextBoardMeeting(parseJson(rawPres), today);
   if (!bm) return [];
   const days = Math.round((Date.parse(bm.date + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000);
-  if (days > 3) return [];
+  if (days > 3 && !manual) return [];
   const sent = await prepRead(bm.id);
   const board = parseJson(rawBoard) || cleanBoard(null);
   const colName = (id) => ((board.cols || []).find((c) => c.id === id) || {}).title || id;
@@ -1189,13 +1196,13 @@ async function prepMails(members, officers, today) {
   const out = [];
   ROLES.POS.forEach((p) => {
     const name = officers[p], to = name && !sent[p] ? emailOf(name) : '';
-    if (!to) return;
+    if (!to || (manual && p === 'sec')) return;
     const link = `https://timisoaratoastmasters.ro/mytoast#rol/${p}/prep`, first = name.split(' ')[0];
     const open = ownCards(board, name).length;
     // the secretary writes their own topics too, without being asked to send them to themselves
     const ask = p === 'sec' ? 'Scrie și subiectele tale' : `Trimite-i lui ${secName} subiectele`;
-    out.push({ key: `prep-mail:${bm.id}:${p}`, msg: {
-      to: [to], subject: `Ședința de board de ${when}: subiectele tale`,
+    out.push({ key: manual ? `prep-remind:${bm.id}:${p}:${today}` : `prep-mail:${bm.id}:${p}`, msg: {
+      to: [to], subject: (manual ? 'Reamintire: ' : '') + `Ședința de board de ${when}: subiectele tale`,
       text: `Bună, ${first}!\n\nȘedința de board e ${when}. ${ask} pe care vrei să le discutați` +
         (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `:\n${link}\n\nDacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.` + infoText,
       html: box(`<p>Bună, ${RSVP.hEsc(first)}!</p><p>Ședința de board e <b>${RSVP.hEsc(when)}</b>. ${RSVP.hEsc(ask)} pe care vrei să le discutați` +
@@ -1204,7 +1211,7 @@ async function prepMails(members, officers, today) {
         `<p style="color:#4a5866">Dacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.</p>`),
     } });
   });
-  const secTo = officers.sec && days <= 1 ? emailOf(officers.sec) : '';
+  const secTo = officers.sec && days <= 1 && !manual ? emailOf(officers.sec) : '';
   if (secTo) {
     const who = ROLES.POS.filter((p) => officers[p]);
     const got = who.filter((p) => sent[p]), miss = who.filter((p) => !sent[p]);
@@ -2284,6 +2291,18 @@ module.exports = async function handler(req, res) {
       }
       await pipeline(cmds);
       return res.status(200).json({ prep: await prepView(presWs), board: ctxBoard(board), moved: p.moves.length });
+    }
+    // The secretary reminds, by email, the officers who have not sent their topics (each of them once a day)
+    if (action === 'prep-remind' && req.method === 'POST') {
+      if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
+      const { members, officers } = await roster();
+      if (s.role !== 'admin' && posOf(s, officers) !== 'sec') return res.status(403).json({ error: 'Reamintirea o trimite secretarul.' });
+      const all = await prepMails(members, officers, day(), true);
+      const firsts = all.length ? await pipeline(all.map((x) => ['SET', k(x.key), Date.now(), 'NX', 'EX', 2 * 86400])) : [];
+      const send = all.filter((x, i) => firsts[i] === 'OK');
+      const ok = send.length ? await sendBatch(send.map((x) => x.msg)) : true;
+      if (!ok) { await pipeline(send.map((x) => ['DEL', k(x.key)])); return res.status(502).json({ error: 'Emailurile n-au plecat. Încearcă din nou.' }); }
+      return res.status(200).json({ sent: send.length, already: all.length - send.length });
     }
     if (action === 'my' && req.method === 'GET') return res.status(200).json(await myView(s));
     if (action === 'mentor' && req.method === 'GET') return res.status(200).json(await mentorView(s));
