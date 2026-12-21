@@ -6,7 +6,7 @@
  *   a widget { key, t, d, w }                   computed from data the club already has
  * Any section can also carry drive: '<key>', a button to a Drive folder or file. The links live in Setări
  * (one list, LINKS below), so a folder moved in Drive is changed once for every dashboard.
- * Field types: t text, l long text, d date, n member name, num number, m money (lei), s select (options).
+ * Field types: t text, l long text, d date, h time (HH:MM), n member name, num number, m money (lei), s select (options).
  * priv: only the owner, the President and admins see the section (money, guests' contacts, consents).
  * A list whose fields include "status" shows it as a coloured pill; "de aprobat" goes to the President's approvals.
  * Quick actions: [label, section, preset fields] or [label, '#route'].
@@ -49,8 +49,11 @@
       { key: 'calendar', link: '#calendar', w: 'events', t: 'Calendar strategic', d: 'Concursuri, traininguri și workshopuri' },
       { key: 'obiective', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
         f: [['titlu', 'Obiectiv', 't'], ['resp', 'Responsabil', 'n'], ['termen', 'Termen', 'd'], ['progres', 'Progres %', 'num'], ['status', 'Status', 's', ['planificat', 'în lucru', 'atins', 'amânat']]] },
-      { key: 'sedinte', t: 'Ședințe de board', d: 'Agende, decizii și minute',
-        f: [['data', 'Data', 'd'], ['agenda', 'Agenda', 'l'], ['decizii', 'Decizii', 'l'], ['pv', 'Link minută', 't']], cols: ['data', 'agenda'] },
+      // The next one (not cancelled) is the one the officers prepare for (api/dash.js, prepView)
+      { key: 'sedinte', t: 'Ședințe de board', d: 'Când, unde, agenda, decizii și minute. Următoarea e cea pentru care ofițerii trimit subiecte.',
+        f: [['data', 'Data', 'd'], ['ora', 'Ora', 'h'], ['format', 'Format', 's', ['fizic', 'online', 'hibrid']], ['loc', 'Locație', 't'], ['link', 'Link online (Meet, Zoom)', 't'],
+          ['status', 'Status', 's', ['planificată', 'ținută', 'anulată']], ['agenda', 'Agenda', 'l'], ['decizii', 'Decizii', 'l'], ['pv', 'Link minută', 't']],
+        cols: ['data', 'ora', 'format', 'status'] },
       { key: 'sugestii', t: 'Sugestii de la membri', d: 'Ce trimit membrii din „Parcursul meu”',
         f: [['text', 'Sugestie', 'l'], ['de_la', 'De la', 't'], ['status', 'Status', 's', ['nouă', 'discutată', 'implementată', 'respinsă']]], cols: ['text', 'de_la', 'status'] },
     ],
@@ -217,8 +220,8 @@
   ];
 
   // Status values that read as done, waiting or a problem (pill colours)
-  var GOOD = ['atins', 'plătit', 'aprobat', 'gata', 'integrat', 'confirmat', 'publicat', 'implementată', 'acceptată', 'membru', 'rezolvat', 'scutit', 'cumpărat', 'activ', 'pregătit', 'ales', 'trimis', 'da', 'bună'];
-  var BAD = ['întârziat', 'respins', 'pierdut', 'defectă', 'deschis', 'nu', 'refuzat', 'respinsă', 'amânat'];
+  var GOOD = ['atins', 'plătit', 'aprobat', 'gata', 'integrat', 'confirmat', 'publicat', 'implementată', 'acceptată', 'membru', 'rezolvat', 'scutit', 'cumpărat', 'activ', 'pregătit', 'ales', 'trimis', 'da', 'bună', 'ținută'];
+  var BAD = ['întârziat', 'respins', 'pierdut', 'defectă', 'deschis', 'nu', 'refuzat', 'respinsă', 'amânat', 'anulată'];
   var WAIT = ['de aprobat', 'de plătit', 'de alocat mentor', 'de făcut', 'nouă', 'de verificat', 'aprobare'];
 
   var api = { D: D, DCP_GOALS: DCP_GOALS, DCP_OLD: DCP_OLD, LINKS: LINKS, POS: POS, POS_SHORT: POS_SHORT, PATHS: PATHS, GOOD: GOOD, BAD: BAD, WAIT: WAIT };

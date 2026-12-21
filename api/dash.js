@@ -906,6 +906,11 @@ async function notifications(s, everything) {
   // The next board meeting, in the coming week: each officer who has not sent topics yet has it to do;
   // the secretary hears of every officer who sends
   const bm = off && (pos || admin) ? nextBoardMeeting(parseJson(rawPres), today) : null;
+  // the officers hear when the next board meeting is scheduled or moved (the id changes with the day, time and place)
+  if (bm && pos && bm.at > since && nameKey(bm.by) !== nk) {
+    const w = boardWhere(bm);
+    news.push({ id: 'bm:' + bm.id + ':' + bm.date + bm.time + bm.format, at: bm.at, t: 'Ședință de board: ' + roDate(bm.date) + (w ? ', ' + w : ''), sub: bm.by, link: '#rol/' + pos + '/prep' });
+  }
   if (bm && bm.date <= week) {
     const sent = await prepRead(bm.id).catch(() => ({}));
     if (pos && officers[pos] && !sent[pos]) todo.push({ id: 'prep:' + bm.id, n: 0, t: 'Trimite subiectele și update-ul la taskuri pentru ședința de board', date: bm.date, link: '#rol/' + pos + '/prep' });
@@ -1103,11 +1108,29 @@ function cleanBoard(b) {
 // dash:prep:<row id of the meeting> = hash { <pos>: { date, topics: [text], none, tasks: [{ id, title, col, note }], by, at } }
 // Keyed by the row, not the date: a meeting moved to another day keeps what was sent for it.
 const prepKey = (rowId) => k('dash:prep:' + rowId);
+// The next meeting that is not cancelled, with when and where: { id, date, time, format, loc, link, at, by }
 function nextBoardMeeting(presWs, today) {
   const rows = ((presWs && presWs.sec && Array.isArray(presWs.sec.sedinte)) ? presWs.sec.sedinte : [])
-    .filter((x) => x && x.id && x.f && isDate(x.f.data) && x.f.data >= today)
-    .sort((a, b) => (a.f.data < b.f.data ? -1 : a.f.data > b.f.data ? 1 : 0));
-  return rows[0] ? { id: rows[0].id, date: rows[0].f.data } : null;
+    .filter((x) => x && x.id && x.f && isDate(x.f.data) && x.f.data >= today && x.f.status !== 'anulată')
+    .sort((a, b) => ((a.f.data + (a.f.ora || '')) < (b.f.data + (b.f.ora || '')) ? -1 : 1));
+  const r = rows[0];
+  return r ? { id: r.id, date: r.f.data, time: r.f.ora || '', format: r.f.format || '', loc: r.f.loc || '', link: /^https:\/\//.test(r.f.link || '') ? r.f.link : '', at: +r.at || 0, by: r.by || '' } : null;
+}
+// "ora 18:00, Asirom și online": when and where, in words, for the emails
+const boardWhere = (m) => [m.time ? 'ora ' + m.time : '', m.format === 'online' ? 'online' : m.loc ? m.loc + (m.format === 'hibrid' ? ' și online' : '') : m.format === 'hibrid' ? 'fizic și online' : ''].filter(Boolean).join(', ');
+// "Adaugă în Google Calendar": 90 minutes from the time, or the whole day when there is no time
+function boardCalUrl(m) {
+  const d = m.date.replace(/-/g, ''), pad = (n) => String(n).padStart(2, '0');
+  let dates;
+  if (m.time) {
+    const [h, mi] = m.time.split(':').map(Number), end = Math.min(23 * 60 + 59, h * 60 + mi + 90);
+    dates = `${d}T${pad(h)}${pad(mi)}00/${d}T${pad(Math.floor(end / 60))}${pad(end % 60)}00`;
+  } else dates = `${d}/${new Date(Date.parse(m.date + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10).replace(/-/g, '')}`;
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: 'Ședința de board, Timișoara Toastmasters', dates, ctz: 'Europe/Bucharest' });
+  const where = m.format === 'online' ? m.link : m.loc;
+  if (where) q.set('location', where);
+  if (m.link) q.set('details', 'Link online: ' + m.link);
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
 }
 async function prepRead(rowId) {
   const [raw] = await pipeline([['HGETALL', prepKey(rowId)]]);
@@ -1154,6 +1177,11 @@ async function prepMails(members, officers, today) {
   const colName = (id) => ((board.cols || []).find((c) => c.id === id) || {}).title || id;
   const emailOf = (name) => { const m = members.find((x) => nameKey(x.name) === nameKey(name)); return m && (m.emails || [])[0]; };
   const when = roDate(bm.date), secName = officers.sec || 'secretar';
+  // when, where, the online link and "Adaugă în Google Calendar", in every email
+  const where = boardWhere(bm), cal = boardCalUrl(bm);
+  const infoText = `\n\nCând și unde: ${when}${where ? ', ' + where : ''}` + (bm.link ? `\nLink online: ${bm.link}` : '') + `\nAdaugă în Google Calendar: ${cal}`;
+  const infoHtml = `<p style="margin:14px 0;padding:10px 14px;background:#f1f5f9;border-radius:10px"><b>${RSVP.hEsc(when)}</b>${where ? ', ' + RSVP.hEsc(where) : ''}` +
+    (bm.link ? `<br><a href="${RSVP.hEsc(bm.link)}" style="color:#004165">Intră în ședința online</a>` : '') + `<br><a href="${RSVP.hEsc(cal)}" style="color:#004165">Adaugă în Google Calendar</a></p>`;
   const box = (inner) => `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26;max-width:560px">${inner}<p style="color:#64748b;font-size:12.5px;margin-top:22px">Mesaj automat din MyToast, Timișoara Toastmasters.</p></div>`;
   const out = [];
   ROLES.POS.forEach((p) => {
@@ -1166,9 +1194,9 @@ async function prepMails(members, officers, today) {
     out.push({ key: `prep-mail:${bm.id}:${p}`, msg: {
       to: [to], subject: `Ședința de board de ${when}: subiectele tale`,
       text: `Bună, ${first}!\n\nȘedința de board e ${when}. ${ask} pe care vrei să le discutați` +
-        (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `:\n${link}\n\nDacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.`,
+        (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `:\n${link}\n\nDacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.` + infoText,
       html: box(`<p>Bună, ${RSVP.hEsc(first)}!</p><p>Ședința de board e <b>${RSVP.hEsc(when)}</b>. ${RSVP.hEsc(ask)} pe care vrei să le discutați` +
-        (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `.</p>` +
+        (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `.</p>` + infoHtml +
         `<p><a href="${link}" style="display:inline-block;background:#004165;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600">Trimite subiectele</a></p>` +
         `<p style="color:#4a5866">Dacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.</p>`),
     } });
@@ -1190,8 +1218,8 @@ async function prepMails(members, officers, today) {
     const missLine = miss.length ? `N-au trimis încă: ${miss.map((p) => `${ROLES.POS_SHORT[p]} (${officers[p]})`).join(', ')}.` : 'Au trimis toți ofițerii.';
     out.push({ key: `prep-sum:${bm.id}`, msg: {
       to: [secTo], subject: `Subiectele pentru ședința de board de ${when}: ${got.length} din ${who.length}`,
-      text: `Subiectele și update-ul la taskuri pentru ședința de board de ${when}.\n\n${lines.join('\n')}\n${missLine}\n\nToate, la zi: https://timisoaratoastmasters.ro/mytoast#rol/sec/subiecte`,
-      html: box(`<p>Subiectele și update-ul la taskuri pentru ședința de board de <b>${RSVP.hEsc(when)}</b>.</p>${parts.join('')}` +
+      text: `Subiectele și update-ul la taskuri pentru ședința de board de ${when}.\n\n${lines.join('\n')}\n${missLine}\n\nToate, la zi: https://timisoaratoastmasters.ro/mytoast#rol/sec/subiecte` + infoText,
+      html: box(`<p>Subiectele și update-ul la taskuri pentru ședința de board de <b>${RSVP.hEsc(when)}</b>.</p>${infoHtml}${parts.join('')}` +
         `<p style="margin-top:16px">${RSVP.hEsc(missLine)}</p><p><a href="https://timisoaratoastmasters.ro/mytoast#rol/sec/subiecte" style="color:#004165">Toate, la zi, în MyToast</a></p>`),
     } });
   }
@@ -1310,6 +1338,7 @@ function cleanItem(sec, item) {
     if (type === 'd') v = isDate(v) ? v : '';
     else if (type === 'num' || type === 'm') { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); v = isFinite(n) ? String(Math.round(n * 100) / 100) : ''; }
     else if (type === 's') v = (opts || []).includes(v) ? v : '';
+    else if (type === 'h') v = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? v : '';
     else if (type === 'l') v = text(v, 2000);
     else v = str(v, 300);
     if (v !== '') f[kk] = v;

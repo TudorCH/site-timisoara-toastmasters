@@ -4205,7 +4205,7 @@
       var P = WS.ctx.prep, pos = WPOS, o = WS.ctx.officers, name = o[pos];
       if (!P || !P.meeting) return bpNone();
       var e = P.sent[pos], can = canEditWs(pos) && !!name;
-      var head = bpWhen(P.meeting.date, e ? '<span class="pill good">Trimis' + (e.at ? ' ' + esc(fmtDM(new Date(e.at).toLocaleDateString('en-CA'))) : '') + '</span>' : '<span class="pill gold">De trimis</span>');
+      var head = bpWhen(P.meeting, e ? '<span class="pill good">Trimis' + (e.at ? ' ' + esc(fmtDM(new Date(e.at).toLocaleDateString('en-CA'))) : '') + '</span>' : '<span class="pill gold">De trimis</span>');
       if (!can) return head + (e ? bpEntry(e) : '<div class="empty">' + (name ? '<span data-no-tr>' + esc(name.split(' ')[0]) + '</span> <span>n-a trimis încă.</span>' : 'Funcția nu are ofițer.') + '</div>');
       var prev = {}; ((e && e.tasks) || []).forEach(function (t) { prev[t.id] = t; });
       var cards = WS.ctx.board.cards.filter(function (c) { return c.col !== 'done' && nk(c.owner) === nk(name); }), today = todayYmd();
@@ -4227,7 +4227,7 @@
       var P = WS.ctx.prep, o = WS.ctx.officers;
       if (!P || !P.meeting) return bpNone();
       var who = RS.POS.filter(function (p) { return o[p]; }), got = who.filter(function (p) { return P.sent[p]; });
-      return bpWhen(P.meeting.date, '<span class="pill' + (got.length === who.length ? ' good' : ' gold') + '">' + got.length + ' / ' + who.length + ' <span>au trimis</span></span>') +
+      return bpWhen(P.meeting, '<span class="pill' + (got.length === who.length ? ' good' : ' gold') + '">' + got.length + ' / ' + who.length + ' <span>au trimis</span></span>') +
         '<div class="bp-chips">' + who.map(function (p) { return '<span class="pill' + (P.sent[p] ? ' good' : '') + '" title="' + esc(o[p]) + '">' + (P.sent[p] ? '✓ ' : '') + RS.POS_SHORT[p] + '</span>'; }).join('') + '</div>' +
         (got.length ? got.map(function (p) {
           return '<div class="bp-off"><div class="bp-off-h"><span class="pill">' + RS.POS_SHORT[p] + '</span> <b data-no-tr>' + esc(o[p]) + '</b></div>' + bpEntry(P.sent[p]) + '</div>';
@@ -4336,9 +4336,25 @@
   function bpNone() {
     return '<div class="empty">Nicio ședință de board programată.' + (canEditRow('pres', 'sedinte') ? ' <button type="button" class="btn btn-ghost btn-xs" data-bm-new>Programează una</button>' : ' O programează Președintele sau secretarul.') + '</div>';
   }
-  function bpWhen(date, pill) {
-    var days = Math.round((new Date(date + 'T12:00:00') - new Date(todayYmd() + 'T12:00:00')) / 864e5);
-    return '<p class="bp-when"><span class="muted small">Ședința de board</span> <b>' + esc(fmtDate(date, true)) + '</b> <span class="muted small">' + (days <= 0 ? 'azi' : days === 1 ? 'mâine' : 'în ' + days + ' zile') + '</span> ' + pill + '</p>';
+  // When and where the meeting is: the day (and how far), the time, the format and place, the online link, Google Calendar
+  var BM_FMT = { fizic: 'Fizic', online: 'Online', hibrid: 'Hibrid' };
+  function bpWhen(m, pill) {
+    var days = Math.round((new Date(m.date + 'T12:00:00') - new Date(todayYmd() + 'T12:00:00')) / 864e5);
+    var place = m.format === 'online' ? '' : m.loc;
+    return '<p class="bp-when"><span class="muted small">Ședința de board</span> <b>' + esc(fmtDate(m.date, true)) + (m.time ? ', ' + esc(m.time) : '') + '</b> <span class="muted small">' + (days <= 0 ? 'azi' : days === 1 ? 'mâine' : 'în ' + days + ' zile') + '</span> ' + pill + '</p>' +
+      '<p class="bp-where">' + (m.format ? '<span class="pill">' + BM_FMT[m.format] + '</span>' : '') +
+      (place ? '<a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(place) + '" target="_blank" rel="noopener" data-no-tr>' + esc(place) + '</a>' : '') +
+      (m.link ? '<a class="btn btn-gold btn-xs" href="' + esc(m.link) + '" target="_blank" rel="noopener">Intră online ↗</a>' : '') +
+      '<a class="btn btn-ghost btn-xs" href="' + esc(bpCal(m)) + '" target="_blank" rel="noopener">Adaugă în Google Calendar</a></p>';
+  }
+  // The same link as in the emails (api/dash.js, boardCalUrl): 90 minutes from the time, or the whole day
+  function bpCal(m) {
+    var d = m.date.replace(/-/g, ''), pad = function (n) { return ('0' + n).slice(-2); }, dates;
+    if (m.time) { var hm = m.time.split(':'), s0 = +hm[0] * 60 + +hm[1], e0 = Math.min(23 * 60 + 59, s0 + 90); dates = d + 'T' + pad(Math.floor(s0 / 60)) + pad(s0 % 60) + '00/' + d + 'T' + pad(Math.floor(e0 / 60)) + pad(e0 % 60) + '00'; }
+    else { var n = new Date(m.date + 'T12:00:00'); n.setDate(n.getDate() + 1); dates = d + '/' + ymdOf(n).replace(/-/g, ''); }
+    var where = m.format === 'online' ? m.link : m.loc;
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Ședința de board, Timișoara Toastmasters') + '&dates=' + dates + '&ctz=Europe%2FBucharest' +
+      (where ? '&location=' + encodeURIComponent(where) : '') + (m.link ? '&details=' + encodeURIComponent('Link online: ' + m.link) : '');
   }
   function bpTopic(t) {
     return '<div class="bp-topic"><textarea class="in" rows="2" maxlength="500" aria-label="Subiect">' + esc(t) + '</textarea><button type="button" class="btn btn-ghost btn-xs" data-bp-del aria-label="Șterge subiectul" title="Șterge subiectul">×</button></div>';
@@ -4352,7 +4368,10 @@
   }
   // Plain text for the meeting's agenda or the minutes
   function bpText() {
-    var P = WS.ctx.prep, o = WS.ctx.officers, who = RS.POS.filter(function (p) { return o[p]; }), L = ['Ședința de board, ' + fmtDate(P.meeting.date, true), '', 'Subiecte'];
+    var P = WS.ctx.prep, M = P.meeting, o = WS.ctx.officers, who = RS.POS.filter(function (p) { return o[p]; });
+    var L = ['Ședința de board, ' + fmtDate(M.date, true) + (M.time ? ', ' + M.time : '') + (M.format === 'online' ? ', online' : M.loc ? ', ' + M.loc + (M.format === 'hibrid' ? ' și online' : '') : '')];
+    if (M.link) L.push('Link online: ' + M.link);
+    L.push('', 'Subiecte');
     who.forEach(function (p) { var e = P.sent[p]; if (e && e.topics && e.topics.length) { L.push(RS.POS_SHORT[p] + ' (' + o[p] + ')'); e.topics.forEach(function (t) { L.push('- ' + t); }); } });
     L.push('', 'Update la taskuri');
     who.forEach(function (p) { var e = P.sent[p]; if (e && e.tasks && e.tasks.length) { L.push(RS.POS_SHORT[p] + ' (' + o[p] + ')'); e.tasks.forEach(function (t) { L.push('- ' + t.title + ': ' + bpCol(t.col) + (t.note ? '. ' + t.note : '')); }); } });
@@ -4619,7 +4638,7 @@
       if (mem) return '<div style="grid-column:1/-1">' + namePicker(mem, { label: fd[1], name: k, value: v, allowOther: true, allowNone: true, noneLabel: 'Nimeni', otherLabel: 'Alt nume', otherHint: 'invitat sau nou', disabled: !can }) + '</div>';
       var input = t === 'l' ? '<textarea class="in" name="' + k + '" rows="3"' + dis + '>' + esc(v) + '</textarea>'
         : t === 's' ? '<select class="in" name="' + k + '"' + dis + '><option value="">alege</option>' + fd[3].map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'
-        : '<input class="in" name="' + k + '" value="' + esc(v) + '"' + (t === 'd' ? ' type="date"' : t === 'num' || t === 'm' ? ' type="number" step="any" inputmode="decimal"' : '') + dis + ' />';
+        : '<input class="in" name="' + k + '" value="' + esc(v) + '"' + (t === 'd' ? ' type="date"' : t === 'h' ? ' type="time"' : t === 'num' || t === 'm' ? ' type="number" step="any" inputmode="decimal"' : '') + dis + ' />';
       return '<label class="lbl' + (t === 'l' ? ' span2' : '') + '">' + esc(fd[1]) + (t === 'm' ? ' (lei)' : '') + input + '</label>';
     };
     modal((it.id ? '' : 'Adaugă: ') + sec.t, '<form class="stack" id="ws-f"><div class="grid g2">' + sec.f.map(fld).join('') + '</div>' +

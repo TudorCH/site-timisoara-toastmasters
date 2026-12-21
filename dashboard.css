@@ -947,6 +947,8 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .bp-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin: 0 0 12px; }
 .bp-when b { font-size: 16px; color: var(--text); }
 .bp-when .pill { align-self: center; }
+.bp-where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: -4px 0 14px; }
+.bp-where > a:not(.btn) { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 .bp-topics { display: grid; gap: 6px; }
 .bp-topic { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; }
 .bp-topic textarea { min-height: 44px; resize: vertical; }

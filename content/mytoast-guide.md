@@ -143,7 +143,7 @@ Ofițeri. Câte un MyToast pentru fiecare funcție (#rol/pres, #rol/vpe, #rol/vp
 - Legături automate: un membru nou adăugat de VPM apare la Trezorier (cotizație) și la VPE (mentorat); o achiziție cerută de Sergent ajunge la Trezorier; o decizie cu responsabil de la Secretar devine card în Board idei; ce are statusul „de aprobat” ajunge la aprobările Președintelui.
 - **Pregătire ședință de board** (în MyToast-ul fiecărei funcții): pentru următoarea ședință de board scrii **Subiecte de discutat** (**+ Subiect**; sau bifezi **Nu am subiecte de data asta**) și, la fiecare card deschis al tău din Board idei, alegi statusul (coloana) și scrii ce s-a întâmplat; **Trimite secretarului**. Statusul mută și cardul în board. Poți reveni cu **Actualizează** până la ședință. Cât n-ai trimis, ai la notificări „De făcut”; cu 3 zile înainte primești și un email.
 - **Subiecte pentru ședința de board** (MyToast Secretar, #rol/sec/subiecte): cine a trimis și cine nu, subiectele și update-ul la taskuri ale fiecăruia, **Copiază ca agendă** (text pentru agenda ședinței sau minută). Secretarul primește la Noutăți fiecare trimitere și, în ziua dinaintea ședinței, un email cu tot ce s-a strâns.
-- Data ședinței de board vine din „Ședințe de board” (MyToast Președinte); o programează Președintele sau Secretarul (**Programează ședință de board**).
+- Ședința de board se programează în „Ședințe de board” (MyToast Președinte), de Președinte sau de Secretar (**Programează ședință de board**): data, ora, formatul (fizic, online, hibrid), locația, linkul online (Meet, Zoom), statusul (planificată, ținută, anulată), apoi agenda, deciziile și linkul minutei. Contează următoarea care nu e anulată. Ofițerii o văd la Noutăți când e programată sau mutată; în pregătire și în emailuri apar ora, locul (cu link spre hartă), **Intră online** și **Adaugă în Google Calendar**.
 - Lista exactă de secțiuni pe fiecare funcție e mai jos, în „Inventar generat din cod”.
 
 ## Board idei (#board)
@@ -190,6 +190,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: Ședința de board are oră, format (fizic, online, hibrid), locație, link online și status; se adaugă în Google Calendar dintr-un clic.
 - 2026-12-21: Fontul e același în toate stilurile și se alege din rotiță → Aspect → Font (printre ele și Lexend, ușor de citit).
 - 2026-12-21: Ședința de board: fiecare ofițer trimite secretarului subiectele de discutat și un update la taskurile lui din board; secretarul le vede adunate și le poate copia ca agendă. În formularele Cronometror, Ah-counter și Gramatician, Table Topics master-ul și improvizațiile vin la final, iar un improvizat se poate șterge.
 - 2026-12-21: Toasty e și în MyToast (butonul Toasty din meniu): răspunde la întrebări despre platformă, cu linkuri spre pagina potrivită.
