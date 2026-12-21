@@ -522,6 +522,38 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .ws-sec.wide { grid-column: 1 / -1; }
 .ws-sec h2 > span:first-child { display: inline-flex; align-items: baseline; gap: 8px; }
+/* Mandate plans (MyToast de rol: Obiectivele mandatului / Planul de mandat) */
+.mandate-plans { display: grid; gap: 12px; }
+.mandate-plan, .mandate-objective { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
+.mandate-plan > summary, .mandate-objective > summary { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; list-style: none; }
+.mandate-plan > summary::-webkit-details-marker, .mandate-objective > summary::-webkit-details-marker { display: none; }
+.mandate-plan > summary::after, .mandate-objective > summary::after { content: '+'; flex: 0 0 auto; margin-left: auto; color: var(--blue-text); font-size: 19px; line-height: 1; }
+.mandate-plan[open] > summary, .mandate-objective[open] > summary { border-bottom: 1px solid var(--line); }
+.mandate-plan[open] > summary::after, .mandate-objective[open] > summary::after { content: '−'; }
+.mandate-plan > summary { align-items: center; padding: 14px 16px; }
+.mandate-plan > summary b { min-width: 0; line-height: 1.45; }
+.mandate-plan-body { display: grid; gap: 10px; padding: 14px; background: var(--card); }
+.mandate-meta { display: grid; grid-template-columns: minmax(110px, .22fr) 1fr; gap: 10px; margin: 0; padding: 9px 11px; border: 1px solid var(--hair); border-radius: 10px; background: var(--well); font-size: 13px; line-height: 1.5; }
+.mandate-meta b { color: var(--text-2); }
+.mandate-meta span { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.mandate-objective { background: var(--card-2); }
+.mandate-objective > summary { align-items: center; padding: 12px 14px; }
+.mandate-objective > summary > span:first-child { min-width: 0; flex: 1; }
+.mandate-objective > summary b { display: block; font-size: 13.5px; line-height: 1.45; }
+.mandate-objective > summary .pill { white-space: nowrap; flex-shrink: 0; }
+.mandate-objective-body { display: grid; gap: 10px; padding: 12px; background: var(--card); }
+.mandate-outcome { padding: 11px 13px; border: 1px solid var(--gold-line); border-radius: 10px; background: var(--gold-soft); }
+.mandate-outcome small, .mandate-kpi small { display: block; margin-bottom: 3px; color: var(--text-3); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mandate-outcome p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.5; }
+.mandate-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; }
+.mandate-kpi { min-width: 0; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 10px; background: var(--well); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.mandate-kpi small { color: var(--gold-text); }
+.mandate-label { margin: 0 0 5px; color: var(--text-2); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mandate-actions { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.mandate-actions li { position: relative; padding: 8px 10px 8px 25px; border: 1px solid var(--hair); border-radius: 9px; background: var(--well); color: var(--text-2); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.mandate-actions li::before { content: ''; position: absolute; top: 14px; left: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.mandate-progress { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.mandate-progress .sig-t { margin-bottom: 8px; }
 .tscroll { overflow-x: auto; margin: 0 -4px; }
 .ws-table tbody tr { cursor: pointer; transition: background-color .15s; }
 .ws-table tbody tr:hover, .ws-table tbody tr:focus-visible { background: var(--soft); }
@@ -555,6 +587,9 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 .my-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (max-width: 900px) {
   .ws-grid { grid-template-columns: minmax(0, 1fr); }
+  .mandate-meta { grid-template-columns: 1fr; gap: 2px; }
+  .mandate-objective > summary { align-items: flex-start; flex-wrap: wrap; }
+  .mandate-objective > summary::after { margin-left: 0; }
   /* one column, in a reading order: roles, goals, speeches, dues, mentor, wins, journey, ideas, library */
   .my-cols { display: flex; flex-direction: column; align-items: stretch; }
   .my-col { display: contents; }

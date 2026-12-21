@@ -47,7 +47,7 @@
         seed: DCP_GOALS.map(function (x) { return { obiectiv: x[0], realizat: '0', tinta: String(x[1]) }; }) },
       { key: 'board', link: '#board', w: 'boardByOwner', t: 'Taskurile ofițerilor', d: 'Sarcinile fiecărui ofițer din board-ul de idei' },
       { key: 'calendar', link: '#calendar', w: 'events', t: 'Calendar strategic', d: 'Concursuri, traininguri și workshopuri' },
-      { key: 'obiective', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
+      { key: 'obiective', w: 'mandate', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
         f: [['titlu', 'Obiectiv', 't'], ['resp', 'Responsabil', 'n'], ['termen', 'Termen', 'd'], ['progres', 'Progres %', 'num'], ['status', 'Status', 's', ['planificat', 'în lucru', 'atins', 'amânat']]] },
       // The next one (not cancelled) is the one the officers prepare for (api/dash.js, prepView)
       { key: 'sedinte', t: 'Ședințe de board', d: 'Când, unde, agenda, decizii și minute. Următoarea e cea pentru care ofițerii trimit subiecte.',
@@ -202,8 +202,8 @@
   // "Obiectivele mandatului" on every officer's dashboard (the President edits them in his)
   POS.forEach(function (p) {
     // After the role's first section; on the VPE dashboard after the Pathways tracker and the mentor pairs
-    // the other officers: their own goals, at the end of the page (the whole plan is the President's)
-    if (p !== 'pres') D[p].s.push({ key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Tot planul', drive: 'actionPlan', t: 'Obiectivele tale', d: 'Obiectivele din Club Success Plan care sunt pe numele tău' });
+    // the other officers: their mandate plan (dashboard-mandate-objectives.js) and their Club Success Plan goals
+    if (p !== 'pres') D[p].s.splice(p === 'vpe' ? 2 : 1, 0, { key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Tot planul', drive: 'actionPlan', t: 'Planul de mandat', d: 'Planurile tale de acțiune pentru mandat și obiectivele din Club Success Plan pe numele tău' });
   });
   // Before each board meeting every officer sends the secretary their topics and a task update (api/dash.js, prepView)
   POS.forEach(function (p) {

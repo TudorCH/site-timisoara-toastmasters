@@ -4160,19 +4160,45 @@
         return '<div class="pcol"><div class="col-head"><span>' + esc(s) + '</span><span class="pill">' + col.length + '</span></div>' + col.slice(0, 4).map(function (x) { return '<button class="pitem" data-row="vppr|content|' + x.id + '">' + esc(x.f.titlu || 'postare') + (x.f.canal ? '<small>' + esc(x.f.canal) + (x.f.data ? ' · ' + esc(fmtDate(x.f.data)) : '') + '</small>' : '') + '</button>'; }).join('') + '</div>';
       }).join('') + '</div>';
     },
+    // Each officer's mandate plan (dashboard-mandate-objectives.js: plans, objectives, KPIs, actions), then the
+    // Club Success Plan: the President sees every goal's progress, the others the total and the goals in their name
     mandate: function () {
-      var ob = wsItems('pres', 'obiective') || [];
-      if (!ob.length) return '<div class="empty">Președintele nu a adăugat încă obiectivele în Club Success Plan.</div>';
-      // The other officers: the plan's total in one line, then only the goals in their name (the President sees them all)
-      var total = '<p class="small" style="margin:0 0 8px">Club Success Plan: <b>' + mandateProgress() + '%</b> <span class="muted">' + (ob.length === 1 ? '1 obiectiv' : ob.length + ' obiective') + '</span></p>';
-      if (WPOS !== 'pres') {
-        var nm = WS.ctx.officers[WPOS];
-        ob = ob.filter(function (x) { return nm && x.f.resp && nk(x.f.resp) === nk(nm); });
-        if (!ob.length) return total + '<div class="empty">Niciun obiectiv nu e pe numele tău.</div>';
-        return total + ob.map(function (x) { var v = x.f.status === 'atins' ? 100 : Math.min(100, +x.f.progres || 0); return bar(esc(x.f.titlu || 'obiectiv'), v, 100).replace('<b>' + v + '</b>', '<b>' + v + '%</b>'); }).join('');
-      }
-      return ob.slice(0, 6).map(function (x) { var v = x.f.status === 'atins' ? 100 : Math.min(100, +x.f.progres || 0); return bar(esc(x.f.titlu || 'obiectiv') + (x.f.resp ? ' <span class="muted small">' + esc(x.f.resp) + '</span>' : ''), v, 100).replace('<b>' + v + '</b>', '<b>' + v + '%</b>'); }).join('') +
-        (ob.length > 6 ? '<p class="muted small" style="margin:6px 0 0">și încă ' + (ob.length - 6) + '</p>' : '');
+      var pos = WPOS, source = window.TM_MANDATE_PLANS && window.TM_MANDATE_PLANS[pos];
+      var meta = function (label, value) {
+        return value ? '<p class="mandate-meta"><b>' + label + '</b><span>' + esc(value) + '</span></p>' : '';
+      };
+      var objectives = function (list) {
+        return (list || []).map(function (o, i) {
+          var kpis = (o.kpis || []).map(function (target, ki) {
+            return target ? '<div class="mandate-kpi"><small>KPI ' + ['50%', '100%', '150%'][ki] + '</small><span>' + esc(target) + '</span></div>' : '';
+          }).join('');
+          return '<details class="mandate-objective"><summary><span><b>' + (i + 1) + '. ' + esc(o.title) + '</b></span>' +
+            (o.deadline ? '<span class="pill">' + esc(o.deadline) + '</span>' : '') + '</summary><div class="mandate-objective-body">' +
+            (o.result ? '<div class="mandate-outcome"><small>Rezultat urmărit</small><p>' + esc(o.result) + '</p></div>' : '') +
+            (kpis ? '<div class="mandate-kpis">' + kpis + '</div>' : '') +
+            meta('Resurse', o.resources) +
+            (o.actions && o.actions.length ? '<div><h4 class="mandate-label">Acțiuni</h4><ul class="mandate-actions">' + o.actions.map(function (action) { return '<li>' + esc(action) + '</li>'; }).join('') + '</ul></div>' : '') +
+            '</div></details>';
+        }).join('');
+      };
+      var plans = source ? source.plans.map(function (plan, pi) {
+        var title = plan.goal || 'Plan de acțiune ' + (pi + 1), obs = plan.objectives || [];
+        return '<details class="mandate-plan"><summary><span class="pill gold">Plan ' + (pi + 1) + '</span><b>' + esc(title) + '</b></summary>' +
+          '<div class="mandate-plan-body">' + meta('Colaboratori', plan.collaborators) + meta('Termen general', plan.deadline) + meta('Resurse necesare', plan.resources) +
+          objectives(obs) + (!obs.length ? '<p class="muted small">Planul sursă nu conține obiective specifice completate.</p>' : '') + '</div></details>';
+      }).join('') : '<div class="empty">Planul de mandat nu e încă disponibil pentru această funcție.</div>';
+      var ob = wsItems('pres', 'obiective') || [], pct = function (x) { return x.f.status === 'atins' ? 100 : Math.min(100, +x.f.progres || 0); };
+      var csp;
+      if (pos === 'pres') {
+        csp = ob.length ? ob.slice(0, 6).map(function (x) { var v = pct(x); return bar(esc(x.f.titlu || 'obiectiv') + (x.f.resp ? ' <span class="muted small">' + esc(x.f.resp) + '</span>' : ''), v, 100).replace('<b>' + v + '</b>', '<b>' + v + '%</b>'); }).join('') +
+          (ob.length > 6 ? '<p class="muted small" style="margin:6px 0 0">și încă ' + (ob.length - 6) + '</p>' : '')
+          : '<div class="empty">Președintele nu a adăugat încă obiectivele în Club Success Plan.</div>';
+      } else if (ob.length) {
+        var nm = WS.ctx.officers[pos], mine = ob.filter(function (x) { return nm && x.f.resp && nk(x.f.resp) === nk(nm); });
+        csp = '<p class="small" style="margin:0 0 8px">Club Success Plan: <b>' + mandateProgress() + '%</b> <span class="muted">' + (ob.length === 1 ? '1 obiectiv' : ob.length + ' obiective') + '</span></p>' +
+          (mine.length ? mine.map(function (x) { var v = pct(x); return bar(esc(x.f.titlu || 'obiectiv'), v, 100).replace('<b>' + v + '</b>', '<b>' + v + '%</b>'); }).join('') : '<div class="empty">Niciun obiectiv din Club Success Plan nu e pe numele tău.</div>');
+      } else csp = '<div class="empty">Președintele nu a adăugat încă obiectivele în Club Success Plan.</div>';
+      return '<div class="mandate-plans"><div class="mandate-plans" data-no-tr>' + plans + '</div><div class="mandate-progress"><h3 class="sig-t">Progres în Club Success Plan</h3>' + csp + '</div></div>';
     },
     // One row per member: current path and level, from the club export and the profiles edited in Membri
     pathRoster: function () {
