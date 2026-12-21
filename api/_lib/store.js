@@ -51,7 +51,9 @@ const MARK = /^e1\.([0-9a-f]{8}):([A-Za-z0-9_-]+)$/;
 function parseKey(v) {
   const s = String(v || '').trim();
   const b = /^[0-9a-f]{64}$/i.test(s) ? Buffer.from(s, 'hex') : Buffer.from(s, 'base64');
-  return b.length === 32 ? b : null;
+  if (b.length === 32) return b;
+  // any other secret of at least 16 characters (a passphrase): the key is its SHA-256
+  return s.length >= 16 ? crypto.createHash('sha256').update(s, 'utf8').digest() : null;
 }
 const sub = (key, label) => Buffer.from(crypto.hkdfSync('sha256', key, Buffer.alloc(0), Buffer.from('tm-redis:' + label), 32));
 function keyring() {
