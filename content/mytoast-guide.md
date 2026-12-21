@@ -80,7 +80,7 @@ Aici iei roluri la ședințele de miercuri.
 - Fiecare ședință e un card cu rolurile: Președintele ședinței, Toastmaster-ul serii, Table Topics Master, Evaluator general, Cronometror, Ah-counter, Gramatician, Vorbitori, Evaluatori.
 - Butonul ⓘ de lângă un rol arată ce face rolul (înainte, în timpul și la finalul ședinței, timp, sfat) și linkul spre formularul lui.
 - **Cum iei un rol** (membru): apeși **Iau** la un rol liber → **Cer rolul**. Cererea ajunge la VPE; după aprobare apari automat în agenda ședinței. Până atunci rolul apare „în așteptare”.
-- **Vorbitor**: când ceri rolul de vorbitor completezi titlul discursului (îl poți pune și mai târziu), parcursul Pathways, nivelul și proiectul.
+- **Vorbitor**: când ceri rolul de vorbitor completezi titlul discursului (îl poți pune și mai târziu), parcursul Pathways, nivelul și proiectul. Pe card, titlul, path-ul și nivelul apar pe un rând sub vorbitor; atingi rândul ca să vezi titlul întreg.
 - Evaluatorul unui discurs fără vorbitor arată „după vorbitor” în loc de **Iau**: îl iei după ce discursul are vorbitor (VPE îl poate atribui oricând).
 - **Renunț** eliberează rolul tău; **Retrage** anulează o cerere încă neaprobată. Dacă nu mai poți ajunge, renunță din timp.
 - **VPE și adminii**: Iau rolul intră direct în agendă; **Aprobă** / ✕ pe fiecare cerere sau **Aprobă tot** pe ședință; **Atribuie** pune pe cineva direct într-un rol liber (atingi un nume, sau „Alt nume” pentru un invitat); **Scoate** eliberează rolul cuiva; ✎ editează discursul unui vorbitor.
@@ -198,6 +198,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: La Înscriere la roluri, titlul discursului apare sub vorbitor, pe un rând care se deschide pentru titlul întreg.
 - 2026-12-21: Planurile de mandat ale ofițerilor (obiective, KPI, acțiuni) sunt în MyToast-ul fiecărei funcții.
 - 2026-12-21: Pe telefon: notificările vin înaintea cifrelor, butoanele mici sunt mai mari la atingere, board-ul are butoane pe coloane, calendarul are legendă, Pathways tracker e compact. Pregătirea de board se strânge după trimitere, iar Secretarul poate trimite o reamintire pe email. Trezorierul vede deconturile aprobate de plătit; ceilalți ofițeri văd doar obiectivele lor din Club Success Plan. Statisticile au unități și arată schimbarea la participanți.
 - 2026-12-21: Datele clubului din Agenda maker (ofițeri, locație, lista de membri) le schimbă doar ofițerii.

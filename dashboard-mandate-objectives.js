@@ -377,7 +377,7 @@
     },
     {
       position: "treas",
-      name: "Cristina Stroia",
+      name: "Mihaela Cristina",
       role: "Trezorier",
       plans: [
         {

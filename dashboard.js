@@ -1205,7 +1205,10 @@
               : p && rv ? '<span class="row review-btns" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-gold btn-xs" data-ok="' + key + '">Aprobă</button><button class="btn btn-ghost btn-xs ico-btn" data-no="' + key + '" aria-label="Respinge cererea lui ' + esc(who) + '" title="Respinge">✕</button></span>'
               : (mine || officer()) ? '<button class="btn btn-ghost btn-xs" data-free="' + key + '">' + (mine ? 'Renunț' : p ? 'Retrage' : rv ? 'Scoate' : 'Eliberează') + '</button>' : '';
             var src = p || s;
-            var extra = src.title ? '<small>„' + esc(src.title) + '”' + (src.path ? ' · ' + esc(src.path) + (src.level ? ' L' + esc(src.level) : '') : '') + '</small>' : '';
+            // The speech's title, path and level: a line under the slot that opens to the whole text (a long title no longer squeezes the name)
+            var speech = src.title && !(p && (p.remove || p.replace))
+              ? '„' + esc(src.title) + '”' + (src.path ? ' · ' + esc(src.path) + (src.level ? ' L' + esc(src.level) : '') : '') : '';
+            var extra = '';
             // The speaker (or the one asking for the slot) and admins change the speech's details
             if (who && /speaker$/.test(s.slot) && !(p && (p.remove || p.replace)) && (mine || me.role === 'admin')) {
               SPEECH_SLOT[key] = { title: src.title || '', path: src.path || '', level: src.level || '', project: src.project || '', who: who, label: s.label };
@@ -1215,7 +1218,8 @@
             else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
             var av = who ? '<span class="avatar" style="overflow:hidden" data-person="' + esc(who) + '">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
             return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + roleInfoBtn(s.slot, s.label) + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
-              (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn + '</div>';
+              (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn +
+              (speech ? '<details class="slot-speech"><summary>' + speech + '</summary></details>' : '') + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
     view.querySelectorAll('.meet-head').forEach(function (h) {
