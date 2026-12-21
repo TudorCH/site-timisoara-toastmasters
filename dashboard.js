@@ -1187,7 +1187,7 @@
     var intro = rv ? 'Cererile membrilor apar ca „în așteptare”. Ce aprobi intră automat în agenda ședinței. Un rol liber îl poți atribui direct cuiva, iar pe oricine îl poți scoate din rol.'
       : 'Alegi un rol, VPE îl aprobă, apoi apare automat în agenda ședinței. Dacă nu mai poți ajunge, renunță din timp.';
     var queue = rv && waiting ? '<section class="card review-bar"><div class="grow"><b>' + waiting + (waiting === 1 ? ' cerere așteaptă' : ' cereri așteaptă') + ' aprobarea ta</b><p class="muted small">Aprobă sau respinge fiecare rol mai jos, sau pe toate odată.</p></div><button class="btn btn-gold" data-approve-all="">Aprobă tot</button></section>' : '';
-    view.innerHTML = '<p class="muted" style="margin-bottom:14px">' + intro + '</p>' + queue +
+    view.innerHTML = '<details class="role-help"><summary>Cum funcționează înscrierea?</summary><p>' + intro + '</p></details>' + queue +
       '<div class="stack meets" style="gap:16px">' + ms.map(function (m, mi) {
         return '<section class="card meet' + (MEET_OPEN[m.date] === false || (MEET_OPEN[m.date] === undefined && mi > 0 && phone()) ? ' shut' : '') + '" data-meetd="' + m.date + '">' + meetFlag(m.lang) + '<div class="meet-head" role="button" tabindex="0"><h2>' + esc(phone() ? fmtShort(m.date) : fmtDate(m.date, true)) + '</h2><div class="row">' +
           (function () { var rc = roleCount(m); return '<span class="pill ' + (rc.free || rc.spFree ? 'gold' : 'good') + '">' + (rc.free || rc.spFree ? freeShort(rc) : 'complet') + '</span>'; })() +
@@ -1218,14 +1218,16 @@
             else if (p && p.replace) extra = '<small class="wait-t">Sheet: ' + esc(p.name) + ' în loc</small>';
             var av = who ? '<span class="avatar" style="overflow:hidden" data-person="' + esc(who) + '">' + face(who) + '</span>' : '<span class="avatar avatar-free" aria-hidden="true">+</span>';
             return '<div class="slot' + (!who ? ' open' + (rv ? ' rvfree' : '') : '') + (p ? ' pending' : '') + (mine && !p ? ' mine' : '') + '">' + roleInfoBtn(s.slot, s.label) + av + '<div class="t"><small>' + esc(s.label) + (p ? ' · <span class="wait-t">' + (p.from === 'sheet' ? 'din sheet, ' : '') + 'așteaptă VPE</span>' : '') + '</small>' +
-              (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' + btn +
+              (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' +
+              (btn ? '<div class="slot-actions">' + btn + '</div>' : '') +
               (speech ? '<details class="slot-speech"><summary>' + speech + '</summary></details>' : '') + '</div>';
           }).join('') + '</div></section>';
       }).join('') + '</div>';
     view.querySelectorAll('.meet-head').forEach(function (h) {
       var sec = h.parentNode, tog = function () { sec.classList.toggle('shut'); MEET_OPEN[sec.dataset.meetd] = !sec.classList.contains('shut'); h.setAttribute('aria-expanded', MEET_OPEN[sec.dataset.meetd]); };
       h.setAttribute('aria-expanded', !sec.classList.contains('shut'));
-      h.onclick = function () { if (phone()) tog(); }; h.onkeydown = function (e) { if (e.key === 'Enter' && phone()) tog(); };
+      h.onclick = function (e) { if (!e.target.closest('button')) tog(); };
+      h.onkeydown = function (e) { if (e.target === h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tog(); } };
     });
     view.querySelectorAll('[data-take]').forEach(function (b) { b.onclick = function () { take(b.dataset.take); }; });
     view.querySelectorAll('[data-sedit]').forEach(function (b) { b.onclick = function () { slotSpeechEdit(b.dataset.sedit); }; });
@@ -1627,6 +1629,8 @@
       $('f-date').onchange = function () { stopTimer(); endEdit(); F.date = this.value; F.picked = false; VIEWS.formulare(); };
       view.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { stopTimer(); endEdit(); F.tab = b.dataset.tab; F.picked = true; VIEWS.formulare(); }; });
       FORMS[F.tab]($('fbody'));
+      var activeTab = view.querySelector('.sx-tab[aria-selected="true"]');
+      if (activeTab) activeTab.scrollIntoView({ block: 'nearest', inline: 'center' });
       if (EDIT && EDIT.date === F.date && EDIT.role === F.tab) {
         $('fbody').insertAdjacentHTML('afterbegin', '<div class="res-editing"><span>Editezi raportul trimis de <b data-no-tr>' + esc(EDIT.by || '') + '</b>. Butonul de trimitere salvează modificările.</span><button class="btn btn-ghost btn-sm" type="button" id="ed-cancel">Renunță</button></div>');
         $('ed-cancel').onclick = function () { stopTimer(); endEdit(); F.tab = 'results'; VIEWS.formulare(); };
@@ -1813,6 +1817,8 @@
     }
     function bindCard(box, r) {
       cur = r;
+      var picker = box.querySelector('.sx-name-pk');
+      if (picker) box.querySelector('.sx-ctl').after(picker);
       var relight = function () { $('tm-light').innerHTML = lightBtn(r); };
       $('tm-go').onclick = function () { if (T.running) { T.acc += Date.now() - T.start; T.running = false; this.textContent = 'Continuă'; } else { T.start = Date.now(); T.running = true; this.textContent = 'Pauză'; paint(); } };
       $('tm-reset').onclick = function () { stopTimer(); T.acc = 0; $('tm-go').textContent = 'Start'; $('tm-time').textContent = '0:00'; paint(); };
@@ -2317,7 +2323,7 @@
       if (d.getDay() === 3 && !(NO_MEETING.indexOf(ymd) >= 0 && specialOn(ymd))) items += NO_MEETING.indexOf(ymd) >= 0 ? '<span class="ev off">pauză</span>' : '<button class="ev meet" data-meet="' + ymd + '">Ședință 19:30</button>';
       cache.events.filter(function (e) { return evOn(e, ymd); }).forEach(function (e) {
         var rs = e.rsvp || {};
-        items += '<button class="ev' + (e.end ? ' multi' : '') + (e.aud && e.aud !== 'toti' && e.aud !== 'membri' ? ' priv' : '') + (rs.me ? ' rs-' + rs.me : '') + '" data-ev="' + e.id + '"' + (rs.pending ? ' data-pending="' + rs.pending + '"' : '') + '>' +
+        items += '<button class="ev' + (e.end ? ' multi' : '') + (e.aud && e.aud !== 'toti' && e.aud !== 'membri' ? ' priv' : '') + (rs.me ? ' rs-' + rs.me : '') + '" title="' + esc(e.title) + '" data-ev="' + e.id + '"' + (rs.pending ? ' data-pending="' + rs.pending + '"' : '') + '>' +
           (rs.me === 'vin' ? '✓ ' : '') + esc((e.date === ymd && e.time && !e.allDay ? e.time + ' ' : e.date !== ymd ? '↳ ' : '') + e.title) + '</button>';
       });
       (bdays[ymd] || []).forEach(function (n) { items += '<span class="ev bday">🎂 ' + esc(n.split(' ')[0]) + '</span>'; });
@@ -3979,14 +3985,15 @@
       view.innerHTML = '<div class="grid g2" style="align-items:start"><div class="card stack"><h2>Formularele de roluri</h2>' +
         '<label class="lbl">Tema formularelor<select class="in" id="s-theme">' + [['navy', 'Navy'], ['maroon', 'Maroon'], ['gold', 'Auriu'], ['light', 'Luminos'], ['contrast', 'Contrast mare']].map(function (t) { return '<option value="' + t[0] + '"' + (f.theme === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
         '<div><span class="lbl">Roluri incluse</span><div class="row" style="margin-top:6px">' + FORM_TABS.map(function (t) { return '<label class="pill"><input type="checkbox" data-r="' + t[0] + '"' + (f.roles[t[0]] ? ' checked' : '') + ' /> ' + t[1] + '</label>'; }).join('') + '</div></div>' +
-        '<div><span class="lbl">Limitele cronometrului (minute: verde, galben, roșu)</span><table class="table"><thead><tr><th>Tip</th><th>Verde</th><th>Galben</th><th>Roșu</th></tr></thead><tbody>' + timerRows + '</tbody></table></div>' +
+        '<details class="form-options"><summary>Limitele cronometrului (minute: verde, galben, roșu)</summary><table class="table"><thead><tr><th>Tip</th><th>Verde</th><th>Galben</th><th>Roșu</th></tr></thead><tbody>' + timerRows + '</tbody></table></details>' +
         '<div><span class="lbl">Cine apare în formulare</span><p class="muted small" style="margin:2px 0 6px">Bifează rolurile din agendă pe care le notează fiecare. Cine nu are rolul în agendă nu apare oricum.</p>' +
         '<table class="table"><thead><tr><th>Rol</th>' + PEOPLE_FORMS.map(function (x) { return '<th style="text-align:center">' + x[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
         PEOPLE_GROUPS.map(function (g) { return '<tr><td>' + g[1] + '</td>' + PEOPLE_FORMS.map(function (x) { var on = ((f.people && f.people[x[0]]) || PEOPLE_DEF[x[0]]).indexOf(g[0]) >= 0; return '<td style="text-align:center"><input type="checkbox" data-pp="' + x[0] + '|' + g[0] + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(g[1] + ' la ' + x[1]) + '" /></td>'; }).join('') + '</tr>'; }).join('') +
         '</tbody></table></div>' +
+        '<details class="form-options"><summary>Ah-counter și vot</summary>' +
         '<label class="lbl">Câte improvizații (Table Topics) pornesc formularele<input class="in" type="number" id="s-ntt" min="0" max="10" step="1" value="' + (f.nTT != null ? f.nTT : 3) + '" style="width:90px" /></label>' +
         '<label class="lbl">Cuvinte de umplutură pentru Ah-counter (separate prin virgulă)<input class="in" id="s-fill" value="' + esc(f.fillers.join(', ')) + '" /></label>' +
-        '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label>' +
+        '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label></details>' +
         (reviewer() ? '<div class="row"><button class="btn btn-gold" id="s-save">Salvează</button></div>' : '<p class="muted small" style="margin:0">Setările formularelor le schimbă VPE sau un admin.</p>') + '</div>' +
         '<div class="stack" style="gap:14px">' + linksCard(lk) + (role() === 'admin' && !viewAs ? devicesCard() : '') + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
         '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Tudor și contul clubului. Funcțiile rezervate adminului și „Vezi ca”. Separat, administrarea site-ului și statisticile sunt disponibile lui Tudor și contului clubului; articolele blogului, tot lui Tudor și contului clubului.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică MyToast-ul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">MyToast, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.</span></div></div></div></div></div>';
@@ -4560,9 +4567,7 @@
     if (!next) return 'Nicio ședință programată deocamdată.';
     var d = new Date(next.date + 'T12:00:00'), when = d.getDate() + ' ' + MONTHS[d.getMonth()];
     if (next.mine.length) return 'Pe ' + when + ' ești ' + esc(next.mine.join(' și ')) + '.';
-    var rc = roleCount(next);
-    if (rc.free) return 'Pe ' + when + ' ' + (rc.free === 1 ? 'mai e un rol liber.' : 'mai sunt ' + rc.free + ' roluri libere.');
-    return 'Toate rolurile pentru ' + when + ' sunt ocupate.';
+    return '';
   }
   function heroHtml(h, first, next, ws, between) {
     var pos = ws ? (ws.pos || 'pres') : '';
