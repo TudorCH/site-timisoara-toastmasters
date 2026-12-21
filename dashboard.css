@@ -1926,7 +1926,21 @@ html { scroll-padding-block: 84px 24px; }
 .form-options input[data-t] { max-width: 100%; padding-inline: 4px; }
 
 /* Use the space inside the meeting, including when a sidebar is visible. */
-.meet.shut .slots { display: none; }
+.meet.shut :is(.slots, .speeches, .slots-h) { display: none; }
+/* Role sign-up: the roles, then one column per speech (speaker above its evaluator, the two rows level across speeches) */
+.meet { container: meet / inline-size; }
+.meet .slots { align-items: stretch; }
+.slots-h { margin: 6px 0 -2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.speeches { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); grid-template-rows: auto auto; gap: 12px; }
+.sp-col { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 12px; min-width: 0; }
+@container meet (max-width: 760px) {
+  .speeches { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .sp-col { grid-row: auto; grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+}
+@container meet (max-width: 540px) {
+  .speeches { gap: 16px; }
+  .sp-col { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
 .meet .meet-head { position: relative; cursor: pointer; align-items: center; padding-right: 26px; gap: 8px; }
 .meet .meet-head::after { content: ''; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; border: solid var(--text-3); border-width: 0 2px 2px 0; margin: -7px 0 0; transform: rotate(45deg); }
 .meet.shut .meet-head::after { transform: rotate(-45deg); margin-top: -5px; }
