@@ -1145,7 +1145,9 @@
         homeCols(dcpHtml, tilesHtml, [
           '<div class="card"><h2>Rolurile mele ' + myStat + '</h2><div class="list">' + mineHtml + '</div></div>',
           '<div class="card"><h2>Evenimente <a class="muted small" href="#calendar">calendar</a></h2><div class="list">' + evHtml + '</div></div>',
-          '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>',
+          // Birthdays are personal data: officers see the club's, a member only their own (and only when it is near)
+          h.birthdaysAll ? '<div class="card"><h2>Zile de naștere <span class="muted">30 de zile</span></h2><div class="list">' + bdHtml + '</div></div>'
+            : h.birthdays.length ? '<div class="card"><h2>Ziua ta de naștere</h2><div class="list">' + bdHtml + '</div></div>' : '',
           '<div class="card"><h2><span>Top 5 · cele mai multe roluri' + (rs && rs.reset ? ' din 2027' : '') + '</span>' + (rsList.length > 5 ? '<button type="button" class="btn btn-ghost btn-xs" data-top-all>Vezi tot</button>' : '') + '</h2><div class="list">' + statsHtml + '</div></div>',
           '<div class="card"><h2>Comitetul clubului</h2><div class="off-grid">' + offHtml + '</div></div>' + dcpMini]);
       // The whole ranking, in a sheet; each person opens their card
@@ -3083,9 +3085,11 @@
   function memSelects(list, F) {
     var paths = list.map(memberPath).filter(Boolean).map(function (p) { return p.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort();
     var sel = function (key, label, opts) { return '<label class="mem-f"><span class="muted small">' + label + '</span><select class="in in-sm" data-ff="' + key + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(F[key]) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    // Membership dates are personal data, only officers get them: without them there is nothing to sort by age
+    var sorts = officer() ? MEM_SORT : MEM_SORT.filter(function (o) { return o[0] !== 'vechi' && o[0] !== 'noi'; });
     return '<div class="mem-filters">' + sel('path', 'Path', [['', 'Toate']].concat(paths.map(function (n) { return [n, n]; }))) +
       sel('lvl', 'Nivel', [['', 'Toate'], ['0', 'nivelul 1 în curs'], ['1', 'nivelul 1'], ['2', 'nivelul 2'], ['3', 'nivelul 3'], ['4', 'nivelul 4'], ['5', 'nivelul 5']]) +
-      sel('sort', 'Ordine', MEM_SORT) + '</div>';
+      sel('sort', 'Ordine', sorts) + '</div>';
   }
   function wireSelects(F, redraw) { view.querySelectorAll('[data-ff]').forEach(function (x) { x.onchange = function () { F[x.dataset.ff] = x.value; redraw(); }; }); }
   var CLUB_GROUPS = [
@@ -3109,7 +3113,7 @@
     };
     view.innerHTML = '<section class="card"><div class="row club-mhead"><h2 style="margin:0">Membri <span class="muted">' + (L.length === CL.members.length ? CL.members.length : L.length + ' din ' + CL.members.length) + '</span></h2>' +
       '<input class="in in-sm" type="search" id="club-q" placeholder="Caută un nume sau un path" aria-label="Caută un membru" value="' + esc(CLF.q) + '" /></div>' +
-      '<div class="rtabs" role="tablist" aria-label="Filtre">' + CLUB_GROUPS.map(function (f) {
+      '<div class="rtabs" role="tablist" aria-label="Filtre">' + CLUB_GROUPS.filter(function (f) { return f[0] !== 'noi' || CL.personal; }).map(function (f) {
         return '<button class="rtab" role="tab" aria-selected="' + (f[0] === CLF.g) + '" data-cg="' + f[0] + '">' + f[1] + (f[0] === 'toti' ? '' : ' · ' + cnt(f[2])) + '</button>';
       }).join('') + '</div>' + memSelects(CL.members, CLF) +
       '<div class="club-grid">' + (L.map(card).join('') || '<div class="empty">Niciun membru nu se potrivește.</div>') + '</div></section>';

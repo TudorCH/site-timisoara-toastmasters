@@ -25,7 +25,8 @@
 //                                                when its count changes
 //   GET  ?action=meetings                      next 8 meetings with every role slot and who holds it
 //   GET  ?action=club                          signed-in members: the club's details, officers and the member list (no contact data;
-//                                                member numbers only your own, or all for VPM / President / admins)
+//                                                member numbers only your own, or all for VPM / President / admins;
+//                                                membership dates only your own, or all for officers)
 //   GET  ?action=speaker-paths                 each speaker's Pathways path and level, to fill a speech
 //   POST ?action=signup    { date, slot, speech? }   asks for a role; VPE/admin approve it before it reaches the agenda
 //   POST ?action=unsign    { date, slot }            withdraws the request or gives the role back (officers can free any)
@@ -78,8 +79,8 @@
 //                                               (onboard: also a row in VPM onboarding, dues at the Treasurer, mentoring at VPE)
 //   POST ?action=member-delete { id }           VPM or admin
 //   POST ?action=member-pathways-save { id, edu } VPE, VPM or admin: edits only that member's Pathways
-//   GET  ?action=person&name=X                  signed-in members: a member's card (position, birthday, mentor, mentees,
-//                                               path, role counts); no emails, dues or notes
+//   GET  ?action=person&name=X                  signed-in members: a member's card (position, mentor, mentees, path, role counts;
+//                                               birthday and membership date only to officers or the member); no emails, dues or notes
 //   GET  ?action=statistics                     officer (the board): meeting statistics and monthly summaries
 //   GET  ?action=statistics-draft&date=          officer: that meeting's figures from the timer's report, the agenda
 //                                                and the secretary's attendance, to check before saving
@@ -748,6 +749,8 @@ const canManagePathways = (s, officers) => canManageMembers(s, officers) || posO
 // Toastmasters member numbers (Customer ID): everyone sees their own; VPM, President and admins see all
 const canSeeIds = (s, officers) => s.role === 'admin' || ['vpm', 'pres'].includes(posOf(s, officers));
 const isSelf = (s, m) => !!m && (m.id === s.id || nameKey(m.name) === nameKey(s.name) || (!!m.fullName && nameKey(m.fullName) === nameKey(s.name)));
+// Personal data (GDPR): birthday and membership date. Officers see everyone's, a member only their own.
+const seesPersonal = (s, m) => isOfficer(s) || isSelf(s, m);
 const idFor = (s, officers, m) => (m && m.customerId && (canSeeIds(s, officers) || isSelf(s, m)) ? m.customerId : '');
 async function membersView(s) {
   const M = require('./members');
@@ -955,7 +958,7 @@ async function home(s) {
     : { done: dcpRows.filter((x) => +x.f.tinta && +x.f.realizat >= +x.f.tinta).length, total: 10 };
   const today = day();
   const events = eventsFor(parseJson(rawEvents), s).filter((e) => lastDay(e) >= today).slice(0, 5);
-  // Birthdays in the next 30 days: name and day.month only
+  // Birthdays in the next 30 days: name and day.month only. Personal data: officers see the club's, a member only their own.
   const now = new Date(today + 'T12:00:00Z');
   const birthdays = [];
   members.forEach((m) => {
@@ -964,7 +967,7 @@ async function home(s) {
     let d = new Date(Date.UTC(now.getUTCFullYear(), mm - 1, dd, 12));
     if (d < now) d = new Date(Date.UTC(now.getUTCFullYear() + 1, mm - 1, dd, 12));
     const days = Math.round((d - now) / 86400000);
-    if (days <= 30) birthdays.push({ name: m.name, date: d.toISOString().slice(0, 10), days });
+    if (days <= 30 && seesPersonal(s, m)) birthdays.push({ name: m.name, date: d.toISOString().slice(0, 10), days });
   });
   birthdays.sort((a, b) => a.days - b.days);
   const me = members.find((m) => m.id === s.id) || null;
@@ -992,7 +995,7 @@ async function home(s) {
   } catch (e) { console.error('dash roleStats:', e); }
   return {
     me: { name: s.name, role: s.role, via: s.via || 'email', mentor: me ? me.mentor : '', enrolled: me ? me.enrolled : '', memberSince: me ? me.memberSince : '' },
-    meetings: ms, events, birthdays, officers, members: members.length, roleStats, dcp,
+    meetings: ms, events, birthdays, birthdaysAll: isOfficer(s), officers, members: members.length, roleStats, dcp,
     board: isOfficer(s) && board ? { open: (board.cards || []).filter((c) => c.col !== 'done').length } : null,
     pathways: process.env.PATHWAYS_URL || 'https://www.toastmasters.org/pathways-overview',
     basecamp: 'https://toastmasters.org/login',
@@ -1738,8 +1741,8 @@ async function photoMigrate(n, dataUrl) {
   }
 }
 
-// A member's card for anyone signed in: only what the club already shares about them (birthdays are on
-// the home page, mentors in Parcursul meu). No emails, dues or notes.
+// A member's card for anyone signed in: only what the club already shares about them (mentors are in
+// Parcursul meu). Birthday and membership date only for officers or the member. No emails, dues or notes.
 async function personCard(name, s) {
   const key = nameKey(name);
   if (!key) return null;
@@ -1748,8 +1751,9 @@ async function personCard(name, s) {
   const pos = Object.keys(officers).find((kk) => officers[kk] && nameKey(officers[kk]) === key) || '';
   if (!m) return { name, found: false, pos };
   const paths = ((m.pathways && m.pathways.paths) || []).map((x) => ({ name: x.name, level: x.completed || 0, current: !!x.current }));
+  const own = seesPersonal(s, m);
   return {
-    name: m.name, found: true, pos, position: m.position || '', memberSince: m.memberSince || '', birthday: m.birthday || '',
+    name: m.name, found: true, pos, position: m.position || '', memberSince: own ? m.memberSince || '' : '', birthday: own ? m.birthday || '' : '',
     mentor: m.mentor || '', mentees: ov.members.filter((x) => x.mentor && nameKey(x.mentor) === key).map((x) => x.name),
     paths, roles: m.roles, speeches: m.speeches, lastRole: m.lastRole || '', nextRole: m.nextRole || '',
     customerId: idFor(s, officers, ros.find((x) => x.id === m.id)),
@@ -1775,11 +1779,11 @@ async function clubPage(s) {
   if (dcp && dcp.info) Object.keys(dcp.info).forEach((kk) => { if (dcp.info[kk]) info[kk] = dcp.info[kk]; });
   const members = ov.members.map((m) => {
     const ps = (m.pathways && m.pathways.paths) || [], cur = ps.find((x) => x.current && x.completed < 5) || ps.find((x) => x.completed < 5) || ps[0];
-    return { name: m.name, pos: posOf[nameKey(m.name)] || '', memberSince: m.memberSince || '', mentor: m.mentor || '',
+    return { name: m.name, pos: posOf[nameKey(m.name)] || '', memberSince: seesPersonal(s, m) ? m.memberSince || '' : '', mentor: m.mentor || '',
       path: cur ? { name: cur.name, level: cur.completed || 0 } : null, roles: m.roles || 0, speeches: m.speeches || 0,
       customerId: idFor(s, officers, ros.find((x) => x.id === m.id)) };
   }).sort((a, b) => a.name.localeCompare(b.name, 'ro'));
-  return { info, officers, members,
+  return { info, officers, members, personal: isOfficer(s),
     dcp: dcp ? { met: dcp.met, base: dcp.base, toDate: dcp.toDate, net: dcp.net, at: dcp.at } : null };
 }
 
