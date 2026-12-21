@@ -78,7 +78,7 @@ Prima pagină după intrare.
 
 Aici iei roluri la ședințele de miercuri. Explicația pe scurt e sub **Cum funcționează înscrierea?**, sus.
 - Atingi data unei ședințe ca s-o strângi sau s-o deschizi (și pe calculator). Pe telefon e deschisă doar prima.
-- Fiecare ședință e un card cu rolurile: Președintele ședinței, Toastmaster-ul serii, Table Topics Master, Evaluator general, Cronometror, Ah-counter, Gramatician, Vorbitori, Evaluatori.
+- Fiecare ședință e un card în două grupuri: **Roluri** (Toastmaster-ul serii, Table Topics Master, Evaluator general, Cronometror, Ah-counter, Gramatician) și **Discursuri**, unde fiecare discurs are vorbitorul și, sub el (pe telefon) sau lângă el, evaluatorul lui.
 - Butonul ⓘ de lângă un rol arată ce face rolul (înainte, în timpul și la finalul ședinței, timp, sfat) și linkul spre formularul lui.
 - **Cum iei un rol** (membru): apeși **Iau** la un rol liber → **Cer rolul**. Cererea ajunge la VPE; după aprobare apari automat în agenda ședinței. Până atunci rolul apare „în așteptare”.
 - **Vorbitor**: când ceri rolul de vorbitor completezi titlul discursului (îl poți pune și mai târziu), parcursul Pathways, nivelul și proiectul. Pe card, titlul, path-ul și nivelul apar pe un rând sub vorbitor; atingi rândul ca să vezi titlul întreg.
@@ -199,6 +199,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: La Înscriere la roluri, rolurile și discursurile sunt în grupuri separate; fiecare discurs își ține vorbitorul și evaluatorul împreună.
 - 2026-12-21: Aranjare nouă pe telefon și calculator: la Înscriere la roluri explicația e sub „Cum funcționează înscrierea?”, orice ședință se strânge din dată, butoanele rolului stau într-o coloană a lor; în Setări, limitele cronometrului și „Ah-counter și vot” se deschid la cerere; cronometrul și calendarul încap mai bine pe ecrane mici.
 - 2026-12-21: La Înscriere la roluri, titlul discursului apare sub vorbitor, pe un rând care se deschide pentru titlul întreg.
 - 2026-12-21: Planurile de mandat ale ofițerilor (obiective, KPI, acțiuni) sunt în MyToast-ul fiecărei funcții.

@@ -1181,6 +1181,23 @@
   var MEET_OPEN = {};
   // VPE and admins approve role requests (the server checks the same rule)
   function reviewer() { return role() === 'admin' || me.pos === 'vpe'; }
+  /* A meeting's slots in two groups: the roles, then the speeches, each speech a column with its speaker above its
+     evaluator (on a narrow card a pair is a row, on a phone one under the other) */
+  function slotGroups(m, one) {
+    var roles = [], sp = {}, order = [];
+    m.slots.forEach(function (s) {
+      var x = /^speeches\.(\d+)\.(speaker|evaluator)$/.exec(s.slot);
+      if (!x) { roles.push(s); return; }
+      if (!sp[x[1]]) { sp[x[1]] = {}; order.push(x[1]); }
+      sp[x[1]][x[2]] = s;
+    });
+    var rolesHtml = '<div class="slots">' + roles.map(function (s) { return one(s); }).join('') + '</div>';
+    if (!order.length) return rolesHtml;
+    return (roles.length ? '<p class="slots-h">Roluri</p>' + rolesHtml : '') +
+      '<p class="slots-h">Discursuri</p><div class="speeches" style="--n:' + order.length + '">' + order.map(function (n) {
+        return '<div class="sp-col">' + (sp[n].speaker ? one(sp[n].speaker) : '') + (sp[n].evaluator ? one(sp[n].evaluator) : '') + '</div>';
+      }).join('') + '</div>';
+  }
   function drawMeetings(ms) {
     var mk = me.name.toLowerCase(), rv = reviewer();
     var waiting = ms.reduce(function (n, m) { return n + (m.waiting || 0); }, 0);
@@ -1193,7 +1210,7 @@
           (function () { var rc = roleCount(m); return '<span class="pill ' + (rc.free || rc.spFree ? 'gold' : 'good') + '">' + (rc.free || rc.spFree ? freeShort(rc) : 'complet') + '</span>'; })() +
           (m.waiting ? '<span class="pill wait">' + m.waiting + ' în așteptare</span>' : '') +
           (rv && m.waiting > 1 ? '<button class="btn btn-ghost btn-xs" data-approve-all="' + m.date + '">Aprobă tot</button>' : '') + '</div></div>' +
-          '<div class="slots">' + m.slots.map(function (s) {
+          slotGroups(m, function (s) {
             var p = s.pending;
             if (p && (p.replace || p.remove) && !rv) p = null;   // only VPE sees changes from the sheet to taken roles
             var who = s.name || (p && p.name) || '';
@@ -1221,7 +1238,7 @@
               (who ? '<b data-person="' + esc(who) + '" role="button" tabindex="0">' + esc(who) + '</b>' : '<b class="free">liber</b>') + extra + '</div>' +
               (btn ? '<div class="slot-actions">' + btn + '</div>' : '') +
               (speech ? '<details class="slot-speech"><summary>' + speech + '</summary></details>' : '') + '</div>';
-          }).join('') + '</div></section>';
+          }) + '</section>';
       }).join('') + '</div>';
     view.querySelectorAll('.meet-head').forEach(function (h) {
       var sec = h.parentNode, tog = function () { sec.classList.toggle('shut'); MEET_OPEN[sec.dataset.meetd] = !sec.classList.contains('shut'); h.setAttribute('aria-expanded', MEET_OPEN[sec.dataset.meetd]); };
