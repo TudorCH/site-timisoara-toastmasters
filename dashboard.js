@@ -984,6 +984,13 @@
     });
   }
   // Settings, admin only: everyone's devices
+  // GDPR: is the data stored encrypted (DATA_KEY in Vercel), and the one-off encryption of what is still in clear
+  function encCard() {
+    var on = realMe.encrypted;
+    return '<div class="card stack"><h2>Criptarea datelor</h2>' +
+      (on ? '<p class="muted small" style="margin:0"><span class="pill good">activă</span> Datele membrilor se salvează criptate (AES-256). Ce era salvat înainte se criptează cu butonul de mai jos; poți apăsa oricând, nu strică nimic.</p><div class="row"><button class="btn btn-ghost" id="enc-all">Criptează ce e încă necriptat</button></div>'
+        : '<p class="muted small" style="margin:0"><span class="pill wait">inactivă</span> Lipsește cheia DATA_KEY în Vercel (Settings → Environment Variables). Fără ea, pe site-ul public nu se mai salvează date noi.</p>') + '</div>';
+  }
   function devicesCard() {
     return '<div class="card stack" id="dev-card"><h2>Dispozitive conectate</h2><p class="muted small" style="margin:0">Cine e conectat la MyToast și de pe ce. Atinge un nume ca să deconectezi dispozitivele.</p><div id="dev-people"><div class="skel"><i></i><i></i></div></div></div>';
   }
@@ -4022,7 +4029,7 @@
         '<label class="lbl">Cuvinte de umplutură pentru Ah-counter (separate prin virgulă)<input class="in" id="s-fill" value="' + esc(f.fillers.join(', ')) + '" /></label>' +
         '<label class="lbl">Categorii de vot (câte una pe rând)<textarea class="in" id="s-vote" rows="3">' + esc(f.vote.join('\n')) + '</textarea></label></details>' +
         (reviewer() ? '<div class="row"><button class="btn btn-gold" id="s-save">Salvează</button></div>' : '<p class="muted small" style="margin:0">Setările formularelor le schimbă VPE sau un admin.</p>') + '</div>' +
-        '<div class="stack" style="gap:14px">' + linksCard(lk) + (role() === 'admin' && !viewAs ? devicesCard() : '') + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
+        '<div class="stack" style="gap:14px">' + linksCard(lk) + (role() === 'admin' && !viewAs ? encCard() + devicesCard() : '') + (sh ? sheetCard(sh) : '') + (dev ? '<div class="card stack"><h2>Link de dev fără parolă</h2><p class="muted">Merge doar pe deploy-urile de test (dev/preview), niciodată pe site-ul public. Cine are linkul intră ca admin și vede datele reale, așa că nu-l posta public.</p><input class="in" readonly id="s-dev" value="' + esc(dev.url) + '" /><div class="row"><button class="btn btn-ghost" id="s-copy">Copiază linkul</button></div>' + (dev.fixed ? '' : '<p class="muted small">Linkul e derivat din secretul serverului. Ca să-l schimbi, setează DEV_ACCESS_TOKEN în Vercel (Preview).</p>') + '</div>' : '') +
         '<div class="card stack"><h2>Cine ce vede</h2><div class="list"><div class="li"><span class="pill gold">Admin</span><span class="grow">Tudor și contul clubului. Funcțiile rezervate adminului și „Vezi ca”. Separat, administrarea site-ului și statisticile sunt disponibile lui Tudor și contului clubului; articolele blogului, tot lui Tudor și contului clubului.</span></div><div class="li"><span class="pill">Ofițer</span><span class="grow">Membrii comitetului: board de idei, membri, setări, agenda maker, rezultatele formularelor. Fiecare își modifică MyToast-ul funcției și le vede pe ale celorlalți fără drept de modificare. Banii, contactele invitaților și acordurile media le văd doar titularul, Președintele și adminii.</span></div><div class="li"><span class="pill">Membru</span><span class="grow">MyToast, înscriere la roluri, formulare, calendar și „Parcursul meu”, unde își vede doar datele proprii. Diplomele le fac doar Președintele, VPE și VPM.</span></div></div></div></div></div>';
       if ($('s-save')) $('s-save').onclick = function () {
         var forms = { theme: $('s-theme').value, roles: {}, timer: {}, people: { timer: [], ah: [], gram: [] }, nTT: +$('s-ntt').value || 0, fillers: $('s-fill').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean), vote: $('s-vote').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) };
@@ -4030,6 +4037,11 @@
         view.querySelectorAll('[data-t]').forEach(function (i) { var p = i.dataset.t.split('|'); (forms.timer[p[0]] = forms.timer[p[0]] || [])[+p[1]] = +i.value; });
         view.querySelectorAll('[data-pp]').forEach(function (c) { var p = c.dataset.pp.split('|'); if (c.checked) forms.people[p[0]].push(p[1]); });
         api('forms-save', { forms: forms }).then(function () { toast('Setările formularelor sunt salvate.'); }).catch(fail);
+      };
+      if ($('enc-all')) $('enc-all').onclick = function () {
+        var b = this; b.disabled = true; b.textContent = 'Se criptează…';
+        api('encrypt-all', {}).then(function (r) { b.textContent = 'Gata'; toast('Am criptat ' + (r.strings + r.fields + r.members) + ' valori din ' + r.keys + ' chei' + (r.renamed ? ', ' + r.renamed + ' redenumite' : '') + '.'); })
+          .catch(function (e) { b.disabled = false; b.textContent = 'Criptează ce e încă necriptat'; fail(e); });
       };
       if ($('s-copy')) $('s-copy').onclick = function () { navigator.clipboard.writeText($('s-dev').value).then(function () { toast('Link copiat.'); }); };
       if (sh) bindSheet(sh);

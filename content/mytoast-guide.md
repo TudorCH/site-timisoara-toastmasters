@@ -57,6 +57,7 @@ câte un MyToast al fiecărei funcții din comitet.
 
 - **Poza**: Fă o poză (cu camera, apoi o încadrezi), Alege din galerie, Poza clubului sau Inițialele.
 - **Despre mine**: câteva rânduri despre tine; apoi **Salvează**.
+- **Criptarea datelor** (doar adminul, în Setări): arată dacă datele se salvează criptate; butonul **Criptează ce e încă necriptat** criptează datele salvate înainte (se poate apăsa oricând).
 - **Dispozitive conectate**: vezi unde ești conectat și poți deconecta un dispozitiv sau pe toate celelalte.
 - Numele și emailul nu se schimbă de aici: le actualizează secretarul / VPM.
 - Mai vezi: membru din, mentorul, „cotizație plătită până la” (din exportul clubului).
@@ -199,6 +200,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: Datele membrilor (contacte, zile de naștere, roluri, discursuri, mentorat, răspunsuri, formulare) se salvează criptate. Adminul vede în Setări cardul „Criptarea datelor”.
 - 2026-12-21: Toastmaster-ul aprobat al unei ședințe are Agenda maker (în meniu, la Unelte și „Fă agenda” la Rolurile mele), deschis pe ședința lui.
 - 2026-12-21: În Parcursul meu și pe Acasă, sub Roluri făcute și Discursuri nu mai scrie „toate confirmate”; apare doar câte discursuri așteaptă confirmarea la VPE.
 - 2026-12-21: La Înscriere la roluri, rolurile și discursurile sunt în grupuri separate; fiecare discurs își ține vorbitorul și evaluatorul împreună.
