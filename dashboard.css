@@ -1749,7 +1749,8 @@ a.club-mt:hover { border-color: var(--gold); }
 .ty-send svg { width: 20px; height: 20px; }
 .ty-note { margin: 0; padding: 0 16px calc(10px + env(safe-area-inset-bottom)); color: var(--text-3); font-size: 11.5px; }
 @media (max-width: 900px) { .ty-card { width: 100%; border-left: 0; } }
-@media (max-width: 420px) { .top-right { gap: 6px; } }
+/* Pe telefon bara de sus rămâne la limbă, notificări și setări: Toasty e în Meniu, la Unelte */
+@media (max-width: 900px) { .top-right .ty-btn { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ty-card, .ty-panel { transition: none; } .ty-wait i { animation: none; } }
 html.a11y-still .ty-card, html.a11y-still .ty-panel { transition: none; } html.a11y-still .ty-wait i { animation: none; }
 .ty-msg.ty-err { color: var(--bad, #b42318); }

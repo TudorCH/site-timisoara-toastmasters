@@ -47,7 +47,7 @@ câte un MyToast al fiecărei funcții din comitet.
   - **Notificările** (clopoțelul): „De făcut” (ce te așteaptă pe tine, de exemplu cereri de aprobat) și „Noutăți” (ce s-a schimbat în ultima lună). Atingi o notificare ca să mergi la ea; × o închide; „Șterge tot” le închide pe toate.
   - **Setările** (rotița): Aspect (Mod întunecat, Stil: Sticlă, Clasic, Minimalist, Modern, Retro, Barbie, Crăciun; Culoare de accent), Accesibilitate (Mărimea textului, Fără animații, Contrast ridicat, Subliniază linkurile), limba RO/EN, Ieși.
   - **Avatarul tău**: deschide **Profilul meu**.
-- **Toasty** (butonul cu bula de chat de sus, sau Unelte → **Întreabă-l pe Toasty**; pe telefon Meniu → Toasty): asistentul care explică MyToast. Răspunde cu linkuri spre pagina potrivită. **Conversație nouă** o ia de la capăt; conversația rămâne doar în fila deschisă. Toasty nu face acțiuni în locul tău și nu vede datele membrilor.
+- **Toasty** (pe calculator: butonul cu bula de chat de sus, sau Unelte → **Întreabă-l pe Toasty**; pe telefon: Meniu → Toasty): asistentul care explică MyToast. Răspunde cu linkuri spre pagina potrivită. **Conversație nouă** o ia de la capăt; conversația rămâne doar în fila deschisă. Toasty nu face acțiuni în locul tău și nu vede datele membrilor.
 - Orice nume de membru pe care îl atingi deschide fișa lui: funcție, mentor, path și nivel, ultimul și următorul rol, membru din.
 
 ## Profilul meu (avatarul de sus)
