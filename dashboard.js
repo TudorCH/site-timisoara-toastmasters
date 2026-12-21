@@ -4185,6 +4185,40 @@
         (other.length ? grp('Alții', '', other, true) : '');
       return html || '<div class="empty">Board-ul nu are carduri deschise.</div>';
     },
+    // Before the next board meeting: the officer's topics and an update on each of their open cards
+    boardPrep: function () {
+      var P = WS.ctx.prep, pos = WPOS, o = WS.ctx.officers, name = o[pos];
+      if (!P || !P.meeting) return bpNone();
+      var e = P.sent[pos], can = canEditWs(pos) && !!name;
+      var head = bpWhen(P.meeting.date, e ? '<span class="pill good">Trimis' + (e.at ? ' ' + esc(fmtDM(new Date(e.at).toLocaleDateString('en-CA'))) : '') + '</span>' : '<span class="pill gold">De trimis</span>');
+      if (!can) return head + (e ? bpEntry(e) : '<div class="empty">' + (name ? '<span data-no-tr>' + esc(name.split(' ')[0]) + '</span> <span>n-a trimis încă.</span>' : 'Funcția nu are ofițer.') + '</div>');
+      var prev = {}; ((e && e.tasks) || []).forEach(function (t) { prev[t.id] = t; });
+      var cards = WS.ctx.board.cards.filter(function (c) { return c.col !== 'done' && nk(c.owner) === nk(name); }), today = todayYmd();
+      var topics = e && e.topics && e.topics.length ? e.topics : [''];
+      return head + '<form class="stack bp-form" data-bp="' + pos + '" data-meeting="' + esc(P.meeting.id) + '">' +
+        '<div><span class="lbl">Subiecte de discutat</span><div class="bp-topics">' + topics.map(bpTopic).join('') + '</div>' +
+        '<button type="button" class="btn btn-ghost btn-xs" data-bp-add style="margin-top:6px">+ Subiect</button></div>' +
+        '<label class="check"><input type="checkbox" name="none"' + (e && e.none ? ' checked' : '') + ' /><span>Nu am subiecte de data asta</span></label>' +
+        '<div><span class="lbl">Taskurile tale din board</span>' + (cards.length ? '<div class="bp-tasks">' + cards.map(function (c) {
+          var pv = prev[c.id] || {};
+          return '<div class="bp-task" data-card="' + esc(c.id) + '"><div class="bp-task-t"><b data-no-tr>' + esc(c.title) + '</b>' + (c.due ? ' <span class="pill' + (c.due < today ? ' bad' : '') + '">' + esc(fmtDate(c.due)) + '</span>' : '') + '</div>' +
+            '<select class="in in-sm" name="col" aria-label="Status">' + WS.ctx.board.cols.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === c.col ? ' selected' : '') + '>' + esc(x.title) + '</option>'; }).join('') + '</select>' +
+            '<input class="in in-sm" name="note" maxlength="600" placeholder="Ce s-a întâmplat de data trecută" value="' + esc(pv.note || '') + '" /></div>';
+        }).join('') + '</div><p class="muted small" style="margin:6px 0 0">Statusul ales mută și cardul în board.</p>' : '<div class="empty">Nu ai carduri deschise în board.</div>') + '</div>' +
+        '<div class="row" style="justify-content:flex-end"><button class="btn btn-gold btn-sm">' + (e ? 'Actualizează' : 'Trimite secretarului') + '</button></div></form>';
+    },
+    // The secretary's view: who has sent, and everything sent, ready to copy into the meeting's agenda
+    boardPrepAll: function () {
+      var P = WS.ctx.prep, o = WS.ctx.officers;
+      if (!P || !P.meeting) return bpNone();
+      var who = RS.POS.filter(function (p) { return o[p]; }), got = who.filter(function (p) { return P.sent[p]; });
+      return bpWhen(P.meeting.date, '<span class="pill' + (got.length === who.length ? ' good' : ' gold') + '">' + got.length + ' / ' + who.length + ' <span>au trimis</span></span>') +
+        '<div class="bp-chips">' + who.map(function (p) { return '<span class="pill' + (P.sent[p] ? ' good' : '') + '" title="' + esc(o[p]) + '">' + (P.sent[p] ? '✓ ' : '') + RS.POS_SHORT[p] + '</span>'; }).join('') + '</div>' +
+        (got.length ? got.map(function (p) {
+          return '<div class="bp-off"><div class="bp-off-h"><span class="pill">' + RS.POS_SHORT[p] + '</span> <b data-no-tr>' + esc(o[p]) + '</b></div>' + bpEntry(P.sent[p]) + '</div>';
+        }).join('') + '<div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" data-bp-copy>Copiază ca agendă</button></div>'
+          : '<div class="empty">Niciun ofițer n-a trimis încă.</div>');
+    },
     checklist: function () {
       var items = wsItems('saa', 'checklist') || [], m = WS.ctx.meetings[0];
       if (!m) return '';
@@ -4282,6 +4316,55 @@
         kpi('Recomandări', (wsItems('ipp', 'recomandari') || []).length, (wsItems('ipp', 'recomandari') || []).filter(function (x) { return x.f.status === 'implementată'; }).length + ' implementate')];
     },
   };
+  // Board meeting preparation: shared pieces of the two widgets above
+  function canEditRow(pos, key) { return canEditWs(pos) || (pos === 'pres' && key === 'sedinte' && WS.pos === 'sec'); }
+  function bpNone() {
+    return '<div class="empty">Nicio ședință de board programată.' + (canEditRow('pres', 'sedinte') ? ' <button type="button" class="btn btn-ghost btn-xs" data-bm-new>Programează una</button>' : ' O programează Președintele sau secretarul.') + '</div>';
+  }
+  function bpWhen(date, pill) {
+    var days = Math.round((new Date(date + 'T12:00:00') - new Date(todayYmd() + 'T12:00:00')) / 864e5);
+    return '<p class="bp-when"><span class="muted small">Ședința de board</span> <b>' + esc(fmtDate(date, true)) + '</b> <span class="muted small">' + (days <= 0 ? 'azi' : days === 1 ? 'mâine' : 'în ' + days + ' zile') + '</span> ' + pill + '</p>';
+  }
+  function bpTopic(t) {
+    return '<div class="bp-topic"><textarea class="in" rows="2" maxlength="500" aria-label="Subiect">' + esc(t) + '</textarea><button type="button" class="btn btn-ghost btn-xs" data-bp-del aria-label="Șterge subiectul" title="Șterge subiectul">×</button></div>';
+  }
+  var bpCol = function (id) { return ((WS.ctx.board.cols.filter(function (c) { return c.id === id; })[0]) || {}).title || id; };
+  function bpEntry(e) {
+    return (e.topics && e.topics.length ? '<ol class="bp-list" data-no-tr>' + e.topics.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '<p class="muted small" style="margin:4px 0">Nu are subiecte de data asta.</p>') +
+      (e.tasks && e.tasks.length ? '<div class="muted small" style="margin-top:6px">Taskuri</div><ul class="bp-list">' + e.tasks.map(function (t) {
+        return '<li><b data-no-tr>' + esc(t.title) + '</b> <span class="pill">' + esc(bpCol(t.col)) + '</span>' + (t.note ? ' <span class="muted" data-no-tr>' + esc(t.note) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>' : '');
+  }
+  // Plain text for the meeting's agenda or the minutes
+  function bpText() {
+    var P = WS.ctx.prep, o = WS.ctx.officers, who = RS.POS.filter(function (p) { return o[p]; }), L = ['Ședința de board, ' + fmtDate(P.meeting.date, true), '', 'Subiecte'];
+    who.forEach(function (p) { var e = P.sent[p]; if (e && e.topics && e.topics.length) { L.push(RS.POS_SHORT[p] + ' (' + o[p] + ')'); e.topics.forEach(function (t) { L.push('- ' + t); }); } });
+    L.push('', 'Update la taskuri');
+    who.forEach(function (p) { var e = P.sent[p]; if (e && e.tasks && e.tasks.length) { L.push(RS.POS_SHORT[p] + ' (' + o[p] + ')'); e.tasks.forEach(function (t) { L.push('- ' + t.title + ': ' + bpCol(t.col) + (t.note ? '. ' + t.note : '')); }); } });
+    var miss = who.filter(function (p) { return !P.sent[p]; });
+    if (miss.length) L.push('', 'N-au trimis: ' + miss.map(function (p) { return RS.POS_SHORT[p] + ' (' + o[p] + ')'; }).join(', '));
+    return L.join('\n');
+  }
+  function bindPrep(form) {
+    var box = form.querySelector('.bp-topics');
+    form.querySelector('[data-bp-add]').onclick = function () { box.insertAdjacentHTML('beforeend', bpTopic('')); box.lastElementChild.querySelector('textarea').focus(); };
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-bp-del]'); if (!b) return;
+      if (box.children.length > 1) b.parentNode.remove(); else b.parentNode.querySelector('textarea').value = '';
+    };
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var topics = [].map.call(box.querySelectorAll('textarea'), function (t) { return t.value.trim(); }).filter(Boolean), none = form.elements.none.checked;
+      if (!topics.length && !none) return toast('Scrie cel puțin un subiect sau bifează „Nu am subiecte de data asta”.', true);
+      var tasks = [].map.call(form.querySelectorAll('[data-card]'), function (r) { return { id: r.dataset.card, col: r.querySelector('[name="col"]').value, note: r.querySelector('[name="note"]').value }; });
+      var btn = form.querySelector('.btn-gold'); btn.disabled = true;
+      api('prep-save', { pos: form.dataset.bp, meeting: form.dataset.meeting, topics: topics, none: none, tasks: tasks }).then(function (r) {
+        WS.ctx.prep = r.prep; WS.ctx.board = r.board; drawWs();
+        toast('Trimis secretarului.' + (r.moved ? ' Am mutat și ' + (r.moved === 1 ? 'un card' : r.moved + ' carduri') + ' în board.' : ''));
+      }).catch(function (x) { btn.disabled = false; if (x.status === 409 && x.data && x.data.prep) { WS.ctx.prep = x.data.prep; drawWs(); } fail(x); });
+    };
+  }
+
   // The one picture each mock-up has
   var SIGNATURE = {
     pres: function () {
@@ -4439,6 +4522,8 @@
     return api('ws').then(function (r) {
       WS = r; WPOS = RS.D[want] ? want : (r.pos || 'pres');
       drawWs();
+      var go = $('sec-' + (location.hash.split('/')[2] || ''));
+      if (go) setTimeout(function () { go.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
     });
   };
   function drawWs() {
@@ -4470,7 +4555,7 @@
     var items = sec.f ? wsItems(pos, sec.key) : undefined;
     var SIGW = { vpm: 'funnel', vppr: 'contentPipeline', saa: 'checklist' }, showW = sec.w && SIGW[pos] !== sec.w;
     var btns = '';
-    if (sec.f && items && can) btns += '<button class="btn btn-ghost btn-xs" data-add="' + sec.key + '">+ Adaugă</button>';
+    if (sec.f && items && (can || canEditRow(pos, sec.key))) btns += '<button class="btn btn-ghost btn-xs" data-add="' + sec.key + '">+ Adaugă</button>';
     if (sec.f && items && items.length) btns += '<button class="btn btn-ghost btn-xs" data-csv="' + sec.key + '" title="Export CSV">CSV</button>';
     if (sec.link) btns += '<a class="btn btn-ghost btn-xs" href="' + sec.link + '">' + esc(sec.linkT || 'Deschide') + '</a>';
     if (sec.drive) btns += driveBtn(sec.drive);
@@ -4480,7 +4565,7 @@
       if (showW) body += '<div class="ws-w">' + WIDGETS[sec.w](sec) + '</div>';
       if (sec.f && (sec.w !== 'checklist' || !showW)) body += tableHtml(pos, sec, items, can);
     }
-    var wide = sec.w === 'pathRoster' || sec.w === 'tasksByRole' || sec.w === 'clubStats' || sec.w === 'memberStats' || (sec.f && colsOf(sec).length >= 4);
+    var wide = sec.w === 'pathRoster' || sec.w === 'tasksByRole' || sec.w === 'boardPrep' || sec.w === 'boardPrepAll' || sec.w === 'clubStats' || sec.w === 'memberStats' || (sec.f && colsOf(sec).length >= 4);
     return '<section class="card ws-sec' + (wide ? ' wide' : '') + '" id="sec-' + sec.key + '"><h2><span>' + esc(sec.t) + (items && items.length ? ' <span class="muted">' + items.length + '</span>' : '') + '</span><span class="row" style="gap:6px">' + btns + '</span></h2>' +
       '<p class="muted small" style="margin:-4px 0 10px">' + esc(sec.d) + '</p>' + (sec.key === 'dcp' ? dcpSyncLine() : '') + body + '</section>';
   }
@@ -4501,13 +4586,15 @@
   }
   function wsSave(body, msg) {
     return api('ws-save', body).then(function (r) {
+      // a board meeting scheduled or moved changes the preparation: read the context again
+      if (body.pos === 'pres' && body.section === 'sedinte') return api('ws').then(function (r2) { WS = r2; closeModal(); drawWs(); toast(msg || 'Salvat.'); });
       var ctx = WS.ctx; WS = r; WS.ctx = ctx;
       closeModal(); drawWs();
       toast((msg || 'Salvat.') + (r.effects && r.effects.length ? ' Am adăugat automat: ' + r.effects.join(', ') + '.' : ''));
     }).catch(fail);
   }
   function editRow(pos, key, it, preset) {
-    var sec = RS.section(pos, key), can = canEditWs(pos);
+    var sec = RS.section(pos, key), can = canEditRow(pos, key);
     it = it || { f: Object.assign({}, preset || {}) };
     var fld = function (fd) {
       var k = fd[0], v = it.f[k] == null ? '' : it.f[k], dis = can ? '' : ' disabled', t = fd[2];
@@ -4569,10 +4656,16 @@
         if (q[1][0] === '#') location.hash = q[1];
         else if (q[1][0] === '/') location.href = q[1];
         else if (q[1].indexOf('@csv:') === 0) csv(pos, q[1].slice(5));
+        else if (q[1] === '@sedinta') editRow('pres', 'sedinte', null, {});
         else editRow(pos, q[1], null, q[2]);
       };
     });
     view.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { editRow(pos, b.dataset.add, null, {}); }; });
+    view.querySelectorAll('.bp-form').forEach(bindPrep);
+    view.querySelectorAll('[data-bm-new]').forEach(function (b) { b.onclick = function () { editRow('pres', 'sedinte', null, {}); }; });
+    view.querySelectorAll('[data-bp-copy]').forEach(function (b) {
+      b.onclick = function () { navigator.clipboard.writeText(bpText()).then(function () { toast('Copiat. Îl poți lipi în agenda ședinței sau în minută.'); }, function () { toast('Nu am putut copia.', true); }); };
+    });
     view.querySelectorAll('.pr-filters').forEach(bindPathRoster);
     view.querySelectorAll('[data-csv]').forEach(function (b) { b.onclick = function () { csv(pos, b.dataset.csv); }; });
     view.querySelectorAll('[data-more]').forEach(function (b) { b.onclick = function () { WMORE[b.dataset.more] = 1; drawWs(); }; });

@@ -57,6 +57,8 @@
 //   POST ?action=diploma-ai   { brief, template, fields }   AI wording + palette for the diploma maker
 //   GET  ?action=ws                             officer: the 8 role dashboards (see /dashboard-roles.js) + data for widgets
 //   POST ?action=ws-save { pos, section, item | id+del | id+status | state }   one row at a time
+//   POST ?action=prep-save { pos, meeting, topics, none, tasks }   officer: topics and task update for the next board
+//                                                meeting (see prepView); the statuses move the cards on the idea board
 //   GET  ?action=my                             "Parcursul meu": goals, speeches, roles, dues, mentoring
 //   GET  ?action=mentor                         mentor dashboard: each mentee's progress + the mentor's private log
 //   POST ?action=mentor-save { mentee, note | delNote | next | focus | plan | goal }
@@ -868,8 +870,8 @@ async function notifications(s, everything) {
   const pos = posOf(s, officers), admin = s.role === 'admin', off = isOfficer(s), nk = nameKey(s.name), today = day();
   const member = members.find((m) => m.id === s.id) || members.find((m) => nameKey(m.name) === nk) || null;
   const since = Date.now() - NEWS_DAYS * 86400000, todo = [], news = [];
-  const [[rawEvents, rawSp, rawSeen, rawPw, rawHide], ms, pq, ws, posts] = await Promise.all([
-    pipeline([['GET', k('dash:events')], ['HGETALL', k('dash:speeches')], ['HGET', k('dash:seen'), s.id || nk], ['HGETALL', pwKeyOf(member, s.name)], ['HGET', k('dash:nthide'), s.id || nk]]),
+  const [[rawEvents, rawSp, rawSeen, rawPw, rawHide, rawPres], ms, pq, ws, posts] = await Promise.all([
+    pipeline([['GET', k('dash:events')], ['HGETALL', k('dash:speeches')], ['HGET', k('dash:seen'), s.id || nk], ['HGETALL', pwKeyOf(member, s.name)], ['HGET', k('dash:nthide'), s.id || nk], ['GET', k('dash:ws:pres')]]),
     meetings(s, 6).catch(() => []),
     pwQueue(s).catch(() => null),
     admin || pos === 'pres' ? allWorkspaces(officers).catch(() => null) : null,
@@ -901,6 +903,16 @@ async function notifications(s, everything) {
   }
   // my roles in the next 7 days
   const week = new Date(Date.parse(today + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10);
+  // The next board meeting, in the coming week: each officer who has not sent topics yet has it to do;
+  // the secretary hears of every officer who sends
+  const bm = off && (pos || admin) ? nextBoardMeeting(parseJson(rawPres), today) : null;
+  if (bm && bm.date <= week) {
+    const sent = await prepRead(bm.id).catch(() => ({}));
+    if (pos && officers[pos] && !sent[pos]) todo.push({ id: 'prep:' + bm.id, n: 0, t: 'Trimite subiectele și update-ul la taskuri pentru ședința de board', date: bm.date, link: '#rol/' + pos + '/prep' });
+    if (pos === 'sec') Object.entries(sent).forEach(([p, e]) => {
+      if (p !== 'sec' && +e.at > since) news.push({ id: 'prep:' + bm.id + ':' + p + ':' + e.at, at: +e.at, t: (officers[p] || ROLES.POS_SHORT[p]) + ' a trimis subiectele pentru board', sub: ROLES.POS_SHORT[p], link: '#rol/sec/subiecte' });
+    });
+  }
   ms.filter((m) => m.date >= today && m.date <= week).forEach((m) => (m.slots || []).forEach((x) => {
     if (x.name && nameKey(x.name) === nk) todo.push({ id: 'role:' + m.date + ':' + x.slot, n: 0, t: 'Ești ' + x.label, date: m.date, link: m.date === today ? '#formulare' : '#roluri' });
   }));
@@ -1084,6 +1096,107 @@ function cleanBoard(b) {
   }));
   return { cols, cards };
 }
+
+// ── Board meeting preparation ───────────────────────────────────────────────────────────────
+// Before each board meeting (the next date in the President's "Ședințe de board"), every officer sends the
+// secretary the topics to discuss and an update on their open cards of the idea board (status and a note).
+// dash:prep:<row id of the meeting> = hash { <pos>: { date, topics: [text], none, tasks: [{ id, title, col, note }], by, at } }
+// Keyed by the row, not the date: a meeting moved to another day keeps what was sent for it.
+const prepKey = (rowId) => k('dash:prep:' + rowId);
+function nextBoardMeeting(presWs, today) {
+  const rows = ((presWs && presWs.sec && Array.isArray(presWs.sec.sedinte)) ? presWs.sec.sedinte : [])
+    .filter((x) => x && x.id && x.f && isDate(x.f.data) && x.f.data >= today)
+    .sort((a, b) => (a.f.data < b.f.data ? -1 : a.f.data > b.f.data ? 1 : 0));
+  return rows[0] ? { id: rows[0].id, date: rows[0].f.data } : null;
+}
+async function prepRead(rowId) {
+  const [raw] = await pipeline([['HGETALL', prepKey(rowId)]]);
+  const out = {};
+  for (let i = 0; Array.isArray(raw) && i < raw.length; i += 2) { const v = parseJson(raw[i + 1]); if (v && ROLES.POS.includes(raw[i])) out[raw[i]] = v; }
+  return out;
+}
+// The next board meeting and everything sent for it (officers only)
+async function prepView(presWs) {
+  const meeting = nextBoardMeeting(presWs, day());
+  return { meeting, sent: meeting ? await prepRead(meeting.id) : {} };
+}
+// An officer's open cards: the ones they own, not in "Gata"
+const ownCards = (board, name) => (board.cards || []).filter((c) => c.col !== 'done' && name && nameKey(c.owner) === nameKey(name));
+const ctxBoard = (board) => ({ cols: board.cols, cards: (board.cards || []).map((c) => ({ id: c.id, title: c.title, owner: c.owner, col: c.col, due: c.due })) });
+// What an officer sends: up to 15 topics; for each of their own open cards a column of the board and a note.
+// Only the officer's own cards are taken, and only into columns the board has. Returns the entry and the cards moved.
+function cleanPrep(b, board, ownerName) {
+  const cols = new Set((board.cols || []).map((c) => c.id));
+  const mine = new Map(ownCards(board, ownerName).map((c) => [c.id, c]));
+  const topics = (Array.isArray(b.topics) ? b.topics : []).map((t) => text(t, 500)).filter(Boolean).slice(0, 15);
+  const moves = [];
+  const tasks = (Array.isArray(b.tasks) ? b.tasks : []).slice(0, 60).map((t) => {
+    const c = mine.get(str(t && t.id, 20));
+    if (!c) return null;
+    mine.delete(c.id);
+    const col = cols.has(t.col) ? t.col : c.col;
+    if (col !== c.col) moves.push([c.id, col]);
+    return { id: c.id, title: c.title, col, note: text(t.note, 600) };
+  }).filter(Boolean);
+  return { topics, none: !topics.length && !!b.none, tasks, moves };
+}
+const roDate = (ymd) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+// Emails (from the daily cron): up to 3 days before the meeting, each officer who has not sent yet; from the day
+// before, the secretary gets everything sent so far. Each email once.
+async function prepMails(members, officers, today) {
+  const [rawPres, rawBoard] = await pipeline([['GET', k('dash:ws:pres')], ['GET', k('dash:board')]]);
+  const bm = nextBoardMeeting(parseJson(rawPres), today);
+  if (!bm) return [];
+  const days = Math.round((Date.parse(bm.date + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000);
+  if (days > 3) return [];
+  const sent = await prepRead(bm.id);
+  const board = parseJson(rawBoard) || cleanBoard(null);
+  const colName = (id) => ((board.cols || []).find((c) => c.id === id) || {}).title || id;
+  const emailOf = (name) => { const m = members.find((x) => nameKey(x.name) === nameKey(name)); return m && (m.emails || [])[0]; };
+  const when = roDate(bm.date), secName = officers.sec || 'secretar';
+  const box = (inner) => `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f1c26;max-width:560px">${inner}<p style="color:#64748b;font-size:12.5px;margin-top:22px">Mesaj automat din MyToast, Timișoara Toastmasters.</p></div>`;
+  const out = [];
+  ROLES.POS.forEach((p) => {
+    const name = officers[p], to = name && !sent[p] ? emailOf(name) : '';
+    if (!to) return;
+    const link = `https://timisoaratoastmasters.ro/mytoast#rol/${p}/prep`, first = name.split(' ')[0];
+    const open = ownCards(board, name).length;
+    // the secretary writes their own topics too, without being asked to send them to themselves
+    const ask = p === 'sec' ? 'Scrie și subiectele tale' : `Trimite-i lui ${secName} subiectele`;
+    out.push({ key: `prep-mail:${bm.id}:${p}`, msg: {
+      to: [to], subject: `Ședința de board de ${when}: subiectele tale`,
+      text: `Bună, ${first}!\n\nȘedința de board e ${when}. ${ask} pe care vrei să le discutați` +
+        (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `:\n${link}\n\nDacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.`,
+      html: box(`<p>Bună, ${RSVP.hEsc(first)}!</p><p>Ședința de board e <b>${RSVP.hEsc(when)}</b>. ${RSVP.hEsc(ask)} pe care vrei să le discutați` +
+        (open ? ` și un update la ${open === 1 ? 'taskul tău' : 'cele ' + open + ' taskuri ale tale'} din board` : '') + `.</p>` +
+        `<p><a href="${link}" style="display:inline-block;background:#004165;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600">Trimite subiectele</a></p>` +
+        `<p style="color:#4a5866">Dacă nu ai nimic de discutat, bifează „Nu am subiecte de data asta”.</p>`),
+    } });
+  });
+  const secTo = officers.sec && days <= 1 ? emailOf(officers.sec) : '';
+  if (secTo) {
+    const who = ROLES.POS.filter((p) => officers[p]);
+    const got = who.filter((p) => sent[p]), miss = who.filter((p) => !sent[p]);
+    const lines = [], parts = [];
+    got.forEach((p) => {
+      const e = sent[p], head = `${ROLES.POS_SHORT[p]} (${officers[p]})`;
+      const topics = e.topics && e.topics.length ? e.topics : [];
+      const tasks = (e.tasks || []).map((t) => `${t.title}: ${colName(t.col)}${t.note ? '. ' + t.note : ''}`);
+      lines.push(head, ...(topics.length ? topics.map((t) => '  - ' + t) : ['  Nu are subiecte.']), ...(tasks.length ? ['  Taskuri:', ...tasks.map((t) => '    - ' + t)] : []), '');
+      parts.push(`<p style="margin:16px 0 4px;font-weight:700;color:#004165">${RSVP.hEsc(head)}</p>` +
+        (topics.length ? `<ul style="margin:0;padding-left:20px">${topics.map((t) => `<li>${RSVP.hEsc(t)}</li>`).join('')}</ul>` : '<div style="color:#4a5866">Nu are subiecte.</div>') +
+        (tasks.length ? `<div style="margin-top:6px;color:#4a5866">Taskuri:</div><ul style="margin:0;padding-left:20px">${tasks.map((t) => `<li>${RSVP.hEsc(t)}</li>`).join('')}</ul>` : ''));
+    });
+    const missLine = miss.length ? `N-au trimis încă: ${miss.map((p) => `${ROLES.POS_SHORT[p]} (${officers[p]})`).join(', ')}.` : 'Au trimis toți ofițerii.';
+    out.push({ key: `prep-sum:${bm.id}`, msg: {
+      to: [secTo], subject: `Subiectele pentru ședința de board de ${when}: ${got.length} din ${who.length}`,
+      text: `Subiectele și update-ul la taskuri pentru ședința de board de ${when}.\n\n${lines.join('\n')}\n${missLine}\n\nToate, la zi: https://timisoaratoastmasters.ro/mytoast#rol/sec/subiecte`,
+      html: box(`<p>Subiectele și update-ul la taskuri pentru ședința de board de <b>${RSVP.hEsc(when)}</b>.</p>${parts.join('')}` +
+        `<p style="margin-top:16px">${RSVP.hEsc(missLine)}</p><p><a href="https://timisoaratoastmasters.ro/mytoast#rol/sec/subiecte" style="color:#004165">Toate, la zi, în MyToast</a></p>`),
+    } });
+  }
+  return out;
+}
 const DEFAULT_FORMS = {
   theme: 'navy',
   roles: { timer: true, ah: true, gram: true, eval: true, tt: true, vote: true, ge: true },
@@ -1221,7 +1334,8 @@ async function workspaceSave(req, res, s) {
   const itemId = str(b.id || (b.item && b.item.id), 20);
   const statusOnly = b.status !== undefined;
   // The President approves or rejects what waits for approval anywhere; otherwise only the owner edits.
-  if (!canEditPos(s, pos) && !(statusOnly && s.pos === 'pres')) return res.status(403).json({ error: `Doar ${ROLES.POS_SHORT[pos]} și adminii modifică MyToast-ul acestei funcții.` });
+  // The secretary also schedules board meetings, in the President's list.
+  if (!canEditPos(s, pos) && !(statusOnly && s.pos === 'pres') && !(pos === 'pres' && sec.key === 'sedinte' && s.pos === 'sec')) return res.status(403).json({ error: `Doar ${ROLES.POS_SHORT[pos]} și adminii modifică MyToast-ul acestei funcții.` });
   const touched = { [pos]: ws };
   const effects = [];
   if (b.state) {
@@ -1281,9 +1395,10 @@ async function workspaceView(s, officers, all) {
 }
 // What the widgets need from the rest of the club's data
 async function workspaceContext(s) {
-  const [ms, { members, officers, updated }, [rawEvents, rawBoard, rawSp]] = await Promise.all([
-    meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')], ['HGETALL', k('dash:speeches')]]),
+  const [ms, { members, officers, updated }, [rawEvents, rawBoard, rawSp, rawPres]] = await Promise.all([
+    meetings(s, 6), roster(), pipeline([['GET', k('dash:events')], ['GET', k('dash:board')], ['HGETALL', k('dash:speeches')], ['GET', k('dash:ws:pres')]]),
   ]);
+  const prep = await prepView(parseJson(rawPres)).catch((e) => { console.error('prep view:', e); return null; });
   const today = day();
   let people = [];
   try {
@@ -1298,7 +1413,7 @@ async function workspaceContext(s) {
     officers, today, members: members.length, rosterAt: updated,
     meetings: ms.map((m, i) => ({ date: m.date, open: m.open, total: m.slots.length, lang: m.lang, theme: m.theme, free: m.slots.filter((x) => !x.name).map((x) => x.label), freeSlots: m.slots.filter((x) => !x.name && !x.pending).map((x) => ({ slot: x.slot, label: x.label })), slots: i ? undefined : m.slots.map((x) => ({ slot: x.slot, label: x.label, name: x.name, pending: x.pending ? { name: x.pending.name, title: x.pending.title || '', from: x.pending.from || '', replace: !!x.pending.replace, remove: !!x.pending.remove } : undefined })) })),
     events: eventsFor(parseJson(rawEvents), s).filter((e) => lastDay(e) >= today).slice(0, 6),
-    board: { cols: board.cols, cards: (board.cards || []).map((c) => ({ title: c.title, owner: c.owner, col: c.col, due: c.due })) },
+    board: ctxBoard(board), prep,
     people, speeches: speeches.slice(0, 80),
   };
 }
@@ -1683,6 +1798,8 @@ module.exports = async function handler(req, res) {
       if (!configured()) return res.status(503).json({ error: 'Baza de date nu e conectată.' });
       const [[raw], { members, officers }] = await Promise.all([pipeline([['GET', k('dash:events')]]), roster()]);
       const all = await RSVP.due(withPlan(parseJson(raw)), members, officers, day());
+      // the board meeting preparation emails ride along; a failure there never stops the event emails
+      try { all.push(...(await prepMails(members, officers, day()))); } catch (e) { console.error('prep mails:', e); }
       // each email once, even if the cron runs twice
       const firsts = all.length ? await pipeline(all.map((x) => ['SET', k(x.key), Date.now(), 'NX', 'EX', 10 * 86400])) : [];
       const send = all.filter((x, i) => firsts[i] === 'OK');
@@ -2109,6 +2226,31 @@ module.exports = async function handler(req, res) {
     if (action === 'ws-save' && req.method === 'POST') {
       if (!isOfficer(s)) return res.status(403).json({ error: 'MyToast-urile de rol sunt pentru ofițeri.' });
       return await workspaceSave(req, res, s);
+    }
+    // An officer sends the secretary their topics and task update for the next board meeting (see prepView)
+    if (action === 'prep-save' && req.method === 'POST') {
+      if (!isOfficer(s)) return res.status(403).json({ error: 'Doar pentru ofițeri.' });
+      const b = parseBody(req);
+      const { officers } = await roster();
+      s.pos = s.pos || posOf(s, officers);
+      const pos = ROLES.POS.includes(b.pos) ? b.pos : s.pos;
+      if (!pos || !officers[pos] || !canEditPos(s, pos)) return res.status(403).json({ error: 'Subiectele le trimite ofițerul funcției.' });
+      const [rawPres, rawBoard] = await pipeline([['GET', k('dash:ws:pres')], ['GET', k('dash:board')]]);
+      const presWs = parseJson(rawPres), meeting = nextBoardMeeting(presWs, day());
+      if (!meeting || meeting.id !== str(b.meeting, 20)) return res.status(409).json({ error: 'Ședința de board s-a schimbat între timp. Am reîncărcat pagina.', prep: await prepView(presWs) });
+      const board = parseJson(rawBoard) || Object.assign(cleanBoard(null), { v: 0 });
+      const p = cleanPrep(b, board, officers[pos]);
+      if (!p.topics.length && !p.none) return res.status(400).json({ error: 'Scrie cel puțin un subiect sau bifează „Nu am subiecte de data asta”.' });
+      const entry = { date: meeting.date, topics: p.topics, none: p.none, tasks: p.tasks, by: s.name, at: Date.now() };
+      const cmds = [['HSET', prepKey(meeting.id), pos, JSON.stringify(entry)], ['EXPIRE', prepKey(meeting.id), 400 * 86400]];
+      if (p.moves.length) {
+        // the statuses chosen here move the cards on the idea board too
+        p.moves.forEach(([cid, col]) => { const c = board.cards.find((x) => x.id === cid); if (c) c.col = col; });
+        board.v = (board.v || 0) + 1; board.by = s.name; board.at = Date.now();
+        cmds.push(['SET', k('dash:board'), JSON.stringify(board)]);
+      }
+      await pipeline(cmds);
+      return res.status(200).json({ prep: await prepView(presWs), board: ctxBoard(board), moved: p.moves.length });
     }
     if (action === 'my' && req.method === 'GET') return res.status(200).json(await myView(s));
     if (action === 'mentor' && req.method === 'GET') return res.status(200).json(await mentorView(s));

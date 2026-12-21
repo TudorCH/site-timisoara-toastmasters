@@ -152,8 +152,9 @@
   };
   D.sec = {
     t: 'MyToast Secretar', d: 'Administrare, documentație și evidență oficială',
-    quick: [['Creează minută', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
+    quick: [['Programează ședință de board', '@sedinta'], ['Creează minută', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
     s: [
+      { key: 'subiecte', w: 'boardPrepAll', t: 'Subiecte pentru ședința de board', d: 'Ce au trimis ofițerii: subiectele de discutat și update-ul la taskuri. Fiecare primește un email cu 3 zile înainte, iar tu, în ziua dinainte, totul adunat.' },
       { key: 'pv', t: 'Minute', d: 'Redactare, aprobare și arhivare',
         f: [['data', 'Data', 'd'], ['tip', 'Ședința', 's', ['board', 'club', 'adunare generală']], ['link', 'Link document', 't'], ['status', 'Status', 's', ['ciornă', 'aprobat', 'trimis']]] },
       { key: 'decizii', t: 'Registrul deciziilor', d: 'Fiecare decizie cu responsabil devine automat card în board-ul de idei',
@@ -199,6 +200,10 @@
   POS.forEach(function (p) {
     // After the role's first section; on the VPE dashboard after the Pathways tracker and the mentor pairs
     if (p !== 'pres') D[p].s.splice(p === 'vpe' ? 2 : 1, 0, { key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Club Success Plan', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Progresul obiectivelor din Club Success Plan' });
+  });
+  // Before each board meeting every officer sends the secretary their topics and a task update (api/dash.js, prepView)
+  POS.forEach(function (p) {
+    D[p].s.splice(p === 'sec' ? 1 : 0, 0, { key: 'prep', w: 'boardPrep', t: 'Pregătire ședință de board', d: 'Subiectele tale de discutat și update-ul la taskurile tale din board, pentru secretar' });
   });
 
   // Drive links, edited once in Setări: [key, label, who uses it]

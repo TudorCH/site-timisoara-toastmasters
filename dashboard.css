@@ -941,6 +941,21 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .lvl.lvl-sm i { height: 7px; }
 .task-grp + .task-grp { margin-top: 12px; }
 .task-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+/* Board meeting preparation (each officer's form, the secretary's overview) */
+.bp-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin: 0 0 12px; }
+.bp-when b { font-size: 16px; color: var(--text); }
+.bp-when .pill { align-self: center; }
+.bp-topics { display: grid; gap: 6px; }
+.bp-topic { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; }
+.bp-topic textarea { min-height: 44px; resize: vertical; }
+.bp-tasks { display: grid; gap: 8px; }
+.bp-task { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(120px, .7fr) minmax(0, 1.5fr); gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.bp-task-t { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .bp-task { grid-template-columns: 1fr; } }
+.bp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.bp-off { padding: 10px 0; border-top: 1px solid var(--line); }
+.bp-off-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.bp-list { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 3px; }
 .pr-filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
 @media (max-width: 900px) { .pr-filters { grid-template-columns: minmax(0, 1fr); } }
 
