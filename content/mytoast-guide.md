@@ -46,7 +46,7 @@ câte un MyToast al fiecărei funcții din comitet.
 - **Sus în dreapta**:
   - **Notificările** (clopoțelul): „De făcut” (ce te așteaptă pe tine, de exemplu cereri de aprobat) și „Noutăți” (ce s-a schimbat în ultima lună). Atingi o notificare ca să mergi la ea; × o închide; „Șterge tot” le închide pe toate.
   - **Setările** (rotița) au două file:
-    - **Aspect**: Mod întunecat; **Stil**, ales dintr-o miniatură care arată cum arată pagina (Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop; Barbie și Crăciun doar pentru unii); **Culoare de accent**, din paletă (inclusiv Negru) sau cu „+” o culoare personalizată: scrii codul (de exemplu #004165) sau o reglezi din Nuanță, Saturație și Luminozitate.
+    - **Aspect**: Mod întunecat; **Stil**, ales dintr-o miniatură care arată cum arată pagina (Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop; Barbie și Crăciun doar pentru unii); **Font**, același în toate stilurile (Implicit, Inter, Montserrat, Source Sans, Lexend, Nunito, Lora, Al sistemului; fiecare buton își arată numele în fontul lui); **Culoare de accent**, din paletă (inclusiv Negru) sau cu „+” o culoare personalizată: scrii codul (de exemplu #004165) sau o reglezi din Nuanță, Saturație și Luminozitate.
     - **Accesibilitate**: Mărimea textului (Normal, Mare, Foarte mare), Fără animații, Contrast ridicat, Subliniază linkurile.
   - Tot sus: limba RO/EN și Ieși.
   - **Avatarul tău**: deschide **Profilul meu**.
@@ -190,6 +190,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: Fontul e același în toate stilurile și se alege din rotiță → Aspect → Font (printre ele și Lexend, ușor de citit).
 - 2026-12-21: Ședința de board: fiecare ofițer trimite secretarului subiectele de discutat și un update la taskurile lui din board; secretarul le vede adunate și le poate copia ca agendă. În formularele Cronometror, Ah-counter și Gramatician, Table Topics master-ul și improvizațiile vin la final, iar un improvizat se poate șterge.
 - 2026-12-21: Toasty e și în MyToast (butonul Toasty din meniu): răspunde la întrebări despre platformă, cu linkuri spre pagina potrivită.
 - 2026-12-20: În Calendar, locul unui eveniment se alege din sugestiile Google Maps, cu o hartă mică; în eveniment și în mailuri locul e link spre Google Maps.

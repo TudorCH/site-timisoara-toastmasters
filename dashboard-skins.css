@@ -4,7 +4,7 @@
    ridicat, sticlă, lumină), colțuri, litere și felul în care folosește culoarea. Culoarea de accent din setări
    (tm-accent, variabilele --acc*) se pune peste toate, în afară de Barbie și Crăciun, care au culoarea lor.
    Variabilele fiecărui stil se aplică și pe miniatura lui din setări (.skp[data-skin-prev]), ca miniatura să
-   arate exact stilul, în tema de acum. --font-h / --h-w (titluri), --hero-fill (cardul de sus), --cta-* (butonul
+   arate exact stilul, în tema de acum. Fontul e același în toate stilurile (Setări → Font); --h-w (grosimea titlurilor), --hero-fill (cardul de sus), --cta-* (butonul
    principal) și --skp-shadow (umbra din miniatură) sunt în dashboard.css, cu valorile Clasic.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -41,7 +41,7 @@ html[data-skin="classic"] .avatar { border-radius: 8px; }
    titluri subțiri și mari, etichete mici cu majuscule, colțuri drepte; culoarea doar la linkuri ── */
 html[data-skin="minimal"],
 .skp[data-skin-prev="minimal"] {
-  --r: 0px; --r-in: 2px; --r-btn: 4px; --r-field: 4px; --font-h: Inter, system-ui, sans-serif; --h-w: 500;
+  --r: 0px; --r-in: 2px; --r-btn: 4px; --r-field: 4px; --h-w: 500;
   --card-shadow: none; --shadow-lg: 0 16px 40px rgba(0, 0, 0, .12); --dock-shadow: 0 8px 24px rgba(0, 0, 0, .1);
   --cta-bg: var(--text); --cta-ink: var(--page); --cta-hover: var(--text-2);
 }
@@ -127,7 +127,7 @@ html[data-skin="modern"] .btn-gold { box-shadow: 0 10px 22px -8px rgba(242, 223,
 
 /* ── Retro: hârtie crem, contur de cerneală, umbre tari decalate și titluri ca la mașina de scris ── */
 html[data-skin="retro"],
-.skp[data-skin-prev="retro"] { --r: 6px; --r-in: 4px; --ink: #2b2118; --font-h: 'Courier New', Courier, ui-monospace, monospace; --skp-shadow: 2px 2px 0 var(--line); }
+.skp[data-skin-prev="retro"] { --r: 6px; --r-in: 4px; --ink: #2b2118; --skp-shadow: 2px 2px 0 var(--line); }
 html[data-skin="retro"][data-theme="light"],
 .skp[data-skin-prev="retro"][data-theme="light"] {
   --page: #f1e7d0; --side: #f8f0dc; --card: #fffaf0; --card-2: #f8f0dc; --card-solid: #fffaf0; --well: #f8f0dc; --field: #fffdf7; --modal-bg: #fffaf0;
@@ -147,11 +147,11 @@ html[data-skin="retro"][data-theme="dark"],
   --top-bg: rgba(28, 24, 19, .94); --dock-bg: #29231c;
   --card-shadow: 4px 4px 0 #000000; --shadow-lg: 8px 8px 0 #000000; --dock-shadow: 4px 4px 0 #000000;
 }
-html[data-skin="retro"] :is(h1, h2, h3, .h, .next .date) { font-family: 'Courier New', Courier, ui-monospace, monospace; font-weight: 700; letter-spacing: 0; }
+html[data-skin="retro"] :is(h1, h2, h3, .h, .next .date) { font-weight: 700; letter-spacing: 0; }
 html[data-skin="retro"] :is(.hero, .tile, .kpi) { border-radius: 6px; }
 html[data-skin="retro"] :is(.hero, .tile) { border-width: 2px; }
 html[data-skin="retro"] .card h2 > span { text-transform: uppercase; letter-spacing: .04em; font-size: 15px; }
-html[data-skin="retro"] :is(h1, h2, h3) .btn { font-family: Inter, system-ui, sans-serif; }
+html[data-skin="retro"] :is(h1, h2, h3) .btn { font-family: var(--font-b); }
 html[data-skin="retro"] :is(.card, .tile, .modal-card, .side) { border-width: 2px; }
 html[data-skin="retro"] .side { box-shadow: none; }
 html[data-skin="retro"] .next::after { display: none; }
@@ -166,7 +166,7 @@ html[data-skin="retro"] .avatar { border-radius: 6px; border: 2px solid var(--li
 /* ── Neon: noaptea, contururi care luminează în culoarea de accent pe un fundal aproape negru, cu o rețea fină;
    titluri monospace cu majuscule, ca pe un terminal. Ziua: aceleași contururi, pe alb, cu umbre colorate ── */
 html[data-skin="neon"],
-.skp[data-skin-prev="neon"] { --r: 12px; --r-in: 8px; --r-btn: 8px; --r-field: 8px; --font-h: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace; --h-w: 700; }
+.skp[data-skin-prev="neon"] { --r: 12px; --r-in: 8px; --r-btn: 8px; --r-field: 8px; --h-w: 700; }
 html[data-skin="neon"][data-theme="dark"],
 .skp[data-skin-prev="neon"][data-theme="dark"] {
   --neon: var(--acc-d, #5aa9f0);
@@ -208,7 +208,7 @@ html[data-skin="neon"] .avatar { border-radius: 8px; box-shadow: 0 0 0 1px var(-
 /* ── Elegant: ca o revistă. Titluri cu serife, ivoriu și cerneală (noaptea cărbune și șampanie), linii fine
    aurii, un cadru dublu la cardul de sus, butonul principal închis cu litere aurii; fără umbre ── */
 html[data-skin="elegant"],
-.skp[data-skin-prev="elegant"] { --r: 4px; --r-in: 2px; --r-btn: 2px; --r-field: 2px; --font-h: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --h-w: 600; }
+.skp[data-skin-prev="elegant"] { --r: 4px; --r-in: 2px; --r-btn: 2px; --r-field: 2px; --h-w: 600; }
 html[data-skin="elegant"][data-theme="light"],
 .skp[data-skin-prev="elegant"][data-theme="light"] {
   --page: #fbf8f2; --side: #f5f0e6; --card: #fffdf9; --card-2: #f8f3ea; --card-solid: #fffdf9; --well: #f8f3ea; --modal-bg: #fffdf9; --field: #fffdf9; --hero-fill: #fffdf9;

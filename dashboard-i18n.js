@@ -499,6 +499,7 @@
     "Mod întunecat": "Dark mode", "Stil": "Style", "Sticlă": "Glass", "Minimalist": "Minimal", "Modern": "Modern", "Retro": "Retro", "Conducere": "Leadership", "Vicepreședinți": "Vice presidents", "Echipa": "Team", "Conduce clubul": "Leads the club", "Președinte anterior": "Immediate past president", "Promovare": "Promotion", "Finanțe": "Finance", "Evidențe": "Records", "Logistică": "Logistics", "Crăciun": "Christmas", "Crăciun fericit!": "Merry Christmas!", "Mâine e Crăciunul!": "Christmas is tomorrow!", "Sărbători fericite!": "Happy holidays!", "La mulți ani!": "Happy New Year!",
     "Culoare de accent": "Accent colour", "Butoane, linkuri și fundalul din Sticlă.": "Buttons, links and the Glass background.", "Altă culoare": "Another colour",
     "Albastru Toastmasters": "Toastmasters blue", "Bordo": "Maroon", "Smarald": "Emerald", "Turcoaz": "Teal", "Portocaliu": "Orange", "Roz": "Pink", "Grafit": "Graphite",
+    "Font": "Font", "Implicit": "Default", "Al sistemului": "System", "Același în toate stilurile.": "The same in every style.",
     "Mărimea textului": "Text size", "Fără animații": "No animations",
     "Paginile și meniurile apar instant.": "Pages and menus appear instantly.",
     "Contrast ridicat": "High contrast", "Texte mai clare, panouri opace.": "Clearer text, solid panels.",

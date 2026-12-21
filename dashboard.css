@@ -6,6 +6,8 @@
   --r: 16px; --ease: cubic-bezier(.22, 1, .36, 1);
   /* What each style (dashboard-skins.css) changes besides colours: heading font and weight, the hero fill, the main button */
   --font-h: 'Plus Jakarta Sans', Inter, sans-serif; --h-w: 700;
+  /* The font is the same in every style: chosen in Setări → Aspect → Font (tm-font, dashboard.html sets --font-h and --font-b) */
+  --font-b: Inter, system-ui, sans-serif;
   --hero-fill: var(--card); --cta-bg: var(--gold); --cta-ink: var(--gold-ink); --cta-hover: var(--gold-hover); --skp-shadow: none;
   --gold: #F2DF74; --gold-hover: #f7ea99; --gold-ink: #2a2200; --maroon: #772432;
   --gold-soft: rgba(242, 223, 116, .12); --gold-line: rgba(242, 223, 116, .35); --gold-glow: rgba(242, 223, 116, .12);
@@ -51,7 +53,7 @@
 /* Forms keep the club's chosen form theme in both page themes */
 .formwrap:not(.theme-light) { --card: rgba(255, 255, 255, .05); --card-2: rgba(255, 255, 255, .08); }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 var(--font-b); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, .h { font-family: var(--font-h); font-weight: var(--h-w); letter-spacing: -0.01em; margin: 0; }
 a { color: var(--link); }
 button { font: inherit; color: inherit; }
@@ -123,7 +125,7 @@ textarea.in { resize: vertical; min-height: 84px; line-height: 1.5; }
 /* Cards and grids */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; box-shadow: var(--card-shadow); }
 .card h2 { font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.card h2 .muted { font-family: Inter, sans-serif; font-weight: 500; font-size: 12.5px; }
+.card h2 .muted { font-family: var(--font-b); font-weight: 500; font-size: 12.5px; }
 .grid { display: grid; gap: 14px; align-items: start; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Member profile: the name, then the email right under it, one per row */
@@ -1141,7 +1143,7 @@ p, .muted, .dcp-next, .hero-status { text-wrap-style: pretty; }
   background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 0 0 2px var(--modal-bg); }
 html[data-skin="glass"][data-theme="dark"] .sk-pick button[aria-checked="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 .sk-pick button:focus-visible, .acc-pick button:focus-visible, .fs-pick button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.skp { --r: 16px; --font-h: 'Plus Jakarta Sans', Inter, sans-serif; --h-w: 700; --hero-fill: var(--card); --cta-bg: var(--gold); --skp-shadow: none;
+.skp { --r: 16px; --h-w: 700; --hero-fill: var(--card); --cta-bg: var(--gold); --skp-shadow: none;
   position: relative; display: flex; width: 100%; aspect-ratio: 16 / 11; border-radius: 9px; overflow: hidden; font-style: normal; text-align: left;
   background: var(--page); border: 1px solid var(--line); color: var(--text); }
 .skp i { display: block; font-style: normal; }
@@ -1182,6 +1184,9 @@ html[data-skin="glass"][data-theme="dark"] .sk-pick button[aria-checked="true"]:
 .fs-pick button small { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
 .fs-pick button[aria-checked="true"] { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-ring); background: var(--blue-soft); }
 .fs-pick button[aria-checked="true"] small { color: var(--blue-text); }
+.font-pick button { min-height: 64px; }
+.font-pick button span { font-size: 21px; font-weight: 700; }
+.font-pick button small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .set-group { margin-top: 4px; padding: 0 12px; border-radius: 16px; background: var(--soft); border: 1px solid var(--hair); }
 .set-group .set-row { min-height: 66px; }
 .set-group .set-row:last-child { border-bottom: 0; }
@@ -1317,7 +1322,7 @@ html[data-skin="glass"] .pe-card { background: var(--g-panel-solid); border-colo
    shows the flag of the language in use and the Toastmasters globe as the knob, on that language's side. */
 .tm-lang-btn { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding: 4px 6px; border: 0; border-radius: 999px; background: none; cursor: pointer; }
 .tm-lang-btn:focus-visible { outline: 2px solid rgba(242,223,116,.6); outline-offset: 2px; }
-.tm-lang-btn::before, .tm-lang-btn::after { font: 800 11px/1 Inter, system-ui, sans-serif; letter-spacing: .06em; transition: color .2s, opacity .2s; }
+.tm-lang-btn::before, .tm-lang-btn::after { font: 800 11px/1 var(--font-b); letter-spacing: .06em; transition: color .2s, opacity .2s; }
 .tm-lang-btn::before { content: 'RO'; color: var(--text); }
 .tm-lang-btn::after { content: 'EN'; color: var(--text); opacity: .38; }
 .tm-lang-btn[aria-checked="true"]::before { opacity: .38; }

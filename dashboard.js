@@ -698,6 +698,11 @@
     ed.style.setProperty('--now', hex); $('acc-chip').style.background = hex;
     if (document.activeElement !== $('s-acc')) $('s-acc').value = hex.toUpperCase();
   }
+  // Font: the same in every style (tm-font, applied by dashboard.html before the page paints); each button shows its name in that font
+  var FONTS = window.TM_FONTS || {};
+  $('font-pick').innerHTML = Object.keys(FONTS).map(function (k) {
+    return '<button type="button" role="radio" aria-checked="false" data-font-v="' + k + '"><span style="font-family:' + esc(FONTS[k][1]) + '">Aa</span><small style="font-family:' + esc(FONTS[k][2]) + '">' + esc(FONTS[k][0]) + '</small></button>';
+  }).join('');
   var setTab = 'look';
   function showTab(t, focus) {
     setTab = t;
@@ -720,13 +725,20 @@
     $('s-acc-open').classList.toggle('on', custom); $('s-acc-open').style.setProperty('--sw', cur);
     $('s-acc-now').textContent = ac ? accName(ac) : '';
     accSliders(cur);
+    var fk = h.getAttribute('data-font') || 'implicit';
+    $('setpop').querySelectorAll('[data-font-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.fontV === fk)); });
+    $('s-font-now').textContent = FONTS[fk] ? FONTS[fk][0] : '';
     on('s-still', A11Y.still); on('s-contrast', A11Y.contrast); on('s-links', A11Y.links);
     $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.fs === (+A11Y.fs || 0))); });
   }
   function accEdit(open) { $('acc-edit').hidden = !open; $('s-acc-open').setAttribute('aria-expanded', String(open)); }
   function setOpen(open) {
     $('setpop').hidden = !open; $('b-set').setAttribute('aria-expanded', String(open));
-    if (open) { syncSettings(); showTab(setTab, true); }
+    if (open) {
+      // the previews of the fonts need them all: one request, the first time the menu opens
+      if (window.tmFontLoad) window.tmFontLoad(Object.keys(FONTS).map(function (k) { return FONTS[k][3]; }).filter(Boolean), 'tm-font-all');
+      syncSettings(); showTab(setTab, true);
+    }
   }
   $('b-set').addEventListener('click', function (e) { e.stopPropagation(); setOpen($('setpop').hidden); });
   document.addEventListener('click', function (e) { if (!$('setpop').hidden && !e.target.closest('.set-wrap')) setOpen(false); });
@@ -749,6 +761,9 @@
   });
   $('s-acc').addEventListener('blur', function () { syncSettings(); });
   ['still', 'contrast', 'links'].forEach(function (k) { $('s-' + k).addEventListener('click', function () { A11Y[k] = !A11Y[k]; saveA11y(); syncSettings(); }); });
+  $('setpop').querySelectorAll('[data-font-v]').forEach(function (b) {
+    b.addEventListener('click', function () { try { localStorage.setItem('tm-font', b.dataset.fontV); } catch (e) { /* private mode */ } window.tmFont(b.dataset.fontV); syncSettings(); });
+  });
   $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { A11Y.fs = +b.dataset.fs || 0; saveA11y(); syncSettings(); }); });
   // RO / EN switch, the same one as on the site (top bar and sign-in): on = English. Saved under the
   // site's key, then the page reloads in that language.
