@@ -72,7 +72,7 @@ Prima pagină după intrare.
 - **Evenimente calendar**, **Zile de naștere** (30 de zile), **Top 5 · cele mai multe roluri** (Vezi tot deschide clasamentul; la membri apare doar când are cineva roluri), **Comitetul clubului**.
 - Cifrele din cardurile mici (KPI) au dedesubt și explicația, de exemplu „din 12, cu rol în 90 de zile”.
 - Pentru VPE: câte cereri de roluri așteaptă aprobarea, cu **Vezi cererile**.
-- Scurtături (tile-uri) care nu repetă bara de jos: membrii au Unelte, Formulare roluri, Club; ofițerii au Unelte, Board idei, Membri. Ofițerii au și progresul DCP.
+- Scurtături (tile-uri) care nu repetă bara de jos: membrii au Unelte, Formulare roluri, Club; ofițerii au Unelte, Board idei, Membri. Ofițerii au și progresul DCP. În MyToast-ul Președintelui, cele 10 obiective DCP sunt o listă: obiectivul, realizat / țintă și o bară; o bifă la cele atinse; atingi un obiectiv ca să-l modifici.
 - Roluri libere se numără peste tot la fel: „1/8 roluri libere · 1/3 discursuri libere”. Discursurile se numără separat, iar evaluatorul unui discurs contează doar când discursul are vorbitor.
 
 ## Înscriere la roluri (#roluri)
@@ -90,7 +90,7 @@ Aici iei roluri la ședințele de miercuri. Explicația pe scurt e sub **Cum fun
 
 ## Formulare roluri (#formulare)
 
-Formularele pe care le completezi în timpul ședinței, pe telefon. Alegi ședința sus; vezi și rolul tău la acea ședință.
+Formularele pe care le completezi în timpul ședinței, pe telefon. Alegi ședința sus; vezi și rolul tău la acea ședință. Pe telefon, butoanele **Înapoi / Următorul / Trimite** stau mereu deasupra barei de jos. La Evaluator, după ce alegi pe cine evaluezi, lista se strânge într-un rând (**Schimbă** o redeschide).
 - **Cronometror**: pentru fiecare persoană Start când începe, **Stop și salvez** când termină; lumina (verde, galben, roșu) se calculează din limite; poți scrie și timpul de mână; „Ecran complet” arată cronometrul mare. La final **Trimite timpii**.
 - **Ah-counter**: atingi căsuțele Umplutură, Pauze, Repetiții pentru fiecare vorbitor și notezi cuvintele; **Trimite raportul**.
 - **Gramatician**: Cuvântul zilei, cine l-a folosit, Puncte tari și Oportunități pentru fiecare vorbitor.
@@ -200,6 +200,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: Formularele de rol sunt gândite întâi pentru telefon: mai puțin text sus, butoanele de mers mai departe mereu la îndemână, Da / Nu mari la Evaluator general. Obiectivele DCP sunt o listă compactă cu bare de progres.
 - 2026-12-21: Datele membrilor (contacte, zile de naștere, roluri, discursuri, mentorat, răspunsuri, formulare) se salvează criptate. Adminul vede în Setări cardul „Criptarea datelor”.
 - 2026-12-21: Toastmaster-ul aprobat al unei ședințe are Agenda maker (în meniu, la Unelte și „Fă agenda” la Rolurile mele), deschis pe ședința lui.
 - 2026-12-21: În Parcursul meu și pe Acasă, sub Roluri făcute și Discursuri nu mai scrie „toate confirmate”; apare doar câte discursuri așteaptă confirmarea la VPE.
