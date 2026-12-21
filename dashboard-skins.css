@@ -1,62 +1,135 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   MyToast, stilurile Minimalist, Modern și Retro (<html data-skin="...">), fiecare cu varianta
-   luminoasă și întunecată (data-theme). Clasic = dashboard.css fără strat; Sticlă = dashboard-glass.css.
-   Culoarea de accent (setări, tm-accent) se pune peste oricare stil, ca variabile pe <html>.
+   MyToast, stilurile (<html data-skin="...">), fiecare cu varianta luminoasă și întunecată (data-theme).
+   Sticlă = dashboard-glass.css; restul sunt aici. Fiecare diferă de celelalte prin suprafață (plat, contur,
+   ridicat, sticlă, lumină), colțuri, litere și felul în care folosește culoarea. Culoarea de accent din setări
+   (tm-accent, variabilele --acc*) se pune peste toate, în afară de Barbie și Crăciun, care au culoarea lor.
+   Variabilele fiecărui stil se aplică și pe miniatura lui din setări (.skp[data-skin-prev]), ca miniatura să
+   arate exact stilul, în tema de acum. --font-h / --h-w (titluri), --hero-fill (cardul de sus), --cta-* (butonul
+   principal) și --skp-shadow (umbra din miniatură) sunt în dashboard.css, cu valorile Clasic.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Minimalist: alb pe alb (sau negru pe negru), linii fine, fără umbre și gradienți ── */
-html[data-skin="minimal"] {
-  --r: 10px; --r-in: 8px;
-  --card-shadow: none; --shadow-lg: 0 16px 40px rgba(0, 0, 0, .12); --dock-shadow: 0 8px 24px rgba(0, 0, 0, .1);
+/* ── Clasic: identitatea Toastmasters. Meniul lateral plin în culoarea de accent, carduri albe cu muchii
+   drepte, titlurile secțiunilor despărțite de o linie, cardul de sus cu o bandă de culoare ── */
+html[data-skin="classic"],
+.skp[data-skin-prev="classic"] { --r: 10px; --r-in: 8px; --r-btn: 8px; --r-field: 8px; }
+html[data-skin="classic"][data-theme="light"],
+.skp[data-skin-prev="classic"][data-theme="light"] {
+  --page: #f2f4f7; --side: var(--acc, #004165); --card: #ffffff; --line: #dde3ea; --hair: #e9edf2;
+  --card-shadow: 0 1px 2px rgba(15, 28, 38, .05); --top-bg: rgba(255, 255, 255, .94);
 }
-html[data-skin="minimal"][data-theme="light"] {
-  --page: #ffffff; --side: #ffffff; --card: #ffffff; --card-2: #fafafa; --well: #fafafa;
-  --line: #e7e7e7; --line-strong: #d4d4d4; --hair: #f0f0f0; --field-line: #d9d9d9;
-  --text: #111111; --text-2: #404040; --text-3: #6b6b6b;
-  --next-bg: #ffffff; --avatar-bg: #f2f2f2; --top-bg: rgba(255, 255, 255, .92);
+html[data-skin="classic"][data-theme="dark"],
+.skp[data-skin-prev="classic"][data-theme="dark"] {
+  --page: #0b0e12; --side: color-mix(in srgb, var(--acc, #004165) 45%, #05080b); --card: #141920; --card-2: #1a2029; --card-solid: #141920; --modal-bg: #141920;
+  --line: rgba(255, 255, 255, .08); --top-bg: rgba(11, 14, 18, .9);
 }
-html[data-skin="minimal"][data-theme="dark"] {
-  --page: #0a0a0a; --side: #0a0a0a; --card: #0a0a0a; --card-2: #141414; --card-solid: #111111; --well: #111111; --modal-bg: #111111;
-  --line: rgba(255, 255, 255, .1); --hair: rgba(255, 255, 255, .06);
-  --next-bg: #0a0a0a; --avatar-bg: #1a1a1a; --top-bg: rgba(10, 10, 10, .9);
+html[data-skin="classic"] .side {
+  border-right: 0; color: var(--text);
+  --text: #ffffff; --text-2: rgba(255, 255, 255, .82); --text-3: rgba(255, 255, 255, .6); --soft: rgba(255, 255, 255, .1); --soft-2: rgba(255, 255, 255, .16);
+  --blue-soft: rgba(255, 255, 255, .14); --blue-text: #ffffff; --line: rgba(255, 255, 255, .16); --hair: rgba(255, 255, 255, .12);
+  --field: rgba(255, 255, 255, .08); --field-line: rgba(255, 255, 255, .3); --gold-text: var(--gold); --avatar-bg: rgba(255, 255, 255, .14); --avatar-ink: #ffffff;
 }
-html[data-skin="minimal"] :is(h1, h2, h3, .h) { font-family: Inter, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; }
-html[data-skin="minimal"] .next::after { display: none; }
-html[data-skin="minimal"] :is(.btn, .seg, .pill) { border-radius: 8px; }
-html[data-skin="minimal"] .btn-gold { background: var(--text); color: var(--page); }
-html[data-skin="minimal"] .btn-gold:hover { background: var(--text-2); }
-html[data-skin="minimal"] .avatar { border-radius: 50%; }
-html[data-skin="minimal"] :is(.hero, .tile, .kpi) { border-radius: 10px; }
-html[data-skin="minimal"] .hero { background: var(--card); }
+html[data-skin="classic"] .nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); border-radius: 0 10px 10px 0; }
+html[data-skin="classic"] .top { background: var(--top-bg); border-bottom: 1px solid var(--line); }
+html[data-skin="classic"] .top h1 { color: var(--blue-text); }
+html[data-skin="classic"] .card h2 { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); }
+html[data-skin="classic"] .hero { background: var(--card); border-top: 4px solid var(--blue); }
+html[data-skin="classic"] .tile .ic { background: var(--blue); color: var(--blue-ink); }
+html[data-skin="classic"] .avatar { border-radius: 8px; }
+.skp[data-skin-prev="classic"] .skp-hero { border-top: 3px solid var(--blue); }
 
-/* ── Modern: carduri mari, rotunjite, ridicate cu umbre moi, fundal cu o strălucire în culoarea de accent ── */
-html[data-skin="modern"] { --r: 24px; --r-in: 16px; }
-html[data-skin="modern"] :is(.hero, .tile) { border-radius: 24px; }
-html[data-skin="modern"] .kpi { border-radius: 16px; }
-html[data-skin="modern"][data-theme="light"] {
-  --page: #eef1f6; --side: #ffffff; --card: #ffffff; --card-2: #f6f8fb; --well: #f3f5f9;
-  --line: rgba(15, 28, 38, .06); --hair: rgba(15, 28, 38, .05);
-  --card-shadow: 0 1px 2px rgba(15, 28, 38, .04), 0 12px 32px rgba(15, 28, 38, .07);
-  --shadow-lg: 0 30px 80px rgba(15, 28, 38, .2);
-  --top-bg: rgba(238, 241, 246, .8);
+/* ── Minimalist: fără cutii. Alb pe alb (noaptea negru pe negru), secțiuni despărțite doar de o linie,
+   titluri subțiri și mari, etichete mici cu majuscule, colțuri drepte; culoarea doar la linkuri ── */
+html[data-skin="minimal"],
+.skp[data-skin-prev="minimal"] {
+  --r: 0px; --r-in: 2px; --r-btn: 4px; --r-field: 4px; --font-h: Inter, system-ui, sans-serif; --h-w: 500;
+  --card-shadow: none; --shadow-lg: 0 16px 40px rgba(0, 0, 0, .12); --dock-shadow: 0 8px 24px rgba(0, 0, 0, .1);
+  --cta-bg: var(--text); --cta-ink: var(--page); --cta-hover: var(--text-2);
 }
-html[data-skin="modern"][data-theme="dark"] {
-  --page: #0d1117; --side: #11161d; --card: #161b22; --card-2: #1c222b; --card-solid: #161b22; --modal-bg: #161b22; --well: #11161d;
-  --line: rgba(255, 255, 255, .06);
-  --card-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 36px rgba(0, 0, 0, .35);
-  --top-bg: rgba(13, 17, 23, .78);
+html[data-skin="minimal"][data-theme="light"],
+.skp[data-skin-prev="minimal"][data-theme="light"] {
+  --page: #ffffff; --side: #ffffff; --card: #ffffff; --card-2: #fafafa; --well: #fafafa; --hero-fill: #ffffff;
+  --line: #e5e5e5; --line-strong: #cfcfcf; --hair: #efefef; --field-line: #d4d4d4;
+  --text: #111111; --text-2: #3f3f3f; --text-3: #737373;
+  --gold-text: #111111; --gold-soft: transparent; --gold-line: #111111;
+  --next-bg: #ffffff; --avatar-bg: #f2f2f2; --avatar-ink: #111111; --top-bg: rgba(255, 255, 255, .94);
+  --cta-bg: #111111; --cta-ink: #ffffff; --cta-hover: #3f3f3f;
 }
-html[data-skin="modern"] body { background: radial-gradient(1200px 600px at 85% -10%, var(--blue-soft), transparent 60%), var(--page); background-attachment: fixed; }
-html[data-skin="modern"] :is(h1, h2, h3, .h) { font-weight: 800; letter-spacing: -0.025em; }
-html[data-skin="modern"] .side { border-right: 0; box-shadow: var(--card-shadow); }
-html[data-skin="modern"] .card { border-color: transparent; }
+html[data-skin="minimal"][data-theme="dark"],
+.skp[data-skin-prev="minimal"][data-theme="dark"] {
+  --page: #000000; --side: #000000; --card: #000000; --card-2: #0d0d0d; --card-solid: #0d0d0d; --well: #0a0a0a; --modal-bg: #0d0d0d; --hero-fill: #000000;
+  --line: rgba(255, 255, 255, .14); --line-strong: rgba(255, 255, 255, .26); --hair: rgba(255, 255, 255, .08);
+  --text: #ededed; --text-2: #b5b5b5; --text-3: #8a8a8a;
+  --gold-text: #ededed; --gold-soft: transparent; --gold-line: #ededed;
+  --next-bg: #000000; --avatar-bg: #1a1a1a; --avatar-ink: #ededed; --top-bg: rgba(0, 0, 0, .9); --dock-bg: rgba(13, 13, 13, .95);
+  --cta-bg: #ededed; --cta-ink: #000000; --cta-hover: #b5b5b5;
+}
+html[data-skin="minimal"] :is(.card, .tile) { background: transparent; border: 0; border-top: 1px solid var(--text); border-radius: 0; box-shadow: none; padding-left: 0; padding-right: 0; }
+html[data-skin="minimal"] .card h2 { font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
+html[data-skin="minimal"] .card h2 :is(.btn, a, button, .muted, .pill) { text-transform: none; letter-spacing: 0; }
+html[data-skin="minimal"] .hero { background: transparent; border: 0; border-bottom: 1px solid var(--text); border-radius: 0; box-shadow: none; padding: 8px 0 22px; }
+html[data-skin="minimal"] .hello { font-size: 40px; font-weight: 300; letter-spacing: -0.035em; }
+html[data-skin="minimal"] :is(.hero-card, .kpi, .slot, .next, .off, .my-path) { background: transparent; border: 1px solid var(--line); border-radius: 2px; }
+html[data-skin="minimal"] .next::after { display: none; }
+html[data-skin="minimal"] .side { border-right: 1px solid var(--line); }
+html[data-skin="minimal"] .top { border-bottom: 1px solid var(--line); }
+html[data-skin="minimal"] .nav a { border-radius: 0; padding-left: 12px; }
+html[data-skin="minimal"] .nav a:hover { background: transparent; color: var(--text); }
+html[data-skin="minimal"] .nav a[aria-current="page"] { background: transparent; color: var(--text); font-weight: 600; box-shadow: inset 2px 0 0 var(--text); }
+html[data-skin="minimal"] .pill { background: transparent; border-color: var(--line-strong); border-radius: 3px; }
+html[data-skin="minimal"] .pill.gold { color: var(--text); border-color: var(--text); }
+html[data-skin="minimal"] .tile .ic { background: transparent; border: 1px solid var(--line-strong); color: var(--text); border-radius: 0; }
+html[data-skin="minimal"] .btn-ghost { background: transparent; border-color: var(--line-strong); }
+html[data-skin="minimal"] .avatar { border-radius: 50%; }
+.skp[data-skin-prev="minimal"] :is(.skp-card, .skp-hero) { background: transparent; border-width: 1px 0 0; border-color: var(--text); border-radius: 0; }
+.skp[data-skin-prev="minimal"] .skp-card b { font-weight: 300; }
+
+/* ── Modern: „bento”. Carduri mari, foarte rotunde, ridicate pe umbre colorate; cardul de sus plin, în
+   gradientul culorii de accent, cu text alb; meniul cu pastile pline; strălucire de accent pe fundal ── */
+html[data-skin="modern"],
+.skp[data-skin-prev="modern"] { --r: 26px; --r-in: 18px; --r-btn: 14px; --r-field: 14px; --h-w: 800; }
+html[data-skin="modern"][data-theme="light"],
+.skp[data-skin-prev="modern"][data-theme="light"] {
+  --page: #eef1f8; --side: #ffffff; --card: #ffffff; --card-2: #f6f8fc; --well: color-mix(in srgb, var(--acc, #004165) 5%, #f7f9fc);
+  --line: rgba(15, 28, 38, .06); --hair: rgba(15, 28, 38, .06);
+  --card-shadow: 0 1px 2px rgba(15, 28, 38, .04), 0 18px 40px -14px color-mix(in srgb, var(--acc, #004165) 30%, transparent);
+  --shadow-lg: 0 30px 80px rgba(15, 28, 38, .22); --top-bg: rgba(238, 241, 248, .8);
+  --hero-fill: linear-gradient(135deg, var(--acc, #004165), color-mix(in srgb, var(--acc, #004165) 70%, #ffffff));
+  --skp-shadow: 0 3px 6px -2px color-mix(in srgb, var(--acc, #004165) 40%, transparent);
+}
+html[data-skin="modern"][data-theme="dark"],
+.skp[data-skin-prev="modern"][data-theme="dark"] {
+  --page: #0b0e15; --side: #11151e; --card: #151a24; --card-2: #1b2130; --card-solid: #151a24; --modal-bg: #151a24; --well: #11151e;
+  --line: rgba(255, 255, 255, .06); --hair: rgba(255, 255, 255, .06);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 40px -12px rgba(0, 0, 0, .6); --top-bg: rgba(11, 14, 21, .78);
+  --hero-fill: linear-gradient(135deg, color-mix(in srgb, var(--acc-d, #5aa9f0) 50%, #0b0e15), color-mix(in srgb, var(--acc-d, #5aa9f0) 22%, #0b0e15));
+  --skp-shadow: 0 3px 6px -2px rgba(0, 0, 0, .6);
+}
+html[data-skin="modern"] body { background: radial-gradient(900px 520px at 100% -10%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 60%), radial-gradient(700px 480px at -10% 110%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 60%), var(--page); background-attachment: fixed; }
+html[data-skin="modern"] .side { border-right: 0; background: transparent; }
+html[data-skin="modern"] .top { border-bottom: 0; }
+html[data-skin="modern"] .nav a { border-radius: 14px; padding: 10px 12px; }
+html[data-skin="modern"] .nav a[aria-current="page"] { background: var(--blue); color: var(--blue-ink); box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--blue) 60%, transparent); }
+html[data-skin="modern"] :is(.card, .tile) { border-color: transparent; }
+html[data-skin="modern"] .card h2 { font-size: 18px; }
+html[data-skin="modern"] .hero {
+  background: var(--hero-fill); border: 0; color: var(--text); box-shadow: 0 24px 50px -22px color-mix(in srgb, var(--blue) 70%, transparent);
+  --text: #ffffff; --text-2: rgba(255, 255, 255, .88); --text-3: rgba(255, 255, 255, .74); --well: rgba(255, 255, 255, .14); --hair: rgba(255, 255, 255, .2);
+  --line: rgba(255, 255, 255, .26); --line-strong: rgba(255, 255, 255, .4); --field: rgba(255, 255, 255, .14); --field-line: rgba(255, 255, 255, .34);
+  --soft: rgba(255, 255, 255, .12); --link: #ffffff; --blue-text: #ffffff; --gold-text: #ffe680; --avatar-ink: #ffffff;
+}
+html[data-skin="modern"] .hero .hero-card { border-color: transparent; }
+html[data-skin="modern"] .tile .ic { background: var(--blue); color: var(--blue-ink); border-radius: 12px; }
+html[data-skin="modern"] .kpi { border-radius: 18px; border: 0; }
+html[data-skin="modern"] .pill { border-color: transparent; background: var(--soft-2); }
 html[data-skin="modern"] .avatar { border-radius: 14px; }
-html[data-skin="modern"] .in { border-radius: 14px; }
-html[data-skin="modern"] .btn-gold { box-shadow: 0 8px 20px rgba(242, 223, 116, .35); }
+html[data-skin="modern"] .btn-gold { box-shadow: 0 10px 22px -8px rgba(242, 223, 116, .6); }
+.skp[data-skin-prev="modern"] :is(.skp-card, .skp-hero) { border-color: transparent; }
 
 /* ── Retro: hârtie crem, contur de cerneală, umbre tari decalate și titluri ca la mașina de scris ── */
-html[data-skin="retro"] { --r: 6px; --r-in: 4px; --ink: #2b2118; }
-html[data-skin="retro"][data-theme="light"] {
+html[data-skin="retro"],
+.skp[data-skin-prev="retro"] { --r: 6px; --r-in: 4px; --ink: #2b2118; --font-h: 'Courier New', Courier, ui-monospace, monospace; --skp-shadow: 2px 2px 0 var(--line); }
+html[data-skin="retro"][data-theme="light"],
+.skp[data-skin-prev="retro"][data-theme="light"] {
   --page: #f1e7d0; --side: #f8f0dc; --card: #fffaf0; --card-2: #f8f0dc; --card-solid: #fffaf0; --well: #f8f0dc; --field: #fffdf7; --modal-bg: #fffaf0;
   --line: #2b2118; --line-strong: #2b2118; --hair: rgba(43, 33, 24, .2); --field-line: #2b2118;
   --text: #2b2118; --text-2: #4e3f30; --text-3: #6e5c48;
@@ -64,7 +137,8 @@ html[data-skin="retro"][data-theme="light"] {
   --top-bg: rgba(241, 231, 208, .94); --dock-bg: #fffaf0; --overlay: rgba(43, 33, 24, .45);
   --card-shadow: 4px 4px 0 #2b2118; --shadow-lg: 8px 8px 0 #2b2118; --dock-shadow: 4px 4px 0 #2b2118;
 }
-html[data-skin="retro"][data-theme="dark"] {
+html[data-skin="retro"][data-theme="dark"],
+.skp[data-skin-prev="retro"][data-theme="dark"] {
   --ink: #000000;
   --page: #1c1813; --side: #221d17; --card: #29231c; --card-2: #312a21; --card-solid: #29231c; --well: #221d17; --field: #221d17; --modal-bg: #29231c;
   --line: #d9c8a6; --line-strong: #f1e7d0; --hair: rgba(241, 231, 208, .16); --field-line: #b9a888;
@@ -89,14 +163,145 @@ html[data-skin="retro"] .in { border-radius: 6px; border-width: 2px; }
 html[data-skin="retro"] :is(.pill, .seg) { border-radius: 6px; }
 html[data-skin="retro"] .avatar { border-radius: 6px; border: 2px solid var(--line); }
 
+/* ── Neon: noaptea, contururi care luminează în culoarea de accent pe un fundal aproape negru, cu o rețea fină;
+   titluri monospace cu majuscule, ca pe un terminal. Ziua: aceleași contururi, pe alb, cu umbre colorate ── */
+html[data-skin="neon"],
+.skp[data-skin-prev="neon"] { --r: 12px; --r-in: 8px; --r-btn: 8px; --r-field: 8px; --font-h: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace; --h-w: 700; }
+html[data-skin="neon"][data-theme="dark"],
+.skp[data-skin-prev="neon"][data-theme="dark"] {
+  --neon: var(--acc-d, #5aa9f0);
+  --page: #05060a; --side: #07080e; --card: #0a0c13; --card-2: #10131c; --card-solid: #0a0c13; --modal-bg: #0b0d15; --well: #080a10; --hero-fill: #0a0c13;
+  --line: color-mix(in srgb, var(--neon) 30%, transparent); --line-strong: color-mix(in srgb, var(--neon) 55%, transparent); --hair: color-mix(in srgb, var(--neon) 14%, transparent);
+  --text: #e8f1ff; --text-2: #b4c2d8; --text-3: #7f8da6;
+  --gold: var(--neon); --gold-hover: color-mix(in srgb, var(--neon) 80%, #ffffff); --gold-ink: #05060a; --gold-text: var(--neon);
+  --gold-soft: color-mix(in srgb, var(--neon) 14%, transparent); --gold-line: color-mix(in srgb, var(--neon) 50%, transparent); --gold-glow: color-mix(in srgb, var(--neon) 14%, transparent);
+  --card-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 8%, transparent), 0 0 26px -6px color-mix(in srgb, var(--neon) 35%, transparent);
+  --skp-shadow: 0 0 6px color-mix(in srgb, var(--neon) 60%, transparent);
+  --top-bg: rgba(5, 6, 10, .86); --dock-bg: rgba(10, 12, 19, .95); --avatar-bg: #10131c; --avatar-ink: var(--neon); --next-bg: #0a0c13;
+}
+html[data-skin="neon"][data-theme="light"],
+.skp[data-skin-prev="neon"][data-theme="light"] {
+  --neon: var(--acc, #004165);
+  --page: #f4f5fb; --side: #ffffff; --card: #ffffff; --card-2: #f7f8fd; --well: #f7f8fd; --hero-fill: #ffffff;
+  --line: color-mix(in srgb, var(--neon) 30%, transparent); --line-strong: color-mix(in srgb, var(--neon) 55%, transparent); --hair: color-mix(in srgb, var(--neon) 12%, transparent);
+  --text: #0b1020; --text-2: #34405a; --text-3: #5d6984;
+  --gold: var(--neon); --gold-hover: color-mix(in srgb, var(--neon) 85%, #000000); --gold-ink: #ffffff; --gold-text: var(--neon);
+  --gold-soft: color-mix(in srgb, var(--neon) 10%, transparent); --gold-line: color-mix(in srgb, var(--neon) 45%, transparent); --gold-glow: color-mix(in srgb, var(--neon) 10%, transparent);
+  --card-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 6%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--neon) 40%, transparent);
+  --skp-shadow: 0 2px 6px color-mix(in srgb, var(--neon) 40%, transparent);
+  --avatar-ink: var(--neon); --next-bg: #ffffff;
+}
+html[data-skin="neon"] body { background-image: linear-gradient(color-mix(in srgb, var(--neon) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--neon) 7%, transparent) 1px, transparent 1px); background-size: 32px 32px; background-attachment: fixed; }
+html[data-skin="neon"] .card h2 { font-size: 13.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--neon); }
+html[data-skin="neon"] .card h2 :is(.btn, a, button, .muted, .pill) { text-transform: none; letter-spacing: 0; }
+html[data-skin="neon"][data-theme="dark"] :is(.hello, .card h2, .hero-big b) { text-shadow: 0 0 14px color-mix(in srgb, var(--neon) 55%, transparent); }
+html[data-skin="neon"] .hello { letter-spacing: -.02em; }
+html[data-skin="neon"] .hero { background: var(--hero-fill); border-color: var(--line-strong); }
+html[data-skin="neon"] .nav a[aria-current="page"] { background: color-mix(in srgb, var(--neon) 12%, transparent); color: var(--neon); box-shadow: inset 2px 0 0 var(--neon), 0 0 18px -6px var(--neon); }
+html[data-skin="neon"] .btn-gold { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--neon) 70%, transparent); }
+html[data-skin="neon"] .tile .ic { background: transparent; border: 1px solid var(--line-strong); color: var(--neon); box-shadow: 0 0 12px -4px var(--neon); }
+html[data-skin="neon"] .pill { background: transparent; border-color: var(--line); }
+html[data-skin="neon"] .avatar { border-radius: 8px; box-shadow: 0 0 0 1px var(--line-strong); }
+.skp[data-skin-prev="neon"] { background-image: linear-gradient(color-mix(in srgb, var(--neon) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--neon) 12%, transparent) 1px, transparent 1px); background-size: 8px 8px; }
+.skp[data-skin-prev="neon"] .skp-card b { color: var(--neon); }
+
+/* ── Elegant: ca o revistă. Titluri cu serife, ivoriu și cerneală (noaptea cărbune și șampanie), linii fine
+   aurii, un cadru dublu la cardul de sus, butonul principal închis cu litere aurii; fără umbre ── */
+html[data-skin="elegant"],
+.skp[data-skin-prev="elegant"] { --r: 4px; --r-in: 2px; --r-btn: 2px; --r-field: 2px; --font-h: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --h-w: 600; }
+html[data-skin="elegant"][data-theme="light"],
+.skp[data-skin-prev="elegant"][data-theme="light"] {
+  --page: #fbf8f2; --side: #f5f0e6; --card: #fffdf9; --card-2: #f8f3ea; --card-solid: #fffdf9; --well: #f8f3ea; --modal-bg: #fffdf9; --field: #fffdf9; --hero-fill: #fffdf9;
+  --line: #e4d9c6; --line-strong: #cdbd9f; --hair: #eee5d6; --field-line: #d6c8ad;
+  --text: #1f1a14; --text-2: #4a4036; --text-3: #7a6d5c;
+  --gold-text: #8a6a1f; --gold-soft: rgba(176, 138, 60, .1); --gold-line: rgba(176, 138, 60, .45);
+  --cta-bg: #1f1a14; --cta-ink: #f3e3b0; --cta-hover: #3a3127;
+  --card-shadow: none; --top-bg: rgba(251, 248, 242, .92); --next-bg: #fffdf9; --avatar-bg: #efe6d4; --avatar-ink: #6b5222; --dock-bg: rgba(255, 253, 249, .96);
+}
+html[data-skin="elegant"][data-theme="dark"],
+.skp[data-skin-prev="elegant"][data-theme="dark"] {
+  --page: #12100d; --side: #16130f; --card: #1b1813; --card-2: #221e17; --card-solid: #1b1813; --well: #17140f; --modal-bg: #1b1813; --field: #17140f; --hero-fill: #1b1813;
+  --line: rgba(226, 203, 150, .16); --line-strong: rgba(226, 203, 150, .3); --hair: rgba(226, 203, 150, .09); --field-line: rgba(226, 203, 150, .26);
+  --text: #f2ead9; --text-2: #d4c8b0; --text-3: #a2957d;
+  --gold-text: #e2cb96; --gold-soft: rgba(226, 203, 150, .1); --gold-line: rgba(226, 203, 150, .4);
+  --cta-bg: #e2cb96; --cta-ink: #1b1813; --cta-hover: #ecdab0;
+  --card-shadow: none; --top-bg: rgba(18, 16, 13, .9); --next-bg: #1b1813; --avatar-bg: #2a241b; --avatar-ink: #e2cb96; --dock-bg: rgba(27, 24, 19, .96);
+}
+html[data-skin="elegant"] :is(h1, h2, h3, .h) { letter-spacing: 0; }
+html[data-skin="elegant"] .hello { font-size: 34px; font-style: italic; font-weight: 500; }
+html[data-skin="elegant"] .card h2 { position: relative; font-size: 19px; padding-bottom: 10px; margin-bottom: 14px; }
+html[data-skin="elegant"] .card h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 32px; height: 1px; background: var(--gold-line); }
+html[data-skin="elegant"] :is(.kpi b, .hero-big b, .li .d b, .nc-when b, .hero-card > b, .next .date) { font-weight: 600; }
+html[data-skin="elegant"] .hero { background: var(--hero-fill); box-shadow: none; outline: 1px solid var(--line); outline-offset: -7px; }
+html[data-skin="elegant"] .top { border-bottom: 1px solid var(--line); }
+html[data-skin="elegant"] .nav a { border-radius: 0; letter-spacing: .01em; }
+html[data-skin="elegant"] .nav a[aria-current="page"] { background: transparent; color: var(--text); font-weight: 600; box-shadow: inset 2px 0 0 var(--gold-text); }
+html[data-skin="elegant"] .nav .sep { font-family: var(--font-h); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--gold-text); }
+html[data-skin="elegant"] .pill { background: transparent; border-color: var(--gold-line); color: var(--gold-text); text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; border-radius: 2px; }
+html[data-skin="elegant"] .tile .ic { background: transparent; border: 1px solid var(--gold-line); color: var(--gold-text); border-radius: 50%; }
+html[data-skin="elegant"] .btn { letter-spacing: .03em; }
+html[data-skin="elegant"] .btn-ghost { background: transparent; }
+html[data-skin="elegant"] .avatar { border-radius: 50%; }
+.skp[data-skin-prev="elegant"] .skp-hero { outline: 1px solid var(--line-strong); outline-offset: -3px; }
+.skp[data-skin-prev="elegant"] .skp-card b { font-style: italic; }
+
+/* ── Pop: blocuri plate de culoare, fără contururi și fără umbre. Cardul de sus galben, cifrele în
+   plăci colorate pe rând (galben, roz, turcoaz, verde), pastile rotunde, litere groase ── */
+html[data-skin="pop"],
+.skp[data-skin-prev="pop"] { --r: 20px; --r-in: 14px; --r-btn: 999px; --r-field: 12px; --h-w: 800; --p1: #ffd84d; --p2: #ff9ec4; --p3: #7fe3e8; --p4: #b8f06d; }
+html[data-skin="pop"][data-theme="light"],
+.skp[data-skin-prev="pop"][data-theme="light"] {
+  --page: #fff4dc; --side: #fff4dc; --card: #ffffff; --card-2: #fff9ec; --card-solid: #ffffff; --well: #fff9ec; --modal-bg: #ffffff; --hero-fill: var(--p1);
+  --line: transparent; --line-strong: rgba(20, 20, 20, .14); --hair: rgba(20, 20, 20, .07); --field-line: rgba(20, 20, 20, .16);
+  --text: #141414; --text-2: #3a3a3a; --text-3: #6a6a6a;
+  --cta-bg: #141414; --cta-ink: #ffffff; --cta-hover: #333333;
+  --card-shadow: none; --top-bg: rgba(255, 244, 220, .92); --dock-bg: #ffffff; --next-bg: #ffffff;
+}
+html[data-skin="pop"][data-theme="dark"],
+.skp[data-skin-prev="pop"][data-theme="dark"] {
+  --page: #16131d; --side: #16131d; --card: #221e2c; --card-2: #2a2536; --card-solid: #221e2c; --well: #1c1925; --modal-bg: #221e2c; --hero-fill: var(--p1);
+  --line: transparent; --line-strong: rgba(255, 255, 255, .16); --hair: rgba(255, 255, 255, .07);
+  --text: #fbf6ff; --text-2: #d9d1e6; --text-3: #a79fb5;
+  --cta-bg: var(--p1); --cta-ink: #141414; --cta-hover: #ffe27a;
+  --card-shadow: none; --top-bg: rgba(22, 19, 29, .9); --dock-bg: #221e2c; --next-bg: #221e2c;
+}
+html[data-skin="pop"] .hero {
+  background: var(--hero-fill); border: 0; box-shadow: none; color: var(--text);
+  --text: #141414; --text-2: #2b2b2b; --text-3: #4a4a4a; --well: rgba(255, 255, 255, .5); --hair: rgba(20, 20, 20, .1); --line: rgba(20, 20, 20, .12); --line-strong: rgba(20, 20, 20, .2);
+  --soft: rgba(20, 20, 20, .06); --field: rgba(255, 255, 255, .6); --field-line: rgba(20, 20, 20, .2); --link: #141414; --blue-text: #141414; --gold-text: #141414; --avatar-ink: #141414;
+  --cta-bg: #141414; --cta-ink: #ffffff; --cta-hover: #333333;
+}
+html[data-skin="pop"] .kpi { border: 0; color: var(--text); --text: #141414; --text-2: #2b2b2b; --text-3: #3d3d3d; }
+html[data-skin="pop"] .kpi:nth-child(4n+1) { background: var(--p1); }
+html[data-skin="pop"] .kpi:nth-child(4n+2) { background: var(--p2); }
+html[data-skin="pop"] .kpi:nth-child(4n+3) { background: var(--p3); }
+html[data-skin="pop"] .kpi:nth-child(4n+4) { background: var(--p4); }
+html[data-skin="pop"] .tile .ic { color: #141414; border-radius: 50%; background: var(--p1); }
+html[data-skin="pop"] .tile:nth-child(4n+2) .ic { background: var(--p2); }
+html[data-skin="pop"] .tile:nth-child(4n+3) .ic { background: var(--p3); }
+html[data-skin="pop"] .tile:nth-child(4n+4) .ic { background: var(--p4); }
+html[data-skin="pop"] :is(.card, .tile, .slot) { border-color: transparent; }
+html[data-skin="pop"] .card h2 { font-size: 18px; }
+html[data-skin="pop"] .hello { letter-spacing: -.03em; }
+html[data-skin="pop"] :is(.side, .top) { border: 0; }
+html[data-skin="pop"] .nav a { border-radius: 999px; font-weight: 600; }
+html[data-skin="pop"] .nav a[aria-current="page"] { background: var(--text); color: var(--page); }
+html[data-skin="pop"] .pill { border-color: transparent; background: var(--soft-2); font-weight: 700; }
+html[data-skin="pop"] .pill.gold { background: var(--p1); color: #141414; }
+html[data-skin="pop"] .btn { font-weight: 700; }
+html[data-skin="pop"] .avatar { border-radius: 50%; }
+.skp[data-skin-prev="pop"] :is(.skp-card, .skp-hero) { border-color: transparent; }
+
 /* ── Barbie: roz aprins pe roz pal, colțuri rotunde, butoanele principale roz. Special pentru Adriana
    (butonul apare doar ei și adminilor), dar merge pentru oricine îl are salvat. ── */
-html[data-skin="barbie"] {
+html[data-skin="barbie"],
+.skp[data-skin-prev="barbie"] {
   --r: 22px; --r-in: 16px;
   --acc: #c2185b; --acc-d: #ff7ab8; --acc-d2: #ffa6cf; --acc-tint: #ffe0ef; --acc-tint2: #ffc9e2; --acc-tint-d: #3d1029;
   --gold: #e0218a; --gold-hover: #f03f9c; --gold-ink: #ffffff; --gold-glow: rgba(224, 33, 138, .14);
 }
-html[data-skin="barbie"][data-theme="light"] {
+html[data-skin="barbie"][data-theme="light"],
+.skp[data-skin-prev="barbie"][data-theme="light"] {
   --page: #ffe6f2; --side: #fff3f9; --card: #ffffff; --card-2: #fff3f9; --card-solid: #ffffff; --well: #fff0f7; --modal-bg: #ffffff;
   --line: #f8c6de; --line-strong: #f29cc5; --hair: #fbdbeb; --field-line: #f29cc5;
   --text: #4a0e2e; --text-2: #6e2349; --text-3: #94506f;
@@ -105,7 +310,8 @@ html[data-skin="barbie"][data-theme="light"] {
   --card-shadow: 0 2px 4px rgba(194, 24, 91, .06), 0 12px 30px rgba(194, 24, 91, .1);
   --shadow-lg: 0 30px 80px rgba(194, 24, 91, .25);
 }
-html[data-skin="barbie"][data-theme="dark"] {
+html[data-skin="barbie"][data-theme="dark"],
+.skp[data-skin-prev="barbie"][data-theme="dark"] {
   --page: #22081a; --side: #2b0b21; --card: #36102a; --card-2: #431535; --card-solid: #36102a; --well: #2b0b21; --modal-bg: #36102a;
   --line: rgba(255, 122, 184, .22); --line-strong: rgba(255, 122, 184, .4); --hair: rgba(255, 122, 184, .12);
   --text: #ffe6f2; --text-2: #f7c3dc; --text-3: #d896b6;
@@ -125,13 +331,15 @@ html[data-skin="barbie"] .avatar { border-radius: 50%; }
 /* ── Crăciun: verde de brad și roșu pe zăpadă (noaptea: pădure întunecată), ninsoare, instalație de beculețe sub bara
    de sus, căciulă pe avatar, bare de progres ca bastonașele de zahăr și numărătoarea până la Crăciun.
    Deocamdată doar pentru admini (butonul din setări). Ninsoarea și beculețele stau pe loc la „Fără animații”. ── */
-html[data-skin="craciun"] {
+html[data-skin="craciun"],
+.skp[data-skin-prev="craciun"] {
   --r: 18px; --r-in: 14px;
   --acc: #146b47; --acc-d: #6fd3a0; --acc-d2: #9be3bd; --acc-tint: #e3f3ea; --acc-tint2: #cbe8d8; --acc-tint-d: #14372a;
   --gold: #c8102e; --gold-hover: #de2a46; --gold-ink: #ffffff; --gold-glow: rgba(200, 16, 46, .12);
   --xm-red: #c8102e; --xm-green: #146b47; --xm-gold: #e8b923;
 }
-html[data-skin="craciun"][data-theme="light"] {
+html[data-skin="craciun"][data-theme="light"],
+.skp[data-skin-prev="craciun"][data-theme="light"] {
   --page: #f5f0e6; --side: #fffaf1; --card: #ffffff; --card-2: #fbf6ec; --card-solid: #ffffff; --well: #f8f2e7; --modal-bg: #ffffff;
   --line: #e9dcc6; --line-strong: #d8c3a2; --hair: #f0e6d5; --field-line: #d8c3a2;
   --text: #2a1c14; --text-2: #4f3a2c; --text-3: #7a6250;
@@ -139,7 +347,8 @@ html[data-skin="craciun"][data-theme="light"] {
   --top-bg: rgba(245, 240, 230, .9);
   --card-shadow: 0 1px 2px rgba(42, 28, 20, .05), 0 10px 26px rgba(42, 28, 20, .07);
 }
-html[data-skin="craciun"][data-theme="dark"] {
+html[data-skin="craciun"][data-theme="dark"],
+.skp[data-skin-prev="craciun"][data-theme="dark"] {
   --page: #0a1d15; --side: #0d241a; --card: #112b20; --card-2: #163527; --card-solid: #112b20; --well: #0d241a; --modal-bg: #112b20;
   --line: rgba(232, 185, 35, .16); --line-strong: rgba(232, 185, 35, .32); --hair: rgba(255, 255, 255, .07);
   --text: #f6f0e2; --text-2: #dcd2bd; --text-3: #a9b8a8;

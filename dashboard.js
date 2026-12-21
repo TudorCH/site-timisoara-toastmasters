@@ -647,7 +647,7 @@
     else txt = '🎁 ' + d + (EN_UI ? ' days to Christmas' : ' zile până la Crăciun');
     $('xmas-pill').textContent = txt;
   })();
-  // Stilul (tm-skin): Sticlă, Clasic, Minimalist, Modern, Retro; independent de tema luminoasă / întunecată
+  // Stilul (tm-skin): Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop (Barbie, Crăciun); independent de tema luminoasă / întunecată
   function setSkin(k) {
     var h = document.documentElement;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -677,34 +677,77 @@
     h.classList.toggle('a11y-still', !!A11Y.still); h.classList.toggle('a11y-contrast', !!A11Y.contrast); h.classList.toggle('a11y-links', !!A11Y.links);
     try { localStorage.setItem('tm-dash-a11y', JSON.stringify(A11Y)); } catch (e) {}
   }
+  // Culorile din paleta, cu numele lor (titlul butonului); altfel se arată codul
+  function accName(hex) { var b = $('setpop').querySelector('[data-acc="' + hex + '"]'); return b ? b.title : hex.toUpperCase(); }
+  // hex <-> HSL pentru culoarea personalizată (nuanță 0-360, saturație și luminozitate 0-100)
+  function hexHsl(hex) {
+    var c = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16) / 255; }), mx = Math.max.apply(0, c), mn = Math.min.apply(0, c), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === c[0] ? ((c[1] - c[2]) / d) % 6 : mx === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; h = Math.round(h * 60 + 360) % 360; }
+    return [h, Math.round(s * 100), Math.round(l * 100)];
+  }
+  function hslHex(h, s, l) {
+    s /= 100; l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
+    return '#' + [0, 8, 4].map(function (n) { var v = l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return ('0' + Math.round(v * 255).toString(16)).slice(-2); }).join('');
+  }
+  // Sliderele își colorează pista după celelalte două valori, ca să se vadă unde duce fiecare
+  function accSliders(hex) {
+    var v = hexHsl(hex), ed = $('acc-edit');
+    $('s-h').value = v[0]; $('s-s').value = v[1]; $('s-l').value = v[2];
+    ed.style.setProperty('--h', v[0]); ed.style.setProperty('--s', v[1] + '%'); ed.style.setProperty('--l', v[2] + '%');
+    ed.style.setProperty('--now', hex); $('acc-chip').style.background = hex;
+    if (document.activeElement !== $('s-acc')) $('s-acc').value = hex.toUpperCase();
+  }
+  var setTab = 'look';
+  function showTab(t, focus) {
+    setTab = t;
+    $('setpop').querySelectorAll('[data-set-tab]').forEach(function (b) { var on = b.dataset.setTab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    $('sp-look').hidden = t !== 'look'; $('sp-a11y').hidden = t !== 'a11y';
+  }
   function syncSettings() {
-    var h = document.documentElement, on = function (id, v) { $(id).setAttribute('aria-checked', v ? 'true' : 'false'); };
-    on('s-theme', h.getAttribute('data-theme') === 'dark');
+    var h = document.documentElement, on = function (id, v) { $(id).setAttribute('aria-checked', v ? 'true' : 'false'); }, th = h.getAttribute('data-theme');
+    on('s-theme', th === 'dark');
     var sk = h.getAttribute('data-skin'), ac = savedAccent() || (OWN_ACC.test(sk) ? '' : '#004165'), preset = false;
-    $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.skinV === sk)); });
+    // Miniaturile desenează fiecare stil cu culorile lui, în tema de acum
+    $('setpop').querySelectorAll('.skp').forEach(function (p) { p.setAttribute('data-theme', th); });
+    $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { var o = b.dataset.skinV === sk; b.setAttribute('aria-checked', String(o)); if (o) $('s-skin-now').textContent = b.lastElementChild.textContent; });
     // Barbie: special pentru Adriana (și pentru admini, ca să-l poată vedea); rămâne vizibil cui îl are deja ales
     var bb = $('setpop').querySelector('[data-skin-v="barbie"]'); if (bb) bb.hidden = !(sk === 'barbie' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
     // Crăciun: deocamdată doar pentru admini
     var xb = $('setpop').querySelector('[data-skin-v="craciun"]'); if (xb) xb.hidden = !(sk === 'craciun' || (realMe && realMe.role === 'admin'));
-    // Peste 5 stiluri vizibile, butoanele trec pe două rânduri
-    var pick = $('setpop').querySelector('.sk-pick'), nv = pick.querySelectorAll('button:not([hidden])').length;
-    pick.style.setProperty('--n', nv > 5 ? (nv % 3 ? 4 : 3) : nv);
     $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
-    $('s-acc').value = ac || '#c2185b'; $('s-acc').parentNode.classList.toggle('on', !!ac && !preset); $('s-acc').parentNode.style.setProperty('--sw', ac || '#c2185b');
+    var cur = ac || '#c2185b', custom = !!ac && !preset;
+    $('s-acc-open').classList.toggle('on', custom); $('s-acc-open').style.setProperty('--sw', cur);
+    $('s-acc-now').textContent = ac ? accName(ac) : '';
+    accSliders(cur);
     on('s-still', A11Y.still); on('s-contrast', A11Y.contrast); on('s-links', A11Y.links);
     $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.fs === (+A11Y.fs || 0))); });
   }
+  function accEdit(open) { $('acc-edit').hidden = !open; $('s-acc-open').setAttribute('aria-expanded', String(open)); }
   function setOpen(open) {
     $('setpop').hidden = !open; $('b-set').setAttribute('aria-expanded', String(open));
-    if (open) { syncSettings(); $('s-theme').focus(); }
+    if (open) { syncSettings(); showTab(setTab, true); }
   }
   $('b-set').addEventListener('click', function (e) { e.stopPropagation(); setOpen($('setpop').hidden); });
   document.addEventListener('click', function (e) { if (!$('setpop').hidden && !e.target.closest('.set-wrap')) setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('setpop').hidden) { setOpen(false); $('b-set').focus(); } });
+  $('setpop').querySelectorAll('[data-set-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.dataset.setTab); });
+    b.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); showTab(setTab === 'look' ? 'a11y' : 'look', true); } });
+  });
   $('s-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); syncSettings(); });
   $('setpop').querySelectorAll('[data-skin-v]').forEach(function (b) { b.addEventListener('click', function () { setSkin(b.dataset.skinV); syncSettings(); }); });
-  $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { b.addEventListener('click', function () { setAccent(b.dataset.acc); syncSettings(); }); });
-  $('s-acc').addEventListener('input', function () { setAccent(this.value.toLowerCase()); syncSettings(); });
+  $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { b.addEventListener('click', function () { setAccent(b.dataset.acc); accEdit(false); syncSettings(); }); });
+  $('s-acc-open').addEventListener('click', function () { accEdit($('acc-edit').hidden); if (!$('acc-edit').hidden) $('s-h').focus(); });
+  ['s-h', 's-s', 's-l'].forEach(function (id) {
+    $(id).addEventListener('input', function () { setAccent(hslHex(+$('s-h').value, +$('s-s').value, +$('s-l').value)); syncSettings(); });
+  });
+  $('s-acc').addEventListener('input', function () {
+    var v = this.value.trim().replace(/^#?/, '#').toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    if (/^#[0-9a-f]{6}$/.test(v)) { setAccent(v); syncSettings(); }
+  });
+  $('s-acc').addEventListener('blur', function () { syncSettings(); });
   ['still', 'contrast', 'links'].forEach(function (k) { $('s-' + k).addEventListener('click', function () { A11Y[k] = !A11Y[k]; saveA11y(); syncSettings(); }); });
   $('setpop').querySelectorAll('[data-fs]').forEach(function (b) { b.addEventListener('click', function () { A11Y.fs = +b.dataset.fs || 0; saveA11y(); syncSettings(); }); });
   // RO / EN switch, the same one as on the site (top bar and sign-in): on = English. Saved under the
