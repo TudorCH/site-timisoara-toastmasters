@@ -339,6 +339,12 @@
   // In the menus the blog sits inside Administrare site for the site admins
   var inNav = function (r) { return allowed(r) && !(r.id === 'blog' && siteAdmin()); };
   var TY_ICON = (window.MyToastToasty && window.MyToastToasty.icon) || '';
+  // Agenda maker: officers, and a member who is the approved Toastmaster of a coming meeting (it opens on that meeting)
+  function agendaHref() {
+    if (officer()) return '/admin/agenda';
+    var d = me && me.tmDates && me.tmDates[0];
+    return d ? '/admin/agenda?date=' + d : '';
+  }
   function renderNav(cur) {
     if (cur === 'blog' && siteAdmin()) cur = 'site';
     var nav = ROUTES.filter(inNav).map(function (r) {
@@ -346,7 +352,7 @@
       return '<a href="#' + r.id + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + r.t + '</a>';
     }).join('');
     nav += '<div class="sep">Unelte</div>' + '<a href="#" data-toasty>' + TY_ICON + 'Întreabă-l pe Toasty</a>' +
-      (officer() ? '<a href="/admin/agenda">' + svg('agenda') + 'Agenda maker</a>' : '') +
+      (agendaHref() ? '<a href="' + agendaHref() + '">' + svg('agenda') + 'Agenda maker</a>' : '') +
       '<a href="/admin/cuvant">' + svg('word') + 'Cuvântul serii</a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + 'Ecusoane</a>' : '') +
       '<a href="https://toastmasters.org/login" target="_blank" rel="noopener">' + svg('path') + 'Pathways Basecamp</a>';
@@ -367,7 +373,7 @@
       if (r.sep) return '</div><div class="sep">' + r.sep + '</div><div class="sheet-grid sg">';
       return '<a href="#' + r.id + (r.id === 'rol' && me.pos ? '/' + me.pos : '') + '"' + (r.id === cur ? ' aria-current="page"' : '') + '>' + svg(r.ic) + '<span>' + (r.short || r.t) + '</span></a>';
     }).join('');
-    var tools = '<a href="#" data-toasty>' + TY_ICON + '<span>Toasty</span></a>' + (officer() ? '<a href="/admin/agenda">' + svg('agenda') + '<span>Agenda maker</span></a>' : '') + '<a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
+    var tools = '<a href="#" data-toasty>' + TY_ICON + '<span>Toasty</span></a>' + (agendaHref() ? '<a href="' + agendaHref() + '">' + svg('agenda') + '<span>Agenda maker</span></a>' : '') + '<a href="/admin/cuvant">' + svg('word') + '<span>Cuvântul serii</span></a>' +
       (canBadges() ? '<a href="/admin/ecusoane">' + svg('badge') + '<span>Ecusoane</span></a>' : '') +
       '<a href="https://toastmasters.org/login" target="_blank" rel="noopener">' + svg('path') + '<span>Basecamp</span></a>';
     $('sheet-body').innerHTML = '<div class="sheet-who"><span class="avatar" style="width:44px;height:44px;border-radius:14px;overflow:hidden">' + face(me.name) + '</span><span class="grow"><b>' + esc(me.name) + '</b><small>' + esc($('who-role').textContent) + '</small></span><button class="btn btn-ghost btn-sm" type="button" id="sh-out">Ieși</button></div>' +
@@ -788,6 +794,8 @@
     $('viewas').classList.toggle('on', !!viewAs);
     cache = {}; WMORE = {};
     // Mentors get "Mentorat" in the menu; when testing as someone else, ask the server for that person's count
+    // Testing as someone else: their Toastmaster dates come from the meetings (approved, so not a pending request)
+    if (viewAs) { me.tmDates = []; api('meetings').then(function (r) { var k = nameKey(me.name); me.tmDates = (r.meetings || []).filter(function (m) { return m.slots.some(function (x) { return x.slot === 'roles.tme' && x.name && nameKey(x.name) === k; }); }).map(function (m) { return m.date; }); if (me.tmDates.length) renderNav((location.hash || '#home').slice(1).split('/')[0]); }).catch(function () { /* no menu entry */ }); }
     if (viewAs) { me.mentees = null; api('mentor-n').then(function (r) { var cur = (location.hash || '#home').slice(1).split('/')[0]; me.mentees = r.n; if (!r.n && /^#club\/mentorat/.test(location.hash)) location.hash = '#club'; else renderNav(cur); }).catch(function () { /* no menu entry */ }); }
   }
   /* ── Profile: click your photo (sidebar or top bar) ── */
@@ -1105,7 +1113,7 @@
       var tilesHtml = '<div class="tiles tiles-compact sg">' + short.map(function (t) {
         return (t[0] === '@tools' ? '<button type="button" class="tile" id="home-tools">' : '<a class="tile" href="' + t[0] + '">') + '<span class="ic">' + svg(t[1]) + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small>' + (t[0] === '@tools' ? '</button>' : '</a>');
       }).join('') + '</div>';
-      var tools = (officer() ? [['/admin/agenda', 'agenda', 'Agenda maker']] : []).concat([['/admin/cuvant', 'word', 'Cuvântul serii']]);
+      var tools = (agendaHref() ? [[agendaHref(), 'agenda', 'Agenda maker']] : []).concat([['/admin/cuvant', 'word', 'Cuvântul serii']]);
       if (canBadges()) tools.push(['/admin/ecusoane', 'badge', 'Ecusoane']);
       if (siteAdmin()) tools.push(['#site', 'globe', 'Administrare site']);
       else if (blogAdmin()) tools.push(['#blog', 'blog', 'Articole blog']);
@@ -1120,7 +1128,9 @@
         '<div class="date">' + esc(fmtDate(next.date, true)) + ', 19:30</div>' +
         '<p class="muted">' + (next.open ? next.open + ' roluri libere din ' + next.slots.length : 'Toate rolurile sunt ocupate') + (next.mine.length ? ' · tu ești <b style="color:var(--text)">' + esc(next.mine.join(', ')) + '</b>' : '') + '</p>' +
         '<div class="row"><a class="btn btn-gold" href="#roluri">' + (next.open ? 'Ia un rol' : 'Vezi rolurile') + '</a>' + (officer() ? '<a class="btn btn-ghost" href="/admin/agenda">Deschide agenda</a>' : '') + '<a class="btn btn-ghost" href="#formulare">Formulare</a></div></div>' : '';
-      var mineHtml = mine.length ? mine.map(function (x) { return '<div class="li"><div class="d"><b>' + new Date(x.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(x.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(x.role) + '</div>' + rvBtns(x.date, x.slot, x.role, me.name) + '</div>'; }).join('')
+      var mineHtml = mine.length ? mine.map(function (x) { return '<div class="li"><div class="d"><b>' + new Date(x.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(x.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow">' + esc(x.role) + '</div>' + rvBtns(x.date, x.slot, x.role, me.name) +
+        // the approved Toastmaster of that meeting makes its agenda
+        (x.slot === 'roles.tme' && me.tmDates && me.tmDates.indexOf(x.date) >= 0 ? '<a class="btn btn-ghost btn-xs" href="/admin/agenda?date=' + x.date + '">Fă agenda</a>' : '') + '</div>'; }).join('')
         : '<div class="empty">Nu ai niciun rol în următoarele ședințe.<br><a href="#roluri">Alege unul</a></div>';
       var evHtml = h.events.length ? h.events.map(function (e) { return '<div class="li"><div class="d"><b>' + new Date(e.date + 'T12:00').getDate() + '</b><small>' + MONTHS[new Date(e.date + 'T12:00').getMonth()].slice(0, 3) + '</small></div><div class="grow"><b>' + esc(e.title) + '</b><div class="muted small">' + esc([e.end ? evWhen(e) : evHours(e), e.place].filter(Boolean).join(' · ')) + '</div></div></div>'; }).join('')
         : '<div class="empty">Niciun eveniment programat.' + (officer() ? '<br><a href="#calendar">Adaugă unul</a>' : '') + '</div>';

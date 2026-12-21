@@ -41,7 +41,7 @@ câte un MyToast al fiecărei funcții din comitet.
 
 ## Cum te orientezi
 
-- **Pe calculator**: meniul din stânga, cu paginile și, jos, **Unelte** (Agenda maker doar pentru ofițeri, Cuvântul serii, Ecusoane, Pathways Basecamp).
+- **Pe calculator**: meniul din stânga, cu paginile și, jos, **Unelte** (Agenda maker pentru ofițeri și pentru Toastmaster-ul aprobat al unei ședințe următoare, Cuvântul serii, Ecusoane, Pathways Basecamp).
 - **Pe telefon**: bara de jos are MyToast, Roluri, Parcurs (la ofițeri: Rolul meu), Calendar și **Meniu**, care deschide toate paginile și uneltele.
 - **Sus în dreapta**:
   - **Notificările** (clopoțelul): „De făcut” (ce te așteaptă pe tine, de exemplu cereri de aprobat) și „Noutăți” (ce s-a schimbat în ultima lună). Atingi o notificare ca să mergi la ea; × o închide; „Șterge tot” le închide pe toate.
@@ -173,7 +173,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 ## Unelte (meniul Unelte)
 
-- **Agenda maker** (/admin/agenda): agenda ședinței, din rolurile luate în MyToast; teme, durate (orele se calculează singure), cuvântul zilei, puncte în plus la final; previzualizare A4 și print / PDF. Poate completa agenda și din text, Excel sau poze. Datele clubului (ofițeri, locație) și lista de membri le schimbă doar ofițerii (logați în MyToast); agendele le poate salva oricine are linkul.
+- **Agenda maker** (/admin/agenda): îl au ofițerii și membrul trecut și aprobat ca Toastmaster în agenda unei ședințe următoare; lui i se deschide direct ședința lui, iar pe Acasă, la Rolurile mele, are lângă Toastmaster butonul **Fă agenda**. O cerere încă neaprobată nu ajunge. Agenda ședinței, din rolurile luate în MyToast; teme, durate (orele se calculează singure), cuvântul zilei, puncte în plus la final; previzualizare A4 și print / PDF. Poate completa agenda și din text, Excel sau poze. Datele clubului (ofițeri, locație) și lista de membri le schimbă doar ofițerii (logați în MyToast); agendele le poate salva oricine are linkul.
 - **Cuvântul serii** (/admin/cuvant): foaia cu cuvântul serii pentru gramatician (cuvânt, definiție, exemplu), automat în engleză la ultima ședință din lună.
 - **Ecusoane** (/admin/ecusoane, admin și Sergent): ecusoane pentru board, membri, evenimente sau concursuri; mai multe mărimi, print A4 („Grafică de fundal”, carton 250–300 g).
 - **Vot** (/admin/vot, din Formulare → Vot): votul sălii cu cod QR; un telefon are un singur vot (dacă votează din nou, se schimbă); votul se șterge singur după 120 de zile.
@@ -199,6 +199,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: Toastmaster-ul aprobat al unei ședințe are Agenda maker (în meniu, la Unelte și „Fă agenda” la Rolurile mele), deschis pe ședința lui.
 - 2026-12-21: În Parcursul meu și pe Acasă, sub Roluri făcute și Discursuri nu mai scrie „toate confirmate”; apare doar câte discursuri așteaptă confirmarea la VPE.
 - 2026-12-21: La Înscriere la roluri, rolurile și discursurile sunt în grupuri separate; fiecare discurs își ține vorbitorul și evaluatorul împreună.
 - 2026-12-21: Aranjare nouă pe telefon și calculator: la Înscriere la roluri explicația e sub „Cum funcționează înscrierea?”, orice ședință se strânge din dată, butoanele rolului stau într-o coloană a lor; în Setări, limitele cronometrului și „Ah-counter și vot” se deschid la cerere; cronometrul și calendarul încap mai bine pe ecrane mici.
