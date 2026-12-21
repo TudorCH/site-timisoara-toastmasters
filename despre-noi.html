@@ -33,10 +33,10 @@
   <link rel="preconnect" href="https://res.cloudinary.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" /></noscript>
   <style>
-    html { background: #002d47; }
+    html { background: #004165; }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
     @media (prefers-reduced-motion: reduce) {
       .animate-in { animation: none; opacity: 1; transform: none; }
@@ -44,18 +44,12 @@
       .card-hover { transition: none; }
       .cta-pulse  { animation: none; }
     }
-    /* ── CTA primary button glow pulse ── */
-    @keyframes ctaGlow {
-      0%, 100% { filter: drop-shadow(0 4px 14px rgba(242,223,116,.35)); }
-      50%       { filter: drop-shadow(0 6px 22px rgba(242,223,116,.6)); }
-    }
-    .cta-pulse { animation: ctaGlow 2.8s ease-in-out infinite; will-change: filter; }
-    .gradient-hero { background: linear-gradient(to bottom, #001c2d 0, #001c2d 160px, #00151f 100%); }
+    .gradient-hero { background: #004165; }
     #hero-mobile  { display: flex; }
     @media (min-width: 1024px) { #hero-mobile  { display: none;  } }
     #hero-desktop { display: none;  }
     @media (min-width: 1024px) { #hero-desktop { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100dvh; } }
-    .gradient-dark { background: linear-gradient(135deg, #002d47 0%, #004165 100%); }
+    .gradient-dark { background: #004165; }
     .card-hover { transition: transform .3s ease, box-shadow .3s ease; }
     .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,65,101,.15); }
     .search-input:focus { outline:none; box-shadow:0 0 0 2px rgba(242,223,116,.4); }
@@ -66,7 +60,7 @@
     }
     .nav-link:hover::after, .nav-link.nav-active::after { width:100%; }
     .nav-cta {
-      background: linear-gradient(180deg, #f8ea9a 0%, #F2DF74 55%, #e9d25a 100%);
+      background: #F2DF74;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 8px rgba(242,223,116,.25);
       transition: box-shadow .25s, transform .2s;
     }
@@ -144,7 +138,7 @@
     .leader-card.leader-open::after { opacity: 0; }
     .leader-overlay {
       position: absolute; inset: 0;
-      background: linear-gradient(135deg, #004165 0%, #002d47 100%);
+      background: #004165;
       border-radius: 16px;
       display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
       padding: 0.75rem;
@@ -202,15 +196,15 @@
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:bg-white focus:text-primary focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg" data-i18n="skip-link">Sari la conținut</a>
 
 <!-- ════════════════════ NAVBAR ════════════════════ -->
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50" style="background:linear-gradient(to bottom,#00253b,#001c2d)">
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50" style="background:#004165">
   <div class="max-w-7xl mx-auto px-4 lg:px-8">
-    <div class="flex items-center justify-between h-16 lg:gap-4 min-[1200px]:grid min-[1200px]:grid-cols-[1fr_auto_1fr] min-[1200px]:gap-6">
+    <div class="flex items-center justify-between h-[88px] lg:gap-4 min-[1200px]:grid min-[1200px]:grid-cols-[1fr_auto_1fr] min-[1200px]:gap-6">
 
       <!-- Logo -->
-      <a href="/" class="flex items-center gap-3 lg:gap-2.5 flex-shrink-0">
-        <img src="logo.webp" alt="Toastmasters International" width="40" height="40" class="h-8 sm:h-10 lg:h-9 w-auto object-contain flex-shrink-0" />
+      <a href="/" class="flex items-center gap-4 flex-shrink-0">
+        <img src="logo.webp" alt="Toastmasters International" width="72" height="72" class="h-[72px] w-[72px] object-contain flex-shrink-0" />
         <div>
-          <div class="text-white font-bold text-sm sm:text-base lg:text-[13px] leading-tight uppercase tracking-wide lg:tracking-normal whitespace-nowrap">Timișoara Toastmasters</div>
+          <div class="text-white font-bold text-sm sm:text-base lg:text-[13px] leading-tight uppercase tracking-wide lg:tracking-normal sm:whitespace-nowrap">Timișoara Toastmasters</div>
           <div class="text-gold text-[10px] sm:text-[11px] lg:text-[10px] lg:text-gold/80 font-semibold tracking-wide leading-tight">Where Leaders Are Made</div>
         </div>
       </a>
@@ -331,7 +325,7 @@
 
 
 <!-- ════════════════════ HERO MOBILE ════════════════════ -->
-<section id="hero-mobile" class="relative overflow-hidden pt-[4.5rem] pb-6 flex flex-col" style="min-height:100svh;background:linear-gradient(to bottom,#001c2d 0,#001c2d 140px,#00151f 100%)">
+<section id="hero-mobile" class="relative overflow-hidden pt-[6rem] pb-6 flex flex-col" style="min-height:100svh;background:#004165">
   <div class="flex-1 px-5 flex flex-col gap-4">
     <!-- Pozele: cardul ocupă spațiul rămas, ca hero-ul să fie exact un ecran -->
     <div id="hero-slider-m" class="relative flex-1 w-full rounded-3xl overflow-hidden shadow-2xl shadow-black/40 bg-primary-dark" style="min-height:190px;max-height:420px">
@@ -346,8 +340,8 @@
         <img src="https://res.cloudinary.com/dnxcej0q5/image/upload/c_crop,x_274,y_0,w_3648,h_3648/w_1000,h_1000,c_fill,q_auto,f_auto/IMG_2550_iggolp" alt="" class="hero-slide" loading="lazy" />
       <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 to-transparent pointer-events-none"></div>
       <div class="hero-meta-m absolute left-3 right-3 bottom-3 flex flex-wrap justify-center items-end gap-1.5 z-10">
-        <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-xs font-semibold shadow-sm whitespace-nowrap"><svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="hero-d1">Miercuri 19:30–21:00</span></span>
-        <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-xs font-semibold shadow-sm whitespace-nowrap"><svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="hero-d2">Clădirea ASIROM, Timișoara</span></span>
+        <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#004165]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-xs font-semibold shadow-sm whitespace-nowrap"><svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="hero-d1">Miercuri 19:30–21:00</span></span>
+        <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#004165]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-xs font-semibold shadow-sm whitespace-nowrap"><svg class="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="hero-d2">Clădirea ASIROM, Timișoara</span></span>
       </div>
       <div class="hero-dots-m absolute right-4 top-4 flex gap-1.5 z-10"><button type="button" class="hero-dot is-active" aria-label="Poza 1"></button><button type="button" class="hero-dot" aria-label="Poza 2"></button><button type="button" class="hero-dot" aria-label="Poza 3"></button><button type="button" class="hero-dot" aria-label="Poza 4"></button><button type="button" class="hero-dot" aria-label="Poza 5"></button><button type="button" class="hero-dot" aria-label="Poza 6"></button><button type="button" class="hero-dot" aria-label="Poza 7"></button><button type="button" class="hero-dot" aria-label="Poza 8"></button><button type="button" class="hero-dot" aria-label="Poza 9"></button></div>
     </div>
@@ -361,11 +355,11 @@
     </div>
 
     <div class="grid grid-cols-1 min-[440px]:grid-cols-2 gap-2 w-full">
-      <a href="contact" class="w-full inline-flex justify-center items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-bold py-3.5 px-3 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
-      <a href="contact#main-content" class="w-full inline-flex justify-center items-center gap-2 rounded-xl border border-[#4f7ba3]/35 hover:border-white/40 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-semibold py-3.5 px-3 transition-colors text-sm"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
+      <a href="contact" class="w-full inline-flex justify-center items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-white/[.07] hover:bg-white/[.12] backdrop-blur-sm text-white font-bold py-3.5 px-3 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
+      <a href="contact#main-content" class="w-full inline-flex justify-center items-center gap-2 rounded-xl border border-[#4f7ba3]/35 hover:border-white/40 bg-white/[.07] hover:bg-white/[.12] backdrop-blur-sm text-white font-semibold py-3.5 px-3 transition-colors text-sm"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
     </div>
 
-    <div class="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 w-full">
+    <div class="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-white/[.07] w-full">
         <div class="px-1 py-3 text-center">
           <div class="font-heading text-xl sm:text-2xl font-bold text-gold leading-none"><span class="stat-num" data-target="18">18</span></div>
           <div class="text-white/70 text-[10px] font-semibold uppercase tracking-wider mt-1.5" data-i18n="achiev-s1-short">ani</div>
@@ -383,7 +377,7 @@
 </section>
 
 <!-- ════════════════════ HERO DESKTOP ════════════════════ -->
-<section id="hero-desktop" class="gradient-hero pt-16 lg:pt-24 relative overflow-hidden">
+<section id="hero-desktop" class="gradient-hero pt-24 lg:pt-32 relative overflow-hidden">
   <div class="absolute top-20 right-[-80px] w-[500px] h-[500px] rounded-full border border-gold/8 pointer-events-none"></div>
   <div class="absolute top-40 right-20 w-80 h-80 rounded-full border border-white/5 pointer-events-none"></div>
   <div class="absolute bottom-0 left-[-60px] w-96 h-96 rounded-full border border-gold/5 pointer-events-none"></div>
@@ -396,24 +390,23 @@
         <h1 class="font-heading text-[2.2rem] xl:text-[2.55rem] font-bold text-white leading-[1.08] mb-5" data-i18n="hero-h1">Primul club Toastmasters<br/><span class="text-gold">din România</span></h1>
           <p class="text-white/75 text-base xl:text-[17px] leading-relaxed mb-7" data-i18n="achiev-p1">Din 2008, aici emoțiile de pe scenă se transformă în încredere, discurs cu discurs.</p>
         <div class="flex flex-wrap gap-3">
-          <a href="contact" class="inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-bold py-4 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors px-5 text-base whitespace-nowrap"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
-          <a href="contact#main-content" class="inline-flex items-center gap-2 rounded-xl border border-[#4f7ba3]/35 hover:border-white/40 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 backdrop-blur-sm text-white font-semibold py-4 transition-colors px-5 text-base whitespace-nowrap"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
+          <a href="contact" class="inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-white/[.07] hover:bg-white/[.12] backdrop-blur-sm text-white font-bold py-4 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors px-5 text-base whitespace-nowrap"><span data-i18n="cta-btn1">Rezervă-ți locul</span><svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
+          <a href="contact#main-content" class="inline-flex items-center gap-2 rounded-xl border border-[#4f7ba3]/35 hover:border-white/40 bg-white/[.07] hover:bg-white/[.12] backdrop-blur-sm text-white font-semibold py-4 transition-colors px-5 text-base whitespace-nowrap"><span data-i18n="cta-btn2">Vezi programul ședințelor</span></a>
         </div>
       </div>
 
       <!-- Stats -->
-      <div class="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 animate-in" style="animation-delay:.3s">
+      <div class="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-white/[.07] animate-in" style="animation-delay:.3s">
         <div class="px-2 py-3.5 text-center"><div class="font-heading text-2xl xl:text-[28px] font-bold text-gold leading-none"><span class="stat-num" data-target="18">18</span></div><div class="text-white/70 text-[10px] font-semibold uppercase tracking-wider mt-1.5" data-i18n="achiev-s1-short">ani</div></div>
         <div class="px-2 py-3.5 text-center"><div class="font-heading text-2xl xl:text-[28px] font-bold text-gold leading-none"><span class="stat-num" data-target="1500" data-suffix="+" data-sep="1">1.500+</span></div><div class="text-white/70 text-[10px] font-semibold uppercase tracking-wider mt-1.5" data-i18n="achiev-s3-short">discursuri</div></div>
         <div class="px-2 py-3.5 text-center"><div class="font-heading text-2xl xl:text-[28px] font-bold text-gold leading-none"><span class="stat-num" data-target="50" data-suffix="+">50+</span></div><div class="text-white/70 text-[10px] font-semibold uppercase tracking-wider mt-1.5" data-i18n="achiev-s4-short">distincții</div></div>
       </div>
       <!-- Mission -->
-      <figure class="rounded-2xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 backdrop-blur-sm relative overflow-hidden px-5 py-4 flex flex-col animate-in" style="animation-delay:.35s">
+      <figure class="rounded-2xl border border-white/15 bg-white/[.07] backdrop-blur-sm relative overflow-hidden px-5 py-4 flex flex-col animate-in" style="animation-delay:.35s">
         <svg class="absolute top-3 right-4 w-7 h-7 text-white/20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.983 3v7.391c0 5.704-3.731 9.57-8.983 10.609l-.995-2.151c2.432-.917 3.995-3.638 3.995-5.849h-4v-10h9.983zm14.017 0v7.391c0 5.704-3.748 9.571-9 10.609l-.996-2.151c2.433-.917 3.996-3.638 3.996-5.849h-3.983v-10h9.983z"/></svg>
         <div class="text-gold text-[10px] font-semibold uppercase tracking-wider mb-1.5 pr-8" data-i18n="mission-h2">Care este misiunea unui club Toastmasters?</div>
         <blockquote class="flex-1"><p class="text-white/75 text-[13px] leading-relaxed pr-6" data-i18n="mission-text">„Misiunea unui club Toastmasters este de a oferi o experiență de învățare într-un mediu pozitiv și de suport reciproc, prin intermediul căruia fiecare membru să își dezvolte abilitățile de comunicare și de leadership, toate acestea ducând la dezvoltarea personală, profesională și la creșterea încrederii în sine.”</p></blockquote>
         <figcaption class="mt-2 flex items-center gap-2">
-          <img src="logo.webp" alt="" width="20" height="20" class="w-5 h-5 object-contain" loading="lazy" />
           <span class="text-xs text-white/55 font-semibold" data-i18n="mission-source">Toastmasters International</span>
         </figcaption>
       </figure>
@@ -433,9 +426,9 @@
         <img src="https://res.cloudinary.com/dnxcej0q5/image/upload/c_crop,x_274,y_0,w_3648,h_3648/w_1000,h_1000,c_fill,q_auto,f_auto/IMG_2550_iggolp" alt="Membru Timișoara Toastmasters vorbind în public" class="hero-slide" loading="lazy" />
                 <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/55 to-transparent pointer-events-none"></div>
         <div class="absolute left-4 bottom-4 right-4 xl:right-28 flex flex-wrap xl:flex-nowrap items-end gap-1.5 z-10">
-          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-[13px] font-semibold shadow-sm whitespace-nowrap"><svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="hero-d1">Miercuri 19:30–21:00</span></span>
-          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-[13px] font-semibold shadow-sm whitespace-nowrap"><svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="hero-d2">Clădirea ASIROM, Timișoara</span></span>
-          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#001c2d]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-[13px] font-semibold shadow-sm whitespace-nowrap"><svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg><span data-i18n="hero-d3">Intrare liberă</span></span>
+          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#004165]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-[13px] font-semibold shadow-sm whitespace-nowrap"><svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span data-i18n="hero-d1">Miercuri 19:30–21:00</span></span>
+          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#004165]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-[13px] font-semibold shadow-sm whitespace-nowrap"><svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="hero-d2">Clădirea ASIROM, Timișoara</span></span>
+          <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#004165]/70 backdrop-blur-md border border-white/15 px-2.5 py-1.5 text-white text-[13px] font-semibold shadow-sm whitespace-nowrap"><svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg><span data-i18n="hero-d3">Intrare liberă</span></span>
         </div>
         <div class="absolute right-5 top-5 xl:top-auto xl:bottom-[30px] flex gap-1.5 z-10"><button type="button" class="hero-dot" aria-label="Poza 1"></button><button type="button" class="hero-dot" aria-label="Poza 2"></button><button type="button" class="hero-dot" aria-label="Poza 3"></button><button type="button" class="hero-dot" aria-label="Poza 4"></button><button type="button" class="hero-dot" aria-label="Poza 5"></button><button type="button" class="hero-dot" aria-label="Poza 6"></button><button type="button" class="hero-dot" aria-label="Poza 7"></button><button type="button" class="hero-dot" aria-label="Poza 8"></button><button type="button" class="hero-dot" aria-label="Poza 9"></button></div>
       </div>
@@ -465,7 +458,6 @@
             </p>
           </blockquote>
           <figcaption class="mt-6 flex items-center gap-3">
-            <img src="logo.webp" alt="" width="36" height="36" class="w-9 h-9 object-contain" loading="lazy" />
             <span class="text-sm text-gray-500 font-semibold" data-i18n="mission-source">Toastmasters International</span>
           </figcaption>
         </figure>
@@ -940,14 +932,14 @@
 </section>
 
 <!-- ════════════════════ FOOTER ════════════════════ -->
-<footer class="bg-gradient-to-b from-[#002d47] to-[#001a2a] border-t border-white/5 pt-8 pb-6 lg:pt-8 lg:pb-4">
+<footer class="bg-primary border-t border-white/5 pt-8 pb-6 lg:pt-8 lg:pb-4">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
     <div class="grid grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.95fr)_minmax(0,1.25fr)] gap-x-6 gap-y-6 lg:gap-8 items-start pb-8 lg:pb-6 border-b border-white/10">
 
       <!-- Brand -->
       <div class="col-span-2 lg:col-span-1 flex flex-col items-center text-center lg:items-start lg:text-left">
-        <div class="flex items-center gap-3 mb-4 lg:mb-3">
-          <img src="logo.webp" alt="Toastmasters" width="48" height="48" class="h-12 lg:h-10 w-auto object-contain" />
+        <div class="flex items-center gap-4 mb-4 lg:mb-3">
+          <img src="logo.webp" alt="Toastmasters International" width="72" height="72" class="h-[72px] w-[72px] object-contain" loading="lazy" />
           <div>
             <div class="text-white font-bold text-lg lg:text-base leading-tight">Timișoara Toastmasters</div>
             <div class="text-gold text-[10px] font-semibold tracking-widest uppercase">Where Leaders Are Made</div>
@@ -1054,7 +1046,7 @@
         <span data-i18n="footer-copyright">© 2026 Timișoara Toastmasters. Toate drepturile rezervate.</span>
         <span class="relative group">
           <button aria-label="Disclaimer" class="w-3.5 h-3.5 rounded-full border border-white/20 text-white/30 hover:text-white/60 hover:border-white/40 flex items-center justify-center transition-colors leading-none text-[9px] font-bold cursor-default">i</button>
-          <span class="pointer-events-none absolute bottom-full right-0 md:right-auto md:left-0 mb-2 w-64 sm:w-72 bg-[#001e2f] border border-white/10 text-white/50 text-[10px] leading-relaxed rounded-lg px-3 py-2.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 shadow-xl z-50 text-left">
+          <span class="pointer-events-none absolute bottom-full right-0 md:right-auto md:left-0 mb-2 w-64 sm:w-72 bg-[#004165] border border-white/10 text-white/50 text-[10px] leading-relaxed rounded-lg px-3 py-2.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 shadow-xl z-50 text-left">
             <span data-i18n="footer-disclaimer">Informațiile de pe acest site sunt destinate exclusiv membrilor Toastmasters, pentru activități Toastmasters. Acestea nu pot fi utilizate pentru solicitări sau distribuirea de materiale și informații non-Toastmasters.</span>
           </span>
         </span>
@@ -1069,6 +1061,9 @@
         <a href="cookies#gdpr" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-gdpr">GDPR</a>
       </nav>
     </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 pb-2">
+    <p data-tm-disclaimer lang="en" class="border-t border-white/10 pt-4 text-white/45 text-[11px] leading-relaxed text-center">The information on this website is for the sole use of Toastmasters’ members, for Toastmasters business only. It is not to be used for solicitation and distribution of non-Toastmasters material or information.</p>
   </div>
 </footer>
 
@@ -1279,7 +1274,7 @@
   aria-label="Înapoi sus" data-i18n-aria="back-to-top-aria"
   class="fixed z-40 w-10 h-10 rounded-xl text-gold border border-white/10
          flex items-center justify-center opacity-0 pointer-events-none"
-  style="background:linear-gradient(to bottom,#00253b,#001c2d);box-shadow:0 8px 24px rgba(0,20,35,.35);bottom:84px;right:19px;transition:opacity .3s ease,transform .3s ease;">
+  style="background:#004165;box-shadow:0 8px 24px rgba(0,65,101,.35);bottom:84px;right:19px;transition:opacity .3s ease,transform .3s ease;">
   <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
     <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
   </svg>

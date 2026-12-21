@@ -12,7 +12,7 @@
     '#tm-bar{position:fixed;bottom:24px;left:24px;z-index:99999;width:calc(100% - 48px);max-width:420px;box-sizing:border-box;' +
     'background:rgba(0,45,71,.72);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);' +
     'border:1px solid rgba(255,255,255,.12);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.45);' +
-    'padding:24px;overflow:hidden;font-family:Inter,sans-serif;' +
+    'padding:24px;overflow:hidden;font-family:"Source Sans 3",Arial,sans-serif;' +
     'opacity:0;transform:translateY(24px);transition:opacity .35s ease,transform .35s ease;}' +
     '#tm-bar.in{opacity:1;transform:translateY(0);}' +
     '#tm-glow{position:absolute;top:-56px;left:-56px;width:150px;height:150px;border-radius:50%;' +
@@ -60,7 +60,7 @@
     '#tm-actions{gap:6px;padding-top:0;}' +
     '#tm-settings{display:none;}' +
     '#tm-more{display:flex;flex:1;align-items:center;justify-content:center;color:#F2DF74;border:1.5px solid rgba(242,223,116,.35);border-radius:12px;' +
-    'padding:9px 8px;font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap;font-family:Inter,sans-serif;transition:border-color .2s;}' +
+    'padding:9px 8px;font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap;font-family:"Source Sans 3",Arial,sans-serif;transition:border-color .2s;}' +
     '#tm-more:hover{border-color:rgba(242,223,116,.7);}' +
     '#tm-ess,#tm-ok{flex:1;text-align:center;padding:9px 8px;font-size:11.5px;}' +
     /* Toasty's FAB rides above the sheet instead of being covered by it */

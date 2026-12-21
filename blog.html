@@ -34,11 +34,11 @@
   <link rel="preconnect" href="https://res.cloudinary.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" /></noscript>
 
   <style>
-    html { background: #002d47; }
+    html { background: #004165; }
     .scrollbar-hide { -ms-overflow-style:none; scrollbar-width:none; }
     .scrollbar-hide::-webkit-scrollbar { display:none; }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -46,16 +46,16 @@
       .scroll-fade { transition: none; opacity: 1; transform: none; }
       .card-hover { transition: none; }
     }
-    .gradient-hero { background: linear-gradient(135deg, #002d47 0%, #004165 55%, #003555 100%); }
+    .gradient-hero { background: #004165; }
     /* Dark backdrop, same as the gallery: navy from the navbar down, soft glow, dot grid, thin circles */
-    .tm-dark { position: relative; background: linear-gradient(to bottom, #00151f 0, #00151f 55%, #002d47 100%); }
+    .tm-dark { position: relative; background: #004165; }
     .tm-backdrop {
       position: absolute; left: 0; right: 0; top: 0; height: 100%; max-height: 1200px; pointer-events: none; overflow: hidden;
       background:
         radial-gradient(ellipse 55% 32% at 50% 22%, rgba(0,65,101,.55), transparent 72%),
         radial-gradient(ellipse 30% 28% at 88% 22%, rgba(242,223,116,.05), transparent 70%),
         radial-gradient(ellipse 30% 28% at 8% 40%, rgba(0,65,101,.25), transparent 70%),
-        linear-gradient(to bottom, #001c2d 0, #001c2d 64px, rgba(0,21,31,0) 100%);
+        linear-gradient(to bottom, #004165 0, #004165 64px, rgba(0,65,101,0) 100%);
     }
     .tm-backdrop::before {
       content: ""; position: absolute; inset: 0;
@@ -64,7 +64,7 @@
       -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 12%, #000 15%, transparent 72%);
               mask-image: radial-gradient(ellipse 70% 55% at 50% 12%, #000 15%, transparent 72%);
     }
-    .gradient-dark { background: linear-gradient(135deg, #002d47 0%, #004165 100%); }
+    .gradient-dark { background: #004165; }
     .nav-link { position: relative; }
     .nav-link::after {
       content:''; position:absolute; bottom:-2px; left:0;
@@ -72,7 +72,7 @@
     }
     .nav-link:hover::after, .nav-link.nav-active::after { width:100%; }
     .nav-cta {
-      background: linear-gradient(180deg, #f8ea9a 0%, #F2DF74 55%, #e9d25a 100%);
+      background: #F2DF74;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 8px rgba(242,223,116,.25);
       transition: box-shadow .25s, transform .2s;
     }
@@ -147,15 +147,15 @@
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:bg-white focus:text-primary focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg" data-i18n="skip-link">Sari la conținut</a>
 
 <!-- ════════════════════ NAVBAR ════════════════════ -->
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50" style="background:linear-gradient(to bottom,#00253b,#001c2d)">
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50" style="background:#004165">
   <div class="max-w-7xl mx-auto px-4 lg:px-8">
-    <div class="flex items-center justify-between h-16 lg:gap-4 min-[1200px]:grid min-[1200px]:grid-cols-[1fr_auto_1fr] min-[1200px]:gap-6">
+    <div class="flex items-center justify-between h-[88px] lg:gap-4 min-[1200px]:grid min-[1200px]:grid-cols-[1fr_auto_1fr] min-[1200px]:gap-6">
 
       <!-- Logo -->
-      <a href="/" class="flex items-center gap-3 lg:gap-2.5 flex-shrink-0">
-        <img src="logo.webp" alt="Toastmasters International" width="40" height="40" class="h-8 sm:h-10 lg:h-9 w-auto object-contain flex-shrink-0" />
+      <a href="/" class="flex items-center gap-4 flex-shrink-0">
+        <img src="logo.webp" alt="Toastmasters International" width="72" height="72" class="h-[72px] w-[72px] object-contain flex-shrink-0" />
         <div>
-          <div class="text-white font-bold text-sm sm:text-base lg:text-[13px] leading-tight uppercase tracking-wide lg:tracking-normal whitespace-nowrap">Timișoara Toastmasters</div>
+          <div class="text-white font-bold text-sm sm:text-base lg:text-[13px] leading-tight uppercase tracking-wide lg:tracking-normal sm:whitespace-nowrap">Timișoara Toastmasters</div>
           <div class="text-gold text-[10px] sm:text-[11px] lg:text-[10px] lg:text-gold/80 font-semibold tracking-wide leading-tight">Where Leaders Are Made</div>
         </div>
       </a>
@@ -291,7 +291,7 @@
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
 
     <!-- Stare goală: niciun articol publicat încă -->
-    <div id="blog-soon" class="hidden max-w-xl mx-auto mt-4 text-center rounded-2xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 backdrop-blur-sm px-6 py-10 mb-6">
+    <div id="blog-soon" class="hidden max-w-xl mx-auto mt-4 text-center rounded-2xl border border-white/15 bg-white/[.07] backdrop-blur-sm px-6 py-10 mb-6">
       <span class="inline-flex w-12 h-12 rounded-xl items-center justify-center text-gold mb-4 border border-white/15 bg-white/5">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
       </span>
@@ -310,13 +310,13 @@
     <p id="blog-empty" class="hidden text-center text-white/55 py-10" data-i18n="blog-empty">Încă nu avem articole în această categorie.</p>
 
     <!-- Îndemn -->
-    <div class="mt-12 lg:mt-16 relative overflow-hidden rounded-3xl border border-[#4f7ba3]/20 bg-[#123a5e]/35 px-6 py-10 lg:px-12 lg:py-12 flex flex-col lg:flex-row items-center justify-between gap-7 text-center lg:text-left">
+    <div class="mt-12 lg:mt-16 relative overflow-hidden rounded-3xl border border-white/15 bg-white/[.07] px-6 py-10 lg:px-12 lg:py-12 flex flex-col lg:flex-row items-center justify-between gap-7 text-center lg:text-left">
       <div class="absolute top-[-120px] right-[-60px] w-80 h-80 rounded-full border border-gold/10 pointer-events-none"></div>
       <div class="relative">
         <p class="font-heading text-2xl md:text-3xl font-bold text-white mb-2" data-i18n="blog-cta-title">Cel mai bine înveți <span class="text-gold">exersând</span></p>
         <p class="text-white/70 mb-0 max-w-xl" style="text-align:inherit" data-i18n="blog-cta-text">Vino ca invitat la o ședință, miercuri seara. Participarea e gratuită.</p>
       </div>
-      <a href="contact" class="relative shrink-0 inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-[#123a5e]/35 hover:bg-[#123a5e]/55 text-white font-bold py-3 px-5 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm lg:text-base whitespace-nowrap">
+      <a href="contact" class="relative shrink-0 inline-flex items-center gap-2.5 rounded-xl border border-gold/60 hover:border-gold bg-white/[.07] hover:bg-white/[.12] text-white font-bold py-3 px-5 shadow-[0_0_24px_rgba(242,223,116,.15)] transition-colors text-sm lg:text-base whitespace-nowrap">
         <span data-i18n="blog-cta-btn">Alege o ședință</span>
         <svg class="w-[18px] h-[18px] text-gold" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
       </a>
@@ -359,7 +359,7 @@
       </div>`;
     // Article without a cover: club-coloured panel with the author's photo, so the card is never empty
     const noCover = (p, size) => `
-      <div class="absolute inset-0 flex items-center justify-center overflow-hidden" style="background:radial-gradient(120% 90% at 30% 20%,#1d5b86 0%,#0b2a40 55%,#06192a 100%)">
+      <div class="absolute inset-0 flex items-center justify-center overflow-hidden" style="background:radial-gradient(120% 90% at 30% 20%,#006094 0%,#004165 100%)">
         <span class="absolute -top-6 right-4 font-heading font-extrabold text-gold/15 leading-none select-none" style="font-size:${size * 2.2}px" aria-hidden="true">”</span>
         ${p.photo ? `<img src="${esc(p.photo)}" alt="" class="relative rounded-full object-cover ring-4 ring-gold/70 shadow-xl shadow-black/40" style="width:${size}px;height:${size}px" loading="lazy" decoding="async" />` : ''}
       </div>`;
@@ -374,7 +374,7 @@
       document.getElementById('blog-filters').innerHTML = CATS.filter(c => c.id === 'all' || POSTS.some(p => p.cat === c.id)).map(c => {
         const on = c.id === active;
         return `<button type="button" role="tab" aria-selected="${on}" onclick="blogFilter('${c.id}')"
-          class="flex-shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors border ${on ? 'bg-white/[.12] border-white/15 text-white' : 'bg-[#123a5e]/35 border-[#4f7ba3]/25 text-white/65 hover:text-white'}">${c[lang()]}</button>`;
+          class="flex-shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors border ${on ? 'bg-white/[.12] border-white/15 text-white' : 'bg-white/[.07] border-[#4f7ba3]/25 text-white/65 hover:text-white'}">${c[lang()]}</button>`;
       }).join('');
 
       const list = POSTS.filter(p => active === 'all' || p.cat === active);
@@ -386,10 +386,10 @@
       fEl.innerHTML = feat ? (() => {
         const d = txt(feat);
         return `
-          <a href="${url(feat)}" class="group grid lg:grid-cols-[5fr_7fr] rounded-2xl overflow-hidden border border-[#4f7ba3]/20 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 hover:border-white/25 shadow-lg shadow-black/30 transition-colors">
-            <div class="relative min-h-[220px] sm:min-h-[280px] bg-[#0b2a40]">
+          <a href="${url(feat)}" class="group grid lg:grid-cols-[5fr_7fr] rounded-2xl overflow-hidden border border-white/15 bg-white/[.07] hover:bg-white/[.12] hover:border-white/25 shadow-lg shadow-black/30 transition-colors">
+            <div class="relative min-h-[220px] sm:min-h-[280px] bg-[#004165]">
               ${feat.cover ? `<img src="${esc(img(feat.cover, 900))}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />` : noCover(feat, 140)}
-              <div class="absolute inset-0 bg-gradient-to-t from-[#001c2d]/60 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#004165]/60 to-transparent"></div>
               <span class="absolute top-4 left-4 rounded-lg bg-gold text-primary-dark text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">${T('Recomandat', 'Featured')}</span>
             </div>
             <div class="p-6 sm:p-8 lg:p-10 flex flex-col">
@@ -409,10 +409,10 @@
       document.getElementById('blog-grid').innerHTML = rest.map(p => {
         const d = txt(p);
         return `
-          <a href="${url(p)}" class="group flex flex-col rounded-2xl overflow-hidden border border-[#4f7ba3]/20 bg-[#123a5e]/35 hover:bg-[#123a5e]/55 hover:border-white/25 shadow-lg shadow-black/30 transition-colors">
-            <div class="relative bg-[#0b2a40]" style="aspect-ratio:16/9">
+          <a href="${url(p)}" class="group flex flex-col rounded-2xl overflow-hidden border border-white/15 bg-white/[.07] hover:bg-white/[.12] hover:border-white/25 shadow-lg shadow-black/30 transition-colors">
+            <div class="relative bg-[#004165]" style="aspect-ratio:16/9">
               ${p.cover ? `<img src="${esc(img(p.cover, 600))}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />` : noCover(p, 96)}
-              <span class="absolute bottom-3 left-3 rounded-lg bg-[#001c2d]/70 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 shadow-sm">${catLabel(p.cat)}</span>
+              <span class="absolute bottom-3 left-3 rounded-lg bg-[#004165]/70 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 shadow-sm">${catLabel(p.cat)}</span>
             </div>
             <div class="p-5 flex flex-col flex-1">
               <div class="text-[11px] font-semibold text-white/50 mb-2">${p.min} min ${T('lectură', 'read')}</div>
@@ -451,14 +451,14 @@
 <!-- BLOG:MAIN:END -->
 
 <!-- ════════════════════ FOOTER ════════════════════ -->
-<footer class="bg-gradient-to-b from-[#002d47] to-[#001a2a] pt-8 pb-6 lg:pt-8 lg:pb-4">
+<footer class="bg-primary pt-8 pb-6 lg:pt-8 lg:pb-4">
   <div class="max-w-7xl mx-auto px-5 lg:px-8">
     <div class="grid grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.95fr)_minmax(0,1.25fr)] gap-x-6 gap-y-6 lg:gap-8 items-start pb-8 lg:pb-6 border-b border-white/10">
 
       <!-- Brand -->
       <div class="col-span-2 lg:col-span-1 flex flex-col items-center text-center lg:items-start lg:text-left">
-        <div class="flex items-center gap-3 mb-4 lg:mb-3">
-          <img src="logo.webp" alt="Toastmasters" width="48" height="48" class="h-12 lg:h-10 w-auto object-contain" />
+        <div class="flex items-center gap-4 mb-4 lg:mb-3">
+          <img src="logo.webp" alt="Toastmasters International" width="72" height="72" class="h-[72px] w-[72px] object-contain" loading="lazy" />
           <div>
             <div class="text-white font-bold text-lg lg:text-base leading-tight">Timișoara Toastmasters</div>
             <div class="text-gold text-[10px] font-semibold tracking-widest uppercase">Where Leaders Are Made</div>
@@ -565,7 +565,7 @@
         <span data-i18n="footer-copyright">© 2026 Timișoara Toastmasters. Toate drepturile rezervate.</span>
         <span class="relative group">
           <button aria-label="Disclaimer" class="w-3.5 h-3.5 rounded-full border border-white/20 text-white/30 hover:text-white/60 hover:border-white/40 flex items-center justify-center transition-colors leading-none text-[9px] font-bold cursor-default">i</button>
-          <span class="pointer-events-none absolute bottom-full right-0 md:right-auto md:left-0 mb-2 w-64 sm:w-72 bg-[#001e2f] border border-white/10 text-white/50 text-[10px] leading-relaxed rounded-lg px-3 py-2.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 shadow-xl z-50 text-left">
+          <span class="pointer-events-none absolute bottom-full right-0 md:right-auto md:left-0 mb-2 w-64 sm:w-72 bg-[#004165] border border-white/10 text-white/50 text-[10px] leading-relaxed rounded-lg px-3 py-2.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 shadow-xl z-50 text-left">
             <span data-i18n="footer-disclaimer">Informațiile de pe acest site sunt destinate exclusiv membrilor Toastmasters, pentru activități Toastmasters. Acestea nu pot fi utilizate pentru solicitări sau distribuirea de materiale și informații non-Toastmasters.</span>
           </span>
         </span>
@@ -580,6 +580,9 @@
         <a href="cookies#gdpr" class="footer-link text-white/40 transition-colors" data-i18n="footer-legal-gdpr">GDPR</a>
       </nav>
     </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 pb-2">
+    <p data-tm-disclaimer lang="en" class="border-t border-white/10 pt-4 text-white/45 text-[11px] leading-relaxed text-center">The information on this website is for the sole use of Toastmasters’ members, for Toastmasters business only. It is not to be used for solicitation and distribution of non-Toastmasters material or information.</p>
   </div>
 </footer>
 

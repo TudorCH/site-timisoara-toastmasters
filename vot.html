@@ -9,23 +9,23 @@
   <link rel="icon" type="image/webp" href="/logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" />
   <style>
     :root { --navy: #004165; --maroon: #772432; --gold: #F2DF74; --ink: #0f1c26; --muted: #5b6874; --line: rgba(0,65,101,.14); --good: #15803d; color-scheme: light; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; min-height: 100%; }
-    body { background: #f4f6f9; color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+    body { background: #f4f6f9; color: var(--ink); font: 16px/1.5 'Source Sans 3', Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
     button { font: inherit; color: inherit; }
     [hidden] { display: none !important; }
-    header { background: linear-gradient(155deg, #002d47 0%, #004165 45%, #0b6198 100%); color: #fff; padding: 22px 20px 26px; padding-top: max(22px, env(safe-area-inset-top)); }
+    header { background: linear-gradient(155deg, #004165 0%, #006094 100%); color: #fff; padding: 22px 20px 26px; padding-top: max(22px, env(safe-area-inset-top)); }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .brand img { width: 30px; height: 30px; }
     .kicker { margin-top: 18px; font-size: 13px; color: var(--gold); font-weight: 600; }
-    h1 { margin: 4px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800; }
+    h1 { margin: 4px 0 0; font-family: Montserrat, Arial, sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800; }
     main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 14px; align-content: start; }
     .hint { color: var(--muted); font-size: 14.5px; margin: 0; }
     .list { display: grid; gap: 10px; }
-    .opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px 16px; min-height: 62px; background: #fff; border: 2px solid var(--line); border-radius: 16px; cursor: pointer; font-size: 18px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,45,71,.06); transition: border-color .15s, background .15s, transform .1s; }
+    .opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px 16px; min-height: 62px; background: #fff; border: 2px solid var(--line); border-radius: 16px; cursor: pointer; font-size: 18px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,65,101,.06); transition: border-color .15s, background .15s, transform .1s; }
     .opt:active { transform: scale(.985); }
     .opt .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #b9c4ce; display: grid; place-items: center; }
     .opt[aria-checked="true"] { border-color: var(--navy); background: #eaf2f8; }
@@ -36,7 +36,7 @@
     .send:disabled { background: #b9c4ce; cursor: default; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 20px; text-align: center; display: grid; gap: 10px; justify-items: center; }
     .panel .big { font-size: 44px; line-height: 1; }
-    .panel b.who { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; color: var(--navy); line-height: 1.2; }
+    .panel b.who { font-family: Montserrat, Arial, sans-serif; font-size: 24px; color: var(--navy); line-height: 1.2; }
     .ok { color: var(--good); font-weight: 700; }
     .linkbtn { border: 0; background: none; color: var(--navy); text-decoration: underline; font-weight: 600; cursor: pointer; padding: 6px; }
     .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #dbe3ea; border-top-color: var(--navy); animation: s 1s linear infinite; }
@@ -47,12 +47,12 @@
 </head>
 <body>
 <header>
-  <div class="brand"><img src="/logo.webp" alt="" />Timișoara Toastmasters</div>
+  <div class="brand">Timișoara Toastmasters</div>
   <div class="kicker" id="kicker"></div>
   <h1 id="title">&nbsp;</h1>
 </header>
 <main id="main" aria-live="polite"><div class="panel"><div class="spin" role="status" aria-label="Se încarcă"></div></div></main>
-<footer></footer>
+<div class="tm-disc"><p data-tm-disclaimer lang="en" style="margin:0 auto;max-width:520px;padding:0 16px 20px;color:var(--muted);font-size:11px;line-height:1.5;text-align:center">The information on this website is for the sole use of Toastmasters’ members, for Toastmasters business only. It is not to be used for solicitation and distribution of non-Toastmasters material or information.</p></div><footer></footer>
 
 <script>
 (function () {

@@ -19,15 +19,15 @@
   <link rel="stylesheet" href="output.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" /></noscript>
   <style>
     /* Same light glass look as /links: white frosted cards over the club blue */
     :root { --navy: #004165; --gold: #F2DF74; --text: #0f1c26; --text-2: #3e4c59; --muted: #64748b;
-      --glass: rgba(255,255,255,.62); --glass-hover: rgba(255,255,255,.80); --line: rgba(255,255,255,.75); --hair: rgba(15,28,38,.08); }
+      --glass: rgba(255,255,255,.7); --glass-hover: rgba(255,255,255,.80); --line: rgba(255,255,255,.75); --hair: rgba(15,28,38,.08); }
     html { background: #004165; }
-    body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; color: var(--text);
-      background: linear-gradient(180deg, #004165 0, #3d86c6 120px, #b0d0ee 300px, #ffffff 46%, #ffffff 58%, #b0d0ee 78%, #3d86c6 92%, #004165 100%); }
+    body { font-family: 'Source Sans 3', Arial, sans-serif; color: var(--text);
+      background: linear-gradient(180deg, #004165 0%, #006094 100%); background-attachment: fixed; }
     .glass { background: var(--glass); border: 1px solid var(--line); color: var(--text);
       -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
       box-shadow: 0 10px 30px rgba(0,40,70,.14), inset 0 1px 0 rgba(255,255,255,.95); }
@@ -37,10 +37,10 @@
     a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
     .tagline { color: #004165; }
-    .hero { color: #fff; background: linear-gradient(150deg, rgba(0,65,101,.88), rgba(0,90,150,.72));
+    .hero { color: #fff; background: rgba(0,65,101,.7);
       border: 1px solid rgba(255,255,255,.35); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
       box-shadow: 0 16px 36px rgba(0,40,70,.25), inset 0 1px 0 rgba(255,255,255,.25); }
-    .avatar { width: 96px; height: 96px; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 8px 24px rgba(0,20,40,.35); }
+    .avatar { width: 96px; height: 96px; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 8px 24px rgba(0,65,101,.35); }
     .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px;
       background: rgba(242,223,116,.16); border: 1px solid rgba(242,223,116,.45); color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
     .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); }
@@ -84,12 +84,12 @@
 
     <!-- Identity bar: back to the club site -->
     <header class="glass rounded-2xl p-3 flex items-center gap-2.5 rise">
-      <a href="/" class="flex-shrink-0" aria-label="Timișoara Toastmasters">
-        <img src="logo.webp" alt="Timișoara Toastmasters" width="36" height="36" class="h-9 w-9 object-contain" />
+      <a href="/" class="flex-shrink-0 mr-1.5" aria-label="Timișoara Toastmasters">
+        <img src="logo.webp" alt="Toastmasters International" width="72" height="72" class="h-[72px] w-[72px] object-contain" />
       </a>
       <div class="min-w-0 flex-1 overflow-hidden">
         <p class="font-bold text-[13.5px] leading-tight tracking-[-0.01em]">Timișoara Toastmasters</p>
-        <p class="tagline text-[11px] font-semibold mt-0.5 whitespace-nowrap">Where Leaders Are Made</p>
+        <p class="tagline text-[11px] font-semibold mt-0.5 leading-tight">Where Leaders Are Made</p>
       </div>
       <button type="button" role="switch" data-lang-switch onclick="setLang(tmtLang() === 'en' ? 'ro' : 'en')" aria-checked="false" aria-label="English" title="Română / English" class="tm-lang-btn">
         <span class="tm-glide tm-glide-lang"><span class="tm-glide-txt tm-txt-ro">RO</span><span class="tm-glide-txt tm-txt-en">EN</span><span class="tm-glide-knob"><span class="tm-flag-ro" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(to right,#004165 33%,#FCD116 33% 66%,#CE1126 66%)"></span><span class="tm-flag-en" style="display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" fill="#004165"/><path d="M0 0L22 22M22 0L0 22" stroke="white" stroke-width="6"/><path d="M0 0L22 22M22 0L0 22" stroke="#C8102E" stroke-width="3.5"/><rect x="9" y="0" width="4" height="22" fill="white"/><rect x="0" y="9" width="22" height="4" fill="white"/><rect x="10" y="0" width="2" height="22" fill="#C8102E"/><rect x="0" y="10" width="22" height="2" fill="#C8102E"/></svg></span></span></span>
@@ -114,7 +114,7 @@
     </section>
 
     <!-- Contact -->
-    <p class="eyebrow px-1 pt-1 rise" style="animation-delay:.15s;color:var(--text-2)" data-i18n="dv-contact-h">Contact</p>
+    <p class="eyebrow px-1 pt-1 rise" style="animation-delay:.15s;color:rgba(255,255,255,.7)" data-i18n="dv-contact-h">Contact</p>
 
     <div class="glass row rise" style="animation-delay:.18s">
       <a href="mailto:tudorchiu@gmail.com" class="mail-link min-w-0 flex-1 flex items-center gap-3">
@@ -134,6 +134,7 @@
 
     <footer class="text-center pt-3 pb-2 rise" style="animation-delay:.28s">
       <a href="/" class="back" data-i18n="dv-back">← Înapoi la site-ul clubului</a>
+      <p data-tm-disclaimer lang="en" class="mt-3 mx-auto max-w-md text-[11px] leading-relaxed" style="color:rgba(255,255,255,.7)">The information on this website is for the sole use of Toastmasters’ members, for Toastmasters business only. It is not to be used for solicitation and distribution of non-Toastmasters material or information.</p>
     </footer>
   </main>
 
