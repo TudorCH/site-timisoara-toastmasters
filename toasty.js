@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════
    TOASTY — Timișoara Toastmasters
-   Culori site: #00537f · #004165 · #002d47
+   Culori site: #00537f · #004165 · #004165
    Desktop: popup floating above FAB
    ════════════════════════════════════════════════ */
 (function () {
@@ -22,11 +22,11 @@
     /* FAB */
     '#ty-fab{all:unset;position:fixed!important;bottom:20px!important;right:16px!important;',
     'z-index:2147483647!important;width:46px;height:46px;border-radius:14px;cursor:pointer;',
-    'background:linear-gradient(to bottom,#00253b,#001c2d);border:1px solid rgba(255,255,255,.12);touch-action:manipulation;',
-    'box-shadow:0 8px 24px rgba(0,20,35,.35);',
+    'background:#004165;border:1px solid rgba(255,255,255,.12);touch-action:manipulation;',
+    'box-shadow:0 8px 24px rgba(0,65,101,.35);',
     'display:flex!important;align-items:center;justify-content:center;',
     'transition:transform .2s,box-shadow .2s,opacity .2s,visibility .2s;}',
-    '#ty-fab:hover{transform:translateY(-2px);border-color:rgba(242,223,116,.5);box-shadow:0 10px 28px rgba(0,20,35,.45);}',
+    '#ty-fab:hover{transform:translateY(-2px);border-color:rgba(242,223,116,.5);box-shadow:0 10px 28px rgba(0,65,101,.45);}',
     '#ty-fab:focus-visible{outline:3px solid #F2DF74;outline-offset:3px;}',
     '#ty-fab.gone,#ty-fab.no-footer,#ty-fab.over-hero{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}',
     '@media(min-width:640px){#ty-fab{bottom:28px!important;right:28px!important;width:50px;height:50px;border-radius:15px;}}',
@@ -35,7 +35,7 @@
     '#ty-win{position:fixed!important;top:0!important;right:0!important;',
     'height:100%;height:100dvh;width:380px;max-width:100vw;',
     'background:#f9fafb;',
-    'border:1px solid rgba(0,28,45,.12);border-radius:16px 0 0 16px;overflow:hidden;',
+    'border:1px solid rgba(0,65,101,.12);border-radius:16px 0 0 16px;overflow:hidden;',
     'z-index:2147483646!important;display:flex;flex-direction:column;',
     'transform:translateX(100%);',
     'transition:transform .18s cubic-bezier(.4,0,1,1);',
@@ -53,7 +53,7 @@
     'border-radius:16px;',
     'transform:scale(.92) translateY(16px)!important;opacity:0;',
     'transition:transform .18s ease-in,opacity .18s ease-in;',
-    'box-shadow:0 20px 50px rgba(0,20,35,.28);}',
+    'box-shadow:0 20px 50px rgba(0,65,101,.28);}',
     '#ty-win.on{transform:scale(1) translateY(0)!important;opacity:1;',
     'transition:transform .3s cubic-bezier(.34,1.3,.64,1),opacity .22s ease-out;}',
     '#ty-ov{background:transparent!important;}}',
@@ -72,7 +72,7 @@
     'padding:16px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;}',
     '#ty-msgs::-webkit-scrollbar{width:3px;}',
     '#ty-msgs::-webkit-scrollbar-track{background:transparent;}',
-    '#ty-msgs::-webkit-scrollbar-thumb{background:rgba(0,45,71,.15);border-radius:99px;}',
+    '#ty-msgs::-webkit-scrollbar-thumb{background:rgba(0,65,101,.15);border-radius:99px;}',
 
     /* Chips */
     '.ty-chip{cursor:pointer;border:1px solid #e5e7eb;border-radius:12px;',
@@ -95,7 +95,7 @@
 
     /* fix 6: Send button circular (matches pill chips) */
     '#ty-send{all:unset;width:44px;height:44px;min-width:44px;border-radius:12px;',
-    'background:linear-gradient(to bottom,#00253b,#001c2d);border:1px solid rgba(0,28,45,.2);',
+    'background:#004165;border:1px solid rgba(0,65,101,.2);',
     'display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;',
     'touch-action:manipulation;',
     'transition:background .15s,transform .1s,border-color .15s,opacity .2s;}',
@@ -117,7 +117,7 @@
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24">' +
       '<path fill="#F2DF74" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
       '<text x="12" y="11" text-anchor="middle" dominant-baseline="middle"' +
-      ' fill="#001c2d" font-size="13" font-weight="900" font-family="Arial,sans-serif">?</text>' +
+      ' fill="#004165" font-size="13" font-weight="900" font-family="Arial,sans-serif">?</text>' +
       '</svg>';
   }
 
@@ -184,7 +184,7 @@
   win.innerHTML = [
 
     /* Header — fix 4: mic icon in avatar, fix 7: plain close button */
-    '<div style="background:linear-gradient(to bottom,#00253b,#001c2d);border-bottom:1px solid rgba(255,255,255,.1);',
+    '<div style="background:#004165;border-bottom:1px solid rgba(255,255,255,.1);',
     'padding:16px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0;min-height:68px;">',
 
       '<div style="width:40px;height:40px;border-radius:12px;',
@@ -404,7 +404,7 @@
   teaserCss.textContent = [
     '#ty-teaser{position:fixed;right:16px;bottom:76px;z-index:2147483646;max-width:200px;',
     'background:#fff;color:#1f2937;border-radius:14px 14px 4px 14px;padding:9px 36px 9px 12px;cursor:pointer;border:1px solid #e5e7eb;',
-    'box-shadow:0 10px 30px rgba(0,20,35,.18);font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;',
+    'box-shadow:0 10px 30px rgba(0,65,101,.18);font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;',
     'opacity:0;transform:translateY(8px) scale(.97);transform-origin:bottom right;pointer-events:none;transition:opacity .25s,transform .25s;}',
     '#ty-teaser.on{opacity:1;transform:none;pointer-events:auto;}',
     '#ty-teaser b{display:block;font-size:13px;margin-bottom:1px;color:#004165;}',
@@ -551,7 +551,7 @@
     var bubble = '<div style="' +
       (bot
         ? 'background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:4px 16px 16px 16px;color:#1f2937;'
-        : 'background:linear-gradient(to bottom,#00253b,#001c2d);border-radius:16px 4px 16px 16px;color:#fff;') +
+        : 'background:#004165;border-radius:16px 4px 16px 16px;color:#fff;') +
       'padding:12px 15px;max-width:88%;font-size:14px;line-height:1.65;">' +
       esc(text) + '</div>';
     row.innerHTML = bubble;

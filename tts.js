@@ -8,7 +8,7 @@
   css.textContent = [
     '@keyframes ttsPulse{0%,100%{opacity:1}50%{opacity:.4}}',
     '@keyframes ttsSpin{to{transform:rotate(360deg)}}',
-    '#tts-float{position:fixed;bottom:1.5rem;left:1.25rem;z-index:9998;width:3rem;height:3rem;border-radius:9999px;background:#004165;color:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,45,71,.45);transition:background .2s,transform .2s,bottom .3s;}',
+    '#tts-float{position:fixed;bottom:1.5rem;left:1.25rem;z-index:9998;width:3rem;height:3rem;border-radius:9999px;background:#004165;color:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,65,101,.45);transition:background .2s,transform .2s,bottom .3s;}',
     '#tts-float:hover{background:#00527f;transform:scale(1.08);}',
     '#tts-float.tts-loading svg{animation:ttsPulse .9s ease-in-out infinite;}',
     '#tts-float.tts-speaking{background:#772432!important;}',
