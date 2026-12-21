@@ -2470,3 +2470,12 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.slotsOf = slotsOf;
+// For /api/admin: a signed-in officer or admin, by the current roster (a role in an old cookie is not trusted)
+module.exports.officerSession = async function officerSession(req) {
+  const s = readSession(req);
+  if (!s || s.via === 'password' || !configured() || !(await deviceAlive(s))) return null;
+  if (s.id === CLUB_ID) return s.role === 'admin' ? s : null;
+  const { members, officers } = await roster();
+  const m = members.find((x) => x.id === s.id);
+  return m && roleOf(m, officers) !== 'membru' ? s : null;
+};
