@@ -1651,10 +1651,10 @@
       // Until the member picks a tab, the form of their own role opens
       if (!F.picked && F.mine.length) F.tab = F.mine[0];
       if (!tabs.some(function (t) { return t[0] === F.tab; })) F.tab = tabs[0][0];
-      var mineNote = F.mine.length ? '<p class="sx-mine">' + CHECK_SVG + '<span><span>Rolul tău la această ședință:</span> <b>' + F.mine.map(function (k) { return tabs.filter(function (t) { return t[0] === k; })[0][1]; }).join(', ') + '</b></span></p>' : '';
+      var mineNote = F.mine.length ? '<p class="sx-mine">' + CHECK_SVG + '<span><span>' + (phone() ? 'Rolul tău:' : 'Rolul tău la această ședință:') + '</span> <b>' + F.mine.map(function (k) { return tabs.filter(function (t) { return t[0] === k; })[0][1]; }).join(', ') + '</b></span></p>' : '';
       view.innerHTML = '<div class="sx-top">' +
         '<label class="sx-meet"><span class="muted small">Ședința</span><select class="in in-sm" id="f-date">' +
-        cache.meetings.map(function (x) { return '<option value="' + x.date + '"' + (x.date === F.date ? ' selected' : '') + '>' + fmtDate(x.date, true) + '</option>'; }).join('') + '</select></label>' + mineNote + '</div>' +
+        cache.meetings.map(function (x) { return '<option value="' + x.date + '"' + (x.date === F.date ? ' selected' : '') + '>' + (phone() ? fmtShort(x.date) : fmtDate(x.date, true)) + '</option>'; }).join('') + '</select></label>' + mineNote + '</div>' +
         '<div class="sx-tabs" role="tablist">' + tabs.map(function (t) {
           var mine = F.mine.indexOf(t[0]) >= 0;
           return '<button class="sx-tab' + (mine ? ' is-mine' : '') + '" role="tab" aria-selected="' + (t[0] === F.tab) + '" data-tab="' + t[0] + '">' + (mine ? '<i aria-hidden="true"></i>' : '') + '<span>' + t[1] + '</span></button>';
@@ -1724,7 +1724,7 @@
       if (!(st.step >= 0) || st.step > S.length) st.step = 0;
       var end = st.step >= S.length, r = S[st.step], i = st.step;
       var m = F.meeting || {};
-      el.innerHTML = '<header class="sx-head"><div><h3>' + o.title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span>' + (m.theme ? '<span><span>Tema</span> <b data-no-tr>' + esc(m.theme) + '</b></span>' : '') + (o.mins ? '<span><span>Raport</span> ' + o.mins + ' min</span>' : '') + '</p></div>' +
+      el.innerHTML = '<header class="sx-head"><div><h3>' + o.title + '</h3><p class="sx-meta">' + (m.theme ? '<span><span>Tema</span> <b data-no-tr>' + esc(m.theme) + '</b></span>' : '') + (o.mins ? '<span><span>Raport</span> ' + o.mins + ' min</span>' : '') + '</p></div>' +
         '<span class="sx-hr">' + resetBtn() + '<span class="sx-count">' + (end ? '<span>Gata</span>' : (i + 1) + ' / ' + S.length) + '</span></span></header>' +
         '<div class="sx-dots" role="tablist">' + dotsHtml() + '</div>' +
         (o.hint && i === 0 && !end ? '<p class="sx-hint">' + o.hint + '</p>' : '') +
@@ -2023,7 +2023,7 @@
     var sp = F.evalOf >= 0 && F.mine.indexOf('eval') >= 0 ? F.cast.sp[F.evalOf] : null;
     textForm(el, 'eval', 'Evaluator', [['speaker', 'Pe cine evaluezi', 'name', sp ? sp.name : ''], ['good', 'Ce a mers bine', 'text'], ['better', 'Ce poate îmbunătăți', 'text'], ['close', 'Încheiere și încurajare', 'text']],
       sp && sp.title ? '<span>Discursul</span> <b data-no-tr>' + esc(sp.title) + '</b>' : '');
-    el.querySelector('.sx-head').insertAdjacentHTML('afterend', '<div class="row ev-print-row"><button type="button" class="btn btn-ghost btn-sm" id="ev-print">' + REP_SVG + '<span>Printează evaluări</span></button></div>');
+    el.querySelector('.sx-head > div').insertAdjacentHTML('beforeend', '<div class="row ev-print-row"><button type="button" class="btn btn-ghost btn-sm" id="ev-print">' + REP_SVG + '<span>Printează evaluări</span></button></div>');
     $('ev-print').onclick = printEvals;
   };
   // Several evaluations in one print: blank forms for the meeting's speeches (written by hand) and the evaluations
@@ -2094,14 +2094,23 @@
   function textForm(el, key, title, fields, intro) {
     var st = loadDraft({});
     fields.forEach(function (f) { if (st[f[0]] == null && f[3]) st[f[0]] = f[3]; });
-    el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div>' + resetBtn() + '</header>' +
+    el.innerHTML = '<header class="sx-head"><div><h3>' + title + '</h3></div>' + resetBtn() + '</header>' +
       (intro ? '<p class="sx-hint">' + intro + '</p>' : '') + '<section class="sx-card"><div class="stack">' + fields.map(function (f) {
         var v = esc(st[f[0]] || '');
-        if (f[2] === 'name') return '<div data-fpk="' + f[0] + '">' + namePicker(F.names, { label: f[1], name: 'tf-' + f[0], value: st[f[0]] || '', otherLabel: 'Invitat', otherHint: 'alt nume', guests: F.guests }) + '</div>';
+        if (f[2] === 'name') return '<div class="fpk' + (st[f[0]] ? ' is-set' : '') + '" data-fpk="' + f[0] + '"><div class="fpk-sum"><span><span>' + f[1] + '</span> <b data-no-tr>' + esc(st[f[0]] || '') + '</b></span><button type="button" class="btn btn-ghost btn-xs" data-fpk-change>Schimbă</button></div>' + namePicker(F.names, { label: f[1], name: 'tf-' + f[0], value: st[f[0]] || '', otherLabel: 'Invitat', otherHint: 'alt nume', guests: F.guests }) + '</div>';
         return '<label class="lbl">' + f[1] + (f[2] === 'line' ? '<input class="in" data-f="' + f[0] + '" value="' + v + '" />' : '<textarea class="in" data-f="' + f[0] + '" rows="3">' + v + '</textarea>') + '</label>';
       }).join('') + '</div></section><nav class="sx-nav"><span></span><button class="btn btn-gold sx-next" id="tf-send">' + CHECK_SVG + '<span>Trimite</span></button></nav>';
     el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { st[i.dataset.f] = i.value; saveDraft(st); }; });
-    el.querySelectorAll('[data-fpk]').forEach(function (b) { wirePicker(b); b.addEventListener('pk-change', function (x) { st[b.dataset.fpk] = x.detail.name; saveDraft(st); }); });
+    el.querySelectorAll('[data-fpk]').forEach(function (b) {
+      wirePicker(b);
+      b.addEventListener('pk-change', function (x) {
+        st[b.dataset.fpk] = x.detail.name; saveDraft(st);
+        var sum = b.querySelector('.fpk-sum b'); if (sum) sum.textContent = x.detail.name || '';
+        // a card picked: the list folds away (typing "Alt nume" keeps it open)
+        if (x.detail.name && !(document.activeElement && document.activeElement.tagName === 'INPUT' && b.contains(document.activeElement))) b.classList.add('is-set');
+      });
+      var ch = b.querySelector('[data-fpk-change]'); if (ch) ch.onclick = function () { b.classList.remove('is-set'); };
+    });
     $('tf-send').onclick = function () { submitForm(key, st); };
     bindReset(el);
   }
@@ -2174,7 +2183,7 @@
       return '/admin/vot?title=' + encodeURIComponent(title) + '&date=' + encodeURIComponent(F.date) + (names.length ? '&people=' + encodeURIComponent(names.join('|')) : '');
     };
     var cats = (F.forms.vote || []).filter(Boolean);
-    el.innerHTML = '<header class="sx-head"><div><h3>Vot</h3><p class="sx-meta"><span>' + esc(fmtDate(F.date, true)) + '</span></p></div></header>' +
+    el.innerHTML = '<header class="sx-head"><div><h3>Vot</h3></div></header>' +
       '<p class="muted" style="margin-bottom:12px">Toată sala votează de pe telefon, fără cont: scanează codul QR și apasă pe un nume. Alege ce se votează; numele din agendă sunt deja trecute, le poți schimba.</p>' +
       '<div class="list">' + cats.map(function (t) {
         var n = namesFor(t);
@@ -4708,7 +4717,8 @@
     var items = sec.f ? wsItems(pos, sec.key) : undefined;
     var SIGW = { vpm: 'funnel', vppr: 'contentPipeline', saa: 'checklist' }, showW = sec.w && SIGW[pos] !== sec.w;
     var btns = '';
-    if (sec.f && items && (can || canEditRow(pos, sec.key))) btns += '<button class="btn btn-ghost btn-xs" data-add="' + sec.key + '">+ Adaugă</button>';
+    // the DCP has its 10 fixed goals: no "+ Adaugă" (a goal opens on a tap)
+    if (sec.f && items && sec.key !== 'dcp' && (can || canEditRow(pos, sec.key))) btns += '<button class="btn btn-ghost btn-xs" data-add="' + sec.key + '">+ Adaugă</button>';
     if (sec.f && items && items.length) btns += '<button class="btn btn-ghost btn-xs" data-csv="' + sec.key + '" title="Export CSV">CSV</button>';
     if (sec.link) btns += '<a class="btn btn-ghost btn-xs" href="' + sec.link + '">' + esc(sec.linkT || 'Deschide') + '</a>';
     if (sec.drive) btns += driveBtn(sec.drive);
@@ -4719,7 +4729,7 @@
       if (sec.f && (sec.w !== 'checklist' || !showW)) body += tableHtml(pos, sec, items, can);
     }
     var wide = sec.w === 'pathRoster' || sec.w === 'tasksByRole' || sec.w === 'boardPrep' || sec.w === 'boardPrepAll' || sec.w === 'clubStats' || sec.w === 'memberStats' || (sec.f && colsOf(sec).length >= 4);
-    return '<section class="card ws-sec' + (wide ? ' wide' : '') + '" id="sec-' + sec.key + '"><h2><span>' + esc(sec.t) + (items && items.length ? ' <span class="muted">' + items.length + '</span>' : '') + '</span><span class="row" style="gap:6px">' + btns + '</span></h2>' +
+    return '<section class="card ws-sec' + (wide ? ' wide' : '') + '" id="sec-' + sec.key + '"><h2><span>' + esc(sec.t) + (items && items.length && sec.key !== 'dcp' ? ' <span class="muted">' + items.length + '</span>' : '') + '</span><span class="row" style="gap:6px">' + btns + '</span></h2>' +
       '<p class="muted small" style="margin:-4px 0 10px">' + esc(sec.d) + '</p>' + (sec.key === 'dcp' ? dcpSyncLine() : '') + body + '</section>';
   }
   // A Drive folder or file from Setări; without a link yet, the way to add one
@@ -4728,8 +4738,18 @@
     return url ? '<a class="btn btn-gold btn-xs' + (cls || '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">Drive ↗</a>'
       : '<a class="btn btn-ghost btn-xs' + (cls || '') + '" href="#setari" title="Linkul se pune o singură dată, în Setări">+ Link Drive</a>';
   }
+  // The DCP goals: one line each, done / target and a bar, a check when met; a tap opens the goal as in a table
+  function dcpListHtml(pos, sec, items) {
+    return '<div class="dcp-list">' + items.map(function (it, i) {
+      var r = +it.f.realizat || 0, t = +it.f.tinta || 0, done = t > 0 && r >= t, pc = t ? Math.min(100, Math.round(r / t * 100)) : 0;
+      return '<div class="dcp-g' + (done ? ' is-done' : '') + '" data-row="' + pos + '|' + sec.key + '|' + it.id + '" tabindex="0" role="button">' +
+        '<span class="dcp-ic" aria-hidden="true">' + (done ? CHECK_SVG : i + 1) + '</span><span class="dcp-t">' + esc(it.f.obiectiv || '') + '</span>' +
+        '<b class="dcp-n">' + r + '<small>/' + t + '</small></b><span class="dcp-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></span></div>';
+    }).join('') + '</div>';
+  }
   function tableHtml(pos, sec, items, can) {
     if (!items.length) return '<div class="empty">Nimic încă.' + (can ? ' Apasă „+ Adaugă”.' : '') + '</div>';
+    if (sec.key === 'dcp') return dcpListHtml(pos, sec, items);
     var cols = colsOf(sec), lim = WMORE[pos + sec.key] || sec.all ? 500 : 6;
     if (sec.sort) items = items.slice().sort(function (a, b) { return String(a.f[sec.sort] || '~').localeCompare(String(b.f[sec.sort] || '~'), 'ro'); });
     var heads = cols.map(function (k) { return '<th>' + esc((sec.f.filter(function (x) { return x[0] === k; })[0] || [0, k])[1]) + '</th>'; }).join('');
