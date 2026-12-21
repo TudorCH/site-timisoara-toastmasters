@@ -9,16 +9,19 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 html[data-skin="glass"],
-html[data-skin="glass"] .formwrap:not(.theme-light) {
+html[data-skin="glass"] .formwrap:not(.theme-light),
+.skp[data-skin-prev="glass"] {
   color-scheme: dark;
+  /* Nuanțele închise ale culorii de accent (navy implicit): rânduri, umbre, voal. Cu negru ales, ies negre, nu albastre. */
+  --g-ink: var(--acc-ink, #001422); --g-shade: var(--acc-shade, #000c16);
   /* Gradient albastru continuu sub sticlă: navy sus, azur spre colțul de jos, fără pete */
-  --g-bg: linear-gradient(200deg, rgba(0, 18, 32, .45) 0%, transparent 45%),
+  --g-bg: linear-gradient(200deg, color-mix(in srgb, var(--g-ink) 45%, transparent) 0%, transparent 45%),
           linear-gradient(155deg, var(--acc-deep, #002d47) 0%, var(--acc, #004165) 30%, var(--acc-g3, #0b6198) 62%, var(--acc-g4, #2f86c8) 100%);
   --g-panel: rgba(255, 255, 255, .08);
   --g-panel-solid: var(--acc-panel, #0b4b70);
   --g-blur: blur(26px) saturate(170%);
-  --g-row: rgba(0, 20, 34, .38);
-  --g-row-hover: rgba(0, 20, 34, .5);
+  --g-row: color-mix(in srgb, var(--g-ink) 38%, transparent);
+  --g-row-hover: color-mix(in srgb, var(--g-ink) 50%, transparent);
   --g-edge: rgba(255, 255, 255, .24);
   --g-edge-soft: rgba(255, 255, 255, .14);
   --g-teal: rgba(130, 232, 214, .16);
@@ -36,11 +39,11 @@ html[data-skin="glass"] .formwrap:not(.theme-light) {
   --c-blue: #dbe7ff; --c-pink: #ffd9ec; --c-orange: #ffe0c2;
   --next-bg: linear-gradient(135deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .08)); --next-line: var(--g-edge);
   --avatar-bg: linear-gradient(145deg, #ffd9a0, #f6b56b); --avatar-ink: #4a2a00;
-  --top-bg: transparent; --dock-bg: color-mix(in srgb, var(--acc-dock, #00304e) 94%, transparent); --modal-bg: color-mix(in srgb, var(--acc-modal, #003654) 96%, transparent); --overlay: rgba(0, 12, 22, .5);
+  --top-bg: transparent; --dock-bg: color-mix(in srgb, var(--acc-dock, #00304e) 94%, transparent); --modal-bg: color-mix(in srgb, var(--acc-modal, #003654) 96%, transparent); --overlay: color-mix(in srgb, var(--g-shade) 50%, transparent);
   --toast-bg: rgba(255, 255, 255, .95); --toast-ink: var(--acc, #004165); --grab: rgba(255, 255, 255, .4); --node-hover: rgba(255, 255, 255, .2);
-  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 12, 22, .18), 0 22px 50px rgba(0, 12, 22, .32);
-  --shadow-lg: 0 30px 80px rgba(0, 12, 22, .5);
-  --dock-shadow: 0 18px 44px rgba(0, 12, 22, .4), inset 0 1px 0 rgba(255, 255, 255, .35);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .18), 0 2px 6px color-mix(in srgb, var(--g-shade) 18%, transparent), 0 22px 50px color-mix(in srgb, var(--g-shade) 32%, transparent);
+  --shadow-lg: 0 30px 80px color-mix(in srgb, var(--g-shade) 50%, transparent);
+  --dock-shadow: 0 18px 44px color-mix(in srgb, var(--g-shade) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35);
   --r: 22px; --r-in: 14px;
 }
 /* Fundalul: un strat fix, pictat o singură dată (nu se repictează la scroll pe telefon) */
@@ -72,7 +75,7 @@ html[data-skin="glass"] .muted { color: var(--text-3); }
 @media (min-width: 901px) {
   html[data-skin="glass"] .app { grid-template-columns: 268px minmax(0, 1fr); }
   html[data-skin="glass"] .side { top: 16px; height: calc(100dvh - 32px); margin: 16px 0 16px 16px; border: 1px solid var(--g-edge); border-radius: 26px; padding: 20px 14px; box-shadow: var(--card-shadow); }
-  html[data-skin="glass"] .top { padding: 16px 32px; margin: 0 0 0 16px; border-bottom: 0; background: rgba(0, 40, 64, .4); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-radius: 0 0 22px 22px; }
+  html[data-skin="glass"] .top { padding: 16px 32px; margin: 0 0 0 16px; border-bottom: 0; background: color-mix(in srgb, var(--acc-top, #002840) 40%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-radius: 0 0 22px 22px; }
   html[data-skin="glass"]:not([data-theme="dark"]) .top { background: rgba(234, 243, 252, .55); }
   html[data-skin="glass"] .view { padding: 14px 32px 60px; }
 }
@@ -92,7 +95,7 @@ html[data-skin="glass"] .btn-ghost { background: rgba(255, 255, 255, .14); borde
 html[data-skin="glass"] .btn-ghost:hover { background: rgba(255, 255, 255, .22); border-color: rgba(255, 255, 255, .5); }
 html[data-skin="glass"] .btn-gold { box-shadow: 0 6px 18px rgba(242, 223, 116, .25); }
 /* Aprobarea e albă, ca „Allow”; respingerea e translucidă, ca „No” */
-html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: var(--acc, #004165); border-color: #fff; box-shadow: 0 6px 18px rgba(0, 12, 22, .25); }
+html[data-skin="glass"] [data-ok], html[data-skin="glass"] [data-approve-all] { background: #fff; color: var(--acc, #004165); border-color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--g-shade) 25%, transparent); }
 html[data-skin="glass"] [data-no] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .34); color: #fff; }
 
 html[data-skin="glass"] .in::placeholder { color: rgba(255, 255, 255, .55); }
@@ -109,7 +112,7 @@ html[data-skin="glass"] .hello { font-size: clamp(34px, 4.2vw, 58px); font-weigh
 html[data-skin="glass"] .hero-hi p.muted { font-size: clamp(16px, 1.5vw, 20px); color: rgba(255, 255, 255, .9); max-width: 34ch; }
 html[data-skin="glass"] .hero-big { display: grid; justify-items: end; gap: 4px; text-align: right; }
 html[data-skin="glass"] .hero-big small { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .88); }
-html[data-skin="glass"] .hero-big b { font: 800 clamp(44px, 5vw, 68px)/1 'Plus Jakarta Sans', sans-serif; letter-spacing: -.04em; }
+html[data-skin="glass"] .hero-big b { font: 800 clamp(44px, 5vw, 68px)/1 var(--font-h); letter-spacing: -.04em; }
 html[data-skin="glass"] .hero-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 html[data-skin="glass"] .hero-card { max-width: none; background: var(--g-panel); border: 1px solid var(--g-edge); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--card-shadow); }
 html[data-skin="glass"] .hero-card > small { color: rgba(255, 255, 255, .78); }
@@ -168,7 +171,8 @@ html[data-skin="glass"] .toast { background: var(--toast-bg); color: var(--toast
 
 /* ═════════ Sticlă albă: tema luminoasă (soarele). Luna păstrează sticla navy de mai sus. ═════════ */
 html[data-skin="glass"]:not([data-theme="dark"]),
-html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light) {
+html[data-skin="glass"]:not([data-theme="dark"]) .formwrap:not(.theme-light),
+.skp[data-skin-prev="glass"][data-theme="light"] {
   color-scheme: light;
   --g-bg: linear-gradient(200deg, rgba(255, 255, 255, .55) 0%, transparent 45%),
           linear-gradient(155deg, var(--acc-l1, #eaf3fc) 0%, var(--acc-l2, #cfe3f6) 35%, var(--acc-l3, #a8ccee) 70%, var(--acc-l4, #84b4e4) 100%);
@@ -249,7 +253,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .toast { font-weight: 600; }
   html[data-skin="glass"] .top { background: var(--g-panel-solid) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-skin="glass"] { --g-panel: var(--g-panel-solid); --g-row: rgba(0, 16, 28, .6); --dock-bg: var(--g-panel-solid); --modal-bg: var(--g-panel-solid); }
+  html[data-skin="glass"] { --g-panel: var(--g-panel-solid); --g-row: color-mix(in srgb, var(--g-ink) 60%, transparent); --dock-bg: var(--g-panel-solid); --modal-bg: var(--g-panel-solid); }
   html[data-skin="glass"] :is(.card, .login-card, .side, .tile, .hero-card, .modal-card, .sheet-card, .tabbar.dock, .top) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media print {
@@ -284,7 +288,7 @@ html[data-skin="glass"]:not([data-theme="dark"]) .sheet-grid a svg { color: var(
     border-top-color: #fff; border-left-color: rgba(255, 255, 255, .95); }
   /* the settings panel opens right under the floating bar: the bar's transform makes it the containing block of
      "fixed", so the panel takes the bar's width (the button's own .set-wrap would make it narrow with "absolute") */
-  .setpop { position: fixed; top: calc(100% + 8px); left: 0; right: 0; width: auto; max-height: calc(100dvh - 150px); overflow-y: auto; }
+  .setpop { position: fixed; top: calc(100% + 8px); left: 0; right: 0; width: auto; max-height: calc(100dvh - 190px - env(safe-area-inset-bottom)); overflow-y: auto; }
 }
 
 /* Acasă: toată partea de sus într-un singur card, ca în stilul clasic. Cardul ședinței e o zonă mai închisă
@@ -317,3 +321,8 @@ html[data-skin="glass"]:not([data-theme="dark"]) .hero .hero-card { background: 
   html[data-skin="glass"] .hero-big small { font-size: 15px; }
   html[data-skin="glass"] .hero .hero-card { padding: 14px; }
 }
+
+/* Miniatura din setări: fundalul în gradient (pe pagină e pe body::before), panouri de sticlă cu muchie deschisă */
+.skp[data-skin-prev="glass"] { background: var(--g-bg); border-color: var(--g-edge); }
+.skp[data-skin-prev="glass"] :is(.skp-side, .skp-card, .skp-hero) { border-color: var(--g-edge); }
+.skp[data-skin-prev="glass"] .skp-card b { color: var(--text); }

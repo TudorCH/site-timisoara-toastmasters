@@ -9,7 +9,8 @@
 //   GET  ?action=agenda&date=YYYY-MM-DD  one agenda
 //   POST ?action=agenda-save   { agenda }
 //   POST ?action=agenda-delete { date }
-//   POST ?action=agenda-settings { settings }   club defaults for new agendas (officers, venue...)
+//   POST ?action=agenda-settings { settings }   club defaults for new agendas (officers, venue...): officers only
+//                                         (a MyToast officer session or the board cookie), since it holds the officers list
 // Word of the evening (same access rules as agendas):
 //   GET  ?action=words                   words from 60 days ago on, by meeting date
 //   POST ?action=word-save   { date, word, definition, example, by }   also fills that agenda's word
@@ -264,6 +265,10 @@ module.exports = async function handler(req, res) {
     }
     if (/^agenda-(save|delete|settings)$/.test(action || '') && req.method === 'POST') {
       if (await agendaRateLimited(req)) return res.status(429).json({ error: 'Prea multe modificări. Mai încearcă peste o oră.' });
+      // The club's settings hold the officers list, which decides who is an officer in MyToast: officers only
+      if (action === 'agenda-settings' && !isAuthed(req) && !(await require('./dash').officerSession(req))) {
+        return res.status(403).json({ error: 'Doar ofițerii pot schimba datele clubului și lista de membri. Intră în MyToast ca ofițer și încearcă din nou.' });
+      }
       if (action === 'agenda-save') return await agendaSave(req, res);
       if (action === 'agenda-delete') return await agendaDelete(req, res);
       return await agendaSettings(req, res);

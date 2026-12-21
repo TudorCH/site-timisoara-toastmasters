@@ -6,7 +6,7 @@
  *   a widget { key, t, d, w }                   computed from data the club already has
  * Any section can also carry drive: '<key>', a button to a Drive folder or file. The links live in Setări
  * (one list, LINKS below), so a folder moved in Drive is changed once for every dashboard.
- * Field types: t text, l long text, d date, n member name, num number, m money (lei), s select (options).
+ * Field types: t text, l long text, d date, h time (HH:MM), n member name, num number, m money (lei), s select (options).
  * priv: only the owner, the President and admins see the section (money, guests' contacts, consents).
  * A list whose fields include "status" shows it as a coloured pill; "de aprobat" goes to the President's approvals.
  * Quick actions: [label, section, preset fields] or [label, '#route'].
@@ -37,7 +37,7 @@
     t: 'MyToast Președinte', d: 'Management strategic și monitorizarea clubului',
     // sigHome: the objectives picture shows on Acasă only; on the dashboard it is the "Obiectivele mandatului" section
     sigHome: 1,
-    quick: [['Adaugă obiectiv', 'obiective'], ['Delegă task', '#board'], ['Planifică ședință de board', 'sedinte'], ['Generează raport', 'rapoarte']],
+    quick: [['Adaugă obiectiv', 'obiective'], ['Delegă task', '#board'], ['Programează ședință de board', '@sedinta'], ['Generează raport', 'rapoarte']],
     s: [
       { key: 'kpi', w: 'clubStats', t: 'Statistici club', d: 'Membri, roluri libere, prezență și evenimente' },
       { key: 'rapoarte', w: 'approvals', t: 'Rapoarte și aprobări', d: 'Ce așteaptă aprobarea ta în MyToast-urile ofițerilor, apoi rapoartele lunare și de final de mandat',
@@ -47,10 +47,13 @@
         seed: DCP_GOALS.map(function (x) { return { obiectiv: x[0], realizat: '0', tinta: String(x[1]) }; }) },
       { key: 'board', link: '#board', w: 'boardByOwner', t: 'Taskurile ofițerilor', d: 'Sarcinile fiecărui ofițer din board-ul de idei' },
       { key: 'calendar', link: '#calendar', w: 'events', t: 'Calendar strategic', d: 'Concursuri, traininguri și workshopuri' },
-      { key: 'obiective', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
+      { key: 'obiective', w: 'mandate', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Club Success Plan: obiective, responsabili, termene și progres',
         f: [['titlu', 'Obiectiv', 't'], ['resp', 'Responsabil', 'n'], ['termen', 'Termen', 'd'], ['progres', 'Progres %', 'num'], ['status', 'Status', 's', ['planificat', 'în lucru', 'atins', 'amânat']]] },
-      { key: 'sedinte', t: 'Ședințe de board', d: 'Agende, decizii și minute',
-        f: [['data', 'Data', 'd'], ['agenda', 'Agenda', 'l'], ['decizii', 'Decizii', 'l'], ['pv', 'Link minută', 't']], cols: ['data', 'agenda'] },
+      // The next one (not cancelled) is the one the officers prepare for (api/dash.js, prepView)
+      { key: 'sedinte', t: 'Ședințe de board', d: 'Când, unde, agenda, decizii și minute. Următoarea e cea pentru care ofițerii trimit subiecte.',
+        f: [['data', 'Data', 'd'], ['ora', 'Ora', 'h'], ['format', 'Format', 's', ['fizic', 'online', 'hibrid']], ['loc', 'Locație', 't'], ['link', 'Link online (Meet, Zoom)', 't'],
+          ['status', 'Status', 's', ['planificată', 'ținută', 'anulată']], ['agenda', 'Agenda', 'l'], ['decizii', 'Decizii', 'l'], ['pv', 'Link minută', 't']],
+        cols: ['data', 'ora', 'format', 'status'] },
       { key: 'sugestii', t: 'Sugestii de la membri', d: 'Ce trimit membrii din „Parcursul meu”',
         f: [['text', 'Sugestie', 'l'], ['de_la', 'De la', 't'], ['status', 'Status', 's', ['nouă', 'discutată', 'implementată', 'respinsă']]], cols: ['text', 'de_la', 'status'] },
     ],
@@ -152,8 +155,9 @@
   };
   D.sec = {
     t: 'MyToast Secretar', d: 'Administrare, documentație și evidență oficială',
-    quick: [['Creează minută', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
+    quick: [['Programează ședință de board', '@sedinta'], ['Creează minută', 'pv', { status: 'ciornă' }], ['Înregistrează decizie', 'decizii', { status: 'de făcut' }], ['Încarcă document', 'documente'], ['Înregistrează prezență', 'prezenta']],
     s: [
+      { key: 'subiecte', w: 'boardPrepAll', t: 'Subiecte pentru ședința de board', d: 'Ce au trimis ofițerii: subiectele de discutat și update-ul la taskuri. Fiecare primește un email cu 3 zile înainte, iar tu, în ziua dinainte, totul adunat.' },
       { key: 'pv', t: 'Minute', d: 'Redactare, aprobare și arhivare',
         f: [['data', 'Data', 'd'], ['tip', 'Ședința', 's', ['board', 'club', 'adunare generală']], ['link', 'Link document', 't'], ['status', 'Status', 's', ['ciornă', 'aprobat', 'trimis']]] },
       { key: 'decizii', t: 'Registrul deciziilor', d: 'Fiecare decizie cu responsabil devine automat card în board-ul de idei',
@@ -198,7 +202,12 @@
   // "Obiectivele mandatului" on every officer's dashboard (the President edits them in his)
   POS.forEach(function (p) {
     // After the role's first section; on the VPE dashboard after the Pathways tracker and the mentor pairs
-    if (p !== 'pres') D[p].s.splice(p === 'vpe' ? 2 : 1, 0, { key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Club Success Plan', drive: 'actionPlan', t: 'Obiectivele mandatului', d: 'Progresul obiectivelor din Club Success Plan' });
+    // the other officers: their mandate plan (dashboard-mandate-objectives.js) and their Club Success Plan goals
+    if (p !== 'pres') D[p].s.splice(p === 'vpe' ? 2 : 1, 0, { key: 'mandat', w: 'mandate', link: '#rol/pres', linkT: 'Tot planul', drive: 'actionPlan', t: 'Planul de mandat', d: 'Planurile tale de acțiune pentru mandat și obiectivele din Club Success Plan pe numele tău' });
+  });
+  // Before each board meeting every officer sends the secretary their topics and a task update (api/dash.js, prepView)
+  POS.forEach(function (p) {
+    D[p].s.splice(p === 'sec' ? 1 : 0, 0, { key: 'prep', w: 'boardPrep', t: 'Pregătire ședință de board', d: p === 'sec' ? 'Subiectele tale de discutat și update-ul la taskurile tale din board; intră în lista de mai sus' : 'Subiectele tale de discutat și update-ul la taskurile tale din board, pentru secretar' });
   });
 
   // Drive links, edited once in Setări: [key, label, who uses it]
@@ -212,8 +221,8 @@
   ];
 
   // Status values that read as done, waiting or a problem (pill colours)
-  var GOOD = ['atins', 'plătit', 'aprobat', 'gata', 'integrat', 'confirmat', 'publicat', 'implementată', 'acceptată', 'membru', 'rezolvat', 'scutit', 'cumpărat', 'activ', 'pregătit', 'ales', 'trimis', 'da', 'bună'];
-  var BAD = ['întârziat', 'respins', 'pierdut', 'defectă', 'deschis', 'nu', 'refuzat', 'respinsă', 'amânat'];
+  var GOOD = ['atins', 'plătit', 'aprobat', 'gata', 'integrat', 'confirmat', 'publicat', 'implementată', 'acceptată', 'membru', 'rezolvat', 'scutit', 'cumpărat', 'activ', 'pregătit', 'ales', 'trimis', 'da', 'bună', 'ținută'];
+  var BAD = ['întârziat', 'respins', 'pierdut', 'defectă', 'deschis', 'nu', 'refuzat', 'respinsă', 'amânat', 'anulată'];
   var WAIT = ['de aprobat', 'de plătit', 'de alocat mentor', 'de făcut', 'nouă', 'de verificat', 'aprobare'];
 
   var api = { D: D, DCP_GOALS: DCP_GOALS, DCP_OLD: DCP_OLD, LINKS: LINKS, POS: POS, POS_SHORT: POS_SHORT, PATHS: PATHS, GOOD: GOOD, BAD: BAD, WAIT: WAIT };
