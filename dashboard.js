@@ -4635,7 +4635,7 @@
         '<a class="my-path" href="#parcurs"><span class="my-path-t"><small>Path</small><b>' + esc(path || 'Încă fără path') + '</b></span><span class="my-path-l">' + (spp ? (spp.level ? 'Nivelul ' + spp.level + ' în lucru' : 'Din discursurile tale') : 'Nivelul ' + lvl + ' din 5') + '</span>' +
         '<span class="lvl">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</span></a>' +
         '<div class="kpis kpis4">' +
-        (function () { var SP = mySpeeches(); return kpi('Discursuri', SP.total, SP.total ? (SP.confirmed === SP.total ? 'toate confirmate' : SP.confirmed + ' confirmate, ' + (SP.total - SP.confirmed) + ' la VPE') : ''); })() +
+        (function () { var SP = mySpeeches(); return kpi('Discursuri', SP.total, SP.confirmed < SP.total ? SP.confirmed + ' confirmate, ' + (SP.total - SP.confirmed) + ' la VPE' : ''); })() +
         kpi('Roluri îndeplinite', hist.length) + kpi('Următoarele roluri', PM.upcoming.length) +
         kpi('Obiective atinse', goalsN ? PM.my.goals.filter(function (g) { return g.done; }).length + '/' + goalsN : '-') + '</div>' +
         // „Ia un rol” e deja în cardul ședinței și Calendarul în scurtături: aici rămân acțiunile de parcurs
@@ -5093,7 +5093,7 @@
       [me_.since ? 'membru din ' + fmtMonth(me_.since) : 'membru', me_.officer ? RS.POS_SHORT[me_.officer] + ' în board' : ''].filter(Boolean).map(esc).join(' · ') +
       (me_.customerId ? ' · Member ID <b class="cid">' + esc(me_.customerId) + '</b> <button type="button" class="btn btn-ghost btn-xs" data-copy="' + esc(me_.customerId) + '">Copiază</button>' : '') + '</p></div>' +
       (me_.officer ? '<a class="btn btn-ghost btn-sm head-btn" href="#rol/' + me_.officer + '">MyToast ' + esc(RS.POS_SHORT[me_.officer]) + '</a>' : '') + '</div>' +
-      '<div class="kpis" style="margin-top:14px">' + kpi('Roluri făcute', PM.history.length, PM.history.length ? 'toate confirmate' : '') + kpi('Discursuri', SP.total, SP.total ? (confirmed === SP.total ? 'toate confirmate' : confirmed + ' confirmate, ' + (SP.total - confirmed) + ' la VPE') : '') + kpi('Următoarele roluri', PM.upcoming.length) + kpi('Obiective atinse', m.goals.length ? m.goals.filter(function (g) { return g.done; }).length + '/' + m.goals.length : '-', m.goals.length ? '' : 'niciun obiectiv încă') + '</div></div>' +
+      '<div class="kpis" style="margin-top:14px">' + kpi('Roluri făcute', PM.history.length) + kpi('Discursuri', SP.total, confirmed < SP.total ? confirmed + ' confirmate, ' + (SP.total - confirmed) + ' la VPE' : '') + kpi('Următoarele roluri', PM.upcoming.length) + kpi('Obiective atinse', m.goals.length ? m.goals.filter(function (g) { return g.done; }).length + '/' + m.goals.length : '-', m.goals.length ? '' : 'niciun obiectiv încă') + '</div></div>' +
       '<div class="ws-grid">' +
       pwQueueHtml(PQ) +
       // Pathways, project by project: speeches held at the club tick themselves; the rest go to VPE / the mentor

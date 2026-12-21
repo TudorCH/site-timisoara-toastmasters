@@ -199,6 +199,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-21: În Parcursul meu și pe Acasă, sub Roluri făcute și Discursuri nu mai scrie „toate confirmate”; apare doar câte discursuri așteaptă confirmarea la VPE.
 - 2026-12-21: La Înscriere la roluri, rolurile și discursurile sunt în grupuri separate; fiecare discurs își ține vorbitorul și evaluatorul împreună.
 - 2026-12-21: Aranjare nouă pe telefon și calculator: la Înscriere la roluri explicația e sub „Cum funcționează înscrierea?”, orice ședință se strânge din dată, butoanele rolului stau într-o coloană a lor; în Setări, limitele cronometrului și „Ah-counter și vot” se deschid la cerere; cronometrul și calendarul încap mai bine pe ecrane mici.
 - 2026-12-21: La Înscriere la roluri, titlul discursului apare sub vorbitor, pe un rând care se deschide pentru titlul întreg.
