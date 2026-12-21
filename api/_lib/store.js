@@ -39,9 +39,89 @@ const REG_TTL = 365 * 86400;   // form submissions: 12 months, then Redis delete
 const configured = () => Boolean((URL_ && TOKEN) || REDIS_URL);
 const k = key => PREFIX + key;
 
+// ── Encryption at rest (GDPR) ─────────────────────────────────────────────────────────────────
+// Every value written to Redis (SET, HSET, SADD) is encrypted with AES-256-GCM under DATA_KEY
+// (32 random bytes, base64 or hex, set in Vercel); replies are decrypted here, so the handlers never
+// see the difference. Numbers stay plain: counters (INCR, HINCRBY) and timestamps are no personal data.
+// A value reads "e1.<key id>:<base64url iv|ciphertext|tag>"; anything without the marker is old plain
+// data and passes through. Set members are encrypted with an IV derived from the value, so SADD still
+// deduplicates. DATA_KEY_OLD (same format, comma separated) keeps older keys readable after a rotation.
+// Losing DATA_KEY means losing the data: keep a copy outside Vercel.
+const MARK = /^e1\.([0-9a-f]{8}):([A-Za-z0-9_-]+)$/;
+function parseKey(v) {
+  const s = String(v || '').trim();
+  const b = /^[0-9a-f]{64}$/i.test(s) ? Buffer.from(s, 'hex') : Buffer.from(s, 'base64');
+  return b.length === 32 ? b : null;
+}
+const sub = (key, label) => Buffer.from(crypto.hkdfSync('sha256', key, Buffer.alloc(0), Buffer.from('tm-redis:' + label), 32));
+function keyring() {
+  if (keyring.cache !== undefined) return keyring.cache;
+  const main = parseKey(process.env.DATA_KEY);
+  const mk = (raw) => ({ id: crypto.createHash('sha256').update(raw).digest('hex').slice(0, 8), enc: sub(raw, 'enc'), det: sub(raw, 'det'), name: sub(raw, 'name') });
+  const all = [main].concat(String(process.env.DATA_KEY_OLD || '').split(',').map(parseKey)).filter(Boolean).map(mk);
+  return (keyring.cache = { cur: main ? all[0] : null, byId: Object.fromEntries(all.map((x) => [x.id, x])) });
+}
+const encOn = () => !!keyring().cur;
+const plainOk = (v) => v == null || /^-?\d+(\.\d+)?$/.test(String(v)) || MARK.test(String(v));
+function seal(v, det) {
+  if (plainOk(v)) return v;
+  const K = keyring().cur;
+  const s = Buffer.from(String(v), 'utf8');
+  const iv = det ? crypto.createHmac('sha256', K.det).update(s).digest().subarray(0, 12) : crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', K.enc, iv);
+  const out = Buffer.concat([iv, c.update(s), c.final(), c.getAuthTag()]);
+  return 'e1.' + K.id + ':' + out.toString('base64url');
+}
+function open(v) {
+  if (typeof v !== 'string') return Array.isArray(v) ? v.map(open) : v;
+  const m = MARK.exec(v);
+  if (!m) return v;
+  const K = keyring().byId[m[1]];
+  if (!K) throw new Error('Datele sunt criptate cu o cheie care lipsește (DATA_KEY).');
+  const b = Buffer.from(m[2], 'base64url');
+  const d = crypto.createDecipheriv('aes-256-gcm', K.enc, b.subarray(0, 12));
+  d.setAuthTag(b.subarray(b.length - 16));
+  return Buffer.concat([d.update(b.subarray(12, b.length - 16)), d.final()]).toString('utf8');
+}
+// A key name built from a person's name ("dash:mentor:<name>"): a keyed hash instead, when encryption is on
+const pseudo = (x) => (encOn() ? 'p' + crypto.createHmac('sha256', keyring().cur.name).update(String(x)).digest('hex').slice(0, 24) : String(x));
+// The values a command writes: SET's value, HSET's values, SADD's members (deterministic)
+function sealCmd(cmd) {
+  const c = String(cmd[0]).toUpperCase();
+  if (c === 'SET') return [cmd[0], cmd[1], seal(cmd[2])].concat(cmd.slice(3));
+  if (c === 'HSET' || c === 'HMSET') return cmd.map((x, i) => (i >= 3 && i % 2 === 1 ? seal(x) : x));
+  if (c === 'SADD') return cmd.map((x, i) => (i >= 2 ? seal(x, true) : x));
+  if (c === 'SREM' || c === 'SISMEMBER') return cmd.map((x, i) => (i >= 2 ? seal(x, true) : x));
+  return cmd;
+}
+// The values a write carries (not the key, fields or options like EX / NX)
+function valuesOf(cmd) {
+  const c = String(cmd[0]).toUpperCase();
+  if (c === 'SET') return [cmd[2]];
+  if (c === 'HSET' || c === 'HMSET') return cmd.filter((x, i) => i >= 3 && i % 2 === 1);
+  if (c === 'SADD') return cmd.slice(2);
+  return [];
+}
+function guardPlain(cmds) {
+  // Production never writes personal data in clear: without DATA_KEY the write is refused
+  if (ENV === 'production' && cmds.some((c) => valuesOf(c).some((x) => !plainOk(x)))) {
+    throw new Error('Criptarea datelor nu e configurată (DATA_KEY lipsește în Vercel). Nu salvez date necriptate.');
+  }
+}
+
 // Runs several commands in one round trip; returns their results (null for a failed command).
 async function pipeline(cmds) {
-  if (!configured() || !cmds.length) return cmds.map(() => null);
+  if (!module.exports.configured() || !cmds.length) return cmds.map(() => null);
+  if (encOn()) cmds = cmds.map(sealCmd); else guardPlain(cmds);
+  const out = await module.exports.transport(cmds);
+  return out.map((r, i) => {
+    const v = open(r);
+    // a set may hold a name both in clear (before the migration) and encrypted: one of each
+    return Array.isArray(v) && /^SMEMBERS$/i.test(cmds[i][0]) ? [...new Set(v)] : v;
+  });
+}
+// The raw round trip to Redis (Upstash REST or plain Redis); tests replace it with an in-memory store
+async function transport(cmds) {
   if (!(URL_ && TOKEN)) return respPipeline(cmds);
   const res = await fetch(URL_.replace(/\/$/, '') + '/pipeline', {
     method: 'POST',
@@ -168,4 +248,41 @@ function eventCmds(name, date = day()) {
   return [['HINCRBY', key, name, 1], ['EXPIRE', key, DAY_TTL]];
 }
 
-module.exports = { configured, pipeline, k, day, hmac, secret, clientIp, eventCmds, envNames, DAY_TTL, REG_TTL, ENV };
+// Encrypts what is still in clear under this environment's prefix (admin action "encrypt-all"); idempotent.
+// Strings and hash values are rewritten encrypted (the TTL stays), set members moved to their encrypted form.
+async function encryptAll(renames) {
+  if (!encOn()) throw new Error('DATA_KEY nu e setată: nu am cu ce cripta.');
+  const T = module.exports.transport, n = { keys: 0, strings: 0, fields: 0, members: 0, renamed: 0 };
+  // keys named after a person: their new, pseudonymous name (from the caller)
+  for (const [from, to] of renames || []) {
+    const [ex, dest] = await T([['EXISTS', from], ['EXISTS', to]]);
+    if (ex && !dest) { await T([['RENAME', from, to]]); n.renamed++; }
+  }
+  let cursor = '0';
+  do {
+    const [r] = await T([['SCAN', cursor, 'MATCH', PREFIX + '*', 'COUNT', 200]]);
+    cursor = String(r[0]);
+    const keys = r[1] || [];
+    const types = keys.length ? await T(keys.map((x) => ['TYPE', x])) : [];
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i], t = types[i];
+      n.keys++;
+      if (t === 'string') {
+        const [v] = await T([['GET', key]]);
+        if (!plainOk(v)) { await T([['SET', key, seal(v), 'KEEPTTL']]); n.strings++; }
+      } else if (t === 'hash') {
+        const [flat] = await T([['HGETALL', key]]);
+        const set = [];
+        for (let j = 0; j < (flat || []).length; j += 2) if (!plainOk(flat[j + 1])) set.push(flat[j], seal(flat[j + 1]));
+        if (set.length) { await T([['HSET', key].concat(set)]); n.fields += set.length / 2; }
+      } else if (t === 'set') {
+        const [mem] = await T([['SMEMBERS', key]]);
+        const clear = (mem || []).filter((x) => !plainOk(x));
+        if (clear.length) { await T([['SADD', key].concat(clear.map((x) => seal(x, true))), ['SREM', key].concat(clear)]); n.members += clear.length; }
+      }
+    }
+  } while (cursor !== '0');
+  return n;
+}
+
+module.exports = { configured, pipeline, transport, encryptAll, encOn, pseudo, k, day, hmac, secret, clientIp, eventCmds, envNames, DAY_TTL, REG_TTL, ENV };

@@ -95,7 +95,7 @@
 // Storage: Upstash Redis (see _lib/store.js). Agendas use the same keys as /admin/agenda, so a role
 // taken here shows up in the agenda maker at once. Phone numbers are never stored.
 const crypto = require('crypto');
-const { configured, pipeline, k, day, hmac, secret, clientIp, ENV } = require('./_lib/store');
+const { configured, pipeline, k, day, hmac, secret, clientIp, ENV, pseudo } = require('./_lib/store');
 const { sign: signBoard, signBlog, safeEqual, isAuthed: isBoard, sameOrigin, parseBody } = require('./_lib/auth');
 const { sendMail, sendBatch, reminderPlan } = require('./_lib/reminders');
 const RSVP = require('./_lib/rsvp');
@@ -1583,7 +1583,14 @@ const MENTOR_PLAN = [
   ['l2', 'Level 2 terminat'],
   ['lead', 'Primul rol de conducere (Toastmaster, TTM, evaluator general)'],
 ];
-const mentorKey = (s) => k('dash:mentor:' + nameKey(s.name).replace(/\s/g, '-'));
+// The mentor's log: under a keyed hash of the name (encryption on), else the name; the old name key is read until "encrypt-all" renames it
+const mentorSlug = (name) => nameKey(name).replace(/\s/g, '-');
+const mentorKey = (s) => k('dash:mentor:' + pseudo(mentorSlug(s.name)));
+async function mentorRaw(s) {
+  const old = k('dash:mentor:' + mentorSlug(s.name));
+  const [a, b] = await pipeline(old === mentorKey(s) ? [['GET', old]] : [['GET', mentorKey(s)], ['GET', old]]);
+  return a != null ? a : b;
+}
 const myKeyOf = (member, name) => k('dash:my:' + (member && member.id ? member.id : nameKey(name).replace(/\s/g, '-')));
 async function menteesOf(s, members, officers) {
   const nk = nameKey(s.name);
@@ -1611,7 +1618,7 @@ async function mentorView(s) {
   ]);
   const rawMy = rest.slice(0, list.length), rawPw = rest.slice(list.length);
   const agendas = editedAgendas(rawAgendas, edits);
-  const log = parseJson(rawLog) || {};
+  const log = parseJson(rawLog != null ? rawLog : await mentorRaw(s)) || {};
   const sp = [];
   for (let i = 0; Array.isArray(rawSp) && i < rawSp.length; i += 2) { const v = parseJson(rawSp[i + 1]); if (v) sp.push(v); }
   return {
@@ -1652,7 +1659,7 @@ async function mentorSave(req, res, s) {
     await pipeline([['SET', mk, JSON.stringify(clean)]]);
     return res.status(200).json(await mentorView(s));
   }
-  const [raw] = await pipeline([['GET', mentorKey(s)]]);
+  const raw = await mentorRaw(s);
   const log = parseJson(raw) || {};
   const cur = log[key] || { notes: [], plan: {} };
   if (b.next !== undefined) cur.next = isDate(b.next) ? b.next : '';
@@ -1669,7 +1676,8 @@ async function mentorSave(req, res, s) {
   }
   if (b.delNote) cur.notes = (cur.notes || []).filter((n) => n.id !== b.delNote);
   log[key] = cur;
-  await pipeline([['SET', mentorKey(s), JSON.stringify(log)]]);
+  const oldKey = k('dash:mentor:' + mentorSlug(s.name));
+  await pipeline([['SET', mentorKey(s), JSON.stringify(log)]].concat(oldKey !== mentorKey(s) ? [['DEL', oldKey]] : []));
   return res.status(200).json(await mentorView(s));
 }
 // The coming meetings where this member is the approved Toastmaster (in the agenda, not a request): they get the Agenda maker
@@ -1928,7 +1936,7 @@ module.exports = async function handler(req, res) {
       if (roleChanged) setSession(res, s, board, blog);
       else if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, tmDates: configured() ? await tmDates(s) : [], photos: configured() ? await photoVersions() : {} });
+      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, encrypted: s.role === 'admin' ? require('./_lib/store').encOn() : undefined, tmDates: configured() ? await tmDates(s) : [], photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
@@ -2148,7 +2156,7 @@ module.exports = async function handler(req, res) {
       if (!isOfficer(s)) return res.status(403).json({ error: 'Doar ofițerii pot modifica calendarul.' });
       const q = str(req.query.q, 100);
       if (q.length < 3) return res.status(200).json({ places: [] });
-      if (await limited('places:' + (s.id || nameKey(s.name).replace(/\s/g, '-')), 300, 3600)) return res.status(429).json({ error: 'Prea multe căutări. Mai încearcă peste o oră.' });
+      if (await limited('places:' + (s.id || pseudo(nameKey(s.name).replace(/\s/g, '-'))), 300, 3600)) return res.status(429).json({ error: 'Prea multe căutări. Mai încearcă peste o oră.' });
       return res.status(200).json(await placeSearch(q));
     }
     if ((action === 'event-save' || action === 'event-delete') && req.method === 'POST') {
@@ -2313,6 +2321,14 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'my' && req.method === 'GET') return res.status(200).json(await myView(s));
     if (action === 'mentor' && req.method === 'GET') return res.status(200).json(await mentorView(s));
+    // GDPR: encrypts what is still stored in clear in this environment and renames the keys named after a person (admin, once after DATA_KEY is set)
+    if (action === 'encrypt-all' && req.method === 'POST') {
+      if (s.role !== 'admin' || s.via === 'test') return res.status(403).json({ error: 'Doar adminul pornește criptarea datelor.' });
+      const { members } = await roster();
+      const renames = members.map((m) => [k('dash:mentor:' + mentorSlug(m.name)), mentorKey({ name: m.name })]).filter((x) => x[0] !== x[1]);
+      try { return res.status(200).json(await require('./_lib/store').encryptAll(renames)); }
+      catch (e) { return res.status(400).json({ error: e.message }); }
+    }
     if (action === 'mentor-n' && req.method === 'GET') return res.status(200).json({ n: await menteeCount(s) });
     if (action === 'mentor-save' && req.method === 'POST') return await mentorSave(req, res, s);
     if (action === 'photo' && req.method === 'GET') {
@@ -2480,7 +2496,7 @@ module.exports = async function handler(req, res) {
       const b = parseBody(req);
       const t = text(b.text, 1500);
       if (t.length < 3) return res.status(400).json({ error: 'Scrie sugestia ta.' });
-      if (await limited('fb:' + nameKey(s.name).replace(/\s/g, '-'), 10, 86400)) return res.status(429).json({ error: 'Ai trimis multe sugestii azi. Mulțumim!' });
+      if (await limited('fb:' + pseudo(nameKey(s.name).replace(/\s/g, '-')), 10, 86400)) return res.status(429).json({ error: 'Ai trimis multe sugestii azi. Mulțumim!' });
       const { officers } = await roster();
       const all = await allWorkspaces(officers);
       addRow(all.pres, 'sugestii', { text: t, de_la: b.anon ? 'anonim' : s.name, status: 'nouă' }, b.anon ? '' : s.name);
