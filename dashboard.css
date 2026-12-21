@@ -1495,6 +1495,8 @@ html:not([data-skin="glass"]) .hero-card, html:not([data-skin="glass"]) .hero-ca
 .sx-name { font: 800 26px/1.2 var(--font-h); letter-spacing: -0.01em; color: var(--text); }
 .sx-name-in { font-size: 18px; font-weight: 600; padding: 12px 14px; }
 .sx-sub { font-style: normal; font-size: 14px; color: var(--text-2); }
+.sx-drop { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sx-drop:hover, .sx-drop:focus-visible { color: var(--bad-text); border-color: currentColor; }
 .sx-end-t { margin: 0; font: 800 22px/1.2 var(--font-h); color: var(--text); }
 .sx-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .sx-nav .btn { padding: 13px 20px; font-size: 15px; box-shadow: var(--card-shadow); }

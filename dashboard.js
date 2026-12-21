@@ -1623,7 +1623,8 @@
   // Who each report form lists: the groups chosen in Setări (VPE), in the form's own order; improvised speeches are
   // numbered by st.nTT. A role nobody has in the agenda is left out (all stay when the meeting has no agenda yet).
   var PEOPLE_GROUPS = [['pres', 'Președinte'], ['tme', 'Toastmaster'], ['ttm', 'Table Topics master'], ['sp', 'Vorbitori'], ['tt', 'Improvizații (Table Topics)'], ['ge', 'Evaluator general'], ['ev', 'Evaluatori'], ['ah', 'Ah-counter'], ['gram', 'Gramatician'], ['timer', 'Cronometror']];
-  var PEOPLE_ORDER = { timer: ['pres', 'tme', 'sp', 'ttm', 'tt', 'ev', 'ah', 'gram', 'timer', 'ge'], ah: ['pres', 'tme', 'ttm', 'sp', 'ge', 'ev', 'tt', 'ah', 'gram', 'timer'], gram: ['sp', 'tt', 'pres', 'tme', 'ttm', 'ge', 'ev', 'ah', 'gram', 'timer'] };
+  // The roles first; the Table Topics master and the improvised speeches always come last
+  var PEOPLE_ORDER = { timer: ['pres', 'tme', 'sp', 'ev', 'ah', 'gram', 'timer', 'ge', 'ttm', 'tt'], ah: ['pres', 'tme', 'sp', 'ge', 'ev', 'ah', 'gram', 'timer', 'ttm', 'tt'], gram: ['sp', 'pres', 'tme', 'ge', 'ev', 'ah', 'gram', 'timer', 'ttm', 'tt'] };
   var PEOPLE_FORMS = [['timer', 'Cronometror'], ['ah', 'Ah-counter'], ['gram', 'Gramatician']];
   var PEOPLE_DEF = { timer: ['sp', 'tt', 'ev', 'ah', 'gram', 'timer', 'ge'], ah: ['pres', 'tme', 'ttm', 'sp', 'ge', 'ev', 'tt'], gram: ['sp', 'tt', 'pres', 'tme', 'ttm', 'ge', 'ev'] };
   var ttStart = function () { return F.forms && F.forms.nTT != null ? F.forms.nTT : 3; };
@@ -1675,7 +1676,18 @@
       var n = r.noName ? '' : nameOf(r), fixed = r.noName || (r.name && !r.free) || !o.getName;
       return '<div class="sx-who"><small>' + r.label + '</small>' +
         (fixed ? (n ? '<b class="sx-name" data-no-tr>' + esc(n) + '</b>' : '') : '<div class="sx-name-pk" data-sxname="' + r.id + '">' + namePicker(F.names, { label: 'Cine a vorbit?', name: 'sx-' + r.id, value: n || '', otherLabel: 'Invitat', otherHint: 'alt nume', guests: F.guests }) + '</div>') +
-        (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') + '</div>';
+        (r.sub ? '<em class="sx-sub" data-no-tr>' + esc(r.sub) + '</em>' : '') +
+        (r.kind === 'tt' && o.more ? '<button type="button" class="sx-drop" id="sx-drop"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Șterge improvizatul</span></button>' : '') + '</div>';
+    }
+    // Takes out improvised speech k: the ones after it move up one place, with what was filled in for them
+    function dropTT(k) {
+      var n = st.nTT || 0;
+      ['t', 'r', 'p'].forEach(function (m) {
+        var D = st[m]; if (!D) return;
+        for (var i = k; i < n - 1; i++) { if (D['tt' + (i + 1)]) D['tt' + i] = D['tt' + (i + 1)]; else delete D['tt' + i]; }
+        delete D['tt' + (n - 1)];
+      });
+      st.nTT = Math.max(0, n - 1);
     }
     function go(n) {
       if (o.canLeave && !o.canLeave()) return;
@@ -1692,6 +1704,12 @@
         nin.addEventListener('pk-change', function (x) { o.setName(nin.dataset.sxname, x.detail.name); saveDraft(st); });
       }
       if (o.bindMore) o.bindMore(el, draw);
+      if ($('sx-drop')) $('sx-drop').onclick = function () {
+        if (o.canLeave && !o.canLeave()) return;
+        if (o.done(r) && !confirm('Ștergi acest improvizat, cu tot ce ai notat la el?')) return;
+        // Stays on the same place (the next improvised speech moves into it); after the last one, the one before
+        dropTT(+r.id.slice(2)); st.step = Math.min(st.step, Math.max(0, S.length - 2)); saveDraft(st); draw();
+      };
       if (end) { bindNotes(el, st); if (o.bindSummary) o.bindSummary($('sx-card')); $('sx-send').onclick = o.send; if ($('sx-rep')) $('sx-rep').onclick = o.report; }
       else o.bindCard($('sx-card'), r);
     }

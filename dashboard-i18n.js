@@ -85,6 +85,7 @@
     "Nu": "No",
     "Improvizat": "Impromptu",
     "+ Încă un improvizat": "+ One more impromptu",
+    "Șterge improvizatul": "Remove this impromptu", "Ștergi acest improvizat, cu tot ce ai notat la el?": "Remove this impromptu speech, with everything you noted for it?",
     "Încă un improvizat": "One more impromptu",
     "Acum": "Now",
     "Completează": "Filled in by",

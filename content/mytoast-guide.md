@@ -87,6 +87,7 @@ Formularele pe care le completezi în timpul ședinței, pe telefon. Alegi ședi
 - **Cronometror**: pentru fiecare persoană Start când începe, **Stop și salvez** când termină; lumina (verde, galben, roșu) se calculează din limite; poți scrie și timpul de mână; „Ecran complet” arată cronometrul mare. La final **Trimite timpii**.
 - **Ah-counter**: atingi căsuțele Umplutură, Pauze, Repetiții pentru fiecare vorbitor și notezi cuvintele; **Trimite raportul**.
 - **Gramatician**: Cuvântul zilei, cine l-a folosit, Puncte tari și Oportunități pentru fiecare vorbitor.
+- În Cronometror, Ah-counter și Gramatician treci întâi prin roluri și discursuri; la final vin Table Topics master și improvizațiile. Cu **+** adaugi un improvizat, iar pe cardul lui **Șterge improvizatul** îl scoate (cei de după urcă un loc).
 - **Table Topics**: subiectele, cine a răspuns, note.
 - **Evaluator**: pe cine evaluezi, ce a mers bine, ce poate îmbunătăți, încheiere. **Printează evaluări** face pagini A4 (completate sau goale, de mână); din fereastra de print le salvezi și ca PDF.
 - **Evaluator general**: întrebări Da/Nu pe fiecare parte a ședinței, cu note.
