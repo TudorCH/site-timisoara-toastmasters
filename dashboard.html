@@ -21,7 +21,7 @@
       // Varianta pentru fundal deschis e închisă până are contrast bun pe alb, cea pentru fundal închis e deschisă la fel.
       window.tmAccent = function (hex) {
         var st = document.documentElement.style;
-        ['', '-d', '-d2', '-tint', '-tint2', '-tint-d', '-deep', '-g3', '-g4', '-panel', '-dock', '-modal', '-l1', '-l2', '-l3', '-l4'].forEach(function (n) { st.removeProperty('--acc' + n); });
+        ['', '-d', '-d2', '-tint', '-tint2', '-tint-d', '-deep', '-g3', '-g4', '-panel', '-dock', '-modal', '-top', '-ink', '-shade', '-l1', '-l2', '-l3', '-l4'].forEach(function (n) { st.removeProperty('--acc' + n); });
         if (!/^#[0-9a-f]{6}$/i.test(hex || '') || (hex.toLowerCase() === '#004165' && !/^(barbie|craciun)$/.test(document.documentElement.getAttribute('data-skin')))) return;
         var W = [255, 255, 255], K = [0, 0, 0], D = [20, 23, 28];
         var c = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
@@ -36,8 +36,12 @@
         var a = c, d = c, i;
         for (i = 0; i < 24 && cr(a, W) < 5; i++) a = mx(a, K, .1);
         for (i = 0; i < 24 && cr(d, D) < 6.5; i++) d = mx(d, W, .12);
+        // Sticla închisă: o culoare aleasă mai închisă decât albastrul Toastmasters (negru, antracit) face și fundalul mai închis,
+        // altfel negrul ar da un gradient gri, mai mult alb decât negru. k = 1 de la luminozitatea albastrului în sus.
+        var k = Math.min(1, .35 + .65 * l / .2);
         var set = { '': a, '-d': d, '-d2': mx(d, W, .25), '-tint': hsl(.55, .94), '-tint2': hsl(.4, .87), '-tint-d': hsl(.42, .14),
-          '-deep': hsl(1, .14), '-g3': hsl(.86, .32), '-g4': hsl(.62, .48), '-panel': hsl(.82, .24), '-dock': hsl(1, .15), '-modal': hsl(1, .165),
+          '-deep': hsl(1, .14 * k), '-g3': hsl(.86, .32 * k), '-g4': hsl(.62, .48 * k), '-panel': hsl(.82, .24 * k), '-dock': hsl(1, .15 * k), '-modal': hsl(1, .165 * k),
+          '-top': hsl(1, .125 * k), '-ink': hsl(1, .067), '-shade': hsl(1, .043),
           '-l1': hsl(.78, .95), '-l2': hsl(.7, .89), '-l3': hsl(.66, .795), '-l4': hsl(.62, .71) };
         for (var n in set) st.setProperty('--acc' + n, css(set[n]));
       };
