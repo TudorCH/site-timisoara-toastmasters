@@ -1765,6 +1765,37 @@ async function photoMigrate(n, dataUrl) {
 
 // A member's card for anyone signed in: only what the club already shares about them (mentors are in
 // Parcursul meu). Birthday and membership date only for officers or the member. No emails, dues or notes.
+// What Toasty may tell about members (api/_lib/mytoast-toasty.js): the member's card, with the rights of whoever
+// asks, minus what has no place in a chat sent to the AI provider (birthday, Member ID, edit id).
+function toastyMembers(s) {
+  const title = (pos) => (pos && ROLES_TITLE(pos)) || '';
+  return {
+    async find(name) {
+      const words = nameKey(name).split(' ').filter(Boolean);
+      if (!words.length) return { gasiti: [] };
+      const { members } = await require('./members').clubOverview();
+      const parts = (m) => nameKey(m.name).split(/[\s-]+/);
+      const hit = (m, all) => words[all ? 'every' : 'some']((w) => w.split('-').every((x) => parts(m).some((p) => p.startsWith(x))));
+      const exact = members.filter((m) => hit(m, true));
+      if (!exact.length) return { gasiti: [], nume_apropiate: members.filter((m) => hit(m, false)).slice(0, 5).map((m) => m.name) };
+      if (exact.length > 4) return { prea_multi: exact.slice(0, 30).map((m) => m.name) };
+      const cards = await Promise.all(exact.map((m) => personCard(m.name, s)));
+      return { gasiti: cards.map((c) => ({
+        nume: c.name, functie: title(c.pos) || 'membru', membru_din: c.memberSince || undefined, mentor: c.mentor || 'fără mentor', mentees: c.mentees,
+        pathways: c.paths.map((p) => ({ path: p.name, niveluri_finalizate: p.level, in_lucru: p.current })),
+        roluri: c.roles, discursuri: c.speeches, ultimul_rol: c.lastRole || undefined, urmatorul_rol: c.nextRole || undefined,
+      })) };
+    },
+    async list() {
+      const [{ members }, { officers }] = await Promise.all([require('./members').clubOverview(), roster()]);
+      return { total: members.length, membri: members.map((m) => {
+        const p = (m.pathways && m.pathways.paths) || [], cur = p.find((x) => x.current) || p[0];
+        return { nume: m.name, functie: title(Object.keys(officers).find((kk) => officers[kk] && nameKey(officers[kk]) === nameKey(m.name))) || undefined, mentor: m.mentor || undefined, path: cur ? cur.name : undefined };
+      }) };
+    },
+  };
+}
+const ROLES_TITLE = (pos) => { const d = require('../dashboard-roles').D[pos]; return d ? d.t.replace(/^MyToast /, '') : ''; };
 async function personCard(name, s) {
   const key = nameKey(name);
   if (!key) return null;
@@ -2019,7 +2050,7 @@ module.exports = async function handler(req, res) {
       if (await limited('toasty:h:' + who, 40, 3600) || await limited('toasty:d:' + who, 150, 86400)) return res.status(429).json({ error: 'Ai pus multe întrebări. Mai încearcă puțin mai târziu.' });
       const ro = configured() ? (sessionRoster || await roster()) : null;
       const b = parseBody(req);
-      const r = await require('./_lib/mytoast-toasty').ask(b.messages, { name: s.name, role: s.role, pos: posOf(s, ro ? ro.officers : DEFAULT_OFFICERS), page: str(b.page, 40), lang: b.lang === 'en' ? 'en' : 'ro', board: isBoard(req) });
+      const r = await require('./_lib/mytoast-toasty').ask(b.messages, { name: s.name, role: s.role, pos: posOf(s, ro ? ro.officers : DEFAULT_OFFICERS), page: str(b.page, 40), lang: b.lang === 'en' ? 'en' : 'ro', board: isBoard(req), members: ro ? toastyMembers(s) : null });
       if (r.error) return res.status(r.status).json({ error: r.error });
       return res.status(200).json({ reply: r.reply });
     }

@@ -50,7 +50,7 @@ câte un MyToast al fiecărei funcții din comitet.
     - **Accesibilitate**: Mărimea textului (Normal, Mare, Foarte mare), Fără animații, Contrast ridicat, Subliniază linkurile.
   - Tot sus: limba RO/EN și Ieși.
   - **Avatarul tău**: deschide **Profilul meu**.
-- **Toasty** (pe calculator: butonul cu bula de chat de sus, sau Unelte → **Întreabă-l pe Toasty**; pe telefon: Meniu → Toasty): asistentul care explică MyToast. Răspunde cu linkuri spre pagina potrivită. **Conversație nouă** o ia de la capăt; conversația rămâne doar în fila deschisă. Toasty nu face acțiuni în locul tău și nu vede datele membrilor.
+- **Toasty** (pe calculator: butonul cu bula de chat de sus, sau Unelte → **Întreabă-l pe Toasty**; pe telefon: Meniu → Toasty): asistentul care explică MyToast și răspunde la întrebări despre membrii clubului (cine este, ce funcție are, mentorul, path-ul și nivelul, rolurile). Răspunde cu linkuri spre pagina potrivită. **Conversație nouă** o ia de la capăt; conversația rămâne doar în fila deschisă. Toasty nu face acțiuni în locul tău și nu are emailurile, telefoanele, zilele de naștere, Member ID-urile sau cotizațiile membrilor.
 - Orice nume de membru pe care îl atingi deschide fișa lui: funcție, mentor, path și nivel, ultimul și următorul rol, membru din.
 
 ## Profilul meu (avatarul de sus)
@@ -200,6 +200,8 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-23: Toasty răspunde și la întrebări despre membri: „Cine este…?”, „Cine e mentorul lui…?”, „Ce path are…?”.
+- 2026-12-23: MyToast de rol e aranjat mai bine pe telefon: funcțiile într-o grilă egală, butoanele pe toată lățimea cardului, titlurile și planurile au loc pe rând.
 - 2026-12-21: Formularele de rol sunt gândite întâi pentru telefon: mai puțin text sus, butoanele de mers mai departe mereu la îndemână, Da / Nu mari la Evaluator general. Obiectivele DCP sunt o listă compactă cu bare de progres.
 - 2026-12-21: Datele membrilor (contacte, zile de naștere, roluri, discursuri, mentorat, răspunsuri, formulare) se salvează criptate. Adminul vede în Setări cardul „Criptarea datelor”.
 - 2026-12-21: Toastmaster-ul aprobat al unei ședințe are Agenda maker (în meniu, la Unelte și „Fă agenda” la Rolurile mele), deschis pe ședința lui.
