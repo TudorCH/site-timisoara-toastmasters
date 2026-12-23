@@ -4691,8 +4691,8 @@
   function drawWs() {
     var pos = WPOS, d = RS.D[pos], can = canEditWs(pos), c = WS.ctx;
     setTitle(d.t, RS.POS_SHORT[pos]);
-    var switcher = '<div class="rtabs" role="tablist" aria-label="MyToast de rol">' + RS.POS.map(function (p) {
-      return '<button class="rtab" role="tab" aria-selected="' + (p === pos) + '" data-pos="' + p + '">' + RS.POS_SHORT[p] + (p === WS.pos ? ' · tu' : '') + '</button>';
+    var switcher = '<div class="rtabs rol-tabs" role="tablist" aria-label="MyToast de rol">' + RS.POS.map(function (p) {
+      return '<button class="rtab" role="tab" aria-selected="' + (p === pos) + '" data-pos="' + p + '">' + RS.POS_SHORT[p] + (p === WS.pos ? '<span class="rtab-me"> · tu</span>' : '') + '</button>';
     }).join('') + '</div>';
     var head = '<div class="card ws-head"><div class="row" style="gap:14px">' + (c.officers[pos] ? '<span class="avatar" style="width:48px;height:48px;font-size:16px;border-radius:14px;overflow:hidden">' + face(c.officers[pos]) + '</span>' : '') +
       '<div class="grow"><h2 style="margin:0;font-size:19px;display:block">' + esc(d.t) + '</h2><p class="muted head-sub">' + (c.officers[pos] ? esc(c.officers[pos]) + ' · ' : '') + 'mandat 2026-2027</p><p class="muted small head-desc">' + esc(d.d) + '</p></div>' +

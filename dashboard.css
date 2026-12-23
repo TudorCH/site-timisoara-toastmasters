@@ -2065,3 +2065,54 @@ html { scroll-padding-block: 84px 24px; }
   .top .top-right { gap: 1px; }
   .top .top-left h1 { font-size: 14px; }
 }
+
+/* ── Role dashboards on a phone (dec. 2026) ──
+   One left and one right edge in every card, buttons that fill the row, titles that get the room. */
+.rtab-me { white-space: pre; }
+@media (max-width: 900px) {
+  /* The eight positions: an even grid, 4 on a row (3 with very large text), the viewer's own marked with a dot */
+  .rtabs.rol-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
+  #view .rol-tabs .rtab { padding: 6px 2px; font-size: 12.5px; letter-spacing: -.01em; min-width: 0; position: relative; }
+  .rol-tabs .rtab-me { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; font-size: 0; }
+  /* Label, number, subtitle on shared lines across a row, also when a label wraps */
+  .ws-head .kpis4 .kpi, .mydash .kpis4 .kpi { grid-row: span 3; grid-template-rows: subgrid; row-gap: 4px; min-height: 0; align-content: start; }
+  .ws-head .kpis4 .kpi small, .mydash .kpis4 .kpi small { align-self: start; }
+  .card .ws-quick { padding: 0; }
+  .card .ws-quick .btn { height: 100%; }
+  .ws-quick .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Section header: the title keeps at least 7em; with less room the buttons go under it, together */
+  .ws-sec h2 { flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .ws-sec h2 > span:first-child { flex: 1 1 7em; min-width: 0; }
+  .ws-sec h2 > .row { flex: 0 0 auto; flex-wrap: nowrap; }
+  .ws-sec h2 > .row:empty { display: none; }
+  /* 38px to look at, 44px to tap */
+  #view .ws-sec :is(h2, .bp-where, .bp-form) .btn-xs { min-height: 38px; position: relative; }
+  html:not([data-skin="barbie"]) #view .ws-sec :is(h2, .bp-where, .bp-form) .btn-xs::after { content: ''; position: absolute; inset: -4px 0; }
+  .view .ws-sec > p.muted.small { text-wrap: pretty; }
+  /* Board meeting: the date on its line, then how far and the status, then where */
+  .bp-when { align-items: center; gap: 4px 8px; margin-bottom: 10px; }
+  .bp-when > .muted:first-child, .bp-when > b { flex: 1 0 100%; }
+  .bp-where { margin: 0 0 14px; gap: 8px; }
+  .bp-where > .btn { flex: 1 1 auto; }
+  .bp-where > a:not(.btn) { flex: 1 1 60%; min-width: 0; }
+  .ws-w .row[style*="flex-end"] > .btn { flex: 1 1 auto; }
+  .bp-form .lbl { display: block; margin-bottom: 6px; }
+  .bp-topic { grid-template-columns: minmax(0, 1fr) auto; }
+  .bp-topic:only-child { grid-template-columns: minmax(0, 1fr); }
+  .bp-topic:only-child [data-bp-del] { display: none; }
+  .bp-form [data-bp-add] { width: 100%; }
+  .bp-form .check { border-bottom: 0; padding: 4px 0; min-height: 44px; }
+  .bp-form .check input { margin: 0; }
+  .bp-task { padding: 12px; }
+  .bp-task-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+  .bp-task .in::placeholder { font-size: 14px; }
+  .bp-edit > summary { width: 100%; }
+  /* Mandate plans: the number and the + on top, the title under them on the full width */
+  .mandate-plan > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 14px; }
+  .mandate-plan > summary .pill { justify-self: start; }
+  .mandate-plan > summary::after { grid-area: 1 / 2; }
+  .mandate-plan > summary b { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; overflow-wrap: break-word; text-wrap: pretty; }
+  /* Rows of a list: values start at the same height and a status is as wide as its word */
+  .card .ws-table td { align-content: start; justify-items: start; padding: 0; }
+  .mandate-objective > summary .pill { white-space: normal; flex-shrink: 1; min-width: 0; }
+}
