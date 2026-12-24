@@ -60,6 +60,7 @@ câte un MyToast al fiecărei funcții din comitet.
 - **Criptarea datelor** (doar adminul, în Setări): arată dacă datele se salvează criptate; butonul **Criptează ce e încă necriptat** criptează datele salvate înainte (se poate apăsa oricând).
 - **Dispozitive conectate**: vezi unde ești conectat și poți deconecta un dispozitiv sau pe toate celelalte.
 - Numele și emailul nu se schimbă de aici: le actualizează secretarul / VPM.
+- De ziua ta primești dimineața un mail de „La mulți ani” din partea clubului, trimis automat (dacă ai emailul și ziua de naștere în lista clubului).
 - Mai vezi: membru din, mentorul, „cotizație plătită până la” (din exportul clubului).
 
 ## Acasă (#home)
@@ -200,6 +201,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-24: De ziua lui, fiecare membru cu email și zi de naștere în lista clubului primește dimineața un mail de „La mulți ani” din partea Timișoara Toastmasters.
 - 2026-12-24: Stil nou, Revelion (Setări → Aspect → Stil): îl poate alege oricine între 30 decembrie și 7 ianuarie.
 - 2026-12-24: Pe 25 și 26 decembrie, pe Acasă apare urarea de Crăciun a clubului; pe 25 dimineața membrii o primesc și pe mail.
 - 2026-12-23: Toasty răspunde și la întrebări despre membri: „Cine este…?”, „Cine e mentorul lui…?”, „Ce path are…?”.
