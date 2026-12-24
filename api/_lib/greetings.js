@@ -1,4 +1,5 @@
-// Greeting emails: Christmas for the whole club (sent once, by the daily cron, on CHRISTMAS_DAY) and the birthday card.
+// Greeting emails: Christmas for the whole club (sent once, by the daily cron, on CHRISTMAS_DAY) and the birthday
+// card (each member, on the day, by the same cron). All of them are from the club, never from one person.
 const { hEsc } = require('./rsvp');
 const SITE = 'https://timisoaratoastmasters.ro';
 const CHRISTMAS_DAY = '2026-12-25';   // a new year needs a new date here, so nothing goes out by surprise
@@ -32,19 +33,27 @@ function christmas(m) {
     sign: ['Cu drag,', 'Timișoara Toastmasters'], link: ['Deschide MyToast', SITE + '/mytoast'],
   });
 }
-function birthday(m, sign) {
+function birthday(m) {
   const f = firstName(m);
   return msg((m.emails || []).slice(0, 1), `La mulți ani${f ? ', ' + f : ''}! 🎂`, {
     page: '#eef3f7', head: '#004165', line: '#f2df74', icon: '🎂', title: `La mulți ani${f ? ', ' + f : ''}!`,
     hi: `Dragă ${f || 'coleg de club'},`,
     body: ['Astăzi scena e a ta, iar aplauzele sunt toate pentru tine.',
-      'Îți doresc un an cu sănătate, cu oameni buni alături și cu multe momente pe care să le povestești cu zâmbetul pe buze. Să ai curaj pentru planurile mari și răgaz pentru bucuriile mici.',
+      'Îți dorim un an cu sănătate, cu oameni buni alături și cu multe momente pe care să le povestești cu zâmbetul pe buze. Să ai curaj pentru planurile mari și răgaz pentru bucuriile mici.',
       'Azi nu te cronometrează nimeni, așa că sărbătorește cât vrei!'],
-    sign: sign || ['Cu drag,', 'Timișoara Toastmasters'],
+    sign: ['Cu drag,', 'Timișoara Toastmasters'],
   });
 }
 // What the cron sends today: one email per member with an address, each under its own once-only key
 const christmasDue = (members, today) => (today !== CHRISTMAS_DAY ? [] : members.filter((m) => m.id && (m.emails || []).length)
   .map((m) => ({ kind: 'christmas', key: `greet:xmas:${today.slice(0, 4)}:${m.id}`, msg: christmas(m) })));
 
-module.exports = { christmas, birthday, christmasDue, CHRISTMAS_DAY };
+// Birthdays are kept as DD.MM; 29 February is greeted on the 28th when the year has no 29th
+function birthdaysDue(members, today) {
+  const [y, mm, dd] = today.split('-'), leap = new Date(Date.UTC(+y, 1, 29)).getUTCMonth() === 1;
+  const days = [`${dd}.${mm}`].concat(mm === '02' && dd === '28' && !leap ? ['29.02'] : []);
+  return members.filter((m) => m.id && (m.emails || []).length && days.includes(m.birthday))
+    .map((m) => ({ kind: 'birthday', key: `greet:bday:${y}:${m.id}`, msg: birthday(m) }));
+}
+
+module.exports = { christmas, birthday, christmasDue, birthdaysDue, CHRISTMAS_DAY };
