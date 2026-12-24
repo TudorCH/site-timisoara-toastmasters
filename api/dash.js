@@ -1979,7 +1979,9 @@ module.exports = async function handler(req, res) {
       if (roleChanged) setSession(res, s, board, blog);
       else if (siteAdmin && !isBoard(req)) setSession(res, Object.assign({}, s, { board: true }), true, blog);
       else if (blog) res.setHeader('Set-Cookie', blogCookie());
-      return res.status(200).json({ name: s.name, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, encrypted: s.role === 'admin' ? require('./_lib/store').encOn() : undefined, tmDates: configured() ? await tmDates(s) : [], photos: configured() ? await photoVersions() : {} });
+      // my own birthday, only on the day itself (the date, so a cached answer expires by itself)
+      const today = day(), bday = member && member.birthday === today.slice(8, 10) + '.' + today.slice(5, 7) ? today : undefined;
+      return res.status(200).json({ name: s.name, bday, role: s.role, via: s.via || 'email', devices: !!s.sid, env: ENV, board, blog: blog || (ENV !== 'production' && s.role === 'admin'), pos: posOf(s, officers), officers: s.role === 'admin' ? officers : undefined, people, mentees: configured() ? await menteeCount(s) : 0, encrypted: s.role === 'admin' ? require('./_lib/store').encOn() : undefined, tmDates: configured() ? await tmDates(s) : [], photos: configured() ? await photoVersions() : {} });
     }
     if (action === 'reminder-preview' && req.method === 'GET') {
       if (s.role !== 'admin') return res.status(403).json({ error: 'Doar pentru admin.' });
