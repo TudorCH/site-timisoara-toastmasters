@@ -597,10 +597,10 @@
       if (/^m:/.test(viewAs) && !person()) viewAs = '';
       $('sel-viewas').value = viewAs || 'admin';
     }
-    catDay();
     applyViewAs();
     route();
     prefetch();
+    catGift();
   }
   $('f-email').addEventListener('submit', function (e) {
     e.preventDefault(); $('login-err').textContent = '';
@@ -668,15 +668,50 @@
     }
     tick(); setInterval(function () { if (document.documentElement.getAttribute('data-skin') === 'revelion' && !document.hidden) tick(); }, 1000);
   })();
-  // Pisici: stilul Adrianei. De ziua ei se pune singur, doar pentru ziua aceea (stilul ales de ea rămâne salvat);
-  // dacă alege altul în ziua respectivă, rămâne ales acela
-  function isCatDay() { return !!(realMe && realMe.bday && realMe.bday === todayYmd() && /^adriana\b/i.test(realMe.name || '')); }
-  function catDay() {
-    var off = ''; try { off = localStorage.getItem('tm-cats-off') || ''; } catch (e) {}
-    if (!isCatDay() || off === todayYmd()) return;
-    document.documentElement.setAttribute('data-skin', 'pisici');
-    if (window.tmAccent) window.tmAccent(savedAccent());
-    themeColor();
+  // Pisici: cadoul Adrianei. La prima intrare de ziua ei (sau în cele două săptămâni de după) apare o cutie; când o deschide,
+  // stilul se pune și îi rămâne. Pe fiecare dispozitiv o singură dată pe an. Adminii îl pot vedea la /mytoast?cadou
+  function isCatOwner() { return !!(realMe && /^adriana\b/i.test(realMe.name || '')); }
+  function isCatDay() { return isCatOwner() && !!realMe.bday && realMe.bday === todayYmd(); }
+  function catGift() {
+    var demo = !!realMe && realMe.role === 'admin' && /[?&]cadou\b/.test(location.search), seen = '';
+    try { seen = localStorage.getItem('tm-cats-gift') || ''; } catch (e) {}
+    if ($('gift') || !(demo || (isCatOwner() && realMe.bday && seen !== realMe.bday))) return;
+    var first = String(realMe.name || '').split(' ')[0], back = document.activeElement, open = false;
+    var o = document.createElement('div');
+    o.id = 'gift'; o.className = 'gift'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'gift-t');
+    o.innerHTML = '<div class="gift-in"><h2 id="gift-t" aria-live="polite">' + esc(first) + ', ai primit un cadou!</h2>' +
+      '<button type="button" class="gift-box" aria-label="Deschide cadoul"><i class="gift-cat"></i><i class="gift-body"></i><i class="gift-lid"></i></button>' +
+      '<p id="gift-p">Atinge cutia ca s-o deschizi.</p><button type="button" class="btn gift-ok" hidden>Miau, mulțumesc!</button></div>';
+    document.body.appendChild(o);
+    var box = o.querySelector('.gift-box'), ok = o.querySelector('.gift-ok');
+    function close() { document.removeEventListener('keydown', keys, true); o.remove(); if (back && back.focus) back.focus(); }
+    // Escape înainte de deschidere: cadoul așteaptă până la următoarea intrare
+    function keys(e) {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') { e.preventDefault(); (open ? ok : box).focus(); }
+    }
+    document.addEventListener('keydown', keys, true);
+    box.addEventListener('click', function () {
+      if (open) return;
+      open = true; o.classList.add('open'); box.setAttribute('aria-label', 'Cadoul e deschis');
+      if (demo) document.documentElement.setAttribute('data-skin', 'pisici'); else { setSkin('pisici'); try { localStorage.setItem('tm-cats-gift', realMe.bday); } catch (e) {} }
+      themeColor();
+      $('gift-t').textContent = 'La mulți ani, ' + first + '!';
+      $('gift-p').textContent = 'MyToast-ul tău e acum plin de pisici. Rămâne așa cât vrei, iar stilul se schimbă din Setări.';
+      ok.hidden = false; ok.focus();
+      if (!document.documentElement.classList.contains('a11y-still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var r = box.getBoundingClientRect();
+        for (var i = 0; i < 16; i++) {
+          var f = document.createElement('span'), a = (i / 16) * Math.PI * 2, d = 110 + Math.random() * 90;
+          f.className = 'xm-flake gift-paw'; f.textContent = i % 3 ? '🐾' : '💛'; f.setAttribute('aria-hidden', 'true');
+          f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.top + r.height / 2 + 'px';
+          f.style.setProperty('--dx', Math.cos(a) * d + 'px'); f.style.setProperty('--dy', Math.sin(a) * d - 30 + 'px'); f.style.setProperty('--rot', (Math.random() * 120 - 60 | 0) + 'deg');
+          document.body.appendChild(f); setTimeout(f.remove.bind(f), 1700);
+        }
+      }
+    });
+    ok.addEventListener('click', close);
+    box.focus();
   }
   // Stilurile de sezon se pot alege de oricine în perioada lor (Revelion: 30 decembrie - 7 ianuarie); adminii, oricând
   function nySeason() { var n = new Date(), m = n.getMonth(), z = n.getDate(); return (m === 11 && z >= 30) || (m === 0 && z <= 7); }
@@ -688,7 +723,7 @@
       themeT = setTimeout(function () { h.classList.remove('theme-anim'); }, 400);
     }
     h.setAttribute('data-skin', k);
-    try { localStorage.setItem('tm-skin', k); if (isCatDay()) { if (k === 'pisici') localStorage.removeItem('tm-cats-off'); else localStorage.setItem('tm-cats-off', todayYmd()); } } catch (e) {}
+    try { localStorage.setItem('tm-skin', k); } catch (e) {}
     if (window.tmAccent) window.tmAccent(savedAccent());   // albastrul salvat contează doar în Barbie și Crăciun
     themeColor();
   }
@@ -753,7 +788,7 @@
     var bb = $('setpop').querySelector('[data-skin-v="barbie"]'); if (bb) bb.hidden = !(sk === 'barbie' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
     // Crăciun: deocamdată doar pentru admini
     var xb = $('setpop').querySelector('[data-skin-v="craciun"]'); if (xb) xb.hidden = !(sk === 'craciun' || (realMe && realMe.role === 'admin'));
-    var cb = $('setpop').querySelector('[data-skin-v="pisici"]'); if (cb) cb.hidden = !(sk === 'pisici' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
+    var cb = $('setpop').querySelector('[data-skin-v="pisici"]'); if (cb) cb.hidden = !(sk === 'pisici' || (realMe && realMe.role === 'admin') || (isCatOwner() && (realMe.bday || todayYmd() >= '2027-01-15')));   // până la cadou, surpriză
     var nb = $('setpop').querySelector('[data-skin-v="revelion"]'); if (nb) nb.hidden = !(sk === 'revelion' || nySeason() || (realMe && realMe.role === 'admin'));
     $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
     var cur = ac || '#c2185b', custom = !!ac && !preset;

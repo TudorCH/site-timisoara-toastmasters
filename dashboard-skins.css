@@ -648,7 +648,7 @@ html.a11y-still[data-skin="revelion"] .top::after { animation: none; }
   html[data-skin="revelion"] .top::after { animation: none; }
 }
 
-/* ── Pisici: special pentru Adriana (se pune singur de ziua ei; adminii îl pot alege și ei). Portocaliu de pisică tigrată,
+/* ── Pisici: special pentru Adriana (îl primește ca un cadou, de ziua ei; adminii îl pot alege și ei). Portocaliu de pisică tigrată,
    roz și crem (noaptea: ciocolată caldă), lăbuțe pe fundal, o pisică ce trece prin josul paginii, una care doarme în meniu,
    una care se uită peste cardul principal și urechi pe avatar. ── */
 html[data-skin="pisici"],
@@ -714,3 +714,27 @@ html[data-skin="pisici"] ::selection { background: #a3344b; color: #fff; }
 .cat-card small { color: #ffdfe3; }
 html.a11y-still[data-skin="pisici"]::after { display: none; }
 @media (prefers-reduced-motion: reduce) { html[data-skin="pisici"]::after { display: none; } }
+
+/* Cadoul: cutia care se deschide la prima intrare (catGift în dashboard.js) */
+.gift { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(38, 20, 16, .95); color: #fff; text-align: center; }
+.gift-in { max-width: 380px; }
+.gift h2 { margin: 0 0 70px; font-size: 28px; line-height: 1.25; color: #fff; }
+.gift p { margin: 26px 0 20px; font-size: 16px; line-height: 1.5; color: #ffe9da; }
+.gift-box { position: relative; display: block; width: 190px; height: 160px; margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; animation: gf-shake 2.6s ease-in-out infinite; }
+.gift-box:focus-visible { outline: 3px solid #ffd2a8; outline-offset: 12px; border-radius: 12px; }
+.gift-box i { position: absolute; display: block; }
+.gift-body { left: 12px; right: 12px; bottom: 0; height: 116px; border-radius: 6px 6px 14px 14px; background: linear-gradient(90deg, transparent 43%, #f0984a 43% 57%, transparent 57%), #a3344b; }
+.gift-lid { left: 0; right: 0; top: 14px; height: 36px; border-radius: 9px; background: linear-gradient(90deg, transparent 44%, #f0984a 44% 56%, transparent 56%), #c04a62; transition: transform .7s cubic-bezier(.2, .9, .3, 1.2), opacity .7s; }
+.gift-lid::before, .gift-lid::after { content: ''; position: absolute; bottom: 100%; width: 34px; height: 22px; border: 7px solid #f0984a; box-sizing: border-box; }
+.gift-lid::before { right: 50%; border-radius: 60% 40% 10% 60%; }
+.gift-lid::after { left: 50%; border-radius: 40% 60% 60% 10%; }
+.gift-cat { left: 35px; top: 44px; width: 120px; height: 60px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'%3E%3Cpath d='M14 40 12 6 30 18Q40 14 50 18L68 6 66 40Z' fill='%23e58a3c'/%3E%3Cpath d='M17 22 16 12 25 18ZM63 22 64 12 55 18Z' fill='%23ffc2cc'/%3E%3Cpath d='M34 18V24M40 17V25M46 18V24' stroke='%23b9621c' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='31' r='3' fill='%233a2418'/%3E%3Ccircle cx='49' cy='31' r='3' fill='%233a2418'/%3E%3Cpath d='M37 35H43L40 38Z' fill='%23d6455f'/%3E%3C/svg%3E") center bottom / contain no-repeat; opacity: 0; transition: transform .8s cubic-bezier(.2, 1.3, .4, 1) .15s, opacity .1s .15s; }
+.gift.open .gift-box { animation: none; cursor: default; }
+.gift.open .gift-lid { transform: translate(95px, -70px) rotate(38deg); opacity: 0; }
+.gift.open .gift-cat { transform: translateY(-58px); opacity: 1; }
+.gift .gift-ok { background: #f0984a; color: #35190a; border-color: #f0984a; }
+.xm-flake.gift-paw { z-index: 210; font-size: 24px; animation-duration: 1.6s; }
+@keyframes gf-shake { 0%, 62%, 100% { transform: none; } 68%, 80% { transform: rotate(-4deg); } 74%, 86% { transform: rotate(4deg); } }
+html.a11y-still .gift-box { animation: none; }
+html.a11y-still .gift-box i { transition: none; }
+@media (prefers-reduced-motion: reduce) { .gift-box { animation: none; } .gift-box i { transition: none; } }
