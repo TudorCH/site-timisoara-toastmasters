@@ -632,12 +632,13 @@
   // Crăciun: un clic pe un buton roșu (btn-gold) aruncă câțiva fulgi din punctul apăsat; nu și la „Fără animații”
   document.addEventListener('click', function (e) {
     var h = document.documentElement;
-    if (h.getAttribute('data-skin') !== 'craciun' || h.classList.contains('a11y-still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ny = h.getAttribute('data-skin') === 'revelion';
+    if ((!ny && h.getAttribute('data-skin') !== 'craciun') || h.classList.contains('a11y-still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var b = e.target.closest && e.target.closest('.btn-gold'); if (!b) return;
     var r = b.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
     for (var i = 0; i < 9; i++) {
       var f = document.createElement('span'), a = (i / 9) * Math.PI * 2 + Math.random() * .5, d = 40 + Math.random() * 40;
-      f.className = 'xm-flake'; f.textContent = i % 3 ? '❄' : '✦'; f.setAttribute('aria-hidden', 'true');
+      f.className = 'xm-flake' + (ny ? ' ny-spark ny-c' + i % 4 : ''); f.textContent = ny ? (i % 2 ? '✦' : '●') : i % 3 ? '❄' : '✦'; f.setAttribute('aria-hidden', 'true');
       f.style.left = x + 'px'; f.style.top = y + 'px';
       f.style.setProperty('--dx', Math.cos(a) * d + 'px'); f.style.setProperty('--dy', Math.sin(a) * d + 20 + 'px'); f.style.setProperty('--rot', (Math.random() * 360 | 0) + 'deg');
       document.body.appendChild(f); setTimeout(f.remove.bind(f), 1000);
@@ -653,6 +654,21 @@
     else txt = '🎁 ' + d + (EN_UI ? ' days to Christmas' : ' zile până la Crăciun');
     $('xmas-pill').textContent = txt;
   })();
+  // Numărătoarea până la miezul nopții de Revelion (se vede doar în stilul Revelion); în primele zile din ianuarie, urarea
+  (function () {
+    var pill = $('ny-pill');
+    function tick() {
+      var now = new Date(), y = now.getFullYear(), left = new Date(y + 1, 0, 1) - now, d = Math.round((new Date(y + 1, 0, 1) - new Date(y, now.getMonth(), now.getDate())) / 864e5), txt;
+      var p2 = function (n) { return ('0' + n).slice(-2); };
+      if (now.getMonth() === 0 && now.getDate() <= 7) txt = '🥂 ' + (EN_UI ? 'Happy ' + y + '!' : 'La mulți ani, ' + y + '!');
+      else if (d === 1) { var s = Math.floor(left / 1000); txt = '🥂 ' + p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60) + (EN_UI ? ' to ' : ' până în ') + (y + 1); }
+      else txt = '🥂 ' + d + (EN_UI ? ' days to ' : (d % 100 >= 1 && d % 100 <= 19 ? ' zile' : ' de zile') + ' până în ') + (y + 1);
+      if (pill.textContent !== txt) pill.textContent = txt;
+    }
+    tick(); setInterval(function () { if (document.documentElement.getAttribute('data-skin') === 'revelion' && !document.hidden) tick(); }, 1000);
+  })();
+  // Stilurile de sezon se pot alege de oricine în perioada lor (Revelion: 30 decembrie - 7 ianuarie); adminii, oricând
+  function nySeason() { var n = new Date(), m = n.getMonth(), z = n.getDate(); return (m === 11 && z >= 30) || (m === 0 && z <= 7); }
   // Stilul (tm-skin): Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop (Barbie, Crăciun); independent de tema luminoasă / întunecată
   function setSkin(k) {
     var h = document.documentElement;
@@ -673,7 +689,7 @@
     if (window.tmAccent) window.tmAccent(hex);
     themeColor();
   }
-  var OWN_ACC = /^(barbie|craciun)$/;   // stilurile cu culoarea lor: acolo albastrul se salvează ca alegere
+  var OWN_ACC = /^(barbie|craciun|revelion)$/;   // stilurile cu culoarea lor: acolo albastrul se salvează ca alegere
   function savedAccent() { var a = ''; try { a = localStorage.getItem('tm-accent') || ''; } catch (e) {} return /^#[0-9a-f]{6}$/i.test(a) ? a.toLowerCase() : ''; }
   /* ── Settings (gear in the top bar): theme, style and accessibility ── */
   var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}') || {}; } catch (e) { A11Y = {}; }
@@ -726,6 +742,7 @@
     var bb = $('setpop').querySelector('[data-skin-v="barbie"]'); if (bb) bb.hidden = !(sk === 'barbie' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
     // Crăciun: deocamdată doar pentru admini
     var xb = $('setpop').querySelector('[data-skin-v="craciun"]'); if (xb) xb.hidden = !(sk === 'craciun' || (realMe && realMe.role === 'admin'));
+    var nb = $('setpop').querySelector('[data-skin-v="revelion"]'); if (nb) nb.hidden = !(sk === 'revelion' || nySeason() || (realMe && realMe.role === 'admin'));
     $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
     var cur = ac || '#c2185b', custom = !!ac && !preset;
     $('s-acc-open').classList.toggle('on', custom); $('s-acc-open').style.setProperty('--sw', cur);
@@ -4649,7 +4666,10 @@
         : days === 1 ? '<div class="hero-big"><b>Mâine</b><small>e ședință</small></div>'
         : '<div class="hero-big"><b>' + days + '</b><small>zile până la ședință</small></div>';
     }
-    var hero = '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted hero-status">' + heroStatus(next) + '</p></div></div>' + big +
+    // Urarea de Crăciun, pentru toată lumea, pe 25 și 26 decembrie
+    var td = todayYmd().slice(5), xmas = td === '12-25' || td === '12-26'
+      ? '<section class="card xmas-card"><span class="xc-ic" aria-hidden="true">🎄</span><div><h2>Crăciun fericit, ' + esc(first) + '!</h2><p>Îți dorim sărbători liniștite, cu oameni dragi aproape și povești spuse pe îndelete.</p><small>Cu drag, Timișoara Toastmasters</small></div></section>' : '';
+    var hero = xmas + '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted hero-status">' + heroStatus(next) + '</p></div></div>' + big +
       '<div class="hero-cards">' + nextCard + third + '</div></section>';
     var mine = '';
     if (ws) {
