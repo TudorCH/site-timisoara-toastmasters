@@ -1,7 +1,7 @@
-// Email reminders for the VP Membership (Vercel Cron, see vercel.json):
+// Email reminders for the VP Membership and the VP Public Relations (Vercel Cron, see vercel.json):
 //   Sundays: birthdays in the coming Monday-Sunday, only when there are any.
 //   1st of the month: who reaches N years in the club this month (from "membru din", else the join date).
-// Sent to REMINDER_TO (comma-separated), else to the VP Membership's emails from the roster.
+// Sent to REMINDER_TO (comma-separated), else to the emails of the two from the roster.
 // The cron calls them with "Authorization: Bearer CRON_SECRET"; each period is sent at most once.
 const { configured, pipeline, k, day } = require('./store');
 const { safeEqual } = require('./auth');
@@ -79,7 +79,8 @@ function anniversariesIn(members, ym) {
   return out.sort(byDate);
 }
 
-// The roster, and the VP Membership: from the agenda settings, else the club position in the roster
+// The roster, the VP Membership and the VP Public Relations: from the agenda settings, else the club position in the roster
+// (for VPPR, else the name MyToast itself starts with, DEFAULT_OFFICERS in api/dash.js)
 async function club() {
   const [raw, rawSettings] = await pipeline([['GET', k('members:roster')], ['GET', k('agenda:settings')]]);
   const r = parseJson(raw) || {};
@@ -88,11 +89,14 @@ async function club() {
   const named = settings.club && settings.club.officers && settings.club.officers.vpm;
   const vpm = (named && members.find((m) => nameKey(m.name) === nameKey(named)))
     || members.find((m) => /membership/i.test(m.position || '')) || null;
-  return { members, vpmName: named || (vpm && vpm.name) || '', vpm };
+  const byName = (n) => (n && members.find((m) => nameKey(m.name) === nameKey(n))) || null;
+  const vppr = byName(settings.club && settings.club.officers && settings.club.officers.vppr)
+    || members.find((m) => /public relations|\bpr\b/i.test(m.position || '')) || byName('Lavinia Borza');
+  return { members, vpmName: named || (vpm && vpm.name) || '', vpm, vppr };
 }
-function recipients(vpm) {
+function recipients(vpm, vppr) {
   const to = (process.env.REMINDER_TO || '').split(/[\s,;]+/).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
-  return to.length ? to : vpm ? (vpm.emails || []).slice(0, 2) : [];
+  return to.length ? to : [...new Set([vpm, vppr].flatMap((m) => ((m && m.emails) || []).slice(0, 2)))];
 }
 
 const hEsc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -110,11 +114,11 @@ ${groups.map((g) => `<p style="margin:16px 0 4px;font-weight:700;color:#004165">
 // extra: members added only for this plan (the test email uses one when there is no real event)
 async function reminderPlan(kind, today = day(), extra = []) {
   const c = await club();
-  const { vpmName, vpm } = c;
+  const { vpmName, vpm, vppr } = c;
   const members = c.members.concat(extra);
-  const to = recipients(vpm);
-  const first = vpmName.split(' ')[0];
-  const hi = `Bună${first ? ', ' + first : ''}!`;
+  const to = recipients(vpm, vppr);
+  const firsts = [...new Set([vpmName, vppr && (vppr.emails || []).length ? vppr.name : ''].filter(Boolean))].map((n) => n.split(' ')[0]);
+  const hi = `Bună${firsts.length ? ', ' + firsts.join(' și ') : ''}!`;
   const groupsOf = (events, line) => [...new Set(events.map((e) => e.date))]
     .map((d) => ({ t: roDay(d), lines: events.filter((e) => e.date === d).map(line) }));
   if (kind === 'monthly') {
@@ -129,8 +133,8 @@ async function reminderPlan(kind, today = day(), extra = []) {
   const days = weekAhead(today);
   const events = birthdaysIn(members, days);
   const d0 = utc(days[0]), d6 = utc(days[6]);
-  const range = d0.getUTCMonth() === d6.getUTCMonth() ? `${d0.getUTCDate()}–${d6.getUTCDate()} ${RO_MONTHS[d6.getUTCMonth()]}`
-    : `${d0.getUTCDate()} ${RO_MONTHS[d0.getUTCMonth()]} – ${d6.getUTCDate()} ${RO_MONTHS[d6.getUTCMonth()]}`;
+  const range = d0.getUTCMonth() === d6.getUTCMonth() ? `${d0.getUTCDate()}-${d6.getUTCDate()} ${RO_MONTHS[d6.getUTCMonth()]}`
+    : `${d0.getUTCDate()} ${RO_MONTHS[d0.getUTCMonth()]} - ${d6.getUTCDate()} ${RO_MONTHS[d6.getUTCMonth()]}`;
   const n = events.length;
   const subject = `Zile de naștere ${range}: ${n} ${n === 1 ? 'membru' : 'membri'}`;
   return Object.assign({ key: 'reminder:week:' + days[0], days, events, to, subject },

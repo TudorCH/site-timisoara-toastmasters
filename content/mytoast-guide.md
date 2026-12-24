@@ -25,6 +25,7 @@ câte un MyToast al fiecărei funcții din comitet.
 - **VPE** (Vice President Education) și adminii: aprobă cererile de roluri, atribuie roluri, scot oameni din roluri,
   confirmă discursurile declarate, validează proiectele Pathways, schimbă setările formularelor, editează Pathways-ul membrilor.
 - **VPM** (Vice President Membership) și adminii: adaugă, editează și scot membri din listă.
+- **VPM și VPPR** primesc pe mail, duminica, zilele de naștere din săptămâna următoare și, pe 1 ale lunii, cine împlinește ani în club.
 - **Diplome**: doar Președintele, VPE și VPM (și adminul fără funcție).
 - **Ecusoane**: adminii și Sergentul (Sergeant at Arms).
 - **Administrare site și Articole blog**: doar Tudor și contul clubului.
@@ -201,6 +202,7 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-24: VPPR primește, împreună cu VPM, mailul de duminică (zilele de naștere din săptămâna următoare) și pe cel din 1 ale lunii (aniversările în club). Vin doar când e cineva de anunțat.
 - 2026-12-24: De ziua lui, fiecare membru cu email și zi de naștere în lista clubului primește dimineața un mail de „La mulți ani” din partea Timișoara Toastmasters.
 - 2026-12-24: Stil nou, Revelion (Setări → Aspect → Stil): îl poate alege oricine între 30 decembrie și 7 ianuarie.
 - 2026-12-24: Pe 25 și 26 decembrie, pe Acasă apare urarea de Crăciun a clubului; pe 25 dimineața membrii o primesc și pe mail.
