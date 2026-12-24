@@ -46,7 +46,7 @@ câte un MyToast al fiecărei funcții din comitet.
 - **Sus în dreapta**:
   - **Notificările** (clopoțelul): „De făcut” (ce te așteaptă pe tine, de exemplu cereri de aprobat) și „Noutăți” (ce s-a schimbat în ultima lună). Atingi o notificare ca să mergi la ea; × o închide; „Șterge tot” le închide pe toate.
   - **Setările** (rotița) au două file:
-    - **Aspect**: Mod întunecat; **Stil**, ales dintr-o miniatură care arată cum arată pagina (Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop; Barbie și Crăciun doar pentru unii); **Font**, același în toate stilurile (Implicit, Inter, Montserrat, Source Sans, Lexend, Nunito, Lora, Al sistemului; fiecare buton își arată numele în fontul lui); **Culoare de accent**, din paletă (inclusiv Negru) sau cu „+” o culoare personalizată: scrii codul (de exemplu #004165) sau o reglezi din Nuanță, Saturație și Luminozitate.
+    - **Aspect**: Mod întunecat; **Stil**, ales dintr-o miniatură care arată cum arată pagina (Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop; Barbie și Crăciun doar pentru unii; **Revelion** pentru toată lumea între 30 decembrie și 7 ianuarie, cu artificii, confetti și numărătoarea până la miezul nopții); **Font**, același în toate stilurile (Implicit, Inter, Montserrat, Source Sans, Lexend, Nunito, Lora, Al sistemului; fiecare buton își arată numele în fontul lui); **Culoare de accent**, din paletă (inclusiv Negru) sau cu „+” o culoare personalizată: scrii codul (de exemplu #004165) sau o reglezi din Nuanță, Saturație și Luminozitate.
     - **Accesibilitate**: Mărimea textului (Normal, Mare, Foarte mare), Fără animații, Contrast ridicat, Subliniază linkurile.
   - Tot sus: limba RO/EN și Ieși.
   - **Avatarul tău**: deschide **Profilul meu**.
@@ -200,6 +200,8 @@ Doar Tudor și contul clubului. Taburi: **Articole blog** (scrii, modifici, publ
 
 Cele mai noi sus. Toasty le folosește când cineva întreabă ce e nou în MyToast.
 
+- 2026-12-24: Stil nou, Revelion (Setări → Aspect → Stil): îl poate alege oricine între 30 decembrie și 7 ianuarie.
+- 2026-12-24: Pe 25 și 26 decembrie, pe Acasă apare urarea de Crăciun a clubului; pe 25 dimineața membrii o primesc și pe mail.
 - 2026-12-23: Toasty răspunde și la întrebări despre membri: „Cine este…?”, „Cine e mentorul lui…?”, „Ce path are…?”.
 - 2026-12-23: MyToast de rol e aranjat mai bine pe telefon: funcțiile într-o grilă egală, butoanele pe toată lățimea cardului, titlurile și planurile au loc pe rând.
 - 2026-12-21: Formularele de rol sunt gândite întâi pentru telefon: mai puțin text sus, butoanele de mers mai departe mereu la îndemână, Da / Nu mari la Evaluator general. Obiectivele DCP sunt o listă compactă cu bare de progres.

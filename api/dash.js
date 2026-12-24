@@ -1891,7 +1891,18 @@ module.exports = async function handler(req, res) {
       const send = all.filter((x, i) => firsts[i] === 'OK');
       const ok = send.length ? await sendBatch(send.map((x) => x.msg)) : true;
       if (!ok) await pipeline(send.map((x) => ['DEL', k(x.key)]));
-      return res.status(ok ? 200 : 502).json({ ok, sent: ok ? send.length : 0, ask: send.filter((x) => x.kind === 'ask').length });
+      // Christmas morning: the club's greeting, in its own batch (live site only, so the test site never mails the club twice)
+      let greeted = 0;
+      try {
+        const xmas = ENV === 'production' ? require('./_lib/greetings').christmasDue(members, day()) : [];
+        const mine = xmas.length ? await pipeline(xmas.map((x) => ['SET', k(x.key), Date.now(), 'NX', 'EX', 40 * 86400])) : [];
+        const go = xmas.filter((x, i) => mine[i] === 'OK');
+        if (go.length) {
+          if (await sendBatch(go.map((x) => x.msg))) greeted = go.length;
+          else await pipeline(go.map((x) => ['DEL', k(x.key)]));
+        }
+      } catch (e) { console.error('christmas mails:', e); }
+      return res.status(ok ? 200 : 502).json({ ok, greeted, sent: ok ? send.length : 0, ask: send.filter((x) => x.kind === 'ask').length });
     }
     // The answer links in those emails: the page asks to confirm (mail scanners open links), the POST saves it
     if (action === 'rsvp-mail') {
