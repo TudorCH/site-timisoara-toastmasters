@@ -597,6 +597,7 @@
       if (/^m:/.test(viewAs) && !person()) viewAs = '';
       $('sel-viewas').value = viewAs || 'admin';
     }
+    catDay();
     applyViewAs();
     route();
     prefetch();
@@ -632,13 +633,13 @@
   // Crăciun: un clic pe un buton roșu (btn-gold) aruncă câțiva fulgi din punctul apăsat; nu și la „Fără animații”
   document.addEventListener('click', function (e) {
     var h = document.documentElement;
-    var ny = h.getAttribute('data-skin') === 'revelion';
-    if ((!ny && h.getAttribute('data-skin') !== 'craciun') || h.classList.contains('a11y-still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ny = h.getAttribute('data-skin') === 'revelion', cat = h.getAttribute('data-skin') === 'pisici';
+    if ((!ny && !cat && h.getAttribute('data-skin') !== 'craciun') || h.classList.contains('a11y-still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var b = e.target.closest && e.target.closest('.btn-gold'); if (!b) return;
     var r = b.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
     for (var i = 0; i < 9; i++) {
       var f = document.createElement('span'), a = (i / 9) * Math.PI * 2 + Math.random() * .5, d = 40 + Math.random() * 40;
-      f.className = 'xm-flake' + (ny ? ' ny-spark ny-c' + i % 4 : ''); f.textContent = ny ? (i % 2 ? '✦' : '●') : i % 3 ? '❄' : '✦'; f.setAttribute('aria-hidden', 'true');
+      f.className = 'xm-flake' + (ny ? ' ny-spark ny-c' + i % 4 : ''); f.textContent = cat ? '🐾' : ny ? (i % 2 ? '✦' : '●') : i % 3 ? '❄' : '✦'; f.setAttribute('aria-hidden', 'true');
       f.style.left = x + 'px'; f.style.top = y + 'px';
       f.style.setProperty('--dx', Math.cos(a) * d + 'px'); f.style.setProperty('--dy', Math.sin(a) * d + 20 + 'px'); f.style.setProperty('--rot', (Math.random() * 360 | 0) + 'deg');
       document.body.appendChild(f); setTimeout(f.remove.bind(f), 1000);
@@ -667,6 +668,16 @@
     }
     tick(); setInterval(function () { if (document.documentElement.getAttribute('data-skin') === 'revelion' && !document.hidden) tick(); }, 1000);
   })();
+  // Pisici: stilul Adrianei. De ziua ei se pune singur, doar pentru ziua aceea (stilul ales de ea rămâne salvat);
+  // dacă alege altul în ziua respectivă, rămâne ales acela
+  function isCatDay() { return !!(realMe && realMe.bday && realMe.bday === todayYmd() && /^adriana\b/i.test(realMe.name || '')); }
+  function catDay() {
+    var off = ''; try { off = localStorage.getItem('tm-cats-off') || ''; } catch (e) {}
+    if (!isCatDay() || off === todayYmd()) return;
+    document.documentElement.setAttribute('data-skin', 'pisici');
+    if (window.tmAccent) window.tmAccent(savedAccent());
+    themeColor();
+  }
   // Stilurile de sezon se pot alege de oricine în perioada lor (Revelion: 30 decembrie - 7 ianuarie); adminii, oricând
   function nySeason() { var n = new Date(), m = n.getMonth(), z = n.getDate(); return (m === 11 && z >= 30) || (m === 0 && z <= 7); }
   // Stilul (tm-skin): Sticlă, Clasic, Minimalist, Modern, Retro, Neon, Elegant, Pop (Barbie, Crăciun); independent de tema luminoasă / întunecată
@@ -677,7 +688,7 @@
       themeT = setTimeout(function () { h.classList.remove('theme-anim'); }, 400);
     }
     h.setAttribute('data-skin', k);
-    try { localStorage.setItem('tm-skin', k); } catch (e) {}
+    try { localStorage.setItem('tm-skin', k); if (isCatDay()) { if (k === 'pisici') localStorage.removeItem('tm-cats-off'); else localStorage.setItem('tm-cats-off', todayYmd()); } } catch (e) {}
     if (window.tmAccent) window.tmAccent(savedAccent());   // albastrul salvat contează doar în Barbie și Crăciun
     themeColor();
   }
@@ -689,7 +700,7 @@
     if (window.tmAccent) window.tmAccent(hex);
     themeColor();
   }
-  var OWN_ACC = /^(barbie|craciun|revelion)$/;   // stilurile cu culoarea lor: acolo albastrul se salvează ca alegere
+  var OWN_ACC = /^(barbie|craciun|revelion|pisici)$/;   // stilurile cu culoarea lor: acolo albastrul se salvează ca alegere
   function savedAccent() { var a = ''; try { a = localStorage.getItem('tm-accent') || ''; } catch (e) {} return /^#[0-9a-f]{6}$/i.test(a) ? a.toLowerCase() : ''; }
   /* ── Settings (gear in the top bar): theme, style and accessibility ── */
   var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('tm-dash-a11y') || '{}') || {}; } catch (e) { A11Y = {}; }
@@ -742,6 +753,7 @@
     var bb = $('setpop').querySelector('[data-skin-v="barbie"]'); if (bb) bb.hidden = !(sk === 'barbie' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
     // Crăciun: deocamdată doar pentru admini
     var xb = $('setpop').querySelector('[data-skin-v="craciun"]'); if (xb) xb.hidden = !(sk === 'craciun' || (realMe && realMe.role === 'admin'));
+    var cb = $('setpop').querySelector('[data-skin-v="pisici"]'); if (cb) cb.hidden = !(sk === 'pisici' || (realMe && (/^adriana\b/i.test(realMe.name || '') || realMe.role === 'admin')));
     var nb = $('setpop').querySelector('[data-skin-v="revelion"]'); if (nb) nb.hidden = !(sk === 'revelion' || nySeason() || (realMe && realMe.role === 'admin'));
     $('setpop').querySelectorAll('[data-acc]').forEach(function (b) { var on2 = b.dataset.acc === ac; preset = preset || on2; b.setAttribute('aria-checked', String(on2)); });
     var cur = ac || '#c2185b', custom = !!ac && !preset;
@@ -4669,7 +4681,8 @@
     // Urarea de Crăciun, pentru toată lumea, pe 25 și 26 decembrie
     var td = todayYmd().slice(5), xmas = td === '12-25' || td === '12-26'
       ? '<section class="card xmas-card"><span class="xc-ic" aria-hidden="true">🎄</span><div><h2>Crăciun fericit, ' + esc(first) + '!</h2><p>Îți dorim sărbători liniștite, cu oameni dragi aproape și povești spuse pe îndelete.</p><small>Cu drag, Timișoara Toastmasters</small></div></section>' : '';
-    var hero = xmas + '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted hero-status">' + heroStatus(next) + '</p></div></div>' + big +
+    var cats = isCatDay() ? '<section class="card cat-card"><span class="xc-ic" aria-hidden="true">🐱</span><div><h2>La mulți ani, ' + esc(first) + '!</h2><p>Îți dorim un an cu mult tors la ureche, somn pe săturate și pisici fericite în jur.</p><small>Cu drag, Timișoara Toastmasters</small></div></section>' : '';
+    var hero = cats + xmas + '<section class="hero"><div class="hero-hi"><span class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:16px;overflow:hidden">' + face(me.name) + '</span><div><h2 class="hello">Bine ai revenit, ' + esc(first) + '!</h2><p class="muted hero-status">' + heroStatus(next) + '</p></div></div>' + big +
       '<div class="hero-cards">' + nextCard + third + '</div></section>';
     var mine = '';
     if (ws) {

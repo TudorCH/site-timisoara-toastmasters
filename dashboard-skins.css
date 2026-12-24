@@ -647,3 +647,70 @@ html.a11y-still[data-skin="revelion"] .top::after { animation: none; }
   html[data-skin="revelion"]::before, html[data-skin="revelion"]::after, html[data-skin="revelion"] body::after { display: none; }
   html[data-skin="revelion"] .top::after { animation: none; }
 }
+
+/* ── Pisici: special pentru Adriana (se pune singur de ziua ei; adminii îl pot alege și ei). Portocaliu de pisică tigrată,
+   roz și crem (noaptea: ciocolată caldă), lăbuțe pe fundal, o pisică ce trece prin josul paginii, una care doarme în meniu,
+   una care se uită peste cardul principal și urechi pe avatar. ── */
+html[data-skin="pisici"],
+.skp[data-skin-prev="pisici"] {
+  --r: 22px; --r-in: 16px;
+  --acc: #a3344b; --acc-d: #ffb3bf; --acc-d2: #ffccd4; --acc-tint: #fde8ea; --acc-tint2: #fad3d8; --acc-tint-d: #4a2229;
+  --gold: #f0984a; --gold-hover: #f6aa66; --gold-ink: #35190a; --gold-glow: rgba(240, 152, 74, .16);
+}
+html[data-skin="pisici"][data-theme="light"],
+.skp[data-skin-prev="pisici"][data-theme="light"] {
+  --page: #fdf3e9; --side: #fffaf5; --card: #ffffff; --card-2: #fef7f0; --card-solid: #ffffff; --well: #fdf4ec; --modal-bg: #ffffff;
+  --line: #f2dfce; --line-strong: #e2c0a3; --hair: #f7eadd; --field-line: #e2c0a3;
+  --text: #35211a; --text-2: #5a4035; --text-3: #7d5f51;
+  --gold-text: #9a4c0c; --gold-soft: rgba(240, 152, 74, .16); --gold-line: rgba(200, 110, 40, .42);
+  --top-bg: rgba(253, 243, 233, .9);
+  --card-shadow: 0 1px 2px rgba(80, 45, 25, .05), 0 10px 26px rgba(80, 45, 25, .08);
+}
+html[data-skin="pisici"][data-theme="dark"],
+.skp[data-skin-prev="pisici"][data-theme="dark"] {
+  --page: #1d1310; --side: #251814; --card: #2d1e19; --card-2: #37261f; --card-solid: #2d1e19; --well: #251814; --modal-bg: #2d1e19;
+  --line: rgba(255, 190, 140, .16); --line-strong: rgba(255, 190, 140, .32); --hair: rgba(255, 255, 255, .07);
+  --text: #fbeee2; --text-2: #e2cbbb; --text-3: #bea08e;
+  --gold-text: #ffb877; --gold-soft: rgba(240, 152, 74, .16); --gold-line: rgba(240, 152, 74, .42);
+  --avatar-ink: #ffb877; --top-bg: rgba(29, 19, 16, .88); --dock-bg: rgba(45, 30, 25, .95);
+  --card-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+}
+html[data-skin="pisici"] body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'%3E%3Cg fill='%23f3d9c4' transform='translate(30 30) rotate(-18)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3Cg fill='%23f3d9c4' transform='translate(84 62) rotate(-18)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3Cg fill='%23f3d9c4' transform='translate(150 140) rotate(24) scale(.8)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3Cg fill='%23f3d9c4' transform='translate(104 178) rotate(24) scale(.8)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 240px, var(--page); }
+html[data-skin="pisici"][data-theme="dark"] body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'%3E%3Cg fill='%232c1d18' transform='translate(30 30) rotate(-18)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3Cg fill='%232c1d18' transform='translate(84 62) rotate(-18)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3Cg fill='%232c1d18' transform='translate(150 140) rotate(24) scale(.8)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3Cg fill='%232c1d18' transform='translate(104 178) rotate(24) scale(.8)'%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3Cellipse cx='6.5' cy='14' rx='2.7' ry='3.6'/%3E%3Cellipse cx='12.4' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='19.6' cy='8.6' rx='2.8' ry='3.9'/%3E%3Cellipse cx='25.5' cy='14' rx='2.7' ry='3.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 240px, var(--page); }
+/* Pisica trece prin josul paginii o dată pe minut (pe telefon, deasupra barei de jos) */
+html[data-skin="pisici"]::after {
+  content: ''; position: fixed; z-index: 16; bottom: 0; left: 0; width: 104px; height: 53px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 66'%3E%3Cg fill='%23e58a3c'%3E%3Cpath d='M20 36Q4 32 8 14Q9 6 16 9' fill='none' stroke='%23e58a3c' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='16' y='26' width='74' height='24' rx='12'/%3E%3Cpath d='M22 44 16 63H24L31 46ZM36 44 40 63H48L46 44ZM68 44 62 63H70L77 46ZM80 42 86 63H94L89 40Z'/%3E%3Ccircle cx='98' cy='24' r='16'/%3E%3Cpath d='M84 17 85 1 97 11ZM112 17 111 1 99 11Z'/%3E%3C/g%3E%3Cpath d='M36 26V36M47 26V38M58 26V36' stroke='%23b9621c' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='95' cy='22' r='2' fill='%233a2418'/%3E%3Ccircle cx='106' cy='22' r='2' fill='%233a2418'/%3E%3Cpath d='M99 27H104L101.500 30Z' fill='%23d6455f'/%3E%3Cpath d='M108 29 120 27M108 31 120 33' stroke='%233a2418' stroke-width='1'/%3E%3C/svg%3E") center bottom / contain no-repeat; transform: translateX(-130px); animation: ct-walk 60s linear 2s infinite;
+}
+@media (max-width: 900px) { html[data-skin="pisici"]::after { width: 78px; height: 40px; bottom: calc(66px + env(safe-area-inset-bottom)); } }
+@keyframes ct-walk {
+  0% { transform: translate(-130px, 0); } 5% { transform: translate(16vw, -3px); } 10% { transform: translate(38vw, 0); }
+  15% { transform: translate(60vw, -3px); } 20% { transform: translate(82vw, 0); } 25%, 100% { transform: translate(calc(100vw + 20px), 0); }
+}
+/* Firul cu gheme sub bara de sus */
+html[data-skin="pisici"] .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 15px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 15' width='90' height='15'%3E%3Cpath d='M0 3Q22 11 45 3T90 3' fill='none' stroke='%23d6455f' stroke-width='1.500'/%3E%3Ccircle cx='22' cy='9' r='5' fill='%23d6455f'/%3E%3Cpath d='M18 7Q22 10 26 8M18 11Q22 8 26 11' fill='none' stroke='%23fff' stroke-opacity='.6'/%3E%3Ccircle cx='67' cy='7' r='4' fill='%23e58a3c'/%3E%3Cpath d='M64 5Q67 8 70 6' fill='none' stroke='%23fff' stroke-opacity='.6'/%3E%3C/svg%3E") 0 0 / 90px 15px repeat-x; }
+html[data-skin="pisici"] .side-brand::after { content: '🐱'; margin-left: auto; font-size: 20px; }
+html[data-skin="pisici"] .hello::after { content: ' 🐾'; }
+/* Urechile de pe avatar */
+html[data-skin="pisici"] :is(#who-av, #top-av, .hero-hi .avatar) { position: relative; overflow: visible !important; }
+html[data-skin="pisici"] :is(#who-av, #top-av, .hero-hi .avatar) img { border-radius: inherit; }
+html[data-skin="pisici"] :is(#who-av, #top-av, .hero-hi .avatar)::after { content: ''; position: absolute; z-index: 2; pointer-events: none; left: 0; top: -30%; width: 100%; height: 43%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M4 26 7 3 27 17Z M56 26 53 3 33 17Z' fill='%23e58a3c'/%3E%3Cpath d='M9 22 11 10 21 17Z M51 22 49 10 39 17Z' fill='%23ffc2cc'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
+html[data-skin="pisici"] .avatar { box-shadow: 0 0 0 2px #f0984a; }
+/* Pisica ce se uită peste marginea cardului principal */
+html[data-skin="pisici"] .hero { position: relative; margin-top: 34px; border-top: 4px solid #f0984a; }
+html[data-skin="pisici"] .hero::before { content: ''; position: absolute; top: -37px; right: 34px; width: 68px; height: 34px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'%3E%3Cpath d='M14 40 12 6 30 18Q40 14 50 18L68 6 66 40Z' fill='%23e58a3c'/%3E%3Cpath d='M17 22 16 12 25 18ZM63 22 64 12 55 18Z' fill='%23ffc2cc'/%3E%3Cpath d='M34 18V24M40 17V25M46 18V24' stroke='%23b9621c' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='31' r='3' fill='%233a2418'/%3E%3Ccircle cx='49' cy='31' r='3' fill='%233a2418'/%3E%3Cpath d='M37 35H43L40 38Z' fill='%23d6455f'/%3E%3C/svg%3E") center bottom / contain no-repeat; }
+html[data-skin="pisici"] .card:not(.cat-card) { border-top: 3px solid #e98a9a; }
+html[data-skin="pisici"] :is(.lvl i.on, .stat-bar i) { background: repeating-linear-gradient(-60deg, #f0984a 0 9px, #d9752a 9px 13px); }
+/* Pisica adormită din meniu */
+html[data-skin="pisici"] .side-foot { border-top: 0; }
+html[data-skin="pisici"] .side-foot::before { content: ''; display: block; height: 70px; margin: 0 -14px 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 72'%3E%3Cellipse cx='108' cy='64' rx='76' ry='8' fill='%23d6455f'/%3E%3Cpath d='M58 62Q52 26 100 24Q152 22 156 62Z' fill='%23e58a3c'/%3E%3Cpath d='M92 25 95 37M108 24 109 37M124 26 122 38' stroke='%23b9621c' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M154 56Q160 68 130 64Q104 60 92 63' fill='none' stroke='%23cf742a' stroke-width='9' stroke-linecap='round'/%3E%3Cellipse cx='72' cy='48' rx='20' ry='16' fill='%23f09a4e'/%3E%3Cpath d='M54 42 53 24 68 34ZM90 42 91 24 76 34Z' fill='%23e58a3c'/%3E%3Cpath d='M60 48Q64 52 68 48M76 48Q80 52 84 48' fill='none' stroke='%233a2418' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M69.500 53H74.500L72 56Z' fill='%23d6455f'/%3E%3Cg fill='none' stroke='%23b9621c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M98 8H105L98 16H105M114 1H119L114 7H119'/%3E%3C/g%3E%3C/svg%3E") center bottom / contain no-repeat; }
+@media (max-height: 760px) { html[data-skin="pisici"] .side-foot::before { display: none; } }
+html[data-skin="pisici"] .nav a[aria-current="page"]::after { content: '🐾'; margin-left: auto; font-size: 12px; }
+html[data-skin="pisici"] ::selection { background: #a3344b; color: #fff; }
+.card.cat-card { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; background: #a3344b !important; color: #fff; border: 0 !important; border-bottom: 5px solid #f0984a !important; }
+.cat-card .xc-ic { font-size: 42px; line-height: 1; }
+.cat-card h2 { margin: 0 0 4px; color: #fff; }
+.cat-card p { margin: 0 0 6px; color: #fff; }
+.cat-card small { color: #ffdfe3; }
+html.a11y-still[data-skin="pisici"]::after { display: none; }
+@media (prefers-reduced-motion: reduce) { html[data-skin="pisici"]::after { display: none; } }
